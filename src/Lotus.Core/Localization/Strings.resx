@@ -3300,8 +3300,8 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="LlWhyVrrReflex" xml:space="preserve"><value>Com G-Sync/FreeSync, o Reflex com limite de {0} FPS dá a resposta mais rápida sem perder a fluidez.</value></data>
   <data name="LlWhyVrrFluid" xml:space="preserve"><value>Com FreeSync/G-Sync, o ritmo cravado em {0} FPS mantém a imagem estável.</value></data>
   <data name="LlWhyScanline" xml:space="preserve"><value>A última análise mostrou que sobra força na placa. Sem o V-Sync, o RivaTuner sincroniza cada quadro com o monitor: fica fluido e com bem menos atraso.</value></data>
-  <data name="LlWhyFluid" xml:space="preserve"><value>O jogo não tem folga para o modo sem V-Sync. O ritmo cravado em {0} FPS com V-Sync deixa a imagem estável como em console.</value></data>
-  <data name="LlWhyFluidMeasure" xml:space="preserve"><value>Ritmo cravado em {0} FPS com V-Sync, estável como em console. Faça a análise em jogo (Ctrl + Shift + L): se sobrar força, o Lotus passa a recomendar a Resposta sem V-Sync, com menos atraso.</value></data>
+  <data name="LlWhyFluid" xml:space="preserve"><value>Ritmo cravado em {0} FPS com V-Sync: cada quadro fica na tela pelo mesmo tempo, estável como em console.</value></data>
+  <data name="LlWhyFluidMeasure" xml:space="preserve"><value>Ritmo cravado em {0} FPS com V-Sync, estável como em console. Com placa NVIDIA, o Reflex fica como opção em Personalizado.</value></data>
   <data name="LlNoteScanline" xml:space="preserve"><value>Perfil do RivaTuner: {0}. Desligue o V-Sync no jogo. Modo experimental: se aparecer uma linha cortando a imagem ou o jogo tremer, clique em Desligar. O Windows pede permissão porque o RivaTuner fica em Arquivos de Programas.</value></data>
   <data name="LlNoteReflexFixed" xml:space="preserve"><value>Perfil do RivaTuner: {0}. Ligue o V-Sync no jogo para a imagem não cortar. O Windows pede permissão porque o RivaTuner fica em Arquivos de Programas.</value></data>
   <data name="LlScanlineOn" xml:space="preserve"><value>Resposta sem V-Sync ligada neste jogo. Desligue o V-Sync no jogo.</value></data>
@@ -3711,7 +3711,7 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="ScoreRequiresRelease" xml:space="preserve"><value>Para obter uma nota comparável, use a versão Release do Lotus. A compilação Debug serve apenas para diagnóstico.</value></data>
   <data name="GpTitle" xml:space="preserve"><value>Fluidez por jogo · opcional</value></data>
   <data name="GpIntro" xml:space="preserve"><value>Ajuste Hz e RivaTuner só para este jogo, mantendo a resolução.</value></data>
-  <data name="GpBeforeLaunch" xml:space="preserve"><value>Salve antes de abrir o jogo. O Hz muda quando o jogo vem para a frente e só volta ao anterior quando o jogo fecha (Alt+Tab não mexe). Mantenha o Lotus aberto.</value></data>
+  <data name="GpBeforeLaunch" xml:space="preserve"><value>Aplique o preset antes de abrir o jogo. O Hz muda quando o jogo vem para a frente e só volta ao anterior quando o jogo fecha (Alt+Tab não mexe). Mantenha o Lotus aberto.</value></data>
   <data name="GpEnable" xml:space="preserve"><value>Usar Hz e RivaTuner personalizados neste jogo</value></data>
   <data name="GpMonitor" xml:space="preserve"><value>Monitor do jogo · resolução preservada</value></data>
   <data name="GpHz" xml:space="preserve"><value>Taxa de atualização durante o jogo</value></data>
@@ -3723,11 +3723,13 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="GpMode_back" xml:space="preserve"><value>Back Edge Sync · início do próximo quadro</value></data>
   <data name="GpMode_async" xml:space="preserve"><value>Async · limite sem compensação após atrasos</value></data>
   <data name="GpMode_responsive" xml:space="preserve"><value>NVIDIA Reflex · limitador do RivaTuner</value></data>
-  <data name="GpWhy_auto" xml:space="preserve"><value>Com placa NVIDIA, usa o Reflex do RivaTuner (o melhor no estudo de 25 a 28/11 na maioria dos jogos); com gerador de quadros e sem G-Sync/FreeSync, junta o V-Sync do driver. Com outras placas, Front Edge. Uma medição por jogo pode trocar.</value></data>
+  <data name="GpWhy_auto" xml:space="preserve"><value>Borda da frente (Front Edge) para qualquer placa: cada quadro fica na tela pelo mesmo tempo e a linha fica reta. Com gerador de quadros na NVIDIA, usa o Reflex do RivaTuner, o único que funciona junto (sem G-Sync/FreeSync, com o V-Sync do driver).</value></data>
   <data name="GpWhy_fluid" xml:space="preserve"><value>Prioriza intervalos regulares entre chamadas Present. Não é V-Sync nem garante o menor atraso.</value></data>
   <data name="GpWhy_back" xml:space="preserve"><value>Sincroniza o fim de Present e o início do próximo quadro. Alternativa para comparar regularidade e resposta.</value></data>
   <data name="GpWhy_async" xml:space="preserve"><value>Mantém um intervalo mínimo entre quadros, sem compensar atrasos. Pode favorecer a resposta.</value></data>
   <data name="GpWhy_responsive" xml:space="preserve"><value>Limitador NVIDIA para Direct3D 11/12. Não substitui Reflex nativo do jogo; em APIs incompatíveis, pode voltar a Async.</value></data>
+  <data name="GpReflexSuggest" xml:space="preserve"><value>Sugestão para placa NVIDIA: os modos PC e Console usam a borda da frente, que deixa a linha mais reta. Se você prefere menos atraso, escolha o NVIDIA Reflex aqui e toque em &quot;Aplicar preset&quot;. Ligue o V-Sync no jogo.</value></data>
+  <data name="GpUseReflex" xml:space="preserve"><value>Escolher o Reflex</value></data>
   <data name="GpNvidia" xml:space="preserve"><value>GPU NVIDIA identificada. Reflex é oferecido conforme a API; os outros modos também estão disponíveis.</value></data>
   <data name="GpOtherGpu" xml:space="preserve"><value>Em AMD e outras GPUs, use Front Edge, Back Edge ou Async. O limitador NVIDIA Reflex não é oferecido.</value></data>
   <data name="GpApiUnknown" xml:space="preserve"><value>A API ainda não foi confirmada pelo RivaTuner. Reflex requer NVIDIA e Direct3D 11/12; compatibilidade só pode ser confirmada quando o jogo for detectado.</value></data>
@@ -3761,7 +3763,7 @@ Seus jogos e o Windows não são alterados.</value></data>
 <data name="TunePrepareShaders" xml:space="preserve"><value>Preparar shaders</value></data>
 <data name="TunePrepareShadersHint" xml:space="preserve"><value>Prepara o cache pelo SCSKiller. Use antes de jogar; não é necessário repetir a cada abertura.</value></data>
 <data name="GpGraphNote" xml:space="preserve"><value>O gráfico acompanha o ponto de medição do modo escolhido. Picos reais continuam visíveis; uma linha reta não mede sozinha a latência.</value></data>
-<data name="GpUnsaved" xml:space="preserve"><value>Opções alteradas. Salve antes de iniciar o jogo.</value></data>
+<data name="GpUnsaved" xml:space="preserve"><value>Opções alteradas. Toque em &quot;Aplicar preset&quot; antes de iniciar o jogo.</value></data>
 <data name="McTitle" xml:space="preserve"><value>Estúdio visual do monitor</value></data>
 <data name="McIntro" xml:space="preserve"><value>Escolha cores naturais ou um visual mais vivo. Teste antes de manter.</value></data>
 <data name="McMonitor" xml:space="preserve"><value>Monitor</value></data>
@@ -3972,7 +3974,7 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="LlWhyFrameGenVsync" xml:space="preserve"><value>Você usa o gerador de quadros num monitor sem G-Sync/FreeSync. O Lotus liga o V-Sync do driver NVIDIA só neste jogo e usa o limitador Reflex do RivaTuner em {0} FPS: a imagem fica lisa, sem rasgo, e a linha do frametime fica reta mesmo andando.</value></data>
   <data name="LlNoteFgVsync" xml:space="preserve"><value>Perfil do RivaTuner: {0}, limitador Reflex. O V-Sync vem do driver NVIDIA só para este jogo. Deixe o gerador de quadros e o Reflex ligados no jogo e reabra o jogo se ele já estiver aberto. Desligar volta o perfil do RivaTuner e o V-Sync do driver como estavam.</value></data>
   <data name="LlFgVsyncOn" xml:space="preserve"><value>Gerador de quadros sem G-Sync ligado neste jogo: V-Sync do driver NVIDIA ligado e limitador Reflex do RivaTuner.</value></data>
-  <data name="GpFrameGenFixedHint" xml:space="preserve"><value>Sem G-Sync/FreeSync: com o modo Automático, ao salvar o Lotus liga o V-Sync do driver NVIDIA só neste jogo, junto com o limitador Reflex do RivaTuner. Restaurar desfaz os dois.</value></data>
+  <data name="GpFrameGenFixedHint" xml:space="preserve"><value>Sem G-Sync/FreeSync: com o modo Automático, ao aplicar este preset o Lotus liga o V-Sync do driver NVIDIA só neste jogo, junto com o limitador Reflex do RivaTuner. Restaurar desfaz os dois.</value></data>
   <data name="GpPreparedFgVsync" xml:space="preserve"><value>Preparado: gerador de quadros com V-Sync do driver NVIDIA e RivaTuner Reflex em {0} FPS; monitor em {1} Hz quando o jogo estiver em primeiro plano. Salvo não significa ativo.</value></data>
   <data name="OsHotkeyTitle" xml:space="preserve"><value>Atalho para mostrar e esconder o overlay</value></data>
   <data name="OsHotkeyHint" xml:space="preserve"><value>Fica guardado no próprio RivaTuner e funciona mesmo com o Lotus fechado. O Windows pede permissão uma vez para salvar.</value></data>
@@ -4076,12 +4078,12 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="LtMode_responsive" xml:space="preserve"><value>Reflex do RivaTuner</value></data>
   <data name="LtMode_fluid" xml:space="preserve"><value>Borda da frente do RivaTuner</value></data>
   <data name="LtMode_game" xml:space="preserve"><value>Limitador do próprio jogo</value></data>
-  <data name="LtEyebrow" xml:space="preserve"><value>Modo Console</value></data>
+  <data name="LtEyebrow" xml:space="preserve"><value>Limitador do RivaTuner</value></data>
   <data name="LtResultLine" xml:space="preserve"><value>• {0}: {1} quadros fora do ritmo por minuto · {2}</value></data>
   <data name="LtLatency" xml:space="preserve"><value>latência {0} ms (p95 {1} ms)</value></data>
   <data name="LtNoLatency" xml:space="preserve"><value>latência não medida (o jogo não tem Reflex)</value></data>
   <data name="LtNextTitle" xml:space="preserve"><value>Testar o {0} na próxima partida?</value></data>
-  <data name="LtNextBody" xml:space="preserve"><value>Nenhum limitador serve para todos os jogos. O Lotus mediu o atual durante a partida, sem mudar nada. Para comparar, ele pode usar o outro na próxima vez e medir de novo.</value></data>
+  <data name="LtNextBody" xml:space="preserve"><value>Sua placa NVIDIA também aceita o Reflex do RivaTuner, que costuma responder mais rápido. O Lotus mediu a borda da frente durante a partida, sem mudar nada. Este aviso não aparece de novo; dá para trocar quando quiser em Personalizado.</value></data>
   <data name="LtBestTitle" xml:space="preserve"><value>{0} ficou melhor em {1}</value></data>
   <data name="LtBestBody" xml:space="preserve"><value>Medido nas suas partidas: menos quadros fora do ritmo e, quando empata, menor latência. Usar este a partir da próxima partida?</value></data>
   <data name="LtUseBest" xml:space="preserve"><value>Usar este</value></data>
@@ -4135,6 +4137,10 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="PmFrameGenHint" xml:space="preserve"><value>Marcar não liga o gerador: ligue no menu do próprio jogo. Aqui o Lotus só ajusta o que os cartões preparam (V-Sync do driver + Reflex do RivaTuner na NVIDIA sem G-Sync/FreeSync) e deixa de mostrar a latência nas medições, porque com o gerador ela não reflete o atraso real.</value></data>
   <data name="PmConfirmTitle_pc" xml:space="preserve"><value>Usar o Modo PC neste jogo?</value></data>
   <data name="PmConfirmTitle_console" xml:space="preserve"><value>Usar o Modo Console neste jogo?</value></data>
+  <data name="PmConfirmTitle_custom" xml:space="preserve"><value>Usar o seu Personalizado neste jogo?</value></data>
+  <data name="PmCustomNothingSaved" xml:space="preserve"><value>Abra Personalizar e toque em &quot;Aplicar preset&quot; uma vez para usar este modo.</value></data>
+  <data name="PmCustomCleared" xml:space="preserve"><value>Preset do Personalizado apagado. Nada mudou no RivaTuner.</value></data>
+  <data name="PmApplyPreset" xml:space="preserve"><value>Aplicar preset</value></data>
   <data name="PmConfirmBody" xml:space="preserve"><value>O Lotus vai preparar o perfil deste jogo no RivaTuner (o Windows pede permissão) e trocar a taxa da tela só enquanto o jogo estiver na frente. Dá para voltar escolhendo outro modo.</value></data>
   <data name="PmLastMeasured" xml:space="preserve"><value>Última medição: {0} FPS de média, 1% low {1}</value></data>
   <data name="PmEyebrow_pc" xml:space="preserve"><value>Máxima fluidez</value></data>

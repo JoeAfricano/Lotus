@@ -3300,8 +3300,8 @@ Your games and Windows are not changed.</value></data>
   <data name="LlWhyVrrReflex" xml:space="preserve"><value>With G-Sync/FreeSync, Reflex capped at {0} FPS gives the quickest response without losing smoothness.</value></data>
   <data name="LlWhyVrrFluid" xml:space="preserve"><value>With FreeSync/G-Sync, pacing locked at {0} FPS keeps the picture steady.</value></data>
   <data name="LlWhyScanline" xml:space="preserve"><value>The last check showed spare GPU power. Without V-Sync, RivaTuner syncs each frame to the monitor: smooth, with much less delay.</value></data>
-  <data name="LlWhyFluid" xml:space="preserve"><value>The game has no headroom for the no-V-Sync mode. Pacing locked at {0} FPS with V-Sync keeps the picture steady like a console.</value></data>
-  <data name="LlWhyFluidMeasure" xml:space="preserve"><value>Pacing locked at {0} FPS with V-Sync, steady like a console. Run the in-game check (Ctrl + Shift + L): if there is spare power, Lotus recommends Responsive without V-Sync, with less delay.</value></data>
+  <data name="LlWhyFluid" xml:space="preserve"><value>Pacing locked at {0} FPS with V-Sync: every frame stays on screen for the same time, steady like a console.</value></data>
+  <data name="LlWhyFluidMeasure" xml:space="preserve"><value>Pacing locked at {0} FPS with V-Sync, steady like a console. With an NVIDIA card, Reflex is an option in Custom.</value></data>
   <data name="LlNoteScanline" xml:space="preserve"><value>RivaTuner profile: {0}. Turn V-Sync off in the game. Experimental mode: if a line cuts across the picture or the game judders, click Turn off. Windows asks for permission because RivaTuner lives in Program Files.</value></data>
   <data name="LlNoteReflexFixed" xml:space="preserve"><value>RivaTuner profile: {0}. Turn V-Sync on in the game so the picture does not tear. Windows asks for permission because RivaTuner lives in Program Files.</value></data>
   <data name="LlScanlineOn" xml:space="preserve"><value>Responsive without V-Sync is on for this game. Turn V-Sync off in the game.</value></data>
@@ -3711,7 +3711,7 @@ Your games and Windows are not changed.</value></data>
   <data name="ScoreRequiresRelease" xml:space="preserve"><value>Use a Release build of Lotus for comparable scores. Debug builds are for diagnostics only.</value></data>
   <data name="GpTitle" xml:space="preserve"><value>Per-game smoothness · optional</value></data>
   <data name="GpIntro" xml:space="preserve"><value>Adjust Hz and RivaTuner for this game while preserving resolution.</value></data>
-  <data name="GpBeforeLaunch" xml:space="preserve"><value>Save before launching. Hz changes when the game comes to the front and only goes back when the game closes (Alt+Tab does not touch it). Keep Lotus running.</value></data>
+  <data name="GpBeforeLaunch" xml:space="preserve"><value>Apply the preset before launching. Hz changes when the game comes to the front and only goes back when the game closes (Alt+Tab does not touch it). Keep Lotus running.</value></data>
   <data name="GpEnable" xml:space="preserve"><value>Use custom Hz and RivaTuner settings for this game</value></data>
   <data name="GpMonitor" xml:space="preserve"><value>Game monitor · resolution preserved</value></data>
   <data name="GpHz" xml:space="preserve"><value>Refresh rate while playing</value></data>
@@ -3723,11 +3723,13 @@ Your games and Windows are not changed.</value></data>
   <data name="GpMode_back" xml:space="preserve"><value>Back Edge Sync · next frame start</value></data>
   <data name="GpMode_async" xml:space="preserve"><value>Async · no catch-up after a delay</value></data>
   <data name="GpMode_responsive" xml:space="preserve"><value>NVIDIA Reflex · RivaTuner limiter</value></data>
-  <data name="GpWhy_auto" xml:space="preserve"><value>With an NVIDIA card, uses RivaTuner&apos;s Reflex (the best in most games in the 11/25-28 study); with frame generation and no G-Sync/FreeSync, adds the driver&apos;s V-Sync. With other cards, Front Edge. A per-game measurement can change it.</value></data>
+  <data name="GpWhy_auto" xml:space="preserve"><value>Front edge for any card: every frame stays on screen for the same time and the line stays flat. With frame generation on NVIDIA, uses RivaTuner&apos;s Reflex, the only one that works with it (without G-Sync/FreeSync, with the driver&apos;s V-Sync).</value></data>
   <data name="GpWhy_fluid" xml:space="preserve"><value>Prioritizes regular intervals between Present calls. This is not V-Sync and does not guarantee minimum latency.</value></data>
   <data name="GpWhy_back" xml:space="preserve"><value>Synchronizes the end of Present and the next frame start. Compare pacing and responsiveness.</value></data>
   <data name="GpWhy_async" xml:space="preserve"><value>Enforces a minimum frame interval without catching up after delays. May favor responsiveness.</value></data>
   <data name="GpWhy_responsive" xml:space="preserve"><value>NVIDIA limiter for Direct3D 11/12. Does not replace native game Reflex; unsupported APIs may fall back to Async.</value></data>
+  <data name="GpReflexSuggest" xml:space="preserve"><value>Suggestion for NVIDIA cards: PC and Console modes use the front edge, which keeps the line flattest. If you prefer less delay, pick NVIDIA Reflex here and tap &quot;Apply preset&quot;. Turn V-Sync on in the game.</value></data>
+  <data name="GpUseReflex" xml:space="preserve"><value>Pick Reflex</value></data>
   <data name="GpNvidia" xml:space="preserve"><value>NVIDIA GPU detected. Reflex availability depends on the API; the other modes are also available.</value></data>
   <data name="GpOtherGpu" xml:space="preserve"><value>On AMD and other GPUs use Front Edge, Back Edge or Async. The NVIDIA Reflex limiter is unavailable.</value></data>
   <data name="GpApiUnknown" xml:space="preserve"><value>RivaTuner has not confirmed the API. Reflex requires NVIDIA and Direct3D 11/12; compatibility can only be confirmed when the game is detected.</value></data>
@@ -3761,7 +3763,7 @@ Your games and Windows are not changed.</value></data>
 <data name="TunePrepareShaders" xml:space="preserve"><value>Prepare shaders</value></data>
 <data name="TunePrepareShadersHint" xml:space="preserve"><value>Prepares the cache through SCSKiller. Use before playing; you do not need to repeat it on every launch.</value></data>
 <data name="GpGraphNote" xml:space="preserve"><value>The graph follows the time point appropriate for the selected mode. Real hitches remain visible; a flat line alone does not measure latency.</value></data>
-<data name="GpUnsaved" xml:space="preserve"><value>Options changed. Save before launching the game.</value></data>
+<data name="GpUnsaved" xml:space="preserve"><value>Options changed. Tap &quot;Apply preset&quot; before launching the game.</value></data>
 <data name="McTitle" xml:space="preserve"><value>Monitor visual studio</value></data>
 <data name="McIntro" xml:space="preserve"><value>Choose natural colors or a more vivid look. Preview before keeping.</value></data>
 <data name="McMonitor" xml:space="preserve"><value>Monitor</value></data>
@@ -3972,7 +3974,7 @@ Your games and Windows are not changed.</value></data>
   <data name="LlWhyFrameGenVsync" xml:space="preserve"><value>You use frame generation on a monitor without G-Sync/FreeSync. Lotus turns on the NVIDIA driver's V-Sync for this game only and uses RivaTuner's Reflex limiter at {0} FPS: the picture stays smooth with no tearing, and the frametime line stays flat even while moving.</value></data>
   <data name="LlNoteFgVsync" xml:space="preserve"><value>RivaTuner profile: {0}, Reflex limiter. V-Sync comes from the NVIDIA driver for this game only. Keep frame generation and Reflex on in the game and restart the game if it is already open. Turning it off puts the RivaTuner profile and the driver's V-Sync back as they were.</value></data>
   <data name="LlFgVsyncOn" xml:space="preserve"><value>Frame generation without G-Sync is on for this game: NVIDIA driver V-Sync on with RivaTuner's Reflex limiter.</value></data>
-  <data name="GpFrameGenFixedHint" xml:space="preserve"><value>Without G-Sync/FreeSync: with Automatic mode, saving turns on the NVIDIA driver's V-Sync for this game only, together with RivaTuner's Reflex limiter. Restore undoes both.</value></data>
+  <data name="GpFrameGenFixedHint" xml:space="preserve"><value>Without G-Sync/FreeSync: with Automatic mode, when this preset is applied Lotus turns on the NVIDIA driver V-Sync for this game only, together with RivaTuner&apos;s Reflex limiter. Restore undoes both.</value></data>
   <data name="GpPreparedFgVsync" xml:space="preserve"><value>Prepared: frame generation with NVIDIA driver V-Sync and RivaTuner Reflex at {0} FPS; monitor at {1} Hz while the game is in front. Saved does not mean active.</value></data>
   <data name="OsHotkeyTitle" xml:space="preserve"><value>Shortcut to show and hide the overlay</value></data>
   <data name="OsHotkeyHint" xml:space="preserve"><value>Kept by RivaTuner itself, so it works even with Lotus closed. Windows asks for permission once to save it.</value></data>
@@ -4076,12 +4078,12 @@ Your games and Windows are not changed.</value></data>
   <data name="LtMode_responsive" xml:space="preserve"><value>RivaTuner Reflex</value></data>
   <data name="LtMode_fluid" xml:space="preserve"><value>RivaTuner front edge</value></data>
   <data name="LtMode_game" xml:space="preserve"><value>The game&apos;s own limiter</value></data>
-  <data name="LtEyebrow" xml:space="preserve"><value>Modo Console</value></data>
+  <data name="LtEyebrow" xml:space="preserve"><value>RivaTuner limiter</value></data>
   <data name="LtResultLine" xml:space="preserve"><value>• {0}: {1} frames off the beat per minute · {2}</value></data>
   <data name="LtLatency" xml:space="preserve"><value>latency {0} ms (p95 {1} ms)</value></data>
   <data name="LtNoLatency" xml:space="preserve"><value>latency not measured (the game has no Reflex)</value></data>
   <data name="LtNextTitle" xml:space="preserve"><value>Try {0} in the next session?</value></data>
-  <data name="LtNextBody" xml:space="preserve"><value>No limiter suits every game. Lotus measured the current one during play, without changing anything. To compare, it can use the other one next time and measure again.</value></data>
+  <data name="LtNextBody" xml:space="preserve"><value>Your NVIDIA card also takes RivaTuner&apos;s Reflex, which usually responds faster. Lotus measured the front edge during play, without changing anything. This notice will not show again; you can switch any time in Custom.</value></data>
   <data name="LtBestTitle" xml:space="preserve"><value>{0} did better in {1}</value></data>
   <data name="LtBestBody" xml:space="preserve"><value>Measured in your sessions: fewer frames off the beat and, on a tie, lower latency. Use it from the next session?</value></data>
   <data name="LtUseBest" xml:space="preserve"><value>Use this one</value></data>
@@ -4135,6 +4137,10 @@ Your games and Windows are not changed.</value></data>
   <data name="PmFrameGenHint" xml:space="preserve"><value>Ticking does not turn the generator on: do it in the game&apos;s own menu. Here Lotus only changes what the cards prepare (driver V-Sync + RivaTuner Reflex on NVIDIA without G-Sync/FreeSync) and stops showing latency in measurements, because with the generator it does not reflect the real delay.</value></data>
   <data name="PmConfirmTitle_pc" xml:space="preserve"><value>Use PC mode in this game?</value></data>
   <data name="PmConfirmTitle_console" xml:space="preserve"><value>Use Console mode in this game?</value></data>
+  <data name="PmConfirmTitle_custom" xml:space="preserve"><value>Use your Custom setup in this game?</value></data>
+  <data name="PmCustomNothingSaved" xml:space="preserve"><value>Open Customize and tap &quot;Apply preset&quot; once to use this mode.</value></data>
+  <data name="PmCustomCleared" xml:space="preserve"><value>Custom preset cleared. Nothing changed in RivaTuner.</value></data>
+  <data name="PmApplyPreset" xml:space="preserve"><value>Apply preset</value></data>
   <data name="PmConfirmBody" xml:space="preserve"><value>Lotus will prepare this game&apos;s RivaTuner profile (Windows asks for permission) and change the screen rate only while the game is in front. Choosing another mode takes it back.</value></data>
   <data name="PmLastMeasured" xml:space="preserve"><value>Last measurement: {0} FPS average, 1% low {1}</value></data>
   <data name="PmEyebrow_pc" xml:space="preserve"><value>Most fluid</value></data>

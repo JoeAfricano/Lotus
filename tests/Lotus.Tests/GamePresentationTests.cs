@@ -104,8 +104,9 @@ public sealed class GamePresentationTests
     }
     [Theory]
     [InlineData(false,null,false,false,"fluid")]
-    [InlineData(true,null,false,false,"responsive")] // NVIDIA, API not known yet: Reflex by default (28/11/2026)
-    [InlineData(true,"Direct3D 11",false,false,"responsive")]
+    [InlineData(true,null,false,false,"fluid")] // front edge by default, NVIDIA too (29/11/2026)
+    [InlineData(true,"Direct3D 11",false,false,"fluid")]
+    [InlineData(true,"Direct3D 12",false,true,"fluid")]
     [InlineData(true,"OpenGL",false,false,"fluid")]
     [InlineData(true,"Direct3D 12",true,true,"responsive")]
     [InlineData(true,"Direct3D 12",true,false,"fgvsync")]

@@ -2,6 +2,19 @@
 
 Release notes in English, shown on the What's new page when Lotus is in English. The full history (in Portuguese) is in [CHANGELOG.md](CHANGELOG.md).
 
+## 2.0.11-beta "Lotus 1.0.11 Beta" (11/29/2026)
+
+### New
+- **"Use this mode" on Custom.** The Custom card has a "Use this mode" button beside "Customize". Inside Customize, "Apply preset" keeps your preset, applies it and takes you back to the cards. Then you can switch between PC mode, Console mode and your preset without setting it up again.
+
+### Improved
+- **Front edge by default.** PC and Console modes use RivaTuner's front edge limiter on any card, which keeps the frame time line flattest. Reflex is chosen on its own only with frame generation on NVIDIA. On NVIDIA cards, Custom suggests Reflex for players who prefer less delay.
+- **Limiter notice only once.** After a match on an NVIDIA card, Lotus asks a single time whether to try Reflex next time. "Not now" ends the notice for that game.
+
+### Fixed
+- **Wrong "In use" badge.** After applying Custom, the badge stayed on Console mode.
+- **Card buttons** aligned, with their full text.
+
 ## 2.0.10-beta "Lotus 1.0.10 Beta" (11/28/2026)
 
 ### New

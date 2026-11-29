@@ -51,9 +51,11 @@ public static class PresentationPlan
     public static string ResolveLimiter(GamePresentationPrefs p, bool nvidia, string? api, bool frameGen, bool vrr = false)
     {
         if (p.Limiter != "auto") return p.Limiter;
+        // Front edge sync for everyone (José, 29/11/2026); Reflex only where frame generation needs it. Reflex stays a
+        // suggestion for NVIDIA players in Personalizado.
         var reflex = nvidia && api is null or "Direct3D 11" or "Direct3D 12";
-        if (!reflex) return "fluid";
-        return frameGen && !vrr ? "fgvsync" : "responsive";
+        if (!reflex || !frameGen) return "fluid";
+        return vrr ? "responsive" : "fgvsync";
     }
     // The tray icon says "Modo Console não está ativo" in these states: the switch was needed and did not happen, or it was
     // given up because something kept changing the rate. A game already at its Hz is not a failure.
