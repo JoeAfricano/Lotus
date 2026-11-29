@@ -2,6 +2,19 @@
 
 Todas as versões estão em [Releases](../../releases). Para atualizar, rode o instalador novo por cima do atual: seus jogos, diário, conquistas e configurações continuam como estão.
 
+## 2.0.11-beta "Lotus 1.0.11 Beta" (29/11/2026)
+
+### Novo
+- **"Usar este modo" no Personalizado.** O cartão Personalizado ganhou o botão "Usar este modo", ao lado de "Personalizar". Dentro de Personalizar, "Aplicar preset" guarda o seu preset, aplica e volta aos cartões. Depois, dá para alternar entre Modo PC, Modo Console e o seu preset sem montar tudo de novo.
+
+### Melhorado
+- **Borda da frente como padrão.** Os Modos PC e Console usam o limitador "borda da frente" do RivaTuner em qualquer placa, que deixa a linha do frametime mais reta. O Reflex entra sozinho só com o gerador de quadros na NVIDIA. Em placas NVIDIA, o Personalizado sugere o Reflex para quem prefere menos atraso.
+- **Aviso do limitador uma vez só.** Depois de uma partida, numa placa NVIDIA, o Lotus pergunta uma única vez se quer testar o Reflex na próxima. "Agora não" encerra o aviso para aquele jogo.
+
+### Corrigido
+- **Selo "Em uso" errado.** Depois de aplicar o Personalizado, o selo continuava no Modo Console.
+- **Botões dos cartões** alinhados e com o texto inteiro.
+
 ## 2.0.10-beta "Lotus 1.0.10 Beta" (28/11/2026)
 
 ### Novo
