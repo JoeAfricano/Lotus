@@ -4150,5 +4150,44 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="PmHeroCustom" xml:space="preserve"><value>Você decide</value></data>
   <data name="PmHeroCustomSub" xml:space="preserve"><value>Taxa, limitador e latência</value></data>
   <data name="PmFrameGenReapply" xml:space="preserve"><value>Para valer no modo em uso, aperte &quot;Aplicar de novo&quot; no cartão dele.</value></data>
+  <data name="PmHeaderEyebrow" xml:space="preserve"><value>Perfil de desempenho</value></data>
+  <data name="PmHeroInUse" xml:space="preserve"><value>Em uso agora · {0}</value></data>
+  <data name="PmHeroPreview" xml:space="preserve"><value>Só olhando · nada muda até você escolher</value></data>
+  <data name="PmScreen" xml:space="preserve"><value>Tela</value></data>
+  <data name="PmAuto" xml:space="preserve"><value>Automático</value></data>
+  <data name="PmFree" xml:space="preserve"><value>Livre</value></data>
+  <data name="PmFps" xml:space="preserve"><value>{0} FPS</value></data>
+  <data name="PmTailored" xml:space="preserve"><value>Sob medida</value></data>
+  <data name="PmPaceTitle" xml:space="preserve"><value>Prévia de frame-time</value></data>
+  <data name="PmPaceTag" xml:space="preserve"><value>{0} ms por quadro</value></data>
+  <data name="PmPaceManual" xml:space="preserve"><value>Ajuste manual</value></data>
+  <data name="PmPreviewBadge" xml:space="preserve"><value>Prévia · não é medição</value></data>
+  <data name="PmPreviewNote" xml:space="preserve"><value>Prévia ilustrativa do que cada modo busca, não é uma medição do seu PC. Para medir de verdade, use Por que está travando? com o jogo aberto.</value></data>
+  <data name="PmBarFluency" xml:space="preserve"><value>Fluidez</value></data>
+  <data name="PmBarStability" xml:space="preserve"><value>Estabilidade</value></data>
+  <data name="PmBarHeadroom" xml:space="preserve"><value>Folga CPU/GPU</value></data>
+  <data name="PmLevel_max" xml:space="preserve"><value>Máxima</value></data>
+  <data name="PmLevel_good" xml:space="preserve"><value>Boa</value></data>
+  <data name="PmLevel_moderate" xml:space="preserve"><value>Moderada</value></data>
+  <data name="PmLevel_high" xml:space="preserve"><value>Alta</value></data>
+  <data name="PmLevel_great" xml:space="preserve"><value>Ótima</value></data>
+  <data name="PmLevel_yours" xml:space="preserve"><value>Do seu jeito</value></data>
+  <data name="PmSync_fluid" xml:space="preserve"><value>Sincronia pela borda da frente</value></data>
+  <data name="PmSync_responsive" xml:space="preserve"><value>Modo Reflex · menor atraso</value></data>
+  <data name="PmSync_fgvsync" xml:space="preserve"><value>V-Sync do driver + Reflex</value></data>
+  <data name="PmLim_auto" xml:space="preserve"><value>Automático</value></data>
+  <data name="PmLim_fluid" xml:space="preserve"><value>Borda da frente</value></data>
+  <data name="PmLim_back" xml:space="preserve"><value>Borda de trás</value></data>
+  <data name="PmLim_async" xml:space="preserve"><value>Async</value></data>
+  <data name="PmLim_responsive" xml:space="preserve"><value>Reflex</value></data>
+  <data name="PmAdvanced" xml:space="preserve"><value>Avançado</value></data>
+  <data name="PmParamRate" xml:space="preserve"><value>Taxa e limite</value></data>
+  <data name="PmParamRateAny" xml:space="preserve"><value>Hz + FPS</value></data>
+  <data name="PmParamLimiter" xml:space="preserve"><value>Limitador do RivaTuner</value></data>
+  <data name="PmParamLimiterAny" xml:space="preserve"><value>Reflex / Borda</value></data>
+  <data name="PmParamLatency" xml:space="preserve"><value>Latência</value></data>
+  <data name="PmParamLatencyAny" xml:space="preserve"><value>Linha reta / Menor</value></data>
+  <data name="PmParamLatencyLow" xml:space="preserve"><value>Menor latência</value></data>
+  <data name="PmParamLatencyStraight" xml:space="preserve"><value>Linha reta</value></data>
   <data name="OvLatencyNextUse" xml:space="preserve"><value>Pronto. A linha aparece quando você usar um estilo do Lotus.</value></data>
 </root>

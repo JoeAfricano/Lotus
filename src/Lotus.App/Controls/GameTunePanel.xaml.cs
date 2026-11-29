@@ -29,7 +29,7 @@ public sealed partial class GameTunePanel : UserControl
 
     public async void Open(GamesViewModel model, GameCard game, TuneActions acts)
     {
-        vm = model; card = game; actions = acts; customOpen = false;
+        vm = model; card = game; actions = acts; customOpen = false; previewMode = null;
         returnFocus = XamlRoot is { } root ? Microsoft.UI.Xaml.Input.FocusManager.GetFocusedElement(root) as Control : null;
         Eyebrow.Text = model.Text["TuneOpen"].ToUpperInvariant(); GameName.Text = game.Name;
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(CloseButton, model.Text["PpClose"]); // screen readers: the X had no name
@@ -72,7 +72,7 @@ public sealed partial class GameTunePanel : UserControl
         top.Children.Add(Section(vm.Text["TuneRecommended"], RecommendedTiles(tune)));
         var gameBox = GameBox(tune); Grid.SetColumn(gameBox, 1); top.Children.Add(gameBox);
         Body.Children.Add(top);
-        Body.Children.Add(Section(vm.Text["PmHeading"], await PlayModesAsync(tune)));
+        Body.Children.Add(await PlayModesAsync(tune)); // its own header with the quick switch (premium concept, 29/11/2026)
         // "Desligar SCSKiller" and other hooks in the game folder, under the cards (moved from the game page, 28/11/2026).
         var hooks = new GameHooksCard(); hooks.Show(card.Game, vm.Text); Body.Children.Add(hooks);
         var left = new StackPanel { Spacing = 24 }; var right = new StackPanel { Spacing = 24 };

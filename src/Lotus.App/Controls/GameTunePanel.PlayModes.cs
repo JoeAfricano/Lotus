@@ -2,6 +2,7 @@ using Lotus.Core.Games;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Media;
 
 namespace Lotus.App.Controls;
@@ -12,15 +13,43 @@ namespace Lotus.App.Controls;
 public sealed partial class GameTunePanel
 {
     private bool customOpen;
+    private string? previewMode; // the mode shown in the large panel above the cards; set again each time the window opens
 
+    // Premium concept (José, 29/11/2026): a header with a quick switch, a large panel for the mode in focus (screen rate,
+    // RivaTuner, the frame-time target drawn from the cap) and three compact cards below. Looking at a mode changes nothing;
+    // only the card buttons apply. The frame-time line is the target computed from the cap, never a forecast or a measurement.
     private async Task<UIElement> PlayModesAsync(GamesViewModel.GameTune t)
     {
         var model = vm!; var game = card!.Game; var text = model.Text; var info = t.LowLatency;
         var vrr = t.Settings.Recommendation.AdaptiveSync; var nvidia = info?.Nvidia == true;
         var (maxHz, maxRate) = await model.MaxRateAsync();
         var current = PlayModes.Current(model.PrefsFor(game));
-        var root = new StackPanel { Spacing = 14 };
+        previewMode ??= current ?? PlayModes.Pc;
+        var rose = A(C("RoseBrush"), 255); var main = A(C("MainTextBrush"), 255);
+        var root = new StackPanel { Spacing = 16 };
+        var header = new Grid { ColumnSpacing = 16, RowSpacing = 10 };
+        header.ColumnDefinitions.Add(new ColumnDefinition()); header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        header.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); header.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        var dot = new Grid { Width = 22, Height = 22, VerticalAlignment = VerticalAlignment.Center };
+        dot.Children.Add(new Microsoft.UI.Xaml.Shapes.Ellipse { Fill = new RadialGradientBrush { GradientStops = { new GradientStop { Color = A(rose, 0x88), Offset = 0 }, new GradientStop { Color = A(rose, 0), Offset = 1 } } } });
+        dot.Children.Add(new Microsoft.UI.Xaml.Shapes.Ellipse { Width = 9, Height = 9, Fill = new SolidColorBrush(rose) });
+        var titles = new StackPanel { Spacing = 0, VerticalAlignment = VerticalAlignment.Center };
+        titles.Children.Add(new TextBlock { Text = text["PmHeaderEyebrow"].ToUpperInvariant(), FontSize = 11, CharacterSpacing = 180, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Foreground = new SolidColorBrush(A(rose, 0xCC)) });
+        titles.Children.Add(new TextBlock { Text = text["PmHeading"], FontSize = 21, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
+        var titleRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10 }; titleRow.Children.Add(dot); titleRow.Children.Add(titles);
+        header.Children.Add(titleRow);
+        var segHost = new Border { VerticalAlignment = VerticalAlignment.Center }; Grid.SetColumn(segHost, 1); header.Children.Add(segHost);
+        header.SizeChanged += (_, e) =>
+        {
+            // On a narrow window the switch goes under the title.
+            var narrow = e.NewSize.Width < 620;
+            Grid.SetColumn(segHost, narrow ? 0 : 1); Grid.SetRow(segHost, narrow ? 1 : 0);
+        };
+        root.Children.Add(header);
         root.Children.Add(Caption(text["PmIntro"]));
+        var heroHost = new Border();
+        AutomationProperties.SetAutomationId(heroHost, "tune-mode-hero");
+        root.Children.Add(heroHost);
         var grid = new Grid { ColumnSpacing = 14 };
         for (var i = 0; i < 3; i++) grid.ColumnDefinitions.Add(new ColumnDefinition());
         var fgBox = new CheckBox { Content = text["PmUseFrameGen"], IsChecked = model.PrefsFor(game).UseFrameGen, IsEnabled = !t.Running };
@@ -31,11 +60,15 @@ public sealed partial class GameTunePanel
             grid.Children.Clear();
             var fg = fgBox.IsChecked == true;
             string[] modes = [PlayModes.Pc, PlayModes.Console, PlayModes.Custom];
+            var plans = modes.ToDictionary(m => m, m => CardPlan(m, current == m, fg, nvidia, vrr, maxHz, maxRate));
             for (var i = 0; i < modes.Length; i++)
             {
-                var tile = ModeCard(t, modes[i], current == modes[i], fg, nvidia, vrr, maxHz, maxRate);
+                var mode = modes[i];
+                var tile = ModeCard(t, mode, plans[mode], current == mode, previewMode == mode, fg, vrr, () => { previewMode = mode; Fill(); });
                 Grid.SetColumn(tile, i); grid.Children.Add(tile);
             }
+            segHost.Child = Segmented(modes, m => { previewMode = m; Fill(); });
+            heroHost.Child = Hero(previewMode!, plans, current);
         }
         fgBox.Click += (_, _) =>
         {
@@ -65,8 +98,195 @@ public sealed partial class GameTunePanel
         return root;
     }
 
-    // Premium card (José, 28/11/2026): dark plum gradient like the welcome stage, a rose-to-gold accent line on top, a soft
-    // glow in the corner, the rate as a large gold number, what changes as a checklist and one action. Hover lifts it.
+    // What each card shows: rate, cap and pacing for Modo PC/Console; the saved plan (or nothing) for Personalizado.
+    private sealed record CardView(PlayModes.Plan? Plan, GamePresentationPrefs? Saved, string? Pacing)
+    {
+        public double Cap => Plan?.Cap ?? (Saved is { Cap: > 0 } s ? s.Cap : 0);
+    }
+    private CardView CardPlan(string mode, bool inUse, bool frameGen, bool nvidia, bool vrr, int maxHz, double maxRate)
+    {
+        var prefs = vm!.PrefsFor(card!.Game);
+        if (mode == PlayModes.Custom) return new(null, GamesViewModel.SavedCustom(prefs), prefs.CustomPacing);
+        var plan = PlayModes.For(mode, maxHz, maxRate, frameGen, nvidia, vrr);
+        // The card in use describes the limiter really saved for this game (a game set before 1.0.7 may keep front edge).
+        if (inUse && prefs.Presentation.AppliedLimiter is { Length: > 0 } applied)
+            plan = plan with { Pacing = applied switch { "responsive" => "reflex", "fgvsync" => "vsync-reflex", "fluid" => "front-edge", _ => plan.Pacing } };
+        return new(plan.Hz > 0 ? plan : plan with { Cap = 0 }, null, null);
+    }
+
+    private System.Globalization.CultureInfo Culture => System.Globalization.CultureInfo.GetCultureInfo(vm!.Text.Language);
+    private string Num(double v, string format = "0.##") => v.ToString(format, Culture);
+    private string PacingText(CardView v)
+    {
+        var text = vm!.Text;
+        if (v.Plan is { } p) return text["PmSync_" + p.Pacing switch { "reflex" => "responsive", "vsync-reflex" => "fgvsync", _ => "fluid" }];
+        return v.Saved is { } s ? text["PmLim_" + (s.Limiter is "fluid" or "back" or "async" or "responsive" ? s.Limiter : "auto")] : text["PmHeroCustomSub"];
+    }
+
+    // The quick switch (segmented control): shows a mode in the large panel, applies nothing.
+    private UIElement Segmented(string[] modes, Action<string> show)
+    {
+        var text = vm!.Text; var rose = A(C("RoseBrush"), 255); var main = A(C("MainTextBrush"), 255);
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4 };
+        foreach (var m in modes)
+        {
+            var on = previewMode == m;
+            var b = new Button { Content = text["PmTitle_" + m], FontSize = 12.5, Padding = new Thickness(14, 6, 14, 7), CornerRadius = new CornerRadius(9), BorderThickness = new Thickness(1),
+                Background = new SolidColorBrush(on ? A(rose, 0x33) : A(main, 0)), BorderBrush = new SolidColorBrush(on ? A(rose, 0x5A) : A(main, 0)),
+                Foreground = new SolidColorBrush(on ? main : A(main, 0xA6)), FontWeight = on ? Microsoft.UI.Text.FontWeights.SemiBold : Microsoft.UI.Text.FontWeights.Normal };
+            AutomationProperties.SetAutomationId(b, "tune-mode-tab-" + m);
+            b.Click += (_, _) => show(m);
+            row.Children.Add(b);
+        }
+        return new Border { Padding = new Thickness(4), CornerRadius = new CornerRadius(12), BorderThickness = new Thickness(1),
+            Background = new SolidColorBrush(A(main, 0x08)), BorderBrush = new SolidColorBrush(A(main, 0x16)), Child = row };
+    }
+
+    // The large panel: the mode in focus on the left (in use or only a preview), its frame-time target on the right.
+    private UIElement Hero(string mode, IReadOnlyDictionary<string, CardView> plans, string? current)
+    {
+        var text = vm!.Text; var v = plans[mode];
+        var rose = A(C("RoseBrush"), 255); var gold = A(C("GoldBrush"), 255); var window = A(C("WindowBrush"), 255); var main = A(C("MainTextBrush"), 255);
+        var dark = Luma(window) < 0.5;
+        var surface = Mix(window, rose, 0.10);
+        var left = new StackPanel { Spacing = 14, VerticalAlignment = VerticalAlignment.Center };
+        var inUse = current == mode;
+        var pill = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        pill.Children.Add(new Microsoft.UI.Xaml.Shapes.Ellipse { Width = 7, Height = 7, Fill = new SolidColorBrush(inUse ? rose : A(main, 0x80)), VerticalAlignment = VerticalAlignment.Center });
+        pill.Children.Add(new TextBlock { Text = (inUse ? text.Format("PmHeroInUse", text["PmEyebrow_" + mode]) : text["PmHeroPreview"]).ToUpperInvariant(), FontSize = 11, CharacterSpacing = 60,
+            FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Foreground = new SolidColorBrush(inUse ? Mix(rose, main, 0.45) : A(main, 0xB0)) });
+        left.Children.Add(new Border { HorizontalAlignment = HorizontalAlignment.Left, CornerRadius = new CornerRadius(14), Padding = new Thickness(12, 5, 14, 5), BorderThickness = new Thickness(1),
+            Background = new SolidColorBrush(inUse ? A(rose, 0x26) : A(main, 0x0A)), BorderBrush = new SolidColorBrush(inUse ? A(rose, 0x5A) : A(main, 0x1F)), Child = pill });
+        var names = new StackPanel { Spacing = 6 };
+        names.Children.Add(new TextBlock { Text = text["PmTitle_" + mode], FontSize = 28, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
+        names.Children.Add(new TextBlock { Text = text["PmWhat_" + mode], FontSize = 13.5, Foreground = Res("MutedBrush"), TextWrapping = TextWrapping.Wrap });
+        left.Children.Add(names);
+        // The rate as a large metal-gradient number, RivaTuner's cap and pacing beside it.
+        var metrics = new Grid { ColumnSpacing = 22, Margin = new Thickness(0, 4, 0, 0) };
+        metrics.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); metrics.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); metrics.ColumnDefinitions.Add(new ColumnDefinition());
+        var screen = new StackPanel { Spacing = 0 };
+        screen.Children.Add(Label11(text["PmScreen"]));
+        var big = new TextBlock { FontSize = 54, FontWeight = Microsoft.UI.Text.FontWeights.Bold, LineHeight = 58,
+            Foreground = new LinearGradientBrush { StartPoint = new Windows.Foundation.Point(0, 0), EndPoint = new Windows.Foundation.Point(0, 1),
+                GradientStops = { new GradientStop { Color = main, Offset = 0.15 }, new GradientStop { Color = Mix(main, gold, 0.6), Offset = 0.7 }, new GradientStop { Color = rose, Offset = 1 } } } };
+        var (rate, unit) = v.Plan is { Hz: > 0 } p ? (Num(p.Rate), " Hz")
+            : v.Plan is not null ? ("—", " Hz")
+            : v.Saved is { Hz: > 0 } s ? (Num(s.Hz), " Hz") : v.Saved is not null ? (text["PmAuto"], "") : (text["PmFree"], "");
+        big.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = rate });
+        if (unit.Length > 0) big.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = unit, FontSize = 18, Foreground = new SolidColorBrush(Mix(rose, main, 0.4)) });
+        screen.Children.Add(big);
+        metrics.Children.Add(screen);
+        var divider = new Border { Width = 1, Height = 46, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, 6), Background = new SolidColorBrush(A(main, 0x1A)) };
+        Grid.SetColumn(divider, 1); metrics.Children.Add(divider);
+        var riva = new StackPanel { Spacing = 2, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, 6) };
+        riva.Children.Add(Label11("RivaTuner"));
+        riva.Children.Add(new TextBlock { Text = v.Cap > 0 ? text.Format("PmFps", Num(v.Cap)) : v.Saved is not null ? text["PmAuto"] : text["PmTailored"], FontSize = 21, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
+        riva.Children.Add(new TextBlock { Text = PacingText(v), FontSize = 12, Foreground = new SolidColorBrush(Mix(rose, main, 0.25)), TextWrapping = TextWrapping.Wrap });
+        Grid.SetColumn(riva, 2); metrics.Children.Add(riva);
+        left.Children.Add(metrics);
+
+        // Right: frame-time target on a faint grid, with the other modes as dashed reference lines.
+        var panel = new StackPanel { Spacing = 10 };
+        var top = new Grid { ColumnSpacing = 10 };
+        top.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); top.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); top.ColumnDefinitions.Add(new ColumnDefinition());
+        top.Children.Add(new TextBlock { Text = text["PmPaceTitle"].ToUpperInvariant(), FontSize = 11, CharacterSpacing = 80, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Foreground = new SolidColorBrush(A(main, 0xA0)), VerticalAlignment = VerticalAlignment.Center });
+        var tag = new Border { CornerRadius = new CornerRadius(6), Padding = new Thickness(8, 2, 8, 3), BorderThickness = new Thickness(1), VerticalAlignment = VerticalAlignment.Center,
+            Background = new SolidColorBrush(A(gold, 0x1F)), BorderBrush = new SolidColorBrush(A(gold, 0x45)),
+            Child = new TextBlock { Text = v.Cap > 0 ? text.Format("PmPaceTag", Num(1000 / v.Cap, "0.00")) : text["PmPaceManual"], FontSize = 11.5, FontFamily = new FontFamily("Cascadia Mono, Consolas"), Foreground = new SolidColorBrush(gold) } };
+        Grid.SetColumn(tag, 1); top.Children.Add(tag);
+        // José (29/11/2026): an illustration of what each mode aims for, clearly marked as a preview, not a measurement.
+        var badge = new Border { CornerRadius = new CornerRadius(6), Padding = new Thickness(8, 2, 8, 3), BorderThickness = new Thickness(1), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center,
+            Background = new SolidColorBrush(A(main, 0x0C)), BorderBrush = new SolidColorBrush(A(main, 0x26)),
+            Child = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { new FontIcon { Glyph = "\uE946", FontSize = 11, Foreground = new SolidColorBrush(A(main, 0xB0)) },
+                new TextBlock { Text = text["PmPreviewBadge"], FontSize = 11, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Foreground = new SolidColorBrush(A(main, 0xB0)) } } } };
+        AutomationProperties.SetAutomationId(badge, "tune-mode-preview-badge");
+        Grid.SetColumn(badge, 2); top.Children.Add(badge);
+        panel.Children.Add(top);
+        var chart = new Canvas { Height = 110 };
+        AutomationProperties.SetAutomationId(chart, "tune-mode-chart");
+        chart.SizeChanged += (_, e) => DrawPreview(chart, e.NewSize.Width, mode, rose, gold, main);
+        panel.Children.Add(chart);
+        // Three bars from the concept: what the mode favors, in words (no percentages: it is a preview, not a measurement).
+        var stats = new Grid { ColumnSpacing = 18, Padding = new Thickness(0, 12, 0, 0), BorderThickness = new Thickness(0, 1, 0, 0), BorderBrush = new SolidColorBrush(A(main, 0x14)) };
+        for (var i = 0; i < 3; i++) stats.ColumnDefinitions.Add(new ColumnDefinition());
+        var bars = Preview[mode];
+        string[] names = ["PmBarFluency", "PmBarStability", "PmBarHeadroom"];
+        for (var i = 0; i < 3; i++)
+        {
+            var c = new StackPanel { Spacing = 6 };
+            var line = new Grid(); line.ColumnDefinitions.Add(new ColumnDefinition()); line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            line.Children.Add(new TextBlock { Text = text[names[i]], FontSize = 11.5, Foreground = new SolidColorBrush(A(main, 0x8C)) });
+            var level = new TextBlock { Text = text["PmLevel_" + bars[i].Level], FontSize = 11.5, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold }; Grid.SetColumn(level, 1); line.Children.Add(level);
+            c.Children.Add(line);
+            var track = new Grid { Height = 6, CornerRadius = new CornerRadius(3), Background = new SolidColorBrush(A(main, 0x12)) };
+            track.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(bars[i].Fill, GridUnitType.Star) }); track.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1 - bars[i].Fill, GridUnitType.Star) });
+            track.Children.Add(new Border { CornerRadius = new CornerRadius(3), Background = Gradient((Mix(rose, Microsoft.UI.Colors.Black, 0.25), 0), (rose, 1)) });
+            c.Children.Add(track);
+            Grid.SetColumn(c, i); stats.Children.Add(c);
+        }
+        panel.Children.Add(stats);
+        panel.Children.Add(new TextBlock { Text = text["PmPreviewNote"], FontSize = 11, Foreground = new SolidColorBrush(A(main, 0x80)), TextWrapping = TextWrapping.Wrap });
+        var panelBack = dark ? Mix(window, Microsoft.UI.Colors.Black, 0.45) : Mix(window, rose, 0.05);
+        var telemetry = new Border { CornerRadius = new CornerRadius(14), Padding = new Thickness(18, 16, 18, 16), BorderThickness = new Thickness(1),
+            Background = new SolidColorBrush(A(panelBack, 0xE6)), BorderBrush = new SolidColorBrush(A(main, 0x12)), Child = panel };
+
+        var layout = new Grid { ColumnSpacing = 26, RowSpacing = 20 };
+        layout.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(5, GridUnitType.Star) }); layout.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(7, GridUnitType.Star) });
+        layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        layout.Children.Add(left); layout.Children.Add(telemetry);
+        void Arrange(double width)
+        {
+            var wide = width >= 860;
+            Grid.SetColumn(telemetry, wide ? 1 : 0); Grid.SetRow(telemetry, wide ? 0 : 1);
+            Grid.SetColumnSpan(left, wide ? 1 : 2); Grid.SetColumnSpan(telemetry, wide ? 1 : 2);
+        }
+        layout.SizeChanged += (_, e) => Arrange(e.NewSize.Width);
+        Arrange(1200);
+        var layers = new Grid();
+        layers.Children.Add(new Microsoft.UI.Xaml.Shapes.Ellipse { Width = 560, Height = 360, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(-160, -200, 0, 0), IsHitTestVisible = false,
+            Fill = new RadialGradientBrush { GradientStops = { new GradientStop { Color = A(rose, 0x3A), Offset = 0 }, new GradientStop { Color = A(rose, 0), Offset = 1 } } } });
+        layers.Children.Add(new Border { Padding = new Thickness(28, 26, 26, 26), Child = layout });
+        layers.Children.Add(new Border { Height = 1, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(18, 0, 18, 0), IsHitTestVisible = false,
+            Background = Gradient((A(main, 0), 0), (A(main, 0x30), 0.5), (A(main, 0), 1)) });
+        return new Border { CornerRadius = new CornerRadius(20), BorderThickness = new Thickness(1), BorderBrush = new SolidColorBrush(A(gold, 0x30)),
+            Background = Gradient((Mix(surface, rose, 0.10), 0), (surface, 0.55), (Mix(surface, window, 0.7), 1)), Child = layers };
+    }
+
+    private static TextBlock Label11(string text) => new() { Text = text.ToUpperInvariant(), FontSize = 11, CharacterSpacing = 80, FontWeight = Microsoft.UI.Text.FontWeights.Medium, Opacity = 0.6 };
+    private static double Luma(Windows.UI.Color c) => (0.2126 * c.R + 0.7152 * c.G + 0.0722 * c.B) / 255;
+
+    // The concept's preview (José, 29/11/2026): the shape of the frame-time line each mode aims for and three bars in words.
+    // Illustrative only; the panel says so. Paths are in a 500 × 90 box and scaled to the chart.
+    private static readonly Dictionary<string, (string Path, (double Fill, string Level)[] Bars)> PreviewArt = new()
+    {
+        [PlayModes.Pc] = ("M0,32 Q60,28 120,34 T240,30 T360,35 T500,31", [(0.98, "max"), (0.82, "good"), (0.48, "moderate")]),
+        [PlayModes.Console] = ("M0,46 L500,46", [(0.72, "high"), (0.98, "max"), (0.85, "great")]),
+        [PlayModes.Custom] = ("M0,54 C90,22 160,66 250,38 C330,16 410,58 500,34", [(0.90, "yours"), (0.90, "yours"), (0.75, "yours")]),
+    };
+    private static readonly Dictionary<string, (double Fill, string Level)[]> Preview = PreviewArt.ToDictionary(kv => kv.Key, kv => kv.Value.Bars);
+    private static void DrawPreview(Canvas chart, double width, string mode, Windows.UI.Color rose, Windows.UI.Color gold, Windows.UI.Color main)
+    {
+        chart.Children.Clear();
+        if (width <= 0) return;
+        const double h = 110;
+        var faint = new SolidColorBrush(A(main, 0x0E));
+        for (double x = 0; x <= width; x += 24) chart.Children.Add(new Microsoft.UI.Xaml.Shapes.Line { X1 = x, X2 = x, Y1 = 0, Y2 = h, Stroke = faint, StrokeThickness = 1 });
+        for (double y = 0; y <= h; y += 24) chart.Children.Add(new Microsoft.UI.Xaml.Shapes.Line { X1 = 0, X2 = width, Y1 = y, Y2 = y, Stroke = faint, StrokeThickness = 1 });
+        var path = PreviewArt[mode].Path;
+        Geometry Shape(string data)
+        {
+            var g = (Geometry)Microsoft.UI.Xaml.Markup.XamlBindingHelper.ConvertValue(typeof(Geometry), data);
+            g.Transform = new ScaleTransform { ScaleX = width / 500, ScaleY = h / 90 };
+            return g;
+        }
+        chart.Children.Add(new Microsoft.UI.Xaml.Shapes.Path { Data = Shape(path + " L500,90 L0,90 Z"),
+            Fill = new LinearGradientBrush { StartPoint = new Windows.Foundation.Point(0, 0), EndPoint = new Windows.Foundation.Point(0, 1),
+                GradientStops = { new GradientStop { Color = A(rose, 0x48), Offset = 0 }, new GradientStop { Color = A(rose, 0), Offset = 1 } } } });
+        chart.Children.Add(new Microsoft.UI.Xaml.Shapes.Path { Data = Shape(path), StrokeThickness = 2.5, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round,
+            Stroke = new LinearGradientBrush { StartPoint = new Windows.Foundation.Point(0, 0), EndPoint = new Windows.Foundation.Point(1, 0),
+                GradientStops = { new GradientStop { Color = Mix(rose, Microsoft.UI.Colors.Black, 0.15), Offset = 0 }, new GradientStop { Color = rose, Offset = 0.5 }, new GradientStop { Color = Mix(rose, gold, 0.6), Offset = 1 } } } });
+    }
+
     // Colors come from the theme the player uses (rosé, escuro, grafite, sistema or a custom one), read when the cards are built.
     private static Windows.UI.Color C(string key) => Application.Current.Resources[key] is SolidColorBrush b ? b.Color : Microsoft.UI.Colors.Gray;
     private static Windows.UI.Color A(Windows.UI.Color c, byte alpha) => Windows.UI.Color.FromArgb(alpha, c.R, c.G, c.B);
@@ -78,80 +298,98 @@ public sealed partial class GameTunePanel
         foreach (var s in stops) b.GradientStops.Add(new GradientStop { Color = s.Color, Offset = s.At });
         return b;
     }
-    private Border ModeCard(GamesViewModel.GameTune t, string mode, bool selected, bool frameGen, bool nvidia, bool vrr, int maxHz, double maxRate)
+
+    // Compact card (concept 29/11/2026): icon, eyebrow, name and rate on one line, a short summary, three points (or the
+    // saved Personalizado values) and the actions. The card in focus gets a glowing bar on the left; the one in use, "Em uso".
+    // Tapping the card shows it in the large panel; only the buttons apply.
+    private Border ModeCard(GamesViewModel.GameTune t, string mode, CardView v, bool inUse, bool focused, bool frameGen, bool vrr, Action show)
     {
-        var text = vm!.Text; var culture = System.Globalization.CultureInfo.GetCultureInfo(text.Language);
+        var text = vm!.Text;
         var rose = A(C("RoseBrush"), 255); var gold = A(C("GoldBrush"), 255); var window = A(C("WindowBrush"), 255); var main = A(C("MainTextBrush"), 255);
-        var surface = Mix(window, rose, 0.10); // the card body: the window color warmed by the theme's accent
-        var plan = mode == PlayModes.Custom ? null : PlayModes.For(mode, maxHz, maxRate, frameGen, nvidia, vrr);
-        // The card in use describes the limiter really saved for this game (a game set before 1.0.7 may keep front edge).
-        if (selected && plan is not null && vm.PrefsFor(card!.Game).Presentation.AppliedLimiter is { Length: > 0 } applied)
-            plan = plan with { Pacing = applied switch { "responsive" => "reflex", "fgvsync" => "vsync-reflex", "fluid" => "front-edge", _ => plan.Pacing } };
-        var layers = new Grid();
-        // Soft glow in the top-right corner (stronger on the card in use).
-        layers.Children.Add(new Microsoft.UI.Xaml.Shapes.Ellipse { Width = 260, Height = 260, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, -110, -90, 0), IsHitTestVisible = false,
-            Fill = new RadialGradientBrush { GradientStops = { new GradientStop { Color = A(rose, (byte)(selected ? 0x66 : 0x38)), Offset = 0 }, new GradientStop { Color = A(rose, 0), Offset = 1 } } } });
-        layers.Children.Add(Illustration(mode, selected));
-        var s = new StackPanel { Spacing = 12, Padding = new Thickness(22, 22, 22, 0) };
+        var surface = Mix(window, rose, focused ? 0.14 : 0.08);
+        var s = new StackPanel { Spacing = 12, Padding = new Thickness(20, 20, 20, 0) };
         var head = new Grid { ColumnSpacing = 12 };
         head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); head.ColumnDefinitions.Add(new ColumnDefinition()); head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         var glyph = mode switch { PlayModes.Pc => "", PlayModes.Console => "", _ => "" };
-        head.Children.Add(new Border { Width = 44, Height = 44, CornerRadius = new CornerRadius(22), BorderThickness = new Thickness(1),
-            BorderBrush = new SolidColorBrush(A(gold, 0x66)), Background = Gradient((A(rose, 0x55), 0), (A(gold, 0x22), 1)),
-            Child = new FontIcon { Glyph = glyph, FontSize = 19, Foreground = new SolidColorBrush(gold) } });
+        head.Children.Add(new Border { Width = 40, Height = 40, CornerRadius = new CornerRadius(12), BorderThickness = new Thickness(1), VerticalAlignment = VerticalAlignment.Center,
+            BorderBrush = new SolidColorBrush(A(rose, (byte)(focused ? 0x5A : 0x40))), Background = new SolidColorBrush(A(rose, (byte)(focused ? 0x33 : 0x22))),
+            Child = new FontIcon { Glyph = glyph, FontSize = 17, Foreground = new SolidColorBrush(Mix(rose, main, 0.3)) } });
         var names = new StackPanel { Spacing = 0, VerticalAlignment = VerticalAlignment.Center };
-        names.Children.Add(new TextBlock { Text = text["PmEyebrow_" + mode].ToUpperInvariant(), FontSize = 10.5, CharacterSpacing = 120, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Foreground = new SolidColorBrush(rose) });
-        names.Children.Add(new TextBlock { Text = text["PmTitle_" + mode], FontSize = 20, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Foreground = new SolidColorBrush(main) });
+        names.Children.Add(new TextBlock { Text = text["PmEyebrow_" + mode].ToUpperInvariant(), FontSize = 10, CharacterSpacing = 140, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Foreground = new SolidColorBrush(A(rose, 0xD0)) });
+        names.Children.Add(new TextBlock { Text = text["PmTitle_" + mode], FontSize = 17, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });
         Grid.SetColumn(names, 1); head.Children.Add(names);
-        if (selected)
+        var side = new StackPanel { Spacing = 4, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
+        if (v.Plan is { } plan)
         {
-            var badge = new Border { CornerRadius = new CornerRadius(11), Padding = new Thickness(10, 3, 10, 3), VerticalAlignment = VerticalAlignment.Top, Background = Gradient((rose, 0), (gold, 1)),
-                Child = new TextBlock { Text = text["PmSelected"], FontSize = 11, FontWeight = Microsoft.UI.Text.FontWeights.Bold, Foreground = new SolidColorBrush(window) } };
-            Grid.SetColumn(badge, 2); head.Children.Add(badge);
+            var rate = new TextBlock { FontSize = 18, FontWeight = Microsoft.UI.Text.FontWeights.Bold, HorizontalAlignment = HorizontalAlignment.Right };
+            rate.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = plan.Hz > 0 ? Num(plan.Rate) : "—" });
+            rate.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = " Hz", FontSize = 12, FontWeight = Microsoft.UI.Text.FontWeights.Medium, Foreground = new SolidColorBrush(Mix(rose, main, 0.4)) });
+            side.Children.Add(rate);
         }
+        else side.Children.Add(new Border { CornerRadius = new CornerRadius(6), Padding = new Thickness(8, 2, 8, 3), BorderThickness = new Thickness(1), HorizontalAlignment = HorizontalAlignment.Right,
+            Background = new SolidColorBrush(A(rose, 0x1A)), BorderBrush = new SolidColorBrush(A(rose, 0x33)),
+            Child = new TextBlock { Text = text["PmAdvanced"], FontSize = 11, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Foreground = new SolidColorBrush(Mix(rose, main, 0.4)) } });
+        if (inUse)
+            side.Children.Add(new Border { CornerRadius = new CornerRadius(10), Padding = new Thickness(9, 2, 9, 3), HorizontalAlignment = HorizontalAlignment.Right, Background = Gradient((rose, 0), (gold, 1)),
+                Child = new TextBlock { Text = text["PmSelected"], FontSize = 10.5, FontWeight = Microsoft.UI.Text.FontWeights.Bold, Foreground = new SolidColorBrush(window) } });
+        Grid.SetColumn(side, 2); head.Children.Add(side);
         s.Children.Add(head);
-        // The hero number: the screen rate (or "Você decide" for Personalizado), with RivaTuner's cap under it.
-        var hero = new StackPanel { Spacing = 0, Margin = new Thickness(0, 4, 0, 0) };
-        var big = new TextBlock { FontSize = 44, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Foreground = Gradient((Mix(gold, main, 0.35), 0), (gold, 0.55), (rose, 1)) };
-        if (plan is { Hz: > 0 }) { big.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = plan.Rate.ToString("0.##", culture) }); big.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = " Hz", FontSize = 20 }); }
-        else big.Text = plan is null ? text["PmHeroCustom"] : "— Hz";
-        hero.Children.Add(big);
-        hero.Children.Add(new TextBlock { Text = plan is null ? text["PmHeroCustomSub"] : text.Format("PmHeroSub", plan.Cap.ToString("0.##", culture)), FontSize = 12.5, Foreground = Res("MutedBrush") });
-        s.Children.Add(hero);
-        s.Children.Add(new Border { Height = 1, Margin = new Thickness(0, 2, 0, 2), Background = Gradient((A(gold, 0), 0), (A(gold, 0x66), 0.5), (A(gold, 0), 1)) });
-        s.Children.Add(new TextBlock { Text = text["PmWhat_" + mode], FontSize = 13, Foreground = new SolidColorBrush(A(main, 0xDD)), TextWrapping = TextWrapping.Wrap });
-        var lines = new List<string>();
-        if (plan is null) { lines.Add(text["PmCustom1"]); lines.Add(text["PmCustom2"]); lines.Add(text["PmCustom3"]); }
+        s.Children.Add(new TextBlock { Text = text["PmWhat_" + mode], FontSize = 12.5, Foreground = new SolidColorBrush(A(main, 0xB8)), TextWrapping = TextWrapping.Wrap });
+        if (v.Plan is { } p)
+        {
+            var points = new List<string>
+            {
+                p.Hz > 0 ? text.Format(vrr ? "PmLineHzVrr" : "PmLineHz", Num(p.Rate)) : text["PmLineHzUnknown"],
+                p.Pacing == "vsync-reflex" ? text["PmLineFgVsync"] : text.Format(p.Pacing == "reflex" ? "PmLineReflex" : "PmLineFrontEdge", Num(p.Cap)),
+                text[frameGen ? "PmLineFrameGen" : mode == PlayModes.Console ? "PmLineConsoleGraphics" : "PmLinePcGraphics"],
+            };
+            var list = new StackPanel { Spacing = 7 };
+            foreach (var point in points)
+            {
+                var row = new Grid { ColumnSpacing = 10 }; row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); row.ColumnDefinitions.Add(new ColumnDefinition());
+                row.Children.Add(new Microsoft.UI.Xaml.Shapes.Ellipse { Width = 6, Height = 6, Fill = new SolidColorBrush(rose), VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 6, 0, 0) });
+                var tb = new TextBlock { Text = point, FontSize = 12.5, TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(A(main, 0xD8)) }; Grid.SetColumn(tb, 1); row.Children.Add(tb);
+                list.Children.Add(row);
+            }
+            s.Children.Add(list);
+        }
         else
         {
-            lines.Add(plan.Hz > 0 ? text.Format(vrr ? "PmLineHzVrr" : "PmLineHz", plan.Rate.ToString("0.##", culture)) : text["PmLineHzUnknown"]);
-            lines.Add(plan.Pacing == "vsync-reflex" ? text["PmLineFgVsync"] : text.Format(plan.Pacing == "reflex" ? "PmLineReflex" : "PmLineFrontEdge", plan.Cap.ToString("0.##", culture)));
-            lines.Add(text[frameGen ? "PmLineFrameGen" : mode == PlayModes.Console ? "PmLineConsoleGraphics" : "PmLinePcGraphics"]);
+            // Personalizado: the three choices as structured rows, with the saved values when there is a saved plan.
+            var saved = v.Saved;
+            var rateValue = saved is null ? text["PmParamRateAny"]
+                : $"{(saved.Hz > 0 ? Num(saved.Hz) + " Hz" : text["PmAuto"])} · {(saved.Cap > 0 ? text.Format("PmFps", Num(saved.Cap)) : text["PmAuto"])}";
+            (string Label, string Value)[] rows =
+            [
+                (text["PmParamRate"], rateValue),
+                (text["PmParamLimiter"], saved is null ? text["PmParamLimiterAny"] : PacingText(v)),
+                (text["PmParamLatency"], saved is null ? text["PmParamLatencyAny"] : text[v.Pacing == PacingPresets.LowLatency ? "PmParamLatencyLow" : "PmParamLatencyStraight"]),
+            ];
+            var list = new StackPanel { Spacing = 6 };
+            foreach (var (label, value) in rows)
+            {
+                var row = new Grid { ColumnSpacing = 10 }; row.ColumnDefinitions.Add(new ColumnDefinition()); row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                row.Children.Add(new TextBlock { Text = label, FontSize = 12, Foreground = new SolidColorBrush(A(main, 0x99)), VerticalAlignment = VerticalAlignment.Center });
+                var val = new TextBlock { Text = value, FontSize = 12, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, TextAlignment = TextAlignment.Right, TextWrapping = TextWrapping.Wrap, MaxWidth = 170 };
+                Grid.SetColumn(val, 1); row.Children.Add(val);
+                list.Children.Add(new Border { Padding = new Thickness(12, 7, 12, 7), CornerRadius = new CornerRadius(9), BorderThickness = new Thickness(1),
+                    Background = new SolidColorBrush(A(main, 0x08)), BorderBrush = new SolidColorBrush(A(main, 0x12)), Child = row });
+            }
+            s.Children.Add(list);
         }
-        var list = new StackPanel { Spacing = 7 };
-        foreach (var line in lines)
-        {
-            var row = new Grid { ColumnSpacing = 10 }; row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); row.ColumnDefinitions.Add(new ColumnDefinition());
-            row.Children.Add(new Border { Width = 18, Height = 18, CornerRadius = new CornerRadius(9), Background = new SolidColorBrush(A(rose, 0x33)), VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 1, 0, 0),
-                Child = new FontIcon { Glyph = "", FontSize = 10, Foreground = new SolidColorBrush(rose) } });
-            var tb = new TextBlock { Text = line, FontSize = 13, TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(main) }; Grid.SetColumn(tb, 1); row.Children.Add(tb);
-            list.Children.Add(row);
-        }
-        s.Children.Add(list);
-        var action = new Button { Content = Label(text[mode == PlayModes.Custom ? "PmOpenCustom" : selected ? "PmApplyAgain" : "PmChoose"]), Padding = new Thickness(8, 5, 8, 6), HorizontalAlignment = HorizontalAlignment.Stretch, MinHeight = 42,
-            Style = (Style)Application.Current.Resources[selected || mode == PlayModes.Custom ? "SoftButtonStyle" : "PrimaryButtonStyle"], IsEnabled = mode == PlayModes.Custom || !t.Running, Margin = new Thickness(0, 8, 0, 0) };
+        var action = new Button { Content = Label(text[mode == PlayModes.Custom ? "PmOpenCustom" : inUse ? "PmApplyAgain" : "PmChoose"]), Padding = new Thickness(8, 5, 8, 6), HorizontalAlignment = HorizontalAlignment.Stretch, MinHeight = 40,
+            Style = (Style)Application.Current.Resources[inUse || mode == PlayModes.Custom ? "SoftButtonStyle" : "PrimaryButtonStyle"], IsEnabled = mode == PlayModes.Custom || !t.Running };
         Motion.SetPress(action, true);
         AutomationProperties.SetAutomationId(action, "tune-mode-" + mode);
         action.Click += async (_, _) => await ChooseModeAsync(mode, frameGen);
-        var foot = new StackPanel { Padding = new Thickness(22, 12, 22, 20) };
+        var foot = new StackPanel { Padding = new Thickness(20, 16, 20, 20) };
         if (mode == PlayModes.Custom)
         {
             // "Usar este modo" beside "Personalizar" (José, 29/11/2026): brings back the plan saved in Personalizado and moves
             // the badge to this card. Off until something was saved there.
-            var saved = GamesViewModel.SavedCustom(vm.PrefsFor(card!.Game));
-            var use = new Button { Content = Label(text[selected ? "PmApplyAgain" : "PmChoose"]), Padding = new Thickness(8, 5, 8, 6), HorizontalAlignment = HorizontalAlignment.Stretch, MinHeight = 42,
-                Style = (Style)Application.Current.Resources[selected ? "SoftButtonStyle" : "PrimaryButtonStyle"], IsEnabled = saved is not null && !t.Running, Margin = new Thickness(0, 8, 0, 0) };
-            if (saved is null) ToolTipService.SetToolTip(use, text["PmCustomNothingSaved"]);
+            var use = new Button { Content = Label(text[inUse ? "PmApplyAgain" : "PmChoose"]), Padding = new Thickness(8, 5, 8, 6), HorizontalAlignment = HorizontalAlignment.Stretch, MinHeight = 40,
+                Style = (Style)Application.Current.Resources[inUse ? "SoftButtonStyle" : "PrimaryButtonStyle"], IsEnabled = v.Saved is not null && !t.Running };
+            if (v.Saved is null) ToolTipService.SetToolTip(use, text["PmCustomNothingSaved"]);
             Motion.SetPress(use, true);
             AutomationProperties.SetAutomationId(use, "tune-mode-custom-use");
             use.Click += async (_, _) => await UseCustomAsync();
@@ -161,25 +399,38 @@ public sealed partial class GameTunePanel
             foot.Children.Add(pair);
         }
         else foot.Children.Add(action);
-        // The buttons sit at the bottom of every card, on the same line across the three cards (cards of one row share a
-        // height; the text above them differs).
+        // The buttons sit at the bottom of every card, on the same line across the three cards.
         var body = new Grid();
         body.RowDefinitions.Add(new RowDefinition()); body.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         body.Children.Add(s); Grid.SetRow(foot, 1); body.Children.Add(foot);
+        var layers = new Grid();
+        layers.Children.Add(new Microsoft.UI.Xaml.Shapes.Ellipse { Width = 220, Height = 220, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, -100, -80, 0), IsHitTestVisible = false,
+            Fill = new RadialGradientBrush { GradientStops = { new GradientStop { Color = A(rose, (byte)(focused ? 0x55 : 0x26)), Offset = 0 }, new GradientStop { Color = A(rose, 0), Offset = 1 } } } });
         layers.Children.Add(body);
-        // Accent line on top: rose to gold, full on the card in use.
-        layers.Children.Add(new Border { Height = 3, VerticalAlignment = VerticalAlignment.Top, IsHitTestVisible = false, Opacity = selected ? 1 : 0.45,
-            Background = Gradient((rose, 0), (gold, 1)) });
+        // Specular line on top and, on the card in focus, the glowing bar on the left.
+        layers.Children.Add(new Border { Height = 1, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(16, 0, 16, 0), IsHitTestVisible = false,
+            Background = Gradient((A(main, 0), 0), (A(main, (byte)(focused ? 0x40 : 0x20)), 0.5), (A(main, 0), 1)) });
+        if (focused)
+            layers.Children.Add(new Border { Width = 3, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 30, 0, 30), CornerRadius = new CornerRadius(2), IsHitTestVisible = false,
+                Background = new LinearGradientBrush { StartPoint = new Windows.Foundation.Point(0, 0), EndPoint = new Windows.Foundation.Point(0, 1),
+                    GradientStops = { new GradientStop { Color = A(rose, 0), Offset = 0 }, new GradientStop { Color = rose, Offset = 0.3 }, new GradientStop { Color = Mix(rose, gold, 0.6), Offset = 0.5 }, new GradientStop { Color = rose, Offset = 0.7 }, new GradientStop { Color = A(rose, 0), Offset = 1 } } } });
         var cardBorder = new Border
         {
-            CornerRadius = new CornerRadius(18), BorderThickness = new Thickness(selected ? 2 : 1),
-            BorderBrush = selected ? Gradient((rose, 0), (gold, 1)) : new SolidColorBrush(A(gold, 0x55)),
-            Background = Gradient((Mix(surface, rose, 0.08), 0), (surface, 0.6), (Mix(surface, window, 0.6), 1)), Child = layers,
+            CornerRadius = new CornerRadius(18), BorderThickness = new Thickness(1),
+            BorderBrush = new SolidColorBrush(focused ? A(rose, 0x73) : A(gold, 0x30)),
+            Background = Gradient((Mix(surface, rose, 0.06), 0), (surface, 0.55), (Mix(surface, window, 0.6), 1)), Child = layers,
         };
-        Motion.SetHover(cardBorder, 1.02);
+        cardBorder.Tapped += (_, e) => { if (!InsideButton(e.OriginalSource as DependencyObject, cardBorder)) show(); };
+        Motion.SetHover(cardBorder, 1.015);
         AutomationProperties.SetAutomationId(cardBorder, "tune-mode-card-" + mode);
         return cardBorder;
     }
+    private static bool InsideButton(DependencyObject? node, DependencyObject stop)
+    {
+        for (; node is not null && node != stop; node = VisualTreeHelper.GetParent(node)) if (node is ButtonBase) return true;
+        return false;
+    }
+
     // A button label that wraps instead of being cut when the card is narrow ("Usar este modo" beside "Personalizar").
     private static TextBlock Label(string text) => new() { Text = text, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center };
     private async Task ChooseModeAsync(string mode, bool frameGen)
@@ -247,31 +498,5 @@ public sealed partial class GameTunePanel
         var box = new Border { Padding = new Thickness(14), CornerRadius = new CornerRadius(16), BorderThickness = new Thickness(1), Background = Res("CardBrush"), BorderBrush = Res("CardBorderBrush"), Child = s, VerticalAlignment = VerticalAlignment.Top };
         AutomationProperties.SetAutomationId(box, "tune-game-box");
         return box;
-    }
-
-    // Background art of each card (José, 28/11/2026): Lotus's own line drawings, no maker's design or logo. A game controller
-    // for Modo Console, a monitor for Modo PC and sliders for Personalizado, in a rose-to-gold stroke, faint behind the text.
-    private static readonly Dictionary<string, (string Lines, (double X, double Y, double R)[] Dots)> Art = new()
-    {
-        [PlayModes.Console] = ("M58,40 C34,40 18,62 14,96 C10,130 22,150 42,150 C58,150 66,128 80,116 L160,116 C174,128 182,150 198,150 C218,150 230,130 226,96 C222,62 206,40 182,40 Z M54,70 L54,98 M40,84 L68,84 M100,64 L140,64",
-            [(176, 66, 7), (192, 82, 7), (160, 82, 7), (176, 98, 7), (96, 92, 9), (144, 92, 9)]),
-        [PlayModes.Pc] = ("M20,24 L220,24 L220,142 L20,142 Z M30,34 L210,34 L210,132 L30,132 Z M44,118 L84,78 L116,104 L150,64 L196,118 M104,142 L98,166 L142,166 L136,142 M84,170 L156,170",
-            [(186, 54, 8)]),
-        [PlayModes.Custom] = ("M24,50 L216,50 M24,100 L216,100 M24,150 L216,150", [(150, 50, 12), (72, 100, 12), (180, 150, 12)]),
-    };
-    private static UIElement Illustration(string mode, bool selected)
-    {
-        var (lines, dots) = Art[mode];
-        var stroke = Gradient((A(C("RoseBrush"), 255), 0), (A(C("GoldBrush"), 255), 1));
-        var canvas = new Canvas { Width = 240, Height = 190 };
-        canvas.Children.Add(new Microsoft.UI.Xaml.Shapes.Path { Stroke = stroke, StrokeThickness = 3.5, StrokeLineJoin = PenLineJoin.Round, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round,
-            Data = (Geometry)Microsoft.UI.Xaml.Markup.XamlBindingHelper.ConvertValue(typeof(Geometry), lines) });
-        foreach (var (x, y, r) in dots)
-        {
-            var dot = new Microsoft.UI.Xaml.Shapes.Ellipse { Width = r * 2, Height = r * 2, Stroke = stroke, StrokeThickness = 3.5 };
-            Canvas.SetLeft(dot, x - r); Canvas.SetTop(dot, y - r); canvas.Children.Add(dot);
-        }
-        return new Viewbox { Child = canvas, Width = 230, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top,
-            Margin = new Thickness(0, 70, -24, 0), Opacity = selected ? 0.30 : 0.18, IsHitTestVisible = false };
     }
 }
