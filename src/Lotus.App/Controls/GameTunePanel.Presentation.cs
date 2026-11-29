@@ -95,7 +95,7 @@ public sealed partial class GameTunePanel
         enabled.Toggled+=(_,_)=>markDirty();
         monitor.SelectionChanged+=(_,_)=>markDirty(); hz.SelectionChanged+=(_,_)=>markDirty();
         limiter.SelectionChanged+=(_,_)=>markDirty(); custom.ValueChanged+=(_,_)=>markDirty();
-        var apply=new Button {Content=text["GpSave"],Style=(Style)Application.Current.Resources["PrimaryButtonStyle"],HorizontalAlignment=HorizontalAlignment.Stretch};
+        var apply=new Button {Content=text["PmApplyPreset"],Style=(Style)Application.Current.Resources["PrimaryButtonStyle"],HorizontalAlignment=HorizontalAlignment.Stretch};
         AutomationProperties.SetAutomationId(apply,"game-presentation-save");
         enabled.Toggled+=(_,_)=>optionHost.IsEnabled=enabled.IsOn && outputs.Length>0 && info is {State:"ok"};
         if(outputs.Length==0 || info is not {State:"ok"})
@@ -114,6 +114,8 @@ public sealed partial class GameTunePanel
                 var ok=await model.SaveCustomAsync(game,prefs,info,t.Settings.Recommendation.AdaptiveSync);
                 result.Message=model.PresentationStatus; result.Severity=ok?InfoBarSeverity.Success:InfoBarSeverity.Error; result.IsOpen=true;
                 if(ok) {PrimaryAction.IsEnabled=!t.Running && game.CanLaunch;SecondaryAction.IsEnabled=!t.Running && (prefs.Enabled||t.Settings.HasOriginal);}
+                // "Aplicar preset" (José, 29/11/2026): back to the cards, where "Usar este modo" on Personalizado is now on.
+                if(ok) {customOpen=false;await Reload();}
             }
             catch(Exception ex) { Serilog.Log.Warning(ex,"Save game presentation"); result.Message=text["GpSaveFailed"];result.Severity=InfoBarSeverity.Error;result.IsOpen=true; }
             finally { apply.IsEnabled=true; }

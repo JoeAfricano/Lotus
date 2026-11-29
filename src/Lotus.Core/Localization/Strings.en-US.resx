@@ -4141,6 +4141,7 @@ Your games and Windows are not changed.</value></data>
   <data name="PmCustomNothingSaved" xml:space="preserve"><value>Open Customize and save once to use this mode.</value></data>
   <data name="PmCustomStored" xml:space="preserve"><value>Preset saved. Nothing changed yet: tap &quot;Use this mode&quot; on the Custom card to apply it.</value></data>
   <data name="PmCustomCleared" xml:space="preserve"><value>Custom preset cleared. Nothing changed in RivaTuner.</value></data>
+  <data name="PmApplyPreset" xml:space="preserve"><value>Apply preset</value></data>
   <data name="PmConfirmBody" xml:space="preserve"><value>Lotus will prepare this game&apos;s RivaTuner profile (Windows asks for permission) and change the screen rate only while the game is in front. Choosing another mode takes it back.</value></data>
   <data name="PmLastMeasured" xml:space="preserve"><value>Last measurement: {0} FPS average, 1% low {1}</value></data>
   <data name="PmEyebrow_pc" xml:space="preserve"><value>Most fluid</value></data>

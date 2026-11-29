@@ -55,12 +55,13 @@ public sealed partial class GamesViewModel
         return await SetConsole60Async(game, true, info, adaptiveSync);
     }
 
-    // "Salvar" in Personalizado (José, 29/11/2026): only keeps the preset that "Usar este modo" applies; RivaTuner and the
-    // badge stay as they are. When Personalizado is already the card in use, the saved preset is applied at once.
+    // "Aplicar preset" in Personalizado (José, 29/11/2026): keeps the preset and applies it, so the cards come back with
+    // Personalizado in use and "Usar este modo" ready to bring it back later. With the switch off it only clears the kept
+    // preset, unless Personalizado is in use (then its plan is turned off).
     public async Task<bool> SaveCustomAsync(GameEntry game, GamePresentationPrefs prefs, LowLatencyInfo? info, bool adaptiveSync)
     {
         if (PlayPrefs is null) return false;
-        if (PlayModes.Current(PrefsFor(game)) == PlayModes.Custom) return await ApplyCustomAsync(game, prefs, info, adaptiveSync);
+        if (prefs.Enabled || PlayModes.Current(PrefsFor(game)) == PlayModes.Custom) return await ApplyCustomAsync(game, prefs, info, adaptiveSync);
         if (processCheck?.FirstRunning([game]) is not null) { PresentationStatus = Text["GpCloseFirst"]; return false; }
         var ok = PlayPrefs.Set(game.Key, PrefsFor(game) with { CustomPlan = prefs.Enabled ? prefs : null, CustomFrameGen = prefs.Enabled ? info?.UsesFrameGen : null });
         PresentationStatus = Text[ok ? prefs.Enabled ? "PmCustomStored" : "PmCustomCleared" : "GpSaveFailed"];

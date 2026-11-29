@@ -4141,6 +4141,7 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="PmCustomNothingSaved" xml:space="preserve"><value>Abra Personalizar e salve uma vez para usar este modo.</value></data>
   <data name="PmCustomStored" xml:space="preserve"><value>Preset guardado. Nada mudou ainda: toque em &quot;Usar este modo&quot; no cartão Personalizado para aplicar.</value></data>
   <data name="PmCustomCleared" xml:space="preserve"><value>Preset do Personalizado apagado. Nada mudou no RivaTuner.</value></data>
+  <data name="PmApplyPreset" xml:space="preserve"><value>Aplicar preset</value></data>
   <data name="PmConfirmBody" xml:space="preserve"><value>O Lotus vai preparar o perfil deste jogo no RivaTuner (o Windows pede permissão) e trocar a taxa da tela só enquanto o jogo estiver na frente. Dá para voltar escolhendo outro modo.</value></data>
   <data name="PmLastMeasured" xml:space="preserve"><value>Última medição: {0} FPS de média, 1% low {1}</value></data>
   <data name="PmEyebrow_pc" xml:space="preserve"><value>Máxima fluidez</value></data>
