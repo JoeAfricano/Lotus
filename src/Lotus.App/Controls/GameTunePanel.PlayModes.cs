@@ -242,13 +242,16 @@ public sealed partial class GameTunePanel
         var layout = new Grid { ColumnSpacing = 26, RowSpacing = 20 };
         layout.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(5, GridUnitType.Star) }); layout.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(7, GridUnitType.Star) });
         layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        layout.Children.Add(left); layout.Children.Add(telemetry);
+        // The art of the mode in focus, behind the left column and fading toward the text (José, 29/11/2026).
+        var heroArt = new Grid { Margin = new Thickness(-28, -26, -13, -26), IsHitTestVisible = false };
+        heroArt.Children.Add(ModeArt(mode, surface, 0.5)); heroArt.Children.Add(ArtFade(surface));
+        layout.Children.Add(heroArt); layout.Children.Add(left); layout.Children.Add(telemetry);
         void Arrange(double width)
         {
             var wide = width >= 860;
             layout.RowSpacing = wide ? 0 : 20; // the empty second row must not add space under the panel
             Grid.SetColumn(telemetry, wide ? 1 : 0); Grid.SetRow(telemetry, wide ? 0 : 1);
-            Grid.SetColumnSpan(left, wide ? 1 : 2); Grid.SetColumnSpan(telemetry, wide ? 1 : 2);
+            Grid.SetColumnSpan(left, wide ? 1 : 2); Grid.SetColumnSpan(heroArt, wide ? 1 : 2); Grid.SetColumnSpan(telemetry, wide ? 1 : 2);
         }
         layout.SizeChanged += (_, e) => Arrange(e.NewSize.Width);
         Arrange(1200);
@@ -415,6 +418,9 @@ public sealed partial class GameTunePanel
         var layers = new Grid();
         layers.Children.Add(new Microsoft.UI.Xaml.Shapes.Ellipse { Width = 220, Height = 220, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, -100, -80, 0), IsHitTestVisible = false,
             Fill = new RadialGradientBrush { GradientStops = { new GradientStop { Color = A(rose, (byte)(focused ? 0x55 : 0x26)), Offset = 0 }, new GradientStop { Color = A(rose, 0), Offset = 1 } } } });
+        // Background art of the mode (José, 29/11/2026), stronger on the card in focus, with the card color over the text side.
+        layers.Children.Add(ModeArt(mode, surface, focused ? 0.62 : 0.42));
+        layers.Children.Add(ArtFade(surface));
         layers.Children.Add(body);
         // Specular line on top and, on the card in focus, the glowing bar on the left.
         layers.Children.Add(new Border { Height = 1, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(16, 0, 16, 0), IsHitTestVisible = false,
