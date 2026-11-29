@@ -25,6 +25,12 @@ public sealed class PlayModesTests
         Assert.Null(PlayModes.Current(custom with { Presentation = custom.Presentation with { Enabled = false }, Prefer60 = false })); // plan turned off
         Assert.Equal(PlayModes.Console, PlayModes.Current(custom with { PlayMode = PlayModes.Console }));
         Assert.Equal(PlayModes.Pc, PlayModes.Current(custom with { PlayMode = PlayModes.Pc, Prefer60 = false }));
+        // "Usar este modo" on Personalizado: the plan saved there, or the custom plan in use from before 1.0.11.
+        Assert.Null(GamesViewModel.SavedCustom(new GamePlayPrefs { Prefer60 = true, Presentation = new(true, "d", 1920, 1080, 60, "auto") }));
+        Assert.Equal("responsive", GamesViewModel.SavedCustom(new GamePlayPrefs { Presentation = new(true, "d", 1920, 1080, 75, "responsive", 74.97, RequestedCap: 0) })!.Limiter);
+        Assert.Equal(0, GamesViewModel.SavedCustom(new GamePlayPrefs { Presentation = new(true, "d", 1920, 1080, 75, "responsive", 74.97, RequestedCap: 0) })!.Cap);
+        var kept = new GamePresentationPrefs(true, "d", 1920, 1080, 75, "back");
+        Assert.Equal(kept, GamesViewModel.SavedCustom(new GamePlayPrefs { Prefer60 = true, CustomPlan = kept }));
     }
 
     [Fact]

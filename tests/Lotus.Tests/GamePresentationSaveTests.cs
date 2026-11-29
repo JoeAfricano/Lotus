@@ -83,6 +83,13 @@ public sealed class GamePresentationSaveTests : IDisposable
         var custom=store.Data.Games[Game.Key];
         Assert.Equal(PlayModes.Custom,PlayModes.Current(custom));
         Assert.False(custom.Prefer60);Assert.Equal("responsive",custom.Presentation.AppliedLimiter); // Reflex picked by hand
+        // "Usar este modo" on Personalizado brings the saved plan back after another card was chosen.
+        Assert.True(await vm.UseConsoleModeAsync(Game,Info,false));
+        Assert.Equal(("fluid",PlayModes.Console),(store.Data.Games[Game.Key].Presentation.AppliedLimiter,PlayModes.Current(store.Data.Games[Game.Key])));
+        Assert.True(await vm.UseCustomModeAsync(Game,Info with {Api="Direct3D 12"},false));
+        var back=store.Data.Games[Game.Key];
+        Assert.Equal((PlayModes.Custom,"responsive",false),(PlayModes.Current(back),back.Presentation.AppliedLimiter,back.Prefer60));
+        Assert.False(await vm.UseCustomModeAsync(new GameEntry("Steam","2","Other"),Info,false)); // nothing saved there
     }
     [Fact] public void ConsoleModeKeepsTheFrameGenLimiterWhenThePlayerUsesFrameGen()
     {

@@ -143,7 +143,23 @@ public sealed partial class GameTunePanel
         Motion.SetPress(action, true);
         AutomationProperties.SetAutomationId(action, "tune-mode-" + mode);
         action.Click += async (_, _) => await ChooseModeAsync(mode, frameGen);
-        s.Children.Add(action);
+        if (mode == PlayModes.Custom)
+        {
+            // "Usar este modo" beside "Personalizar" (José, 29/11/2026): brings back the plan saved in Personalizado and moves
+            // the badge to this card. Off until something was saved there.
+            var saved = GamesViewModel.SavedCustom(vm.PrefsFor(card!.Game));
+            var use = new Button { Content = text[selected ? "PmApplyAgain" : "PmChoose"], HorizontalAlignment = HorizontalAlignment.Stretch, MinHeight = 42,
+                Style = (Style)Application.Current.Resources[selected ? "SoftButtonStyle" : "PrimaryButtonStyle"], IsEnabled = saved is not null && !t.Running, Margin = new Thickness(0, 8, 0, 0) };
+            if (saved is null) ToolTipService.SetToolTip(use, text["PmCustomNothingSaved"]);
+            Motion.SetPress(use, true);
+            AutomationProperties.SetAutomationId(use, "tune-mode-custom-use");
+            use.Click += async (_, _) => await UseCustomAsync();
+            var pair = new Grid { ColumnSpacing = 10 };
+            pair.ColumnDefinitions.Add(new ColumnDefinition()); pair.ColumnDefinitions.Add(new ColumnDefinition());
+            Grid.SetColumn(action, 1); pair.Children.Add(use); pair.Children.Add(action);
+            s.Children.Add(pair);
+        }
+        else s.Children.Add(action);
         layers.Children.Add(s);
         // Accent line on top: rose to gold, full on the card in use.
         layers.Children.Add(new Border { Height = 3, VerticalAlignment = VerticalAlignment.Top, IsHitTestVisible = false, Opacity = selected ? 1 : 0.45,
@@ -173,6 +189,22 @@ public sealed partial class GameTunePanel
         var vrr = tune.Settings.Recommendation.AdaptiveSync;
         var ok = mode == PlayModes.Console ? await vm.UseConsoleModeAsync(card.Game, info, vrr) : await vm.UsePcModeAsync(card.Game, info, vrr);
         Serilog.Log.Information("Play mode {Mode} for {Game}: {Result} {Status}", mode, card.Game.Name, ok ? "set" : "not set", vm.PresentationStatus);
+        UiSound.Play(ok ? UiSound.Cue.Done : UiSound.Cue.Fail);
+        await Reload();
+    }
+
+    private async Task UseCustomAsync()
+    {
+        if (vm is null || card is null || tune is null) return;
+        var text = vm.Text;
+        if (XamlRoot is { } root)
+        {
+            var dialog = new ContentDialog { XamlRoot = root, Title = text["PmConfirmTitle_custom"], Content = new TextBlock { Text = text["PmConfirmBody"], TextWrapping = TextWrapping.Wrap },
+                PrimaryButtonText = text["PmChoose"], CloseButtonText = text["DlgCancel"], DefaultButton = ContentDialogButton.Primary };
+            if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+        }
+        var ok = await vm.UseCustomModeAsync(card.Game, tune.LowLatency, tune.Settings.Recommendation.AdaptiveSync);
+        Serilog.Log.Information("Play mode custom for {Game}: {Result} {Status}", card.Game.Name, ok ? "set" : "not set", vm.PresentationStatus);
         UiSound.Play(ok ? UiSound.Cue.Done : UiSound.Cue.Fail);
         await Reload();
     }

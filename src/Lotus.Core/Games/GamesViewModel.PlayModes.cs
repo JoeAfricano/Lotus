@@ -60,8 +60,19 @@ public sealed partial class GamesViewModel
     public async Task<bool> SaveCustomAsync(GameEntry game, GamePresentationPrefs prefs, LowLatencyInfo? info, bool adaptiveSync)
     {
         if (!await SavePresentationAsync(game, prefs, info, adaptiveSync)) return false;
-        return PlayPrefs is { } book && book.Set(game.Key, PrefsFor(game) with { PlayMode = PlayModes.Custom, Prefer60 = false, Before60 = null });
+        var now = PrefsFor(game);
+        return PlayPrefs is { } book && book.Set(game.Key, now with { PlayMode = PlayModes.Custom, Prefer60 = false, Before60 = null,
+            CustomPlan = prefs.Enabled ? prefs : now.CustomPlan });
     }
+
+    // The Personalizado plan to bring back with "Usar este modo" (José, 29/11/2026): the last one saved there, or for a plan
+    // saved before 1.0.11 the one in use when Personalizado holds the badge. Null when nothing was saved in Personalizado.
+    public static GamePresentationPrefs? SavedCustom(GamePlayPrefs prefs) => prefs.CustomPlan
+        ?? (PlayModes.Current(prefs) == PlayModes.Custom ? prefs.Presentation with { Cap = prefs.Presentation.RequestedCap } : null);
+
+    // "Usar este modo" on the Personalizado card: the saved plan again, same RivaTuner profile write as Salvar.
+    public Task<bool> UseCustomModeAsync(GameEntry game, LowLatencyInfo? info, bool adaptiveSync) =>
+        SavedCustom(PrefsFor(game)) is { } plan ? SaveCustomAsync(game, plan, info, adaptiveSync) : Task.FromResult(false);
 
     // Highest rate of the output at the game's resolution (for the card texts); (0, 0) when unknown.
     public async Task<(int Hz, double Rate)> MaxRateAsync()
