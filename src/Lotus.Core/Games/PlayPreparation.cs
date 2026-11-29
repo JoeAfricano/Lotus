@@ -22,6 +22,10 @@ public sealed record GamePlayPrefs
     public Dictionary<string, LimiterTrialResult>? LimiterTrials { get; set; }
     // "straight" (default: RivaTuner just under the screen's rate) or "latency" (the game's own limiter, RivaTuner without a cap).
     public string PacingPreset { get; set; } = PacingPresets.Straight;
+    // The Otimizar card the player chose last: "pc", "console" or "custom" (null for plans saved before 1.0.11).
+    public string? PlayMode { get; set; }
+    // The "try Reflex next time" notice was shown for this game: it never shows again, answered or not (José, 29/11/2026).
+    public bool LimiterAdviceShown { get; set; }
 }
 
 public sealed class GamePrefsData

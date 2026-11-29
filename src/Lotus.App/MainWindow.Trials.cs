@@ -30,7 +30,7 @@ public sealed partial class MainWindow
         });
     }
 
-    // After the session: offer the next limiter to try, or the best one. Shown when Lotus is on screen (never over a game).
+    // After the session: offer Reflex once (NVIDIA, front edge measured). Shown when Lotus is on screen (never over a game).
     private void OfferLimiterAdvice(GameEntry game)
     {
         trialRun?.Cancel(); trialRun = null;
@@ -69,6 +69,7 @@ public sealed partial class MainWindow
         if (!visible || QuietMode.Active || lightGame is not null) return;
         pendingAdvice = null;
         if (games.AdviceAfterSession(game) is not { } advice) return;
+        games.MarkAdviceShown(game); // once per game: "Agora não" or closing it ends it too (José, 29/11/2026)
         var lines = string.Join("\n", advice.Results.Select(TrialLine));
         var title = advice.Kind == "best" ? text.Format("LtBestTitle", text["LtMode_" + advice.Mode], game.Name) : text.Format("LtNextTitle", text["LtMode_" + advice.Mode]);
         var body = (advice.Kind == "best" ? text["LtBestBody"] : text["LtNextBody"]) + "\n" + lines;

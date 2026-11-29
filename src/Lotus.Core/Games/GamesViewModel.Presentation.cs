@@ -55,7 +55,7 @@ public sealed partial class GamesViewModel
     // at this resolution) and RivaTuner caps just under the real 60 Hz (59.99 on an exact 60.000 Hz mode). A cap equal to
     // the refresh rate made frames queue behind V-Sync: Stellar Blade on José's PC (21/11/2026) wobbled at 60 and ran flat
     // at 59.99 (1% low 60, 0.1% low 55). With FreeSync/G-Sync the rate stays and RivaTuner caps 60. Pacing is Fluidez
-    // (front edge sync, console-like), or the automatic mode when the player keeps frame generation on (only Reflex fits).
+    // (front edge sync, console-like), or Reflex when the player keeps frame generation on (only Reflex fits).
     // Turning it off brings back the per-game plan that was there before. The graphics choice is kept even when the
     // RivaTuner/Hz part cannot be prepared (RivaTuner missing, game open): the status says why.
     public string Console60Status { get; private set; } = "";
@@ -89,6 +89,6 @@ public sealed partial class GamesViewModel
         return true;
     }
     public const double ConsoleCap=60;
-    // Automatic: Reflex on NVIDIA, front edge elsewhere (PresentationPlan.ResolveLimiter).
+    // Automatic: front edge for everyone, Reflex only with frame generation on NVIDIA (PresentationPlan.ResolveLimiter).
     public static string ConsoleLimiter(LowLatencyInfo? info)=>"auto";
 }

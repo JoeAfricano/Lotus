@@ -46,9 +46,10 @@ public sealed class GamePresentationSaveTests : IDisposable
         var store=new Store();var vm=Vm(store);
         Assert.True(await vm.SavePresentationAsync(Game,Prefs,Info,false));
         var saved=store.Data.Games[Game.Key].Presentation;
-        Assert.Equal("responsive",saved.AppliedLimiter);Assert.Equal(59.93,saved.Cap); // NVIDIA: Reflex by default (28/11/2026)Assert.Equal(59.94,saved.PreparedRate);
+        Assert.Equal("fluid",saved.AppliedLimiter);Assert.Equal(59.93,saved.Cap); // front edge by default, NVIDIA too (29/11/2026)
+        Assert.Equal(59.94,saved.PreparedRate);
         Assert.Equal(0,saved.RequestedCap);Assert.Equal("game.exe",saved.Exe);
-        Assert.Equal("responsive",vm.Rtss!.LimiterMode("game.exe"));
+        Assert.Equal("fluid",vm.Rtss!.LimiterMode("game.exe"));
     }
     [Fact] public async Task ConsoleSixtySwitchesTo60HzWithRtssAndRestoresWhenOff()
     {
@@ -59,8 +60,8 @@ public sealed class GamePresentationSaveTests : IDisposable
         var on=store.Data.Games[Game.Key];
         Assert.True(on.Prefer60);Assert.Equal("",vm.Console60Status);
         // Modo Console (21/11/2026): RivaTuner just under the real 60 Hz (a cap equal to it queued frames) and Fluidez pacing.
-        Assert.Equal((true,60,59.93,"responsive"),(on.Presentation.Enabled,on.Presentation.Hz,on.Presentation.Cap,on.Presentation.AppliedLimiter));
-        Assert.Equal(59.93,vm.Rtss!.LimiterCap("game.exe"));Assert.Equal("responsive",vm.Rtss.LimiterMode("game.exe"));
+        Assert.Equal((true,60,59.93,"fluid"),(on.Presentation.Enabled,on.Presentation.Hz,on.Presentation.Cap,on.Presentation.AppliedLimiter));
+        Assert.Equal(59.93,vm.Rtss!.LimiterCap("game.exe"));Assert.Equal("fluid",vm.Rtss.LimiterMode("game.exe"));
         Assert.False(on.Before60!.Enabled);
         Assert.True(await vm.SetConsole60Async(Game,false,Info,false));
         var off=store.Data.Games[Game.Key];
@@ -69,6 +70,19 @@ public sealed class GamePresentationSaveTests : IDisposable
         // Without RivaTuner the graphics part still works and the status says why.
         Assert.True(await vm.SetConsole60Async(Game,true,Info with {State="noRtss"},false));
         Assert.True(store.Data.Games[Game.Key].Prefer60);Assert.NotEqual("",vm.Console60Status);
+    }
+    [Fact] public async Task PersonalizadoTakesTheBadgeFromModoConsole()
+    {
+        // José, 29/11/2026: after saving Personalizado the cards still said "Em uso" on Modo Console.
+        var store=new Store();
+        var vm=new GamesViewModel(new Library(),new Manual(),new Launcher(),new TextCatalog(),_=>{},profileSource:new Pc(),processCheck:new Processes())
+            {PlayPrefs=new(store,_=>{}),DisplayControl=new Display(),Rtss=new WindowsRtssIntegration(Profiles,Backups,Elevated)};
+        Assert.True(await vm.UseConsoleModeAsync(Game,Info,false));
+        Assert.Equal(PlayModes.Console,PlayModes.Current(store.Data.Games[Game.Key]));
+        Assert.True(await vm.SaveCustomAsync(Game,Prefs with {Limiter="responsive"},Info with {Api="Direct3D 12"},false));
+        var custom=store.Data.Games[Game.Key];
+        Assert.Equal(PlayModes.Custom,PlayModes.Current(custom));
+        Assert.False(custom.Prefer60);Assert.Equal("responsive",custom.Presentation.AppliedLimiter); // Reflex picked by hand
     }
     [Fact] public void ConsoleModeKeepsTheFrameGenLimiterWhenThePlayerUsesFrameGen()
     {

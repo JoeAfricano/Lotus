@@ -44,17 +44,18 @@ public sealed partial class GamesViewModel
         catch (Exception ex) { log(ex); return null; }
     }
 
-    // What to tell the player after a session: the next limiter to try, or the best one once both were measured.
-    public sealed record TrialAdvice(string Kind, string Mode, IReadOnlyList<LimiterTrialResult> Results); // Kind: "try-next" | "best"
+    // What to tell the player after a session: only "try Reflex next time" (NVIDIA, the game ran with the front edge), once
+    // per game. Both measurements stay listed in Personalizado.
+    public sealed record TrialAdvice(string Kind, string Mode, IReadOnlyList<LimiterTrialResult> Results); // Kind: "try-next"
     public TrialAdvice? AdviceAfterSession(GameEntry game)
     {
         var prefs = PrefsFor(game); var p = prefs.Presentation;
         if (!p.Enabled || prefs.UseFrameGen || prefs.LimiterTrials is not { Count: > 0 } done || prefs.PacingPreset == PacingPresets.LowLatency) return null;
-        var candidates = LimiterTrial.Candidates(ReflexFor(game, p.Exe));
-        var results = candidates.Where(done.ContainsKey).Select(c => done[c]).ToList();
-        if (candidates.FirstOrDefault(c => !done.ContainsKey(c)) is { } next) return new("try-next", next, results);
-        return LimiterTrial.Pick(results, CeilingMs) is { } best && best.Mode != p.AppliedLimiter ? new("best", best.Mode, results) : null;
+        if (!LimiterTrial.OfferReflex(p.AppliedLimiter, done, ReflexFor(game, p.Exe), prefs.LimiterAdviceShown)) return null;
+        return new("try-next", LimiterTrial.Reflex, [done[LimiterTrial.FrontEdge]]);
     }
+    // Called when the notice shows: it does not show again for this game, whatever the player answers.
+    public bool MarkAdviceShown(GameEntry game) => PlayPrefs is { } book && book.Set(game.Key, PrefsFor(game) with { LimiterAdviceShown = true });
 
     // Switches this game's RivaTuner limiter (game closed). "game" = the low-latency preset: RivaTuner without a cap.
     public async Task<bool> UseLimiterAsync(GameEntry game, string mode)
@@ -72,13 +73,12 @@ public sealed partial class GamesViewModel
         catch (Exception ex) { log(ex); status = Text["GpRtssFailed"]; Notify(); return false; }
     }
 
-    // "Linha reta" back: the best measured limiter (or Reflex/front edge as the automatic choice made it), RivaTuner capped again.
+    // "Linha reta" back: the best measured limiter (or the front edge, the default), RivaTuner capped again.
     public Task<bool> UsePresetAsync(GameEntry game, string preset)
     {
         var prefs = PrefsFor(game);
         if (preset == PacingPresets.LowLatency) return UseLimiterAsync(game, PacingPresets.GameLimiter);
-        var reflex = ReflexFor(game, prefs.Presentation.Exe);
         var best = prefs.LimiterTrials is { Count: > 0 } t ? LimiterTrial.Pick(t.Values.Where(r => r.Mode != PacingPresets.GameLimiter), CeilingMs) : null;
-        return UseLimiterAsync(game, best?.Mode ?? (reflex ? LimiterTrial.Reflex : LimiterTrial.FrontEdge));
+        return UseLimiterAsync(game, best?.Mode ?? LimiterTrial.FrontEdge);
     }
 }

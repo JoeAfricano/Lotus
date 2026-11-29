@@ -34,3 +34,10 @@ Branch `claude/project-thread-wk2aj0`, a partir do `main` f3a69ac. Backup: branc
 - "Quadros fora do ritmo" é estimado pelo tempo entre quadros visto pelo RivaTuner, não pela tela (a PresentMon mede a tela, mas pede administrador). Serve para comparar dois limitadores no mesmo jogo.
 - Item 9: o print "depois" é a prévia do próprio Lotus, não o RivaTuner num jogo. O comportamento real de `reflexlatency`, `validate` e do `?:` no OverlayEditor e quanto o valor oscila não foram vistos em jogo.
 - O tempo do processador por quadro não existe nas medições pelo RivaTuner; o item 10 decide só pela placa.
+
+## Ajustes de 29/11/2026 (pedido do José)
+
+- **Selo "Em uso":** salvar em Personalizado agora move o selo para Personalizado. Antes, o Modo Console continuava marcado porque a escolha de 60 FPS ficava salva. O Lotus guarda o último cartão escolhido (`GamePlayPrefs.PlayMode`); salvar Personalizado também desliga os gráficos de 60 FPS do Modo Console. `GamesViewModel.SaveCustomAsync`, `PlayModes.Current`.
+- **Padrão do limitador:** borda da frente nos Modos PC e Console para todas as placas. Reflex só entra sozinho com o gerador de quadros na NVIDIA (é o único que funciona junto). Em placa NVIDIA, Personalizado mostra a sugestão do Reflex com o botão "Escolher o Reflex". `PresentationPlan.ResolveLimiter`, `PlayModes.For`, `LimiterChoice.Pick`.
+- **Aviso depois da partida:** com a borda da frente medida numa placa NVIDIA, o aviso oferece testar o **Reflex** na próxima partida. Aparece uma vez só por jogo; "Agora não" (ou fechar) encerra o aviso para aquele jogo. As medições continuam listadas em Personalizado. `LimiterTrial.OfferReflex`, `GamePlayPrefs.LimiterAdviceShown`.
+- Jogos já preparados com Reflex (1.0.7 a 1.0.10) continuam com Reflex até o jogador apertar "Aplicar de novo" no cartão; o cartão mostra o limitador que está salvo de verdade.

@@ -52,6 +52,21 @@ public sealed class LimiterTrialTests
         Assert.Null(LimiterTrial.Next("back", null, true));                                     // set by hand: not a trial
         Assert.Equal([LimiterTrial.FrontEdge], LimiterTrial.Candidates(reflexAvailable: false)); // AMD/Intel or Vulkan
         Assert.Equal(PacingPresets.GameLimiter, LimiterTrial.Next(PacingPresets.GameLimiter, null, true)); // the low-latency preset is measured too
+        Assert.Equal([LimiterTrial.FrontEdge, LimiterTrial.Reflex], LimiterTrial.Candidates(reflexAvailable: true)); // front edge first (29/11/2026)
+    }
+
+    [Fact]
+    public void Reflex_is_offered_once_after_the_front_edge_was_measured()
+    {
+        // José, 29/11/2026: "Testar na próxima" leads to Reflex; the notice shows once per game and "Agora não" ends it.
+        var fe = new Dictionary<string, LimiterTrialResult> { [LimiterTrial.FrontEdge] = R(LimiterTrial.FrontEdge, 3, 50) };
+        Assert.True(LimiterTrial.OfferReflex(LimiterTrial.FrontEdge, fe, reflexAvailable: true, alreadyShown: false));
+        Assert.False(LimiterTrial.OfferReflex(LimiterTrial.FrontEdge, fe, true, alreadyShown: true));      // shown before: never again
+        Assert.False(LimiterTrial.OfferReflex(LimiterTrial.FrontEdge, fe, reflexAvailable: false, false)); // AMD/Intel or Vulkan
+        Assert.False(LimiterTrial.OfferReflex(LimiterTrial.FrontEdge, null, true, false));                // not measured yet
+        Assert.False(LimiterTrial.OfferReflex(LimiterTrial.Reflex, fe, true, false));                     // already on Reflex
+        fe[LimiterTrial.Reflex] = R(LimiterTrial.Reflex, 2, 40);
+        Assert.False(LimiterTrial.OfferReflex(LimiterTrial.FrontEdge, fe, true, false));                  // Reflex tried before
     }
 
     [Fact]

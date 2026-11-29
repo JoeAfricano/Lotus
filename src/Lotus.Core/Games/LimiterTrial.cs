@@ -40,8 +40,14 @@ public static class LimiterTrial
         return minutes <= 0 ? 0 : repeats / minutes;
     }
 
-    // The candidates for this game: Reflex only where it works (NVIDIA, Direct3D 11/12).
-    public static IReadOnlyList<string> Candidates(bool reflexAvailable) => reflexAvailable ? [Reflex, FrontEdge] : [FrontEdge];
+    // The candidates for this game: front edge first (the default of the modes since 29/11/2026), Reflex only where it works
+    // (NVIDIA, Direct3D 11/12).
+    public static IReadOnlyList<string> Candidates(bool reflexAvailable) => reflexAvailable ? [FrontEdge, Reflex] : [FrontEdge];
+
+    // The one notice after a session (José, 29/11/2026): the game ran with the front edge, which was measured, and Reflex
+    // works here but was not tried. It asks once per game; answered or dismissed, it never comes back.
+    public static bool OfferReflex(string current, IReadOnlyDictionary<string, LimiterTrialResult>? done, bool reflexAvailable, bool alreadyShown) =>
+        !alreadyShown && reflexAvailable && current == FrontEdge && done?.ContainsKey(FrontEdge) == true && done.ContainsKey(Reflex) != true;
 
     // Next mode to measure (the one in use first), or null when every candidate has a result.
     public static string? Next(string current, IReadOnlyDictionary<string, LimiterTrialResult>? done, bool reflexAvailable)

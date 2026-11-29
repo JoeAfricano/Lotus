@@ -48,6 +48,17 @@ public sealed partial class GameTunePanel
         var why=Caption(""); options.Children.Add(why);
         void Explain() => why.Text=text["GpWhy_"+((limiter.SelectedItem as ComboBoxItem)?.Tag as string??"auto")];
         limiter.SelectionChanged+=(_,_)=>Explain(); Explain();
+        // Reflex as a suggestion for NVIDIA players (José, 29/11/2026): the modes use the front edge; here they can pick it.
+        if(info is {Nvidia:true,ReflexFits:true})
+        {
+            var pick=new HyperlinkButton {Content=text["GpUseReflex"],Padding=new Thickness(0)};
+            AutomationProperties.SetAutomationId(pick,"game-presentation-reflex-suggest");
+            pick.Click+=(_,_)=>limiter.SelectedIndex=Math.Max(0,limiter.Items.OfType<ComboBoxItem>().ToList().FindIndex(i=>Equals(i.Tag,"responsive")));
+            var suggest=new StackPanel {Spacing=4};
+            suggest.Children.Add(new TextBlock {Text=text["GpReflexSuggest"],FontSize=12.5,TextWrapping=TextWrapping.Wrap});
+            suggest.Children.Add(pick);
+            options.Children.Add(new Border {Padding=new Thickness(12,10,12,10),CornerRadius=new CornerRadius(10),Background=Res("AccentSoftBrush"),Child=suggest});
+        }
         details.Children.Add(Caption(info?.Nvidia==true?text["GpNvidia"]:text["GpOtherGpu"]));
         if(info?.Api is null) details.Children.Add(Caption(text["GpApiUnknown"]));
         if(info is {FrameGen:true})
@@ -95,7 +106,7 @@ public sealed partial class GameTunePanel
                 var output=(monitor.SelectedItem as ComboBoxItem)?.Tag as GameDisplayMode;
                 var prefs=new GamePresentationPrefs(enabled.IsOn,output?.Device??"",output?.Width??0,output?.Height??0,
                     (int?)((hz.SelectedItem as ComboBoxItem)?.Tag)??0,(limiter.SelectedItem as ComboBoxItem)?.Tag as string??"auto",custom.Value);
-                var ok=await model.SavePresentationAsync(game,prefs,info,t.Settings.Recommendation.AdaptiveSync);
+                var ok=await model.SaveCustomAsync(game,prefs,info,t.Settings.Recommendation.AdaptiveSync);
                 result.Message=model.PresentationStatus; result.Severity=ok?InfoBarSeverity.Success:InfoBarSeverity.Error; result.IsOpen=true;
                 if(ok) {PrimaryAction.IsEnabled=!t.Running && game.CanLaunch;SecondaryAction.IsEnabled=!t.Running && (prefs.Enabled||t.Settings.HasOriginal);}
             }

@@ -9,8 +9,10 @@ public static class PlayModes
 {
     public const string Pc = "pc", Console = "console", Custom = "custom";
 
-    // The card the current plan matches, or null when none is set.
-    public static string? Current(GamePlayPrefs prefs) => prefs.Prefer60 ? Console
+    // The card in use: the one the player chose last (PlayMode), or for plans saved before 1.0.11 the card the plan matches;
+    // null when none is set. Saving Personalizado records "custom", so the badge leaves Modo Console (José, 29/11/2026).
+    public static string? Current(GamePlayPrefs prefs) => prefs.PlayMode == Custom && prefs.Presentation.Enabled ? Custom
+        : prefs.Prefer60 ? Console
         : prefs.Presentation is { Enabled: true } p ? (p.Hz == 0 && p.Limiter == "auto" && p.RequestedCap == 0 && prefs.PacingPreset == PacingPresets.Straight ? Pc : Custom)
         : null;
 
@@ -18,7 +20,9 @@ public static class PlayModes
     public sealed record Plan(string Mode, int Hz, double Rate, double Cap, string Pacing);
     public static Plan For(string mode, int maxHz, double maxRate, bool frameGen, bool nvidia, bool vrr)
     {
-        var pacing = !nvidia ? "front-edge" : frameGen && !vrr ? "vsync-reflex" : "reflex"; // Reflex is the default on NVIDIA
+        // Front edge sync by default for everyone (José, 29/11/2026); Reflex only with frame generation on NVIDIA, where it is the
+        // limiter that works with it. NVIDIA players can still pick Reflex in Personalizado.
+        var pacing = !nvidia || !frameGen ? "front-edge" : vrr ? "reflex" : "vsync-reflex";
         if (mode == Console)
         {
             var hz = vrr ? maxHz : 60; var rate = vrr ? maxRate : 60;
@@ -41,11 +45,23 @@ public sealed partial class GamesViewModel
         foreach (var device in modes.Select(m => m.Device).Distinct())
             if (await Task.Run(() => DisplayControl.Current(device)) is { } c && c.Width == pc.Width && c.Height == pc.Height) { output = c; break; }
         if (output is null) { PresentationStatus = Text["GpUnsupported"]; return false; }
-        if (PlayPrefs.Set(game.Key, PrefsFor(game) with { PacingPreset = PacingPresets.Straight }) is false) return false;
+        if (PlayPrefs.Set(game.Key, PrefsFor(game) with { PacingPreset = PacingPresets.Straight, PlayMode = PlayModes.Pc }) is false) return false;
         return await SavePresentationAsync(game, new(true, output.Device, output.Width, output.Height, 0, "auto", 0), info, adaptiveSync);
     }
 
-    public Task<bool> UseConsoleModeAsync(GameEntry game, LowLatencyInfo? info, bool adaptiveSync) => SetConsole60Async(game, true, info, adaptiveSync);
+    public async Task<bool> UseConsoleModeAsync(GameEntry game, LowLatencyInfo? info, bool adaptiveSync)
+    {
+        if (PlayPrefs is null || !PlayPrefs.Set(game.Key, PrefsFor(game) with { PlayMode = PlayModes.Console })) return false;
+        return await SetConsole60Async(game, true, info, adaptiveSync);
+    }
+
+    // Personalizado saved: the player's own plan replaces Modo Console (its 60 FPS graphics included) and the badge moves
+    // to Personalizado. Turning the plan off leaves no card in use.
+    public async Task<bool> SaveCustomAsync(GameEntry game, GamePresentationPrefs prefs, LowLatencyInfo? info, bool adaptiveSync)
+    {
+        if (!await SavePresentationAsync(game, prefs, info, adaptiveSync)) return false;
+        return PlayPrefs is { } book && book.Set(game.Key, PrefsFor(game) with { PlayMode = PlayModes.Custom, Prefer60 = false, Before60 = null });
+    }
 
     // Highest rate of the output at the game's resolution (for the card texts); (0, 0) when unknown.
     public async Task<(int Hz, double Rate)> MaxRateAsync()

@@ -3300,8 +3300,8 @@ Your games and Windows are not changed.</value></data>
   <data name="LlWhyVrrReflex" xml:space="preserve"><value>With G-Sync/FreeSync, Reflex capped at {0} FPS gives the quickest response without losing smoothness.</value></data>
   <data name="LlWhyVrrFluid" xml:space="preserve"><value>With FreeSync/G-Sync, pacing locked at {0} FPS keeps the picture steady.</value></data>
   <data name="LlWhyScanline" xml:space="preserve"><value>The last check showed spare GPU power. Without V-Sync, RivaTuner syncs each frame to the monitor: smooth, with much less delay.</value></data>
-  <data name="LlWhyFluid" xml:space="preserve"><value>The game has no headroom for the no-V-Sync mode. Pacing locked at {0} FPS with V-Sync keeps the picture steady like a console.</value></data>
-  <data name="LlWhyFluidMeasure" xml:space="preserve"><value>Pacing locked at {0} FPS with V-Sync, steady like a console. Run the in-game check (Ctrl + Shift + L): if there is spare power, Lotus recommends Responsive without V-Sync, with less delay.</value></data>
+  <data name="LlWhyFluid" xml:space="preserve"><value>Pacing locked at {0} FPS with V-Sync: every frame stays on screen for the same time, steady like a console.</value></data>
+  <data name="LlWhyFluidMeasure" xml:space="preserve"><value>Pacing locked at {0} FPS with V-Sync, steady like a console. With an NVIDIA card, Reflex is an option in Custom.</value></data>
   <data name="LlNoteScanline" xml:space="preserve"><value>RivaTuner profile: {0}. Turn V-Sync off in the game. Experimental mode: if a line cuts across the picture or the game judders, click Turn off. Windows asks for permission because RivaTuner lives in Program Files.</value></data>
   <data name="LlNoteReflexFixed" xml:space="preserve"><value>RivaTuner profile: {0}. Turn V-Sync on in the game so the picture does not tear. Windows asks for permission because RivaTuner lives in Program Files.</value></data>
   <data name="LlScanlineOn" xml:space="preserve"><value>Responsive without V-Sync is on for this game. Turn V-Sync off in the game.</value></data>
@@ -3723,11 +3723,13 @@ Your games and Windows are not changed.</value></data>
   <data name="GpMode_back" xml:space="preserve"><value>Back Edge Sync · next frame start</value></data>
   <data name="GpMode_async" xml:space="preserve"><value>Async · no catch-up after a delay</value></data>
   <data name="GpMode_responsive" xml:space="preserve"><value>NVIDIA Reflex · RivaTuner limiter</value></data>
-  <data name="GpWhy_auto" xml:space="preserve"><value>With an NVIDIA card, uses RivaTuner&apos;s Reflex (the best in most games in the 11/25-28 study); with frame generation and no G-Sync/FreeSync, adds the driver&apos;s V-Sync. With other cards, Front Edge. A per-game measurement can change it.</value></data>
+  <data name="GpWhy_auto" xml:space="preserve"><value>Front edge for any card: every frame stays on screen for the same time and the line stays flat. With frame generation on NVIDIA, uses RivaTuner&apos;s Reflex, the only one that works with it (without G-Sync/FreeSync, with the driver&apos;s V-Sync).</value></data>
   <data name="GpWhy_fluid" xml:space="preserve"><value>Prioritizes regular intervals between Present calls. This is not V-Sync and does not guarantee minimum latency.</value></data>
   <data name="GpWhy_back" xml:space="preserve"><value>Synchronizes the end of Present and the next frame start. Compare pacing and responsiveness.</value></data>
   <data name="GpWhy_async" xml:space="preserve"><value>Enforces a minimum frame interval without catching up after delays. May favor responsiveness.</value></data>
   <data name="GpWhy_responsive" xml:space="preserve"><value>NVIDIA limiter for Direct3D 11/12. Does not replace native game Reflex; unsupported APIs may fall back to Async.</value></data>
+  <data name="GpReflexSuggest" xml:space="preserve"><value>Suggestion for NVIDIA cards: PC and Console modes use the front edge, which keeps the line flattest. If you prefer less delay, pick NVIDIA Reflex here and save. Turn V-Sync on in the game.</value></data>
+  <data name="GpUseReflex" xml:space="preserve"><value>Pick Reflex</value></data>
   <data name="GpNvidia" xml:space="preserve"><value>NVIDIA GPU detected. Reflex availability depends on the API; the other modes are also available.</value></data>
   <data name="GpOtherGpu" xml:space="preserve"><value>On AMD and other GPUs use Front Edge, Back Edge or Async. The NVIDIA Reflex limiter is unavailable.</value></data>
   <data name="GpApiUnknown" xml:space="preserve"><value>RivaTuner has not confirmed the API. Reflex requires NVIDIA and Direct3D 11/12; compatibility can only be confirmed when the game is detected.</value></data>
@@ -4076,12 +4078,12 @@ Your games and Windows are not changed.</value></data>
   <data name="LtMode_responsive" xml:space="preserve"><value>RivaTuner Reflex</value></data>
   <data name="LtMode_fluid" xml:space="preserve"><value>RivaTuner front edge</value></data>
   <data name="LtMode_game" xml:space="preserve"><value>The game&apos;s own limiter</value></data>
-  <data name="LtEyebrow" xml:space="preserve"><value>Modo Console</value></data>
+  <data name="LtEyebrow" xml:space="preserve"><value>RivaTuner limiter</value></data>
   <data name="LtResultLine" xml:space="preserve"><value>• {0}: {1} frames off the beat per minute · {2}</value></data>
   <data name="LtLatency" xml:space="preserve"><value>latency {0} ms (p95 {1} ms)</value></data>
   <data name="LtNoLatency" xml:space="preserve"><value>latency not measured (the game has no Reflex)</value></data>
   <data name="LtNextTitle" xml:space="preserve"><value>Try {0} in the next session?</value></data>
-  <data name="LtNextBody" xml:space="preserve"><value>No limiter suits every game. Lotus measured the current one during play, without changing anything. To compare, it can use the other one next time and measure again.</value></data>
+  <data name="LtNextBody" xml:space="preserve"><value>Your NVIDIA card also takes RivaTuner&apos;s Reflex, which usually responds faster. Lotus measured the front edge during play, without changing anything. This notice will not show again; you can switch any time in Custom.</value></data>
   <data name="LtBestTitle" xml:space="preserve"><value>{0} did better in {1}</value></data>
   <data name="LtBestBody" xml:space="preserve"><value>Measured in your sessions: fewer frames off the beat and, on a tie, lower latency. Use it from the next session?</value></data>
   <data name="LtUseBest" xml:space="preserve"><value>Use this one</value></data>
