@@ -96,6 +96,13 @@ public sealed class GamePresentationSaveTests : IDisposable
         Assert.True(await vm.UseCustomModeAsync(Game,Info with {Api="Direct3D 12"},false));
         Assert.Equal(PlayModes.Custom,PlayModes.Current(store.Data.Games[Game.Key]));
         Assert.False(await vm.UseCustomModeAsync(new GameEntry("Steam","2","Other"),Info,false)); // nothing saved there
+        // "Menor latência" chosen while Personalizado is in use comes back with its preset; the FrameGen choice is kept too.
+        Assert.True(await vm.UsePresetAsync(Game,PacingPresets.LowLatency));
+        Assert.True(await vm.UseConsoleModeAsync(Game,Info,false));
+        Assert.Equal(PacingPresets.Straight,store.Data.Games[Game.Key].PacingPreset);
+        Assert.True(await vm.UseCustomModeAsync(Game,Info with {Api="Direct3D 12"},false));
+        var latency=store.Data.Games[Game.Key];
+        Assert.Equal((PacingPresets.LowLatency,PacingPresets.GameLimiter,false),(latency.PacingPreset,latency.Presentation.AppliedLimiter,latency.CustomFrameGen));
     }
     [Fact] public void ConsoleModeKeepsTheFrameGenLimiterWhenThePlayerUsesFrameGen()
     {

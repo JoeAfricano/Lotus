@@ -68,7 +68,9 @@ public sealed partial class GamesViewModel
             var ok = mode == PacingPresets.GameLimiter ? await Rtss.DisableLowLatencyAsync(p.Exe) : await Rtss.EnableLimiterAsync(p.Exe, p.Cap, mode);
             if (!ok) { status = Text["GpRtssFailed"]; Notify(); return false; }
             var preset = mode == PacingPresets.GameLimiter ? PacingPresets.LowLatency : PacingPresets.Straight;
-            return PlayPrefs.Set(game.Key, prefs with { Presentation = p with { AppliedLimiter = mode }, PacingPreset = preset });
+            // With Personalizado in use, its kept preset remembers the choice for "Usar este modo".
+            var custom = PlayModes.Current(prefs) == PlayModes.Custom ? preset : prefs.CustomPacing;
+            return PlayPrefs.Set(game.Key, prefs with { Presentation = p with { AppliedLimiter = mode }, PacingPreset = preset, CustomPacing = custom });
         }
         catch (Exception ex) { log(ex); status = Text["GpRtssFailed"]; Notify(); return false; }
     }

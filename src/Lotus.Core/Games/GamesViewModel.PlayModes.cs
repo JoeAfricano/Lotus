@@ -51,7 +51,7 @@ public sealed partial class GamesViewModel
 
     public async Task<bool> UseConsoleModeAsync(GameEntry game, LowLatencyInfo? info, bool adaptiveSync)
     {
-        if (PlayPrefs is null || !PlayPrefs.Set(game.Key, PrefsFor(game) with { PlayMode = PlayModes.Console })) return false;
+        if (PlayPrefs is null || !PlayPrefs.Set(game.Key, PrefsFor(game) with { PlayMode = PlayModes.Console, PacingPreset = PacingPresets.Straight })) return false;
         return await SetConsole60Async(game, true, info, adaptiveSync);
     }
 
@@ -62,7 +62,7 @@ public sealed partial class GamesViewModel
         if (PlayPrefs is null) return false;
         if (PlayModes.Current(PrefsFor(game)) == PlayModes.Custom) return await ApplyCustomAsync(game, prefs, info, adaptiveSync);
         if (processCheck?.FirstRunning([game]) is not null) { PresentationStatus = Text["GpCloseFirst"]; return false; }
-        var ok = PlayPrefs.Set(game.Key, PrefsFor(game) with { CustomPlan = prefs.Enabled ? prefs : null });
+        var ok = PlayPrefs.Set(game.Key, PrefsFor(game) with { CustomPlan = prefs.Enabled ? prefs : null, CustomFrameGen = prefs.Enabled ? info?.UsesFrameGen : null, CustomPacing = null });
         PresentationStatus = Text[ok ? prefs.Enabled ? "PmCustomStored" : "PmCustomCleared" : "GpSaveFailed"];
         return ok;
     }
@@ -71,10 +71,13 @@ public sealed partial class GamesViewModel
     // to Personalizado. Turning the plan off leaves no card in use.
     public async Task<bool> ApplyCustomAsync(GameEntry game, GamePresentationPrefs prefs, LowLatencyInfo? info, bool adaptiveSync)
     {
+        var before = PrefsFor(game);
         if (!await SavePresentationAsync(game, prefs, info, adaptiveSync)) return false;
         var now = PrefsFor(game);
-        return PlayPrefs is { } book && book.Set(game.Key, now with { PlayMode = PlayModes.Custom, Prefer60 = false, Before60 = null,
-            CustomPlan = prefs.Enabled ? prefs : now.CustomPlan });
+        var pacing = prefs == before.CustomPlan ? before.CustomPacing : null; // the kept "Menor latência" comes back with its preset
+        if (PlayPrefs is not { } book || !book.Set(game.Key, now with { PlayMode = PlayModes.Custom, Prefer60 = false, Before60 = null, PacingPreset = PacingPresets.Straight,
+            CustomPlan = prefs.Enabled ? prefs : now.CustomPlan, CustomFrameGen = prefs.Enabled ? info?.UsesFrameGen : now.CustomFrameGen, CustomPacing = pacing })) return false;
+        return pacing != PacingPresets.LowLatency || await UseLimiterAsync(game, PacingPresets.GameLimiter);
     }
 
     // The Personalizado plan to bring back with "Usar este modo" (José, 29/11/2026): the last one saved there, or for a plan
@@ -84,7 +87,9 @@ public sealed partial class GamesViewModel
 
     // "Usar este modo" on the Personalizado card: applies the saved preset (RivaTuner profile, Windows asks for permission).
     public Task<bool> UseCustomModeAsync(GameEntry game, LowLatencyInfo? info, bool adaptiveSync) =>
-        SavedCustom(PrefsFor(game)) is { } plan ? ApplyCustomAsync(game, plan, info, adaptiveSync) : Task.FromResult(false);
+        SavedCustom(PrefsFor(game)) is { } plan
+            ? ApplyCustomAsync(game, plan, PrefsFor(game).CustomFrameGen is { } fg && info is not null ? info with { UsesFrameGen = fg } : info, adaptiveSync)
+            : Task.FromResult(false);
 
     // Highest rate of the output at the game's resolution (for the card texts); (0, 0) when unknown.
     public async Task<(int Hz, double Rate)> MaxRateAsync()
