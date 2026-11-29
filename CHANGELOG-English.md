@@ -2,6 +2,15 @@
 
 Release notes in English, shown on the What's new page when Lotus is in English. The full history (in Portuguese) is in [CHANGELOG.md](CHANGELOG.md).
 
+## 2.0.12-beta "Lotus 1.0.12 Beta" (11/29/2026)
+
+### New
+- **Premium look for Optimize this game.** The window is much larger, almost the whole screen. Choosing a mode now has a large panel for the mode in focus: the screen rate up front, RivaTuner's cap and sync, and an illustrative frame pacing preview marked "Preview · not a measurement". A quick switch on top shows PC mode, Console mode and Custom without changing anything; applying stays on the card buttons.
+- **Original art for each mode**, in your theme's colors: a horizon at speed for PC mode, a controller with identical frames for Console mode and a tuning dial for Custom.
+
+### Improved
+- **More compact cards.** Each card shows the rate beside its name, a summary and three points. The card in focus gets a glowing bar, and Custom shows the values you saved (rate, cap, limiter and latency).
+
 ## 2.0.11-beta "Lotus 1.0.11 Beta" (11/29/2026)
 
 ### New
