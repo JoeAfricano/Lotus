@@ -92,7 +92,7 @@ public sealed partial class GameTunePanel
         layers.Children.Add(new Microsoft.UI.Xaml.Shapes.Ellipse { Width = 260, Height = 260, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, -110, -90, 0), IsHitTestVisible = false,
             Fill = new RadialGradientBrush { GradientStops = { new GradientStop { Color = A(rose, (byte)(selected ? 0x66 : 0x38)), Offset = 0 }, new GradientStop { Color = A(rose, 0), Offset = 1 } } } });
         layers.Children.Add(Illustration(mode, selected));
-        var s = new StackPanel { Spacing = 12, Padding = new Thickness(22, 22, 22, 20) };
+        var s = new StackPanel { Spacing = 12, Padding = new Thickness(22, 22, 22, 0) };
         var head = new Grid { ColumnSpacing = 12 };
         head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); head.ColumnDefinitions.Add(new ColumnDefinition()); head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         var glyph = mode switch { PlayModes.Pc => "", PlayModes.Console => "", _ => "" };
@@ -138,17 +138,18 @@ public sealed partial class GameTunePanel
             list.Children.Add(row);
         }
         s.Children.Add(list);
-        var action = new Button { Content = text[mode == PlayModes.Custom ? "PmOpenCustom" : selected ? "PmApplyAgain" : "PmChoose"], HorizontalAlignment = HorizontalAlignment.Stretch, MinHeight = 42,
+        var action = new Button { Content = Label(text[mode == PlayModes.Custom ? "PmOpenCustom" : selected ? "PmApplyAgain" : "PmChoose"]), Padding = new Thickness(8, 5, 8, 6), HorizontalAlignment = HorizontalAlignment.Stretch, MinHeight = 42,
             Style = (Style)Application.Current.Resources[selected || mode == PlayModes.Custom ? "SoftButtonStyle" : "PrimaryButtonStyle"], IsEnabled = mode == PlayModes.Custom || !t.Running, Margin = new Thickness(0, 8, 0, 0) };
         Motion.SetPress(action, true);
         AutomationProperties.SetAutomationId(action, "tune-mode-" + mode);
         action.Click += async (_, _) => await ChooseModeAsync(mode, frameGen);
+        var foot = new StackPanel { Padding = new Thickness(22, 0, 22, 20) };
         if (mode == PlayModes.Custom)
         {
             // "Usar este modo" beside "Personalizar" (José, 29/11/2026): brings back the plan saved in Personalizado and moves
             // the badge to this card. Off until something was saved there.
             var saved = GamesViewModel.SavedCustom(vm.PrefsFor(card!.Game));
-            var use = new Button { Content = text[selected ? "PmApplyAgain" : "PmChoose"], HorizontalAlignment = HorizontalAlignment.Stretch, MinHeight = 42,
+            var use = new Button { Content = Label(text[selected ? "PmApplyAgain" : "PmChoose"]), Padding = new Thickness(8, 5, 8, 6), HorizontalAlignment = HorizontalAlignment.Stretch, MinHeight = 42,
                 Style = (Style)Application.Current.Resources[selected ? "SoftButtonStyle" : "PrimaryButtonStyle"], IsEnabled = saved is not null && !t.Running, Margin = new Thickness(0, 8, 0, 0) };
             if (saved is null) ToolTipService.SetToolTip(use, text["PmCustomNothingSaved"]);
             Motion.SetPress(use, true);
@@ -157,10 +158,15 @@ public sealed partial class GameTunePanel
             var pair = new Grid { ColumnSpacing = 10 };
             pair.ColumnDefinitions.Add(new ColumnDefinition()); pair.ColumnDefinitions.Add(new ColumnDefinition());
             Grid.SetColumn(action, 1); pair.Children.Add(use); pair.Children.Add(action);
-            s.Children.Add(pair);
+            foot.Children.Add(pair);
         }
-        else s.Children.Add(action);
-        layers.Children.Add(s);
+        else foot.Children.Add(action);
+        // The buttons sit at the bottom of every card, on the same line across the three cards (cards of one row share a
+        // height; the text above them differs).
+        var body = new Grid();
+        body.RowDefinitions.Add(new RowDefinition()); body.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        body.Children.Add(s); Grid.SetRow(foot, 1); body.Children.Add(foot);
+        layers.Children.Add(body);
         // Accent line on top: rose to gold, full on the card in use.
         layers.Children.Add(new Border { Height = 3, VerticalAlignment = VerticalAlignment.Top, IsHitTestVisible = false, Opacity = selected ? 1 : 0.45,
             Background = Gradient((rose, 0), (gold, 1)) });
@@ -174,6 +180,8 @@ public sealed partial class GameTunePanel
         AutomationProperties.SetAutomationId(cardBorder, "tune-mode-card-" + mode);
         return cardBorder;
     }
+    // A button label that wraps instead of being cut when the card is narrow ("Usar este modo" beside "Personalizar").
+    private static TextBlock Label(string text) => new() { Text = text, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center };
     private async Task ChooseModeAsync(string mode, bool frameGen)
     {
         if (vm is null || card is null || tune is null) return;
