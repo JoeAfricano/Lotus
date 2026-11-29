@@ -71,24 +71,30 @@ public sealed class GamePresentationSaveTests : IDisposable
         Assert.True(await vm.SetConsole60Async(Game,true,Info with {State="noRtss"},false));
         Assert.True(store.Data.Games[Game.Key].Prefer60);Assert.NotEqual("",vm.Console60Status);
     }
-    [Fact] public async Task PersonalizadoTakesTheBadgeFromModoConsole()
+    [Fact] public async Task PersonalizadoSavesAPresetThatUseThisModeApplies()
     {
-        // José, 29/11/2026: after saving Personalizado the cards still said "Em uso" on Modo Console.
+        // José, 29/11/2026: Salvar keeps the preset; "Usar este modo" applies it and takes the "Em uso" badge.
         var store=new Store();
         var vm=new GamesViewModel(new Library(),new Manual(),new Launcher(),new TextCatalog(),_=>{},profileSource:new Pc(),processCheck:new Processes())
             {PlayPrefs=new(store,_=>{}),DisplayControl=new Display(),Rtss=new WindowsRtssIntegration(Profiles,Backups,Elevated)};
         Assert.True(await vm.UseConsoleModeAsync(Game,Info,false));
-        Assert.Equal(PlayModes.Console,PlayModes.Current(store.Data.Games[Game.Key]));
         Assert.True(await vm.SaveCustomAsync(Game,Prefs with {Limiter="responsive"},Info with {Api="Direct3D 12"},false));
-        var custom=store.Data.Games[Game.Key];
-        Assert.Equal(PlayModes.Custom,PlayModes.Current(custom));
-        Assert.False(custom.Prefer60);Assert.Equal("responsive",custom.Presentation.AppliedLimiter); // Reflex picked by hand
-        // "Usar este modo" on Personalizado brings the saved plan back after another card was chosen.
-        Assert.True(await vm.UseConsoleModeAsync(Game,Info,false));
-        Assert.Equal(("fluid",PlayModes.Console),(store.Data.Games[Game.Key].Presentation.AppliedLimiter,PlayModes.Current(store.Data.Games[Game.Key])));
+        var kept=store.Data.Games[Game.Key];
+        Assert.Equal(PlayModes.Console,PlayModes.Current(kept));                     // nothing applied yet
+        Assert.Equal(("fluid","responsive"),(kept.Presentation.AppliedLimiter,kept.CustomPlan!.Limiter));
+        Assert.Equal("fluid",vm.Rtss!.LimiterMode("game.exe"));
         Assert.True(await vm.UseCustomModeAsync(Game,Info with {Api="Direct3D 12"},false));
-        var back=store.Data.Games[Game.Key];
-        Assert.Equal((PlayModes.Custom,"responsive",false),(PlayModes.Current(back),back.Presentation.AppliedLimiter,back.Prefer60));
+        var custom=store.Data.Games[Game.Key];
+        Assert.Equal((PlayModes.Custom,"responsive",false),(PlayModes.Current(custom),custom.Presentation.AppliedLimiter,custom.Prefer60));
+        Assert.Equal("responsive",vm.Rtss.LimiterMode("game.exe"));
+        // With Personalizado in use, Salvar applies the new preset at once.
+        Assert.True(await vm.SaveCustomAsync(Game,Prefs with {Limiter="fluid"},Info with {Api="Direct3D 12"},false));
+        Assert.Equal("fluid",store.Data.Games[Game.Key].Presentation.AppliedLimiter);
+        // Another card, then "Usar este modo" brings the kept preset back.
+        Assert.True(await vm.UseConsoleModeAsync(Game,Info,false));
+        Assert.Equal(PlayModes.Console,PlayModes.Current(store.Data.Games[Game.Key]));
+        Assert.True(await vm.UseCustomModeAsync(Game,Info with {Api="Direct3D 12"},false));
+        Assert.Equal(PlayModes.Custom,PlayModes.Current(store.Data.Games[Game.Key]));
         Assert.False(await vm.UseCustomModeAsync(new GameEntry("Steam","2","Other"),Info,false)); // nothing saved there
     }
     [Fact] public void ConsoleModeKeepsTheFrameGenLimiterWhenThePlayerUsesFrameGen()

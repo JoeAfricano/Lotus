@@ -143,7 +143,7 @@ public sealed partial class GameTunePanel
         Motion.SetPress(action, true);
         AutomationProperties.SetAutomationId(action, "tune-mode-" + mode);
         action.Click += async (_, _) => await ChooseModeAsync(mode, frameGen);
-        var foot = new StackPanel { Padding = new Thickness(22, 0, 22, 20) };
+        var foot = new StackPanel { Padding = new Thickness(22, 12, 22, 20) };
         if (mode == PlayModes.Custom)
         {
             // "Usar este modo" beside "Personalizar" (José, 29/11/2026): brings back the plan saved in Personalizado and moves

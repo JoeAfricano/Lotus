@@ -11,6 +11,9 @@ public sealed partial class GameTunePanel
     {
         var model=vm!; var game=card!.Game; var text=model.Text; var info=t.LowLatency;
         var saved=model.PrefsFor(game).Presentation;
+        // The form shows the preset kept by Salvar (applied by "Usar este modo"), or the plan in use when none was kept.
+        var stored=model.PrefsFor(game).CustomPlan;
+        var form=stored ?? saved with {Cap=saved.RequestedCap};
         var s=new StackPanel {Spacing=10};
         Action? markDirty=null;
         var box=new Border {Padding=new Thickness(16),CornerRadius=new CornerRadius(14),BorderThickness=new Thickness(1),
@@ -18,7 +21,7 @@ public sealed partial class GameTunePanel
         s.Children.Add(new TextBlock {Text=text["GpTitle"],FontSize=17,FontWeight=Microsoft.UI.Text.FontWeights.SemiBold,TextWrapping=TextWrapping.Wrap});
         s.Children.Add(Caption(text["GpIntro"]));
         s.Children.Add(new InfoBar {IsOpen=true,IsClosable=false,Severity=InfoBarSeverity.Informational,Message=text["GpBeforeLaunch"]});
-        var enabled=new ToggleSwitch {Header=text["GpEnable"],IsOn=saved.Enabled};
+        var enabled=new ToggleSwitch {Header=text["GpEnable"],IsOn=form.Enabled};
         AutomationProperties.SetAutomationId(enabled,"game-presentation-enabled"); s.Children.Add(enabled);
         var options=new StackPanel {Spacing=10};
         var optionHost=new ContentControl {Content=options,IsEnabled=enabled.IsOn,HorizontalContentAlignment=HorizontalAlignment.Stretch}; s.Children.Add(optionHost);
@@ -26,7 +29,7 @@ public sealed partial class GameTunePanel
         var outputs=modes.DistinctBy(m=>m.Device).ToArray();
         var monitor=new ComboBox {Header=text["GpMonitor"],HorizontalAlignment=HorizontalAlignment.Stretch};
         foreach(var m in outputs) monitor.Items.Add(new ComboBoxItem {Content=$"{m.Device} · {m.Name} · {m.Width} × {m.Height}",Tag=m});
-        monitor.SelectedIndex=Math.Max(0,Array.FindIndex(outputs,m=>m.Device==saved.Device));
+        monitor.SelectedIndex=Math.Max(0,Array.FindIndex(outputs,m=>m.Device==form.Device));
         AutomationProperties.SetAutomationId(monitor,"game-presentation-monitor"); options.Children.Add(monitor);
         var hz=new ComboBox {Header=text["GpHz"],HorizontalAlignment=HorizontalAlignment.Stretch};
         AutomationProperties.SetAutomationId(hz,"game-presentation-hz"); options.Children.Add(hz);
@@ -35,7 +38,7 @@ public sealed partial class GameTunePanel
             hz.Items.Clear(); hz.Items.Add(new ComboBoxItem {Content=text["GpHzAuto"],Tag=0});
             if(monitor.SelectedItem is ComboBoxItem {Tag:GameDisplayMode output})
                 foreach(var mode in PresentationPlan.ForOutput(modes,output)) hz.Items.Add(new ComboBoxItem {Content=$"{mode.Rate:0.###} Hz",Tag=mode.Hz});
-            hz.SelectedIndex=Math.Max(0,hz.Items.OfType<ComboBoxItem>().ToList().FindIndex(i=>Equals(i.Tag,saved.Hz)));
+            hz.SelectedIndex=Math.Max(0,hz.Items.OfType<ComboBoxItem>().ToList().FindIndex(i=>Equals(i.Tag,form.Hz)));
         }
         monitor.SelectionChanged+=(_,_)=>LoadHz(); LoadHz();
         var details=new StackPanel {Spacing=8};
@@ -43,7 +46,7 @@ public sealed partial class GameTunePanel
         var limiter=new ComboBox {Header=text["GpLimiter"],HorizontalAlignment=HorizontalAlignment.Stretch};
         foreach(var mode in new[]{"auto","fluid","back","async","responsive"})
             limiter.Items.Add(new ComboBoxItem {Content=text["GpMode_"+mode],Tag=mode,IsEnabled=mode!="responsive"||info is {Nvidia:true,ReflexFits:true}});
-        limiter.SelectedIndex=Math.Max(0,limiter.Items.OfType<ComboBoxItem>().ToList().FindIndex(i=>Equals(i.Tag,saved.Limiter)));
+        limiter.SelectedIndex=Math.Max(0,limiter.Items.OfType<ComboBoxItem>().ToList().FindIndex(i=>Equals(i.Tag,form.Limiter)));
         AutomationProperties.SetAutomationId(limiter,"game-presentation-limiter"); options.Children.Add(limiter);
         var why=Caption(""); options.Children.Add(why);
         void Explain() => why.Text=text["GpWhy_"+((limiter.SelectedItem as ComboBoxItem)?.Tag as string??"auto")];
@@ -79,7 +82,7 @@ public sealed partial class GameTunePanel
         details.Children.Add(Caption(t.Settings.Recommendation.AdaptiveSync?text["GpCapVrr"]:text["GpCapFixed"]));
         details.Children.Add(Caption(text["GpSyncHint"]));
         details.Children.Add(Caption(text["GpGraphNote"]));
-        var custom=new NumberBox {Header=text["GpCapCustom"],Minimum=0,Maximum=1000,Value=saved.RequestedCap,SpinButtonPlacementMode=NumberBoxSpinButtonPlacementMode.Compact};
+        var custom=new NumberBox {Header=text["GpCapCustom"],Minimum=0,Maximum=1000,Value=form.Cap,SpinButtonPlacementMode=NumberBoxSpinButtonPlacementMode.Compact};
         AutomationProperties.SetAutomationId(custom,"game-presentation-cap");
         details.Children.Add(custom);
         options.Children.Add(new Expander {Header=text["GpAdvanced"],Content=details,HorizontalAlignment=HorizontalAlignment.Stretch});

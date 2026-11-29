@@ -55,9 +55,21 @@ public sealed partial class GamesViewModel
         return await SetConsole60Async(game, true, info, adaptiveSync);
     }
 
-    // Personalizado saved: the player's own plan replaces Modo Console (its 60 FPS graphics included) and the badge moves
-    // to Personalizado. Turning the plan off leaves no card in use.
+    // "Salvar" in Personalizado (José, 29/11/2026): only keeps the preset that "Usar este modo" applies; RivaTuner and the
+    // badge stay as they are. When Personalizado is already the card in use, the saved preset is applied at once.
     public async Task<bool> SaveCustomAsync(GameEntry game, GamePresentationPrefs prefs, LowLatencyInfo? info, bool adaptiveSync)
+    {
+        if (PlayPrefs is null) return false;
+        if (PlayModes.Current(PrefsFor(game)) == PlayModes.Custom) return await ApplyCustomAsync(game, prefs, info, adaptiveSync);
+        if (processCheck?.FirstRunning([game]) is not null) { PresentationStatus = Text["GpCloseFirst"]; return false; }
+        var ok = PlayPrefs.Set(game.Key, PrefsFor(game) with { CustomPlan = prefs.Enabled ? prefs : null });
+        PresentationStatus = Text[ok ? prefs.Enabled ? "PmCustomStored" : "PmCustomCleared" : "GpSaveFailed"];
+        return ok;
+    }
+
+    // Personalizado applied: the player's own plan replaces Modo Console (its 60 FPS graphics included) and the badge moves
+    // to Personalizado. Turning the plan off leaves no card in use.
+    public async Task<bool> ApplyCustomAsync(GameEntry game, GamePresentationPrefs prefs, LowLatencyInfo? info, bool adaptiveSync)
     {
         if (!await SavePresentationAsync(game, prefs, info, adaptiveSync)) return false;
         var now = PrefsFor(game);
@@ -70,9 +82,9 @@ public sealed partial class GamesViewModel
     public static GamePresentationPrefs? SavedCustom(GamePlayPrefs prefs) => prefs.CustomPlan
         ?? (PlayModes.Current(prefs) == PlayModes.Custom ? prefs.Presentation with { Cap = prefs.Presentation.RequestedCap } : null);
 
-    // "Usar este modo" on the Personalizado card: the saved plan again, same RivaTuner profile write as Salvar.
+    // "Usar este modo" on the Personalizado card: applies the saved preset (RivaTuner profile, Windows asks for permission).
     public Task<bool> UseCustomModeAsync(GameEntry game, LowLatencyInfo? info, bool adaptiveSync) =>
-        SavedCustom(PrefsFor(game)) is { } plan ? SaveCustomAsync(game, plan, info, adaptiveSync) : Task.FromResult(false);
+        SavedCustom(PrefsFor(game)) is { } plan ? ApplyCustomAsync(game, plan, info, adaptiveSync) : Task.FromResult(false);
 
     // Highest rate of the output at the game's resolution (for the card texts); (0, 0) when unknown.
     public async Task<(int Hz, double Rate)> MaxRateAsync()
