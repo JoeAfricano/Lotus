@@ -211,7 +211,9 @@ public sealed partial class GameTunePanel
         panel.Children.Add(top);
         var chart = new Canvas { Height = 110 };
         AutomationProperties.SetAutomationId(chart, "tune-mode-chart");
-        chart.SizeChanged += (_, e) => DrawPreview(chart, e.NewSize.Width, mode, rose, gold, main);
+        // A saved Personalizado with a fixed cap aims for a steady line like the other modes; the wavy shape is for "você decide".
+        var art = mode == PlayModes.Custom && v.Cap > 0 ? "M0,42 L500,42" : PreviewArt[mode].Path;
+        chart.SizeChanged += (_, e) => DrawPreview(chart, e.NewSize.Width, art, rose, gold, main);
         panel.Children.Add(chart);
         // Three bars from the concept: what the mode favors, in words (no percentages: it is a preview, not a measurement).
         var stats = new Grid { ColumnSpacing = 18, Padding = new Thickness(0, 12, 0, 0), BorderThickness = new Thickness(0, 1, 0, 0), BorderBrush = new SolidColorBrush(A(main, 0x14)) };
@@ -272,7 +274,7 @@ public sealed partial class GameTunePanel
         [PlayModes.Custom] = ("M0,54 C90,22 160,66 250,38 C330,16 410,58 500,34", [(0.90, "yours"), (0.90, "yours"), (0.75, "yours")]),
     };
     private static readonly Dictionary<string, (double Fill, string Level)[]> Preview = PreviewArt.ToDictionary(kv => kv.Key, kv => kv.Value.Bars);
-    private static void DrawPreview(Canvas chart, double width, string mode, Windows.UI.Color rose, Windows.UI.Color gold, Windows.UI.Color main)
+    private static void DrawPreview(Canvas chart, double width, string path, Windows.UI.Color rose, Windows.UI.Color gold, Windows.UI.Color main)
     {
         chart.Children.Clear();
         if (width <= 0) return;
@@ -280,7 +282,6 @@ public sealed partial class GameTunePanel
         var faint = new SolidColorBrush(A(main, 0x0E));
         for (double x = 0; x <= width; x += 24) chart.Children.Add(new Microsoft.UI.Xaml.Shapes.Line { X1 = x, X2 = x, Y1 = 0, Y2 = h, Stroke = faint, StrokeThickness = 1 });
         for (double y = 0; y <= h; y += 24) chart.Children.Add(new Microsoft.UI.Xaml.Shapes.Line { X1 = 0, X2 = width, Y1 = y, Y2 = y, Stroke = faint, StrokeThickness = 1 });
-        var path = PreviewArt[mode].Path;
         Geometry Shape(string data)
         {
             var g = (Geometry)Microsoft.UI.Xaml.Markup.XamlBindingHelper.ConvertValue(typeof(Geometry), data);
@@ -334,11 +335,11 @@ public sealed partial class GameTunePanel
             rate.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = " Hz", FontSize = 12, FontWeight = Microsoft.UI.Text.FontWeights.Medium, Foreground = new SolidColorBrush(Mix(rose, main, 0.4)) });
             side.Children.Add(rate);
         }
-        else side.Children.Add(new Border { CornerRadius = new CornerRadius(6), Padding = new Thickness(8, 2, 8, 3), BorderThickness = new Thickness(1), HorizontalAlignment = HorizontalAlignment.Right,
+        else if (!inUse) side.Children.Add(new Border { CornerRadius = new CornerRadius(6), Padding = new Thickness(8, 2, 8, 3), BorderThickness = new Thickness(1), HorizontalAlignment = HorizontalAlignment.Right,
             Background = new SolidColorBrush(A(rose, 0x1A)), BorderBrush = new SolidColorBrush(A(rose, 0x33)),
             Child = new TextBlock { Text = text["PmAdvanced"], FontSize = 11, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Foreground = new SolidColorBrush(Mix(rose, main, 0.4)) } });
         if (inUse)
-            side.Children.Add(new Border { CornerRadius = new CornerRadius(10), Padding = new Thickness(9, 2, 9, 3), HorizontalAlignment = HorizontalAlignment.Right, Background = Gradient((rose, 0), (gold, 1)),
+            side.Children.Add(new Border { CornerRadius = new CornerRadius(10), Padding = new Thickness(9, 3, 9, 2), HorizontalAlignment = HorizontalAlignment.Right, Background = Gradient((rose, 0), (gold, 1)),
                 Child = new TextBlock { Text = text["PmSelected"], FontSize = 10.5, FontWeight = Microsoft.UI.Text.FontWeights.Bold, Foreground = new SolidColorBrush(window) } });
         Grid.SetColumn(side, 2); head.Children.Add(side);
         s.Children.Add(head);
@@ -376,11 +377,11 @@ public sealed partial class GameTunePanel
             var list = new StackPanel { Spacing = 6 };
             foreach (var (label, value) in rows)
             {
-                var row = new Grid { ColumnSpacing = 10 }; row.ColumnDefinitions.Add(new ColumnDefinition()); row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-                row.Children.Add(new TextBlock { Text = label, FontSize = 12, Foreground = new SolidColorBrush(A(main, 0x99)), VerticalAlignment = VerticalAlignment.Center });
-                var val = new TextBlock { Text = value, FontSize = 12, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, TextAlignment = TextAlignment.Right, TextWrapping = TextWrapping.Wrap, MaxWidth = 170 };
-                Grid.SetColumn(val, 1); row.Children.Add(val);
-                list.Children.Add(new Border { Padding = new Thickness(12, 7, 12, 7), CornerRadius = new CornerRadius(9), BorderThickness = new Thickness(1),
+                // Label above, value under it: nothing is cut when the window is narrow.
+                var row = new StackPanel { Spacing = 1 };
+                row.Children.Add(new TextBlock { Text = label, FontSize = 11, Foreground = new SolidColorBrush(A(main, 0x99)), TextWrapping = TextWrapping.Wrap });
+                row.Children.Add(new TextBlock { Text = value, FontSize = 12.5, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap });
+                list.Children.Add(new Border { Padding = new Thickness(12, 6, 12, 7), CornerRadius = new CornerRadius(9), BorderThickness = new Thickness(1),
                     Background = new SolidColorBrush(A(main, 0x08)), BorderBrush = new SolidColorBrush(A(main, 0x12)), Child = row });
             }
             s.Children.Add(list);
