@@ -48,14 +48,6 @@ public sealed partial class GameTunePanel
         Fill = new LinearGradientBrush { StartPoint = new(0, 0), EndPoint = new(1, 0),
             GradientStops = { new GradientStop { Color = A(surface, 0xF2), Offset = 0 }, new GradientStop { Color = A(surface, 0xC8), Offset = 0.45 }, new GradientStop { Color = A(surface, 0), Offset = 0.92 } } },
     };
-    // The large panel: the art also fades out on its right edge, where the frame-time preview starts.
-    private static Rectangle ArtFadeRight(Color surface) => new()
-    {
-        IsHitTestVisible = false,
-        Fill = new LinearGradientBrush { StartPoint = new(0, 0), EndPoint = new(1, 0),
-            GradientStops = { new GradientStop { Color = A(surface, 0), Offset = 0.7 }, new GradientStop { Color = A(surface, 0xF2), Offset = 1 } } },
-    };
-
     private static Brush Solid(Color c, byte a) => new SolidColorBrush(A(c, a));
     private static LinearGradientBrush Lg(double x1, double y1, double x2, double y2, params (Color C, byte A, double At)[] stops)
     {

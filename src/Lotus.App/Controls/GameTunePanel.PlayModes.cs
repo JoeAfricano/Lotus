@@ -243,15 +243,17 @@ public sealed partial class GameTunePanel
         layout.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(5, GridUnitType.Star) }); layout.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(7, GridUnitType.Star) });
         layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         // The art of the mode in focus, behind the left column and fading toward the text (José, 29/11/2026).
-        var heroArt = new Grid { Margin = new Thickness(-28, -26, -13, -26), IsHitTestVisible = false };
-        heroArt.Children.Add(ModeArt(mode, surface, 0.45)); heroArt.Children.Add(ArtFade(surface)); heroArt.Children.Add(ArtFadeRight(surface));
+        // Its right part runs under the frame-time panel, so there is no visible edge where the art ends.
+        var heroArt = new Grid { IsHitTestVisible = false };
+        heroArt.Children.Add(ModeArt(mode, surface, 0.45)); heroArt.Children.Add(ArtFade(surface));
         layout.Children.Add(heroArt); layout.Children.Add(left); layout.Children.Add(telemetry);
         void Arrange(double width)
         {
             var wide = width >= 860;
             layout.RowSpacing = wide ? 0 : 20; // the empty second row must not add space under the panel
             Grid.SetColumn(telemetry, wide ? 1 : 0); Grid.SetRow(telemetry, wide ? 0 : 1);
-            Grid.SetColumnSpan(left, wide ? 1 : 2); Grid.SetColumnSpan(heroArt, wide ? 1 : 2); Grid.SetColumnSpan(telemetry, wide ? 1 : 2);
+            Grid.SetColumnSpan(left, wide ? 1 : 2); Grid.SetColumnSpan(heroArt, wide ? 1 : 2);
+            heroArt.Margin = new Thickness(-28, -26, wide ? -240 : -26, -26); Grid.SetColumnSpan(telemetry, wide ? 1 : 2);
         }
         layout.SizeChanged += (_, e) => Arrange(e.NewSize.Width);
         Arrange(1200);
