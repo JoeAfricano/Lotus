@@ -62,7 +62,7 @@ public sealed partial class GamesViewModel
         if (PlayPrefs is null) return false;
         if (PlayModes.Current(PrefsFor(game)) == PlayModes.Custom) return await ApplyCustomAsync(game, prefs, info, adaptiveSync);
         if (processCheck?.FirstRunning([game]) is not null) { PresentationStatus = Text["GpCloseFirst"]; return false; }
-        var ok = PlayPrefs.Set(game.Key, PrefsFor(game) with { CustomPlan = prefs.Enabled ? prefs : null, CustomFrameGen = prefs.Enabled ? info?.UsesFrameGen : null, CustomPacing = null });
+        var ok = PlayPrefs.Set(game.Key, PrefsFor(game) with { CustomPlan = prefs.Enabled ? prefs : null, CustomFrameGen = prefs.Enabled ? info?.UsesFrameGen : null });
         PresentationStatus = Text[ok ? prefs.Enabled ? "PmCustomStored" : "PmCustomCleared" : "GpSaveFailed"];
         return ok;
     }
@@ -74,7 +74,7 @@ public sealed partial class GamesViewModel
         var before = PrefsFor(game);
         if (!await SavePresentationAsync(game, prefs, info, adaptiveSync)) return false;
         var now = PrefsFor(game);
-        var pacing = prefs == before.CustomPlan ? before.CustomPacing : null; // the kept "Menor latência" comes back with its preset
+        var pacing = before.CustomPacing; // the kept "Menor latência" comes back with its preset
         if (PlayPrefs is not { } book || !book.Set(game.Key, now with { PlayMode = PlayModes.Custom, Prefer60 = false, Before60 = null, PacingPreset = PacingPresets.Straight,
             CustomPlan = prefs.Enabled ? prefs : now.CustomPlan, CustomFrameGen = prefs.Enabled ? info?.UsesFrameGen : now.CustomFrameGen, CustomPacing = pacing })) return false;
         return pacing != PacingPresets.LowLatency || await UseLimiterAsync(game, PacingPresets.GameLimiter);

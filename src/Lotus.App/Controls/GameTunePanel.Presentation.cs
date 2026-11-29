@@ -14,6 +14,8 @@ public sealed partial class GameTunePanel
         // The form shows the preset kept by Salvar (applied by "Usar este modo"), or the plan in use when none was kept.
         var stored=model.PrefsFor(game).CustomPlan;
         var form=stored ?? saved with {Cap=saved.RequestedCap};
+        var inUse=PlayModes.Current(model.PrefsFor(game))==PlayModes.Custom; // with another card in use, Salvar only keeps the preset
+        if(stored is not null && model.PrefsFor(game).CustomFrameGen is {} keptFg && info is not null) info=info with {UsesFrameGen=keptFg};
         var s=new StackPanel {Spacing=10};
         Action? markDirty=null;
         var box=new Border {Padding=new Thickness(16),CornerRadius=new CornerRadius(14),BorderThickness=new Thickness(1),
@@ -86,7 +88,7 @@ public sealed partial class GameTunePanel
         AutomationProperties.SetAutomationId(custom,"game-presentation-cap");
         details.Children.Add(custom);
         options.Children.Add(new Expander {Header=text["GpAdvanced"],Content=details,HorizontalAlignment=HorizontalAlignment.Stretch});
-        var result=new InfoBar {IsOpen=saved.Enabled,IsClosable=false,Severity=InfoBarSeverity.Success,
+        var result=new InfoBar {IsOpen=saved.Enabled && inUse,IsClosable=false,Severity=InfoBarSeverity.Success,
             Message=!saved.Enabled?"":saved.AppliedLimiter=="fgvsync"?text.Format("GpPreparedFgVsync",saved.Cap.ToString("0.##"),saved.PreparedRate.ToString("0.###"))
                 :text.Format("GpPrepared",saved.Cap.ToString("0.##"),saved.PreparedRate.ToString("0.###"))};
         markDirty=()=> {result.Message=text["GpUnsaved"];result.Severity=InfoBarSeverity.Warning;result.IsOpen=true;PrimaryAction.IsEnabled=false;};
@@ -117,7 +119,7 @@ public sealed partial class GameTunePanel
             finally { apply.IsEnabled=true; }
         };
         s.Children.Add(apply); s.Children.Add(result);
-        if(saved.Enabled) s.Children.Add(Pacing(model,game,saved,t.Running));
+        if(saved.Enabled && inUse) s.Children.Add(Pacing(model,game,saved,t.Running)); // acts on the plan in use: only when it is Personalizado
         var live=Caption(""); s.Children.Add(live);
         void State() => live.Text=MainWindow.Shell?.PresentationActiveFor(game.Key)==true?text["GpActive"]:"";
         State();
