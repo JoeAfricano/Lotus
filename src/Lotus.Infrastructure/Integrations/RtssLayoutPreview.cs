@@ -25,7 +25,7 @@ public static class RtssLayoutPreview
         ["CPU Load"]="38",["CPU Temp"]="58",["CPU Clock"]="4.2",["GPU Load"]="71",["GPU Temp"]="64",["GPU Clock"]="2730",
         ["VRAM Load"]="59",["VRAM Used"]="4.7",["VRAM Total"]="8",["RAM Load"]="61",["RAM Used"]="9.8",["RAM Total"]="16",
         ["FPS Avg Live"]="142",["FPS Low1 Live"]="118",["FPS Low01 Live"]="96",["Lotus Pulse"]="0.2",
-        ["Lotus Latency"]="46",["Lotus Latency Ok"]="1",["Lotus Latency Missing"]="0"
+        ["LotusLatency"]="46",["Lotus Latency Ok"]="1",["Lotus Latency Missing"]="0"
     };
     public static Frame Render(string variant)
     {

@@ -2,6 +2,19 @@
 
 Release notes in English, shown on the What's new page when Lotus is in English. The full history (in Portuguese) is in [CHANGELOG.md](CHANGELOG.md).
 
+## 2.0.10-beta "Lotus 1.0.10 Beta" (11/28/2026)
+
+### New
+- **Latency on every Lotus overlay.** The LAT line, only on the Neon before, now shows on every style when the option is on (My games › Overlay), the Lotus window included.
+
+### Improved
+- **Latency like the NVIDIA App's.** LAT now shows PC Latency: from the input reaching the PC until the frame goes to the screen. The values are close to the NVIDIA App's, with and without frame generation, and may vary a little from game to game. It works in games with NVIDIA Reflex; without a reading it shows "LAT --".
+- **Turning it on or off asks for a single permission.** The first time, Lotus downloads the official PresentMon (1 MB, verified) and uses it inside RivaTuner; turning it off gives everything back. If you already used LAT, press Use on the style once after updating.
+
+### Fixed
+- **RivaTuner reopened with the old PresentMon still running.** Lotus also closes the processes in RivaTuner's plugin folder when reopening it.
+- **Stuck FPS recordings.** The cleanup before measuring recognizes more names and stops nothing while a measurement is running.
+
 ## 2.0.9-beta "Lotus 1.0.9 Beta" (11/28/2026)
 
 ### Fixed

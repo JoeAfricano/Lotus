@@ -38,7 +38,7 @@ public sealed class OverlayStylePicker : UserControl
     private readonly Button hotkeySave = new() { MinHeight = 36, VerticalAlignment = VerticalAlignment.Bottom };
     private readonly TextBlock hotkeyNote = new() { FontSize = 12, TextWrapping = TextWrapping.Wrap };
     private string? hotkeyShown; // the choice the list was last filled with
-    // "LAT" line on the Neon card (RivaTuner's Reflex latency); off = the layout as shipped.
+    // "LAT" line on every Lotus style (PC Latency); off = the layout as shipped.
     private readonly ToggleSwitch latencyLine = new();
     private readonly TextBlock latencyNote = new() { FontSize = 12, TextWrapping = TextWrapping.Wrap };
     private readonly StackPanel windowPanel = new() { Spacing = 14 };
@@ -100,12 +100,12 @@ public sealed class OverlayStylePicker : UserControl
         {
             if (MainWindow.Shell is not { } shell || vm is null || shell.OverlayLatency == latencyLine.IsOn) return;
             shell.SetOverlayLatency(latencyLine.IsOn);
-            // RivaTuner reads a layout only when it opens: with Neon in use, the same step as "Usar" rewrites it and reopens
+            // RivaTuner reads a layout only when it opens: with a Lotus style in use, the same step as "Usar" rewrites it and reopens
             // RivaTuner (one Windows permission), so the line shows or goes away now, without switching styles (28/11/2026).
-            if (vm.ActiveVariant == Lotus.Infrastructure.Integrations.LotusOverlayLayout.PremiumNeon)
+            if (vm.ActiveVariant is { } inUse)
             {
                 latencyLine.IsEnabled = false;
-                try { await vm.UseStyleAsync(Lotus.Infrastructure.Integrations.LotusOverlayLayout.PremiumNeon); latencyNote.Text = vm.Message ?? ""; }
+                try { await vm.UseStyleAsync(inUse); latencyNote.Text = vm.Message ?? ""; }
                 finally { latencyLine.IsEnabled = true; }
             }
             else latencyNote.Text = vm.Text["OvLatencyNextUse"];
@@ -439,11 +439,11 @@ public sealed class OverlayStylePicker : UserControl
         if (vm?.WindowSettings is not { } settings) return;
         var s = settings();
         var look = new Lotus.Infrastructure.Games.GameOverlayWindow.Look(System.Drawing.Color.FromArgb(255, rose.R, rose.G, rose.B), System.Drawing.Color.FromArgb(255, gold.R, gold.G, gold.B),
-            74.97, vm.Text["OwAverage"], "—", s, System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "Lotus.ico"));
+            74.97, vm.Text["OwAverage"], "—", s, System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "Lotus.ico"), MainWindow.Shell?.OverlayLatency == true);
         var frames = new Lotus.Core.Benchmark.OverlayFrames();
         var random = new Random(7);
         for (var i = 0; i < 2000; i++) frames.Add(13.34 + (random.NextDouble() - 0.5) * 0.6 + (i % 240 == 0 ? 6 : 0));
-        var sensors = new Lotus.Infrastructure.Games.GameOverlayWindow.Sensors(71, 64, 38, null, 52, 61);
+        var sensors = new Lotus.Infrastructure.Games.GameOverlayWindow.Sensors(71, 64, 38, null, 52, 61, 46);
         var bytes = await Task.Run(() =>
         {
             var h = Lotus.Infrastructure.Games.GameOverlayWindow.Measure(s);

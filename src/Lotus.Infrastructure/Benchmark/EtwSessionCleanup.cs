@@ -12,7 +12,8 @@ namespace Lotus.Infrastructure.Benchmark;
 // Only names Lotus creates are ever stopped: RivaTuner's "PresentMonDataProvider" and every other tool's session stay.
 public static partial class EtwSessionCleanup
 {
-    [GeneratedRegex("^Lotus[A-Za-z]*-[0-9a-fA-F]{32}$")] private static partial Regex LotusName();
+    // "LotusStudy150909": the study scripts name theirs by the time; one was found open with no owner on 28/11/2026 (stopping it did not by itself bring PresentMon's events back).
+    [GeneratedRegex("^Lotus(?:[A-Za-z]*-[0-9a-fA-F]{32}|Study[0-9]{6})$")] private static partial Regex LotusName();
 
     // Names from "logman query -ets" (first column of each line).
     public static IReadOnlyList<string> LotusSessions(string logmanOutput) =>
@@ -40,6 +41,9 @@ public static class EtwElevatedHelper
         try
         {
             var stopped = 0;
+            // A recording in progress (Lotus's own PresentMon, or a study) keeps its session: nothing is stopped then.
+            var recording = Process.GetProcessesByName("PresentMon-2.6.0-x64"); foreach (var r in recording) r.Dispose();
+            if (recording.Length > 0) return 201;
             var stuck = EtwSessionCleanup.LotusSessions(Logman("query", "-ets"));
             foreach (var name in stuck) Logman("stop", name, "-ets");
             var left = stuck.Count == 0 ? [] : EtwSessionCleanup.LotusSessions(Logman("query", "-ets"));

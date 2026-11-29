@@ -2,6 +2,19 @@
 
 Todas as versões estão em [Releases](../../releases). Para atualizar, rode o instalador novo por cima do atual: seus jogos, diário, conquistas e configurações continuam como estão.
 
+## 2.0.10-beta "Lotus 1.0.10 Beta" (28/11/2026)
+
+### Novo
+- **Latência em todos os overlays do Lotus.** A linha LAT, antes só no Neon, agora aparece em todos os estilos quando a opção está ligada (Meus Jogos › Overlay), inclusive na Janela Lotus.
+
+### Melhorado
+- **Latência parecida com a do NVIDIA App.** A LAT passou a mostrar a PC Latency: do comando chegar ao PC até o quadro ir para a tela. Os valores ficam próximos dos do NVIDIA App, com e sem gerador de quadros, e podem variar um pouco conforme o jogo. Funciona em jogos com NVIDIA Reflex; sem leitura, aparece "LAT --".
+- **Ligar e desligar pede uma permissão só.** Na primeira vez o Lotus baixa a PresentMon oficial (1 MB, conferida) e a usa dentro do RivaTuner; ao desligar, tudo volta como era. Quem já usava a LAT precisa tocar em Usar no estilo uma vez depois de atualizar.
+
+### Corrigido
+- **RivaTuner reaberto com a PresentMon antiga ainda rodando.** O Lotus fecha também os processos da pasta de plugins do RivaTuner ao reabri-lo.
+- **Gravações de FPS presas.** A limpeza antes de medir reconhece mais nomes e não encerra nada com uma medição em andamento.
+
 ## 2.0.9-beta "Lotus 1.0.9 Beta" (28/11/2026)
 
 ### Corrigido
