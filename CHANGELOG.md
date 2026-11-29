@@ -2,6 +2,15 @@
 
 Todas as versões estão em [Releases](../../releases). Para atualizar, rode o instalador novo por cima do atual: seus jogos, diário, conquistas e configurações continuam como estão.
 
+## 2.0.12-beta "Lotus 1.0.12 Beta" (29/11/2026)
+
+### Novo
+- **Otimizar este jogo com visual premium.** A janela ficou bem maior, quase a tela toda. A escolha do modo ganhou um painel grande com o modo em foco: taxa da tela em destaque, limite e sincronia do RivaTuner e uma prévia ilustrativa do ritmo dos quadros, marcada como "Prévia · não é medição". No topo, uma troca rápida entre Modo PC, Modo Console e Personalizado mostra cada modo sem mudar nada; aplicar continua nos botões dos cartões.
+- **Arte própria em cada modo**, nas cores do seu tema: um horizonte em velocidade no Modo PC, um controle com quadros sempre iguais no Modo Console e um mostrador de ajuste no Personalizado.
+
+### Melhorado
+- **Cartões mais compactos.** Cada cartão mostra a taxa ao lado do nome, um resumo e três pontos. O cartão em foco ganha uma barra luminosa, e o Personalizado mostra os valores que você salvou (taxa, limite, limitador e latência).
+
 ## 2.0.11-beta "Lotus 1.0.11 Beta" (29/11/2026)
 
 ### Novo

@@ -4150,5 +4150,44 @@ Your games and Windows are not changed.</value></data>
   <data name="PmHeroCustom" xml:space="preserve"><value>You decide</value></data>
   <data name="PmHeroCustomSub" xml:space="preserve"><value>Rate, limiter and latency</value></data>
   <data name="PmFrameGenReapply" xml:space="preserve"><value>To apply it to the mode in use, press &quot;Apply again&quot; on its card.</value></data>
+  <data name="PmHeaderEyebrow" xml:space="preserve"><value>Performance profile</value></data>
+  <data name="PmHeroInUse" xml:space="preserve"><value>In use now · {0}</value></data>
+  <data name="PmHeroPreview" xml:space="preserve"><value>Just looking · nothing changes until you choose</value></data>
+  <data name="PmScreen" xml:space="preserve"><value>Screen</value></data>
+  <data name="PmAuto" xml:space="preserve"><value>Automatic</value></data>
+  <data name="PmFree" xml:space="preserve"><value>Free</value></data>
+  <data name="PmFps" xml:space="preserve"><value>{0} FPS</value></data>
+  <data name="PmTailored" xml:space="preserve"><value>Tailored</value></data>
+  <data name="PmPaceTitle" xml:space="preserve"><value>Frame-time preview</value></data>
+  <data name="PmPaceTag" xml:space="preserve"><value>{0} ms per frame</value></data>
+  <data name="PmPaceManual" xml:space="preserve"><value>Manual tuning</value></data>
+  <data name="PmPreviewBadge" xml:space="preserve"><value>Preview · not a measurement</value></data>
+  <data name="PmPreviewNote" xml:space="preserve"><value>An illustration of what each mode aims for, not a measurement of your PC. To really measure, use Why is it stuttering? with the game open.</value></data>
+  <data name="PmBarFluency" xml:space="preserve"><value>Smoothness</value></data>
+  <data name="PmBarStability" xml:space="preserve"><value>Stability</value></data>
+  <data name="PmBarHeadroom" xml:space="preserve"><value>CPU/GPU headroom</value></data>
+  <data name="PmLevel_max" xml:space="preserve"><value>Highest</value></data>
+  <data name="PmLevel_good" xml:space="preserve"><value>Good</value></data>
+  <data name="PmLevel_moderate" xml:space="preserve"><value>Moderate</value></data>
+  <data name="PmLevel_high" xml:space="preserve"><value>High</value></data>
+  <data name="PmLevel_great" xml:space="preserve"><value>Great</value></data>
+  <data name="PmLevel_yours" xml:space="preserve"><value>Your way</value></data>
+  <data name="PmSync_fluid" xml:space="preserve"><value>Front edge sync</value></data>
+  <data name="PmSync_responsive" xml:space="preserve"><value>Reflex mode · lower delay</value></data>
+  <data name="PmSync_fgvsync" xml:space="preserve"><value>Driver V-Sync + Reflex</value></data>
+  <data name="PmLim_auto" xml:space="preserve"><value>Automatic</value></data>
+  <data name="PmLim_fluid" xml:space="preserve"><value>Front edge sync</value></data>
+  <data name="PmLim_back" xml:space="preserve"><value>Back edge</value></data>
+  <data name="PmLim_async" xml:space="preserve"><value>Async</value></data>
+  <data name="PmLim_responsive" xml:space="preserve"><value>Reflex</value></data>
+  <data name="PmAdvanced" xml:space="preserve"><value>Advanced</value></data>
+  <data name="PmParamRate" xml:space="preserve"><value>Rate and cap</value></data>
+  <data name="PmParamRateAny" xml:space="preserve"><value>Hz + FPS</value></data>
+  <data name="PmParamLimiter" xml:space="preserve"><value>RivaTuner limiter</value></data>
+  <data name="PmParamLimiterAny" xml:space="preserve"><value>Reflex / Edge</value></data>
+  <data name="PmParamLatency" xml:space="preserve"><value>Latency</value></data>
+  <data name="PmParamLatencyAny" xml:space="preserve"><value>Straight line / Lowest</value></data>
+  <data name="PmParamLatencyLow" xml:space="preserve"><value>Lowest latency</value></data>
+  <data name="PmParamLatencyStraight" xml:space="preserve"><value>Straight line</value></data>
   <data name="OvLatencyNextUse" xml:space="preserve"><value>Done. The line shows when you use a Lotus style.</value></data>
 </root>
