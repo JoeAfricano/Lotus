@@ -4176,7 +4176,7 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="PmSync_responsive" xml:space="preserve"><value>Modo Reflex · menor atraso</value></data>
   <data name="PmSync_fgvsync" xml:space="preserve"><value>V-Sync do driver + Reflex</value></data>
   <data name="PmLim_auto" xml:space="preserve"><value>Automático</value></data>
-  <data name="PmLim_fluid" xml:space="preserve"><value>Borda da frente</value></data>
+  <data name="PmLim_fluid" xml:space="preserve"><value>Sincronia pela borda da frente</value></data>
   <data name="PmLim_back" xml:space="preserve"><value>Borda de trás</value></data>
   <data name="PmLim_async" xml:space="preserve"><value>Async</value></data>
   <data name="PmLim_responsive" xml:space="preserve"><value>Reflex</value></data>

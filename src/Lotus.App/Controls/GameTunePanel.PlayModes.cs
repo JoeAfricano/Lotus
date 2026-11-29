@@ -54,7 +54,7 @@ public sealed partial class GameTunePanel
         for (var i = 0; i < 3; i++) grid.ColumnDefinitions.Add(new ColumnDefinition());
         var fgBox = new CheckBox { Content = text["PmUseFrameGen"], IsChecked = model.PrefsFor(game).UseFrameGen, IsEnabled = !t.Running };
         AutomationProperties.SetAutomationId(fgBox, "tune-mode-framegen");
-        var fgNote = new TextBlock { FontSize = 12, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Foreground = Res("RoseBrush"), TextWrapping = TextWrapping.Wrap };
+        var fgNote = new TextBlock { Visibility = Visibility.Collapsed, FontSize = 12, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Foreground = Res("RoseBrush"), TextWrapping = TextWrapping.Wrap };
         void Fill()
         {
             grid.Children.Clear();
@@ -79,6 +79,7 @@ public sealed partial class GameTunePanel
             Fill();
             // A mode already in use keeps its RivaTuner/driver plan until it is applied again with the new choice.
             fgNote.Text = current is not null ? text["PmFrameGenReapply"] : "";
+            fgNote.Visibility = fgNote.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         };
         Fill();
         Motion.SetStagger(grid, true);
@@ -106,7 +107,13 @@ public sealed partial class GameTunePanel
     private CardView CardPlan(string mode, bool inUse, bool frameGen, bool nvidia, bool vrr, int maxHz, double maxRate)
     {
         var prefs = vm!.PrefsFor(card!.Game);
-        if (mode == PlayModes.Custom) return new(null, GamesViewModel.SavedCustom(prefs), prefs.CustomPacing);
+        if (mode == PlayModes.Custom)
+        {
+            // An automatic cap shows the cap RivaTuner really got when Personalizado is in use (same number as the window's top).
+            var saved = GamesViewModel.SavedCustom(prefs);
+            if (saved is { Cap: <= 0 } && inUse && prefs.Presentation.Cap > 0) saved = saved with { Cap = prefs.Presentation.Cap };
+            return new(null, saved, prefs.CustomPacing);
+        }
         var plan = PlayModes.For(mode, maxHz, maxRate, frameGen, nvidia, vrr);
         // The card in use describes the limiter really saved for this game (a game set before 1.0.7 may keep front edge).
         if (inUse && prefs.Presentation.AppliedLimiter is { Length: > 0 } applied)
@@ -210,12 +217,12 @@ public sealed partial class GameTunePanel
         var stats = new Grid { ColumnSpacing = 18, Padding = new Thickness(0, 12, 0, 0), BorderThickness = new Thickness(0, 1, 0, 0), BorderBrush = new SolidColorBrush(A(main, 0x14)) };
         for (var i = 0; i < 3; i++) stats.ColumnDefinitions.Add(new ColumnDefinition());
         var bars = Preview[mode];
-        string[] names = ["PmBarFluency", "PmBarStability", "PmBarHeadroom"];
+        string[] barNames = ["PmBarFluency", "PmBarStability", "PmBarHeadroom"];
         for (var i = 0; i < 3; i++)
         {
             var c = new StackPanel { Spacing = 6 };
             var line = new Grid(); line.ColumnDefinitions.Add(new ColumnDefinition()); line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            line.Children.Add(new TextBlock { Text = text[names[i]], FontSize = 11.5, Foreground = new SolidColorBrush(A(main, 0x8C)) });
+            line.Children.Add(new TextBlock { Text = text[barNames[i]], FontSize = 11.5, Foreground = new SolidColorBrush(A(main, 0x8C)) });
             var level = new TextBlock { Text = text["PmLevel_" + bars[i].Level], FontSize = 11.5, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold }; Grid.SetColumn(level, 1); line.Children.Add(level);
             c.Children.Add(line);
             var track = new Grid { Height = 6, CornerRadius = new CornerRadius(3), Background = new SolidColorBrush(A(main, 0x12)) };
@@ -237,6 +244,7 @@ public sealed partial class GameTunePanel
         void Arrange(double width)
         {
             var wide = width >= 860;
+            layout.RowSpacing = wide ? 0 : 20; // the empty second row must not add space under the panel
             Grid.SetColumn(telemetry, wide ? 1 : 0); Grid.SetRow(telemetry, wide ? 0 : 1);
             Grid.SetColumnSpan(left, wide ? 1 : 2); Grid.SetColumnSpan(telemetry, wide ? 1 : 2);
         }
@@ -318,7 +326,7 @@ public sealed partial class GameTunePanel
         names.Children.Add(new TextBlock { Text = text["PmEyebrow_" + mode].ToUpperInvariant(), FontSize = 10, CharacterSpacing = 140, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Foreground = new SolidColorBrush(A(rose, 0xD0)) });
         names.Children.Add(new TextBlock { Text = text["PmTitle_" + mode], FontSize = 17, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });
         Grid.SetColumn(names, 1); head.Children.Add(names);
-        var side = new StackPanel { Spacing = 4, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
+        var side = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
         if (v.Plan is { } plan)
         {
             var rate = new TextBlock { FontSize = 18, FontWeight = Microsoft.UI.Text.FontWeights.Bold, HorizontalAlignment = HorizontalAlignment.Right };

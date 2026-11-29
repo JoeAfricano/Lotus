@@ -24,7 +24,7 @@
     </StackPanel>
    </ScrollViewer>
    <!-- Fixed footer: actions -->
-   <Grid x:Name="Footer" Grid.Row="2" Padding="36,14,36,20" ColumnSpacing="10" MaxWidth="1200" HorizontalAlignment="Stretch" BorderBrush="{ThemeResource DividerBrush}" BorderThickness="0,1,0,0" Visibility="Collapsed">
+   <Grid x:Name="Footer" Grid.Row="2" Padding="36,14,36,20" ColumnSpacing="10" HorizontalAlignment="Stretch" BorderBrush="{ThemeResource DividerBrush}" BorderThickness="0,1,0,0" Visibility="Collapsed">
     <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
     <Button x:Name="SecondaryAction" Style="{StaticResource SoftButtonStyle}" HorizontalAlignment="Stretch" MinHeight="48" FontSize="14" Visibility="Collapsed" Click="OnSecondary" AutomationProperties.AutomationId="tune-secondary"/>
     <Button x:Name="ShaderAction" Grid.Column="1" Style="{StaticResource SoftButtonStyle}" HorizontalAlignment="Stretch" MinHeight="48" FontSize="14" Click="OnShaders" AutomationProperties.AutomationId="tune-shaders"/>
