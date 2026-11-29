@@ -421,7 +421,10 @@ public sealed partial class GameTunePanel
         layers.Children.Add(new Microsoft.UI.Xaml.Shapes.Ellipse { Width = 220, Height = 220, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, -100, -80, 0), IsHitTestVisible = false,
             Fill = new RadialGradientBrush { GradientStops = { new GradientStop { Color = A(rose, (byte)(focused ? 0x55 : 0x26)), Offset = 0 }, new GradientStop { Color = A(rose, 0), Offset = 1 } } } });
         // Background art of the mode (José, 29/11/2026), stronger on the card in focus, with the card color over the text side.
-        layers.Children.Add(ModeArt(mode, surface, focused ? 0.5 : 0.34, compact: true));
+        // Between the card's top line (name and rate) and its buttons, so the drawing is never cut by them.
+        var cardArt = ModeArt(mode, surface, focused ? 0.5 : 0.34, compact: true);
+        cardArt.Margin = new Thickness(0, 64, 12, 68);
+        layers.Children.Add(cardArt);
         layers.Children.Add(ArtFade(surface));
         layers.Children.Add(body);
         // Specular line on top and, on the card in focus, the glowing bar on the left.

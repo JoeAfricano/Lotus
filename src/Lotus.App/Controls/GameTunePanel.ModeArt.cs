@@ -25,7 +25,7 @@ public sealed partial class GameTunePanel
         switch (mode)
         {
             case PlayModes.Pc: Horizon(c, rose, gold, main, surface); break;
-            case PlayModes.Console: Rhythm(c, rose, gold, main, surface); break;
+            case PlayModes.Console: Rhythm(c, rose, gold, main, surface, compact); break;
             default: Studio(c, rose, gold, main, surface, compact); break;
         }
         // The art never sizes the card: a Canvas host asks for no space, and the drawing is fitted to whatever size the
@@ -125,7 +125,7 @@ public sealed partial class GameTunePanel
     }
 
     // Modo Console: rings that spread evenly from a controller, and a row of identical frames on one line.
-    private static void Rhythm(Canvas c, Color rose, Color gold, Color main, Color surface)
+    private static void Rhythm(Canvas c, Color rose, Color gold, Color main, Color surface, bool compact)
     {
         const double cx = 300, cy = 140;
         for (int i = 0, r = 48; r < 140; i++, r += 16)
@@ -148,6 +148,7 @@ public sealed partial class GameTunePanel
         c.Children.Add(new Line { X1 = x0 - 14, Y1 = 222, X2 = x0 + n * 21 + 3, Y2 = 222, StrokeThickness = 1, StrokeDashArray = new DoubleCollection { 3, 4 },
             Stroke = Lg(0, 0, 1, 0, (gold, 0, 0), (gold, 0x90, 0.5), (gold, 0, 1)) });
         Line(c, x0 - 30, 262, x0 + n * 21 + 19, 262, Lg(0, 0, 1, 0, (gold, 0, 0), (gold, 0xB0, 0.5), (gold, 0, 1)), 1.2);
+        if (compact) return; // on the cards the sparkles would touch the rate and the text
         Sparkle(c, 436, 44, 1, Solid(gold, 0xF0));
         Sparkle(c, 168, 56, 0.6, Solid(rose, 0xD0));
     }
