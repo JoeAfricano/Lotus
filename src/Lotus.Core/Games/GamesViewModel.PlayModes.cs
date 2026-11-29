@@ -64,7 +64,7 @@ public sealed partial class GamesViewModel
         if (prefs.Enabled || PlayModes.Current(PrefsFor(game)) == PlayModes.Custom) return await ApplyCustomAsync(game, prefs, info, adaptiveSync);
         if (processCheck?.FirstRunning([game]) is not null) { PresentationStatus = Text["GpCloseFirst"]; return false; }
         var ok = PlayPrefs.Set(game.Key, PrefsFor(game) with { CustomPlan = prefs.Enabled ? prefs : null, CustomFrameGen = prefs.Enabled ? info?.UsesFrameGen : null });
-        PresentationStatus = Text[ok ? prefs.Enabled ? "PmCustomStored" : "PmCustomCleared" : "GpSaveFailed"];
+        PresentationStatus = Text[ok ? "PmCustomCleared" : "GpSaveFailed"];
         return ok;
     }
 
