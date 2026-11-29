@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
 using Windows.UI;
+using Path = Microsoft.UI.Xaml.Shapes.Path;
 
 namespace Lotus.App.Controls;
 
@@ -16,7 +17,8 @@ public sealed partial class GameTunePanel
 {
     private const double ArtW = 480, ArtH = 300;
 
-    private static FrameworkElement ModeArt(string mode, Color surface, double opacity)
+    // compact: the card version (Personalizado keeps only the dial there, so the sliders do not run through its rows).
+    private static FrameworkElement ModeArt(string mode, Color surface, double opacity, bool compact = false)
     {
         var rose = A(C("RoseBrush"), 255); var gold = A(C("GoldBrush"), 255); var main = A(C("MainTextBrush"), 255);
         var c = new Canvas { Width = ArtW, Height = ArtH };
@@ -24,9 +26,19 @@ public sealed partial class GameTunePanel
         {
             case PlayModes.Pc: Horizon(c, rose, gold, main, surface); break;
             case PlayModes.Console: Rhythm(c, rose, gold, main, surface); break;
-            default: Studio(c, rose, gold, main, surface); break;
+            default: Studio(c, rose, gold, main, surface, compact); break;
         }
-        return new Viewbox { Child = c, Stretch = Stretch.UniformToFill, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom, Opacity = opacity, IsHitTestVisible = false };
+        // The art never sizes the card: a Canvas host asks for no space, and the drawing is fitted to whatever size the
+        // card ends up with, clipped to it.
+        var box = new Viewbox { Child = c, Stretch = Stretch.UniformToFill, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom };
+        var host = new Canvas { Opacity = opacity, IsHitTestVisible = false };
+        host.Children.Add(box);
+        host.SizeChanged += (_, e) =>
+        {
+            box.Width = e.NewSize.Width; box.Height = e.NewSize.Height;
+            host.Clip = new RectangleGeometry { Rect = new(0, 0, e.NewSize.Width, e.NewSize.Height) };
+        };
+        return host;
     }
 
     // Keeps the text readable: the card color over the left side of the art, fading to nothing on the right.
@@ -34,7 +46,14 @@ public sealed partial class GameTunePanel
     {
         IsHitTestVisible = false,
         Fill = new LinearGradientBrush { StartPoint = new(0, 0), EndPoint = new(1, 0),
-            GradientStops = { new GradientStop { Color = A(surface, 0xEE), Offset = 0 }, new GradientStop { Color = A(surface, 0xA6), Offset = 0.38 }, new GradientStop { Color = A(surface, 0), Offset = 0.72 } } },
+            GradientStops = { new GradientStop { Color = A(surface, 0xF2), Offset = 0 }, new GradientStop { Color = A(surface, 0xC8), Offset = 0.45 }, new GradientStop { Color = A(surface, 0), Offset = 0.92 } } },
+    };
+    // The large panel: the art also fades out on its right edge, where the frame-time preview starts.
+    private static Rectangle ArtFadeRight(Color surface) => new()
+    {
+        IsHitTestVisible = false,
+        Fill = new LinearGradientBrush { StartPoint = new(0, 0), EndPoint = new(1, 0),
+            GradientStops = { new GradientStop { Color = A(surface, 0), Offset = 0.7 }, new GradientStop { Color = A(surface, 0xF2), Offset = 1 } } },
     };
 
     private static Brush Solid(Color c, byte a) => new SolidColorBrush(A(c, a));
@@ -97,7 +116,7 @@ public sealed partial class GameTunePanel
             var y = 24 + rnd.NextDouble() * (hy - 38); var end = 300 + rnd.NextDouble() * 170; var length = 40 + rnd.NextDouble() * 110;
             Line(c, end - length, y, end, y, Lg(0, 0, 1, 0, (gold, 0, 0), (gold, 0xC8, 1)), 0.8 + rnd.NextDouble() * 1.2, round: true);
         }
-        Sparkle(c, 452, 34, 0.7, Solid(gold, 0xE0));
+        Sparkle(c, 456, 118, 0.7, Solid(gold, 0xE0));
     }
 
     // Modo Console: rings that spread evenly, a controller and a row of identical frames on one line.
@@ -115,17 +134,17 @@ public sealed partial class GameTunePanel
         for (var i = 0; i < 14; i++)
         {
             var x = 176 + i * 21;
-            Put(c, new Rectangle { Width = 10, Height = 50, RadiusX = 3, RadiusY = 3, Fill = Lg(0, 0, 0, 1, (Mix(rose, gold, 0.35), 0xC8, 0), (rose, 0x30, 1)) }, x, 216);
-            Put(c, new Rectangle { Width = 10, Height = 16, RadiusX = 3, RadiusY = 3, Fill = Lg(0, 0, 0, 1, (rose, 0x30, 0), (rose, 0, 1)) }, x, 270);
+            Put(c, new Rectangle { Width = 10, Height = 46, RadiusX = 3, RadiusY = 3, Fill = Lg(0, 0, 0, 1, (Mix(rose, gold, 0.35), 0xC8, 0), (rose, 0x30, 1)) }, x, 178);
+            Put(c, new Rectangle { Width = 10, Height = 14, RadiusX = 3, RadiusY = 3, Fill = Lg(0, 0, 0, 1, (rose, 0x30, 0), (rose, 0, 1)) }, x, 228);
         }
-        c.Children.Add(new Line { X1 = 166, Y1 = 216, X2 = 474, Y2 = 216, Stroke = Solid(gold, 0x90), StrokeThickness = 1, StrokeDashArray = new DoubleCollection { 3, 4 } });
-        Line(c, 160, 268, 480, 268, Lg(0, 0, 1, 0, (gold, 0, 0), (gold, 0xB0, 0.6), (gold, 0x30, 1)), 1.2);
-        Sparkle(c, 452, 40, 1, Solid(gold, 0xF0));
-        Sparkle(c, 272, 24, 0.6, Solid(rose, 0xD0));
+        c.Children.Add(new Line { X1 = 166, Y1 = 178, X2 = 474, Y2 = 178, Stroke = Solid(gold, 0x90), StrokeThickness = 1, StrokeDashArray = new DoubleCollection { 3, 4 } });
+        Line(c, 160, 226, 480, 226, Lg(0, 0, 1, 0, (gold, 0, 0), (gold, 0xB0, 0.6), (gold, 0x30, 1)), 1.2);
+        Sparkle(c, 458, 150, 1, Solid(gold, 0xF0));
+        Sparkle(c, 262, 150, 0.6, Solid(rose, 0xD0));
     }
 
     // Personalizado: a dial with its scale and three sliders, each at its own value, on a dotted grid.
-    private static void Studio(Canvas c, Color rose, Color gold, Color main, Color surface)
+    private static void Studio(Canvas c, Color rose, Color gold, Color main, Color surface, bool compact)
     {
         var dot = Solid(main, 0x26);
         for (var x = 232; x < 476; x += 16) for (var y = 10; y < 296; y += 16) Disc(c, x, y, 0.9, dot);
@@ -144,6 +163,7 @@ public sealed partial class GameTunePanel
         Line(c, cx, cy, cx + 32 * Math.Cos(a1), cy + 32 * Math.Sin(a1), Solid(gold, 255), 2.5, round: true);
         Disc(c, cx, cy, 8, Lg(0, 0, 0, 1, (Mix(main, gold, 0.5), 255, 0), (gold, 255, 1)));
         Disc(c, cx, cy, 3, Solid(surface, 255));
+        if (compact) return;
         foreach (var (y, v) in new (double, double)[] { (198, 0.72), (234, 0.38), (270, 0.86) })
         {
             const double x0 = 250, x1 = 466; var kx = x0 + (x1 - x0) * v;

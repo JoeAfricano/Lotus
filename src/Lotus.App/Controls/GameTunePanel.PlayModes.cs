@@ -244,7 +244,7 @@ public sealed partial class GameTunePanel
         layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         // The art of the mode in focus, behind the left column and fading toward the text (José, 29/11/2026).
         var heroArt = new Grid { Margin = new Thickness(-28, -26, -13, -26), IsHitTestVisible = false };
-        heroArt.Children.Add(ModeArt(mode, surface, 0.5)); heroArt.Children.Add(ArtFade(surface));
+        heroArt.Children.Add(ModeArt(mode, surface, 0.45)); heroArt.Children.Add(ArtFade(surface)); heroArt.Children.Add(ArtFadeRight(surface));
         layout.Children.Add(heroArt); layout.Children.Add(left); layout.Children.Add(telemetry);
         void Arrange(double width)
         {
@@ -419,7 +419,7 @@ public sealed partial class GameTunePanel
         layers.Children.Add(new Microsoft.UI.Xaml.Shapes.Ellipse { Width = 220, Height = 220, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, -100, -80, 0), IsHitTestVisible = false,
             Fill = new RadialGradientBrush { GradientStops = { new GradientStop { Color = A(rose, (byte)(focused ? 0x55 : 0x26)), Offset = 0 }, new GradientStop { Color = A(rose, 0), Offset = 1 } } } });
         // Background art of the mode (José, 29/11/2026), stronger on the card in focus, with the card color over the text side.
-        layers.Children.Add(ModeArt(mode, surface, focused ? 0.62 : 0.42));
+        layers.Children.Add(ModeArt(mode, surface, focused ? 0.5 : 0.34, compact: true));
         layers.Children.Add(ArtFade(surface));
         layers.Children.Add(body);
         // Specular line on top and, on the card in focus, the glowing bar on the left.
