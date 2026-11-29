@@ -10,6 +10,9 @@
     <Project Path="src/Lotus.Core/Lotus.Core.csproj">
       <Platform Project="Any CPU" />
     </Project>
+    <Project Path="src/Lotus.LatencyConsole/Lotus.LatencyConsole.csproj">
+      <Platform Project="Any CPU" />
+    </Project>
     <Project Path="src/Lotus.Infrastructure/Lotus.Infrastructure.csproj">
       <Platform Project="Any CPU" />
     </Project>

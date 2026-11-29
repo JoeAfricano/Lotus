@@ -21,11 +21,13 @@ public sealed class EtwSessionCleanupTests : IDisposable
             LotusPacing-fedcba9876543210fedcba9876543210 Rastreamento             Em execução
             LotusNoVrr-0123456789ABCDEF0123456789ABCDEF Rastreamento              Em execução
             Lotus-short                             Rastreamento                  Em execução
+            LotusStudy150909                        Rastrear                      Em execução
+            LotusStudyNotes                         Rastrear                      Em execução
             NotLotus-0123456789abcdef0123456789abcdef Rastreamento                Em execução
 
             O comando foi concluído com êxito.
             """;
-        Assert.Equal(["Lotus-0123456789abcdef0123456789abcdef", "LotusPacing-fedcba9876543210fedcba9876543210", "LotusNoVrr-0123456789ABCDEF0123456789ABCDEF"],
+        Assert.Equal(["Lotus-0123456789abcdef0123456789abcdef", "LotusPacing-fedcba9876543210fedcba9876543210", "LotusNoVrr-0123456789ABCDEF0123456789ABCDEF", "LotusStudy150909"],
             EtwSessionCleanup.LotusSessions(logman));
         Assert.Empty(EtwSessionCleanup.LotusSessions(""));
     }

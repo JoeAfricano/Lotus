@@ -1,0 +1,10 @@
+<!-- Tiny console placed by Lotus next to RivaTuner's PresentMon (see Program.cs). .NET Framework 4.8 is part of Windows 11, so it
+     needs no runtime of its own. The built exe is embedded in Lotus.Infrastructure. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType><TargetFramework>net48</TargetFramework><PlatformTarget>x64</PlatformTarget><Platforms>AnyCPU;x64</Platforms>
+    <ImplicitUsings>disable</ImplicitUsings><AssemblyName>LotusLatencyConsole</AssemblyName><RootNamespace>Lotus.LatencyConsole</RootNamespace>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath><AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    <OutputPath>bin\$(Configuration)\</OutputPath><DebugType>none</DebugType><GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+  </PropertyGroup>
+</Project>

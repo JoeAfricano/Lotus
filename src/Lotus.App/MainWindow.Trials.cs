@@ -42,22 +42,24 @@ public sealed partial class MainWindow
     internal string TrialLine(LimiterTrialResult r) => text.Format("LtResultLine", text["LtMode_" + r.Mode], r.OffBeatPerMinute.ToString("0.#", System.Globalization.CultureInfo.GetCultureInfo(text.Language)),
         r.LatencyMs is { } l ? text.Format("LtLatency", Math.Round(l), r.LatencyP95Ms is { } p ? Math.Round(p) : Math.Round(l)) : text["LtNoLatency"]);
 
-    // The Neon overlay's latency line (Overlay settings). The exported Neon copy in Lotus's folder is rewritten now (no
+    // The latency line of the Lotus overlays (Overlay settings). The exported Neon copy in Lotus's folder is rewritten now (no
     // administrator needed); RivaTuner reads a layout when it starts, so the line shows from the next time it opens.
     public bool OverlayLatency => preferences.Current.OverlayLatency;
     public bool SetOverlayLatency(bool on)
     {
         preferencesViewModel.OverlayLatency = on;
         Lotus.Infrastructure.Integrations.LotusOverlayLayout.LatencyLine = on;
-        var neon = Path.Combine(Lotus.Infrastructure.Integrations.LotusOverlayLayout.OverlaysDir, Lotus.Infrastructure.Integrations.LotusOverlayLayout.FileFor(Lotus.Infrastructure.Integrations.LotusOverlayLayout.PremiumNeon));
+        overlayLook = null; // the Lotus window draws it too
         try
         {
-            if (!File.Exists(neon)) return false;
-            Lotus.Infrastructure.Integrations.LotusOverlayLayout.Export(variant: Lotus.Infrastructure.Integrations.LotusOverlayLayout.PremiumNeon);
-            Serilog.Log.Information("Neon latency line {State}: layout rewritten", on ? "on" : "off");
+            // Only the style in use is rewritten now; the others get the line when the player uses them.
+            if (Lotus.Infrastructure.Integrations.LotusOverlayLayout.ActiveLayout(Lotus.Infrastructure.Integrations.LotusOverlayLayout.DefaultConfig) is not { Length: > 0 } active) return false;
+            var variant = Lotus.Infrastructure.Integrations.LotusOverlayLayout.VariantOf(Path.GetFileNameWithoutExtension(active));
+            if (variant.Length == 0) return false;
+            Lotus.Infrastructure.Integrations.LotusOverlayLayout.Export(variant: variant);
+            Serilog.Log.Information("Overlay latency line {State}: {Variant} rewritten", on ? "on" : "off", variant);
             return true;
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Serilog.Log.Warning(ex, "Neon latency line"); return false; }
+        }        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Serilog.Log.Warning(ex, "Neon latency line"); return false; }
     }
 
     private void ShowPendingAdvice()
