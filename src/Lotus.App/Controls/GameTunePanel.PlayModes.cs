@@ -212,7 +212,7 @@ public sealed partial class GameTunePanel
         var chart = new Canvas { Height = 110 };
         AutomationProperties.SetAutomationId(chart, "tune-mode-chart");
         // A saved Personalizado with a fixed cap aims for a steady line like the other modes; the wavy shape is for "você decide".
-        var art = mode == PlayModes.Custom && v.Cap > 0 ? "M0,42 L500,42" : PreviewArt[mode].Path;
+        var art = mode == PlayModes.Custom && v.Cap > 0 ? PreviewArt[PlayModes.Console].Path : PreviewArt[mode].Path;
         chart.SizeChanged += (_, e) => DrawPreview(chart, e.NewSize.Width, art, rose, gold, main);
         panel.Children.Add(chart);
         // Three bars from the concept: what the mode favors, in words (no percentages: it is a preview, not a measurement).
