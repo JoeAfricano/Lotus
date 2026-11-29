@@ -3728,7 +3728,7 @@ Your games and Windows are not changed.</value></data>
   <data name="GpWhy_back" xml:space="preserve"><value>Synchronizes the end of Present and the next frame start. Compare pacing and responsiveness.</value></data>
   <data name="GpWhy_async" xml:space="preserve"><value>Enforces a minimum frame interval without catching up after delays. May favor responsiveness.</value></data>
   <data name="GpWhy_responsive" xml:space="preserve"><value>NVIDIA limiter for Direct3D 11/12. Does not replace native game Reflex; unsupported APIs may fall back to Async.</value></data>
-  <data name="GpReflexSuggest" xml:space="preserve"><value>Suggestion for NVIDIA cards: PC and Console modes use the front edge, which keeps the line flattest. If you prefer less delay, pick NVIDIA Reflex here and save. Turn V-Sync on in the game.</value></data>
+  <data name="GpReflexSuggest" xml:space="preserve"><value>Suggestion for NVIDIA cards: PC and Console modes use the front edge, which keeps the line flattest. If you prefer less delay, pick NVIDIA Reflex here and tap &quot;Apply preset&quot;. Turn V-Sync on in the game.</value></data>
   <data name="GpUseReflex" xml:space="preserve"><value>Pick Reflex</value></data>
   <data name="GpNvidia" xml:space="preserve"><value>NVIDIA GPU detected. Reflex availability depends on the API; the other modes are also available.</value></data>
   <data name="GpOtherGpu" xml:space="preserve"><value>On AMD and other GPUs use Front Edge, Back Edge or Async. The NVIDIA Reflex limiter is unavailable.</value></data>

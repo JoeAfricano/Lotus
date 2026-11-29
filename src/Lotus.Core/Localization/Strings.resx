@@ -3728,7 +3728,7 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="GpWhy_back" xml:space="preserve"><value>Sincroniza o fim de Present e o início do próximo quadro. Alternativa para comparar regularidade e resposta.</value></data>
   <data name="GpWhy_async" xml:space="preserve"><value>Mantém um intervalo mínimo entre quadros, sem compensar atrasos. Pode favorecer a resposta.</value></data>
   <data name="GpWhy_responsive" xml:space="preserve"><value>Limitador NVIDIA para Direct3D 11/12. Não substitui Reflex nativo do jogo; em APIs incompatíveis, pode voltar a Async.</value></data>
-  <data name="GpReflexSuggest" xml:space="preserve"><value>Sugestão para placa NVIDIA: os modos PC e Console usam a borda da frente, que deixa a linha mais reta. Se você prefere menos atraso, escolha o NVIDIA Reflex aqui e salve. Ligue o V-Sync no jogo.</value></data>
+  <data name="GpReflexSuggest" xml:space="preserve"><value>Sugestão para placa NVIDIA: os modos PC e Console usam a borda da frente, que deixa a linha mais reta. Se você prefere menos atraso, escolha o NVIDIA Reflex aqui e toque em &quot;Aplicar preset&quot;. Ligue o V-Sync no jogo.</value></data>
   <data name="GpUseReflex" xml:space="preserve"><value>Escolher o Reflex</value></data>
   <data name="GpNvidia" xml:space="preserve"><value>GPU NVIDIA identificada. Reflex é oferecido conforme a API; os outros modos também estão disponíveis.</value></data>
   <data name="GpOtherGpu" xml:space="preserve"><value>Em AMD e outras GPUs, use Front Edge, Back Edge ou Async. O limitador NVIDIA Reflex não é oferecido.</value></data>
