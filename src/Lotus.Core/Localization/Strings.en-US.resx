@@ -2386,6 +2386,10 @@ Your games and Windows are not changed.</value></data>
   <data name="ThPresetvampire" xml:space="preserve"><value>Vampire</value></data>
   <data name="ThPresetice" xml:space="preserve"><value>Ice</value></data>
   <data name="ThPresetporcelain" xml:space="preserve"><value>Porcelain</value></data>
+  <data name="ThPresetnight" xml:space="preserve"><value>Starry Night</value></data>
+  <data name="ThPresetneonrain" xml:space="preserve"><value>Neon Rain</value></data>
+  <data name="ThPresetoutrun" xml:space="preserve"><value>Outrun</value></data>
+  <data name="ThPresetfireflies" xml:space="preserve"><value>Fireflies</value></data>
   <data name="TsEyebrow" xml:space="preserve"><value>Theme studio</value></data>
   <data name="TsNewName" xml:space="preserve"><value>My theme</value></data>
   <data name="TsStart" xml:space="preserve"><value>Start</value></data>
