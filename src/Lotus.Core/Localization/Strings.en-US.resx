@@ -3866,6 +3866,12 @@ Your games and Windows are not changed.</value></data>
 <data name="VsResultPending" xml:space="preserve"><value>Monitor not identified. Reconnect to retry restoration; backup preserved.</value></data>
 <data name="VsResultInvalid" xml:space="preserve"><value>Finish the current preview or check the selected values.</value></data>
 <data name="ToolsAll" xml:space="preserve"><value>All tools</value></data>
+<data name="SetSavedPill" xml:space="preserve"><value>Saved at once</value></data>
+<data name="SetYouTitle" xml:space="preserve"><value>You and Lotus</value></data>
+<data name="SetYouHint" xml:space="preserve"><value>Your profile, the welcome, the tour and what is new.</value></data>
+<data name="SetUpdatesHint" xml:space="preserve"><value>See whether there is a new version and how Lotus updates.</value></data>
+<data name="SetPanelApp" xml:space="preserve"><value>LOTUS AND WINDOWS</value></data>
+<data name="SetPanelGames" xml:space="preserve"><value>GAMES AND NOTICES</value></data>
 <data name="ToolsAllShort" xml:space="preserve"><value>All</value></data>
 <data name="ToolSafePill" xml:space="preserve"><value>Nothing changes without your OK</value></data>
 <data name="ToolBadgeReadOnly" xml:space="preserve"><value>Read only</value></data>

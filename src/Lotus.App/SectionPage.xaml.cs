@@ -371,16 +371,46 @@ public sealed partial class SectionPage : Page
         }
         finally { synchronizing = false; }
     }
+    // Settings categories as pills (same look as the Tools filters); the shell index stays the single source.
     private void SyncSettingsTabs(ShellViewModel current)
     {
         var categories = current.SettingsCategories;
-        if (SettingsTabs.Items.Count != categories.Count)
+        if (SettingsPills.Children.Count != categories.Count || SettingsPills.Children.OfType<Microsoft.UI.Xaml.Controls.Primitives.ToggleButton>().Select(b => b.Content as string).Where((t, i) => t != categories[i]).Any())
         {
-            SettingsTabs.Items.Clear();
-            foreach (var title in categories) SettingsTabs.Items.Add(new SelectorBarItem { Text = title });
+            SettingsPills.Children.Clear();
+            for (var i = 0; i < categories.Count; i++)
+            {
+                var index = i;
+                var pill = new Microsoft.UI.Xaml.Controls.Primitives.ToggleButton { Content = categories[i], FontSize = 12, Padding = new Thickness(14, 6, 14, 6), CornerRadius = new CornerRadius(14), MinWidth = 0 };
+                Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(pill, "settings-category-" + i);
+                pill.Click += (_, _) =>
+                {
+                    if (shell is null) return;
+                    shell.SettingsCategoryIndex = index;
+                    foreach (var (b, n) in SettingsPills.Children.OfType<Microsoft.UI.Xaml.Controls.Primitives.ToggleButton>().Select((b, n) => (b, n))) b.IsChecked = n == shell.SettingsCategoryIndex;
+                };
+                SettingsPills.Children.Add(pill);
+            }
         }
-        var index = Math.Clamp(current.SettingsCategoryIndex, 0, SettingsTabs.Items.Count - 1);
-        SettingsTabs.SelectedItem = SettingsTabs.Items[index];
+        var selected = Math.Clamp(current.SettingsCategoryIndex, 0, SettingsPills.Children.Count - 1);
+        foreach (var (b, n) in SettingsPills.Children.OfType<Microsoft.UI.Xaml.Controls.Primitives.ToggleButton>().Select((b, n) => (b, n))) b.IsChecked = n == selected;
+    }
+    // Duo 7/5 and two panels 50/50 on wide windows; one column when narrow.
+    private void OnSettingsSizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (SettingsDuo is null || SettingsPanels is null) return;
+        var wide = e.NewSize.Width >= 900;
+        SettingsDuo.ColumnDefinitions[1].Width = wide ? new GridLength(5, GridUnitType.Star) : new GridLength(0);
+        SettingsDuo.ColumnSpacing = wide ? 16 : 0;
+        Grid.SetColumn(SettingsUpdatesCard, wide ? 1 : 0); Grid.SetRow(SettingsUpdatesCard, wide ? 0 : 1);
+        SettingsPanels.ColumnDefinitions[1].Width = wide ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+        SettingsPanels.ColumnSpacing = wide ? 16 : 0;
+        Grid.SetColumn(SettingsPanelGames, wide ? 1 : 0); Grid.SetRow(SettingsPanelGames, wide ? 0 : 1);
+    }
+    private void OnOpenUpdatesTab(object sender, RoutedEventArgs e)
+    {
+        if (shell is null) return;
+        shell.SettingsCategoryIndex = shell.SettingsCategories.Count - 1; // "Atualizações" is the last category
     }
     // Staggered entrance and smooth reflow; disabled when the user or Windows asks for reduced motion.
     private void ApplyMotion(SectionViewModel vm)
@@ -405,12 +435,6 @@ public sealed partial class SectionPage : Page
         if (synchronizing || shell is null || sender.SelectedItem is null) return;
         var index = sender.Items.IndexOf(sender.SelectedItem);
         if (index is >= 0 and <= 2) shell.NavigateCommand.Execute(new[] { "monitoring", "benchmark", "history" }[index]);
-    }
-    private void OnSettingsTabChanged(SelectorBar sender, SelectorBarSelectionChangedEventArgs args)
-    {
-        if (synchronizing || shell is null || sender.SelectedItem is null) return;
-        var index = sender.Items.IndexOf(sender.SelectedItem);
-        if (index >= 0) shell.SettingsCategoryIndex = index;
     }
     // Runs the read-only hardware check once, the first time Home is shown.
     private async void OnHardwareCardLoaded(object sender, RoutedEventArgs e)
