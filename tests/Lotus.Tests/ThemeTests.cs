@@ -95,4 +95,15 @@ public sealed class ThemeTests
         Assert.Equal(clean, clean.Normalize());
         Assert.Equal(new InterfacePreferences(), new InterfacePreferences().Normalize());
     }
+    // The gallery and the studio read these names while building cards: a missing one closes Lotus (05/12/2026).
+    [Fact]
+    public void EveryGalleryThemeAndBackgroundKindHasItsName()
+    {
+        foreach (var language in new[] { "pt-BR", "en-US" })
+        {
+            var text = new Lotus.Core.TextCatalog(language);
+            foreach (var preset in ThemeGallery.All) Assert.False(string.IsNullOrWhiteSpace(text["ThPreset" + preset.Id]));
+            foreach (var kind in ThemeSpec.Kinds) Assert.False(string.IsNullOrWhiteSpace(text["TsKind" + kind]));
+        }
+    }
 }

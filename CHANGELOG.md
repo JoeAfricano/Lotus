@@ -7,8 +7,6 @@ Todas as versões estão em [Releases](../../releases). Para atualizar, rode o i
 ### Novo
 - **Ferramentas com visual premium.** A aba ficou mais limpa: o aviso longo virou a pill "Nada muda sem você confirmar" (passe o mouse para ler tudo), o Check-up do PC e o Estúdio visual do monitor ficam lado a lado no topo, os filtros e a busca dividem uma linha, e vêm três destaques (Limpeza Inteligente, Memória e Processos e Drivers, com a sua placa e a versão do driver) e dois painéis de cinco ferramentas. Ao filtrar, painéis vazios somem e a contagem acompanha. O anel do Check-up mostra quantos itens estão em dia (por exemplo 12/15), nunca uma nota inventada.
 - **Configurações reorganizadas.** As categorias viraram pills, um banner "Você e o Lotus" traz a sua versão, o "Salvo na hora" e seis atalhos (perfil, boas-vindas, guia, novidades, análise guiada e atualizações), e as opções ficaram em dois painéis: "Lotus e Windows" e "Jogos e avisos".
-- **Seis fundos animados novos:** Céu estrelado, Bokeh, Chuva neon, Vagalumes, Pulso e Grade synthwave, todos nas cores do seu tema. Na galeria, quatro temas prontos novos: Noite Estrelada, Chuva Neon, Outrun e Vagalumes.
-- **Editor de temas em três passos** (Base, Cores e Fundo), com os fundos separados em grupos (Suaves, Em movimento, Neon, Lotus e simples) e o aviso de leitura sempre visível.
 - **Estúdio visual: "Trazer o ajuste da NVIDIA para o Lotus".** O Lotus guarda a imagem que você vê, você toca em "Restaurar padrões" no Painel NVIDIA e o Lotus devolve a mesma imagem, agora só por ele, com backup e desfazer. O Lotus não mexe nas configurações da NVIDIA.
 
 ### Melhorado
@@ -17,7 +15,6 @@ Todas as versões estão em [Releases](../../releases). Para atualizar, rode o i
 
 ### Corrigido
 - **Ajuste de cor que sumia sem aviso.** Se o Painel NVIDIA, o driver, um jogo ou o menu do monitor trocar as cores depois, o Estúdio avisa em vez de continuar dizendo "Ajuste confirmado".
-- **Erros fora da tela agora ficam no registro** antes de o Lotus fechar, para facilitar a correção.
 
 ## 2.0.12-beta "Lotus 1.0.12 Beta" (29/11/2026)
 

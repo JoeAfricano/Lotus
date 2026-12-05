@@ -7,8 +7,6 @@ Release notes in English, shown on the What's new page when Lotus is in English.
 ### New
 - **Premium look for Tools.** The tab is cleaner: the long notice became the "Nothing changes without your OK" pill (hover to read it all), PC check-up and the Monitor visual studio sit side by side on top, filters and search share one row, followed by three highlights (Smart Cleanup, Memory and Processes and Drivers, with your graphics card and driver version) and two panels of five tools. When filtering, empty panels disappear and the count follows. The check-up ring shows how many items are in order (for example 12/15), never a made-up score.
 - **Settings reorganized.** Categories became pills, a "You and Lotus" banner shows your version, "Saved at once" and six shortcuts (profile, welcome, guide, what's new, guided analysis and updates), and the options moved into two panels: "Lotus and Windows" and "Games and notices".
-- **Six new animated backgrounds:** Starry sky, Bokeh, Neon rain, Fireflies, Pulse and Synthwave grid, all in your theme's colors. Four new ready-made themes in the gallery: Starry Night, Neon Rain, Outrun and Fireflies.
-- **Theme studio in three steps** (Base, Colors and Background), with backgrounds grouped (Soft, In motion, Neon, Lotus and simple) and the readability note always visible.
 - **Visual studio: "Bring the NVIDIA adjustment into Lotus".** Lotus remembers the picture you see, you select "Restore Defaults" in the NVIDIA Control Panel and Lotus puts the same picture back, now on its own, with backup and undo. Lotus does not change NVIDIA settings.
 
 ### Improved
@@ -17,7 +15,6 @@ Release notes in English, shown on the What's new page when Lotus is in English.
 
 ### Fixed
 - **Color adjustment that vanished silently.** If the NVIDIA panel, the driver, a game or the monitor menu changes the colors afterwards, the studio warns you instead of still saying "Settings confirmed".
-- **Errors outside the screen are now logged** before Lotus closes, so they are easier to fix.
 
 ## 2.0.12-beta "Lotus 1.0.12 Beta" (11/29/2026)
 
