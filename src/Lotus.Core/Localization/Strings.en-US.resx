@@ -2420,6 +2420,19 @@ Your games and Windows are not changed.</value></data>
   <data name="TsKindparticles" xml:space="preserve"><value>Particles</value></data>
   <data name="TsKindwaves" xml:space="preserve"><value>Neon waves</value></data>
   <data name="TsKindlotus" xml:space="preserve"><value>Lotus flower</value></data>
+  <data name="TsKindstars" xml:space="preserve"><value>Starry sky</value></data>
+  <data name="TsKindbokeh" xml:space="preserve"><value>Bokeh</value></data>
+  <data name="TsKindrain" xml:space="preserve"><value>Neon rain</value></data>
+  <data name="TsKindfireflies" xml:space="preserve"><value>Fireflies</value></data>
+  <data name="TsKindpulse" xml:space="preserve"><value>Pulse</value></data>
+  <data name="TsKindgrid" xml:space="preserve"><value>Synthwave grid</value></data>
+  <data name="TsGroupSoft" xml:space="preserve"><value>Soft</value></data>
+  <data name="TsGroupMotion" xml:space="preserve"><value>In motion</value></data>
+  <data name="TsGroupNeon" xml:space="preserve"><value>Neon</value></data>
+  <data name="TsGroupSimple" xml:space="preserve"><value>Lotus and simple</value></data>
+  <data name="TsStepBase" xml:space="preserve"><value>Base</value></data>
+  <data name="TsStepColors" xml:space="preserve"><value>Colors</value></data>
+  <data name="TsStepBackdrop" xml:space="preserve"><value>Background</value></data>
   <data name="TsKindNoneNote" xml:space="preserve"><value>Just the background color, no animation.</value></data>
   <data name="TsKindLotusNote" xml:space="preserve"><value>The original Lotus art, with the flower and moving lines.</value></data>
   <data name="TsBackdropNote" xml:space="preserve"><value>The background pauses by itself when the window is minimized or a game is open, and stays still with &quot;Reduce motion&quot;.</value></data>
