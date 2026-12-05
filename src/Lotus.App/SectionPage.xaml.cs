@@ -395,14 +395,25 @@ public sealed partial class SectionPage : Page
         var selected = Math.Clamp(current.SettingsCategoryIndex, 0, SettingsPills.Children.Count - 1);
         foreach (var (b, n) in SettingsPills.Children.OfType<Microsoft.UI.Xaml.Controls.Primitives.ToggleButton>().Select((b, n) => (b, n))) b.IsChecked = n == selected;
     }
-    // Duo 7/5 and two panels 50/50 on wide windows; one column when narrow.
+    // Banner: identity beside six action tiles (one row) when wide; identity above, tiles in rows of three when narrow.
+    // Panels 50/50 on wide windows; one column when narrow.
     private void OnSettingsSizeChanged(object sender, SizeChangedEventArgs e)
     {
-        if (SettingsDuo is null || SettingsPanels is null) return;
-        var wide = e.NewSize.Width >= 900;
-        SettingsDuo.ColumnDefinitions[1].Width = wide ? new GridLength(5, GridUnitType.Star) : new GridLength(0);
-        SettingsDuo.ColumnSpacing = wide ? 16 : 0;
-        Grid.SetColumn(SettingsUpdatesCard, wide ? 1 : 0); Grid.SetRow(SettingsUpdatesCard, wide ? 0 : 1);
+        if (SettingsBanner is null || SettingsActions is null || SettingsPanels is null) return;
+        var wide = e.NewSize.Width >= 1000;
+        SettingsBanner.ColumnDefinitions[1].Width = wide ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+        SettingsBanner.ColumnSpacing = wide ? 24 : 0;
+        Grid.SetColumn(SettingsActions, wide ? 1 : 0); Grid.SetRow(SettingsActions, wide ? 0 : 1);
+        var columns = wide || e.NewSize.Width >= 640 ? 6 : 3;
+        if (SettingsActions.ColumnDefinitions.Count != columns)
+        {
+            SettingsActions.ColumnDefinitions.Clear(); SettingsActions.RowDefinitions.Clear();
+            for (var c = 0; c < columns; c++) SettingsActions.ColumnDefinitions.Add(new ColumnDefinition());
+            for (var r = 0; r < 6 / columns; r++) SettingsActions.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            for (var i = 0; i < SettingsActions.Children.Count; i++)
+            { var tile = (FrameworkElement)SettingsActions.Children[i]; Grid.SetColumn(tile, i % columns); Grid.SetRow(tile, i / columns); }
+        }
+        wide = e.NewSize.Width >= 900;
         SettingsPanels.ColumnDefinitions[1].Width = wide ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
         SettingsPanels.ColumnSpacing = wide ? 16 : 0;
         Grid.SetColumn(SettingsPanelGames, wide ? 1 : 0); Grid.SetRow(SettingsPanelGames, wide ? 0 : 1);
