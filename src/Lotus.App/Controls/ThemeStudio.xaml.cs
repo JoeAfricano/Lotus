@@ -27,41 +27,7 @@ public sealed partial class ThemeStudio : UserControl
     public event EventHandler? Saved;
 
     private static readonly (string Id, string Glyph)[] KindList =
-        [("none", ""), ("gradient", ""), ("petals", ""), ("aurora", ""), ("particles", ""), ("waves", ""), ("lotus", ""),
-         ("stars", "\uE708"), ("bokeh", "\uE91B"), ("rain", "\uE945"), ("fireflies", "\uE706"), ("pulse", "\uE9D9"), ("grid", "\uE80A")];
-    // Backgrounds by family, so the list reads at a glance instead of as one long wall of tiles.
-    private static readonly (string Title, string[] Ids)[] KindGroupList =
-    [
-        ("TsGroupSoft", ["gradient", "aurora", "bokeh", "pulse"]),
-        ("TsGroupMotion", ["particles", "petals", "fireflies", "stars", "rain"]),
-        ("TsGroupNeon", ["waves", "grid"]),
-        ("TsGroupSimple", ["lotus", "none"]),
-    ];
-    private static readonly string[] Steps = ["TsStepBase", "TsStepColors", "TsStepBackdrop"];
-    private int stepIndex;
-    // Shows one step (Base, Colors or Background) at a time; the readability card stays pinned below.
-    private void ShowStep(int index)
-    {
-        stepIndex = Math.Clamp(index, 0, Steps.Length - 1);
-        SectionStart.Visibility = stepIndex == 0 ? Visibility.Visible : Visibility.Collapsed;
-        SectionColors.Visibility = stepIndex == 1 ? Visibility.Visible : Visibility.Collapsed;
-        SectionBackdrop.Visibility = stepIndex == 2 ? Visibility.Visible : Visibility.Collapsed;
-        foreach (var (pill, i) in StudioTabs.Children.OfType<Microsoft.UI.Xaml.Controls.Primitives.ToggleButton>().Select((p, i) => (p, i))) pill.IsChecked = i == stepIndex;
-        StudioScroll.ChangeView(null, 0, null, true);
-    }
-    private void BuildSteps()
-    {
-        StudioTabs.Children.Clear();
-        for (var i = 0; i < Steps.Length; i++)
-        {
-            var index = i;
-            var pill = new Microsoft.UI.Xaml.Controls.Primitives.ToggleButton { Content = $"{i + 1}. {T(Steps[i])}", FontSize = 12, Padding = new Thickness(14, 6, 14, 6), CornerRadius = new CornerRadius(14), MinWidth = 0 };
-            Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(pill, "theme-studio-step-" + i);
-            pill.Click += (_, _) => ShowStep(index);
-            StudioTabs.Children.Add(pill);
-        }
-        ShowStep(stepIndex);
-    }
+        [("none", ""), ("gradient", ""), ("petals", ""), ("aurora", ""), ("particles", ""), ("waves", ""), ("lotus", "")];
 
     public ThemeStudio()
     {
@@ -75,7 +41,7 @@ public sealed partial class ThemeStudio : UserControl
         prefs = preferences; palette = themePalette; revert = revertTheme; text = preferences.Text;
         spec = ThemeEngine.Normalize(theme); start = spec;
         if (ThemeColor.TryParse(spec.Accent, out var a)) seed = a;
-        Labels(); BuildSteps();
+        Labels();
         Fill();
         palette.Preview(spec); PaintReadability();
         Visibility = Visibility.Visible;
@@ -211,23 +177,15 @@ public sealed partial class ThemeStudio : UserControl
     // ---- Background ----
     private void BuildKinds()
     {
-        KindGroups.Children.Clear();
-        var glyphs = KindList.ToDictionary(k => k.Id, k => k.Glyph);
-        foreach (var (groupTitle, ids) in KindGroupList)
-        {
-        var chips = new VariableSizedWrapGrid { Orientation = Orientation.Horizontal, ItemWidth = 128, ItemHeight = 76, MaximumRowsOrColumns = 3 };
-        var group = new StackPanel { Spacing = 6 };
-        group.Children.Add(new TextBlock { Text = T(groupTitle).ToUpperInvariant(), FontSize = 11, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, CharacterSpacing = 120, Foreground = (Brush)Application.Current.Resources["RoseBrush"] });
-        group.Children.Add(chips); KindGroups.Children.Add(group);
-        foreach (var id in ids)
+        KindChips.Children.Clear();
+        foreach (var (id, glyph) in KindList)
         {
             var on = spec.Backdrop.Kind == id;
-            var glyph = glyphs[id];
             var art = new Border { Height = 30, CornerRadius = new CornerRadius(6), Background = KindPreview(id) };
             art.Child = new FontIcon { Glyph = glyph, FontSize = 14, Foreground = new SolidColorBrush(Color.FromArgb(230, 255, 255, 255)) };
             var stack = new StackPanel { Spacing = 5 };
             stack.Children.Add(art);
-            var label = new TextBlock { Text = T("TsKind" + id), FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis, HorizontalAlignment = HorizontalAlignment.Center, FontWeight = on ? Microsoft.UI.Text.FontWeights.SemiBold : Microsoft.UI.Text.FontWeights.Normal };
+            var label = new TextBlock { Text = T("TsKind" + id) + (on ? "  ✓" : ""), FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center, FontWeight = on ? Microsoft.UI.Text.FontWeights.SemiBold : Microsoft.UI.Text.FontWeights.Normal };
             stack.Children.Add(label);
             var b = new Button
             {
@@ -238,8 +196,7 @@ public sealed partial class ThemeStudio : UserControl
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(b, "theme-kind-" + id);
             var kind = id;
             b.Click += (_, _) => { Change(spec with { Backdrop = spec.Backdrop with { Kind = kind } }, now: true); BuildKinds(); PaintBackdropOptions(); UiSound.Play(UiSound.Cue.Toggle); };
-            chips.Children.Add(b);
-        }
+            KindChips.Children.Add(b);
         }
         PaintBackdropOptions();
     }

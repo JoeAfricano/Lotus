@@ -2386,10 +2386,6 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="ThPresetvampire" xml:space="preserve"><value>Vampiro</value></data>
   <data name="ThPresetice" xml:space="preserve"><value>Gelo</value></data>
   <data name="ThPresetporcelain" xml:space="preserve"><value>Porcelana</value></data>
-  <data name="ThPresetnight" xml:space="preserve"><value>Noite Estrelada</value></data>
-  <data name="ThPresetneonrain" xml:space="preserve"><value>Chuva Neon</value></data>
-  <data name="ThPresetoutrun" xml:space="preserve"><value>Outrun</value></data>
-  <data name="ThPresetfireflies" xml:space="preserve"><value>Vagalumes</value></data>
   <data name="TsEyebrow" xml:space="preserve"><value>Estúdio de temas</value></data>
   <data name="TsNewName" xml:space="preserve"><value>Meu tema</value></data>
   <data name="TsStart" xml:space="preserve"><value>Começar</value></data>
@@ -2424,19 +2420,6 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="TsKindparticles" xml:space="preserve"><value>Partículas</value></data>
   <data name="TsKindwaves" xml:space="preserve"><value>Ondas neon</value></data>
   <data name="TsKindlotus" xml:space="preserve"><value>Flor de lótus</value></data>
-  <data name="TsKindstars" xml:space="preserve"><value>Céu estrelado</value></data>
-  <data name="TsKindbokeh" xml:space="preserve"><value>Bokeh</value></data>
-  <data name="TsKindrain" xml:space="preserve"><value>Chuva neon</value></data>
-  <data name="TsKindfireflies" xml:space="preserve"><value>Vagalumes</value></data>
-  <data name="TsKindpulse" xml:space="preserve"><value>Pulso</value></data>
-  <data name="TsKindgrid" xml:space="preserve"><value>Grade synthwave</value></data>
-  <data name="TsGroupSoft" xml:space="preserve"><value>Suaves</value></data>
-  <data name="TsGroupMotion" xml:space="preserve"><value>Em movimento</value></data>
-  <data name="TsGroupNeon" xml:space="preserve"><value>Neon</value></data>
-  <data name="TsGroupSimple" xml:space="preserve"><value>Lotus e simples</value></data>
-  <data name="TsStepBase" xml:space="preserve"><value>Base</value></data>
-  <data name="TsStepColors" xml:space="preserve"><value>Cores</value></data>
-  <data name="TsStepBackdrop" xml:space="preserve"><value>Fundo</value></data>
   <data name="TsKindNoneNote" xml:space="preserve"><value>Só a cor de fundo, sem animação.</value></data>
   <data name="TsKindLotusNote" xml:space="preserve"><value>A arte original do Lotus, com a flor e as linhas em movimento.</value></data>
   <data name="TsBackdropNote" xml:space="preserve"><value>O fundo pausa sozinho com a janela minimizada ou com um jogo aberto, e fica parado com &quot;Reduzir animações&quot;.</value></data>

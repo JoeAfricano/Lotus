@@ -23,10 +23,6 @@ public static class ThemeGallery
         new("vampire", T("Vampiro", false, "#0C0507", "#1C0B10", "#FBEFF1", "#E0243F", "#F2A7B0", "petals", ["#8B0A1F", "#E0243F", "#3D0610"], 0.55)),
         new("ice", T("Gelo", true, "#EEF5FA", "#FAFDFF", "#0F2333", "#1F6FB2", "#2E7D8C", "aurora", ["#9FD3FF", "#C6DCFF", "#A8EDEA"], 0.5, cards: 0.92)),
         new("porcelain", T("Porcelana", true, "#F7ECF1", "#FFFAFC", "#2B1020", "#B0195A", "#8E581E", "gradient", ["#F5D0DF", "#F7E1D3", "#EAD3F0"], 0.45, speed: 0.6)),
-        new("night", T("Noite Estrelada", false, "#070814", "#121429", "#F2F3FF", "#8C9EFF", "#FFD27F", "stars", ["#3D4BB8", "#8C9EFF", "#FFD27F"], 0.8)),
-        new("neonrain", T("Chuva Neon", false, "#06070D", "#11131D", "#EEF3FF", "#00E5FF", "#FF3DA6", "rain", ["#00E5FF", "#FF3DA6", "#7C4DFF"], 0.6, grain: false)),
-        new("outrun", T("Outrun", false, "#0D0618", "#1A0F2E", "#FFF0FA", "#FF4FD8", "#FFB86B", "grid", ["#FF4FD8", "#FFB86B", "#7A5CFF"], 0.7, cards: 0.88)),
-        new("fireflies", T("Vagalumes", false, "#070D09", "#111B14", "#F1F8EE", "#C6E86B", "#FFD86B", "fireflies", ["#C6E86B", "#FFD86B", "#5CC98A"], 0.7)),
     ];
 
     public static Preset? Find(string id) => All.FirstOrDefault(p => p.Id == id);
