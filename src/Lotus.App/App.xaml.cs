@@ -177,6 +177,13 @@ public partial class App : Application
             if (e.Exception is OutOfMemoryException) { Log.Fatal(e.Exception, "Unhandled UI exception"); return; }
             Log.Error(e.Exception, "UI error handled; Lotus keeps running"); e.Handled = true;
         };
+        // Errors outside the UI handler (async void, other threads) still end the process: leave their cause in the log first.
+        AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+        {
+            Log.Fatal(e.ExceptionObject as Exception, "Fatal error outside the UI handler");
+            Log.CloseAndFlush();
+        };
+        TaskScheduler.UnobservedTaskException += (_, e) => { Log.Error(e.Exception, "Unobserved task error"); e.SetObserved(); };
         // RivaTuner's frametime pipe: open before any game starts, so games opened afterwards send every frame.
         try { Lotus.Infrastructure.Games.RtssFrametimeListener.Shared.Start(); } catch (Exception ex) { Log.Warning(ex, "RTSS frametime pipe not opened"); }
         window = services.GetRequiredService<MainWindow>();
