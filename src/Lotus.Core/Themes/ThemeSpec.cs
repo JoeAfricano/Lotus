@@ -19,7 +19,7 @@ public sealed record ThemeSpec
     public BackdropSpec Backdrop { get; init; } = new();
 
     public const int NameLimit = 32;
-    public static readonly string[] Kinds = ["none", "gradient", "petals", "aurora", "particles", "waves", "lotus", "stars", "bokeh", "rain", "fireflies", "pulse", "grid"];
+    public static readonly string[] Kinds = ["none", "gradient", "petals", "aurora", "particles", "waves", "lotus"];
 }
 
 // The animated background: a slow gradient of 2–5 colors or one of the Lotus scenes (which use the same colors).

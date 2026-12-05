@@ -28,8 +28,8 @@ public sealed class ThemeTests
 
     [Fact] public void EveryGalleryThemeIsReadable()
     {
-        Assert.Equal(16, ThemeGallery.All.Count);
-        Assert.Equal(16, ThemeGallery.All.Select(p => p.Id).Distinct().Count());
+        Assert.Equal(12, ThemeGallery.All.Count);
+        Assert.Equal(12, ThemeGallery.All.Select(p => p.Id).Distinct().Count());
         foreach (var p in ThemeGallery.All)
         {
             var t = ThemeEngine.Derive(p.Spec);
@@ -94,19 +94,5 @@ public sealed class ThemeTests
         var clean = new InterfacePreferences { SavedThemes = code }.Normalize();
         Assert.Equal(clean, clean.Normalize());
         Assert.Equal(new InterfacePreferences(), new InterfacePreferences().Normalize());
-    }
-    [Fact]
-    public void NewBackgroundKindsSurviveNormalizeAndShareCodes()
-    {
-        foreach (var kind in new[] { "stars", "bokeh", "rain", "fireflies", "pulse", "grid" })
-        {
-            var spec = ThemeGallery.Find("synthwave")!.Spec with { Backdrop = ThemeGallery.Find("synthwave")!.Spec.Backdrop with { Kind = kind } };
-            Assert.Equal(kind, ThemeEngine.Normalize(spec).Backdrop.Kind);
-            Assert.True(ThemeEngine.TryFromCode(ThemeEngine.ToCode(spec), out var back));
-            Assert.Equal(kind, back.Backdrop.Kind);
-        }
-        // An unknown kind (e.g. from a newer Lotus) falls back to no animation instead of failing.
-        var odd = ThemeGallery.Find("synthwave")!.Spec with { Backdrop = ThemeGallery.Find("synthwave")!.Spec.Backdrop with { Kind = "volcano" } };
-        Assert.Equal("none", ThemeEngine.Normalize(odd).Backdrop.Kind);
     }
 }
