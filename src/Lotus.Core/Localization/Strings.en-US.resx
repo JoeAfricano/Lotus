@@ -2423,6 +2423,8 @@ Your games and Windows are not changed.</value></data>
   <data name="TsKindNoneNote" xml:space="preserve"><value>Just the background color, no animation.</value></data>
   <data name="TsKindLotusNote" xml:space="preserve"><value>The original Lotus art, with the flower and moving lines.</value></data>
   <data name="TsBackdropNote" xml:space="preserve"><value>The background pauses by itself when the window is minimized or a game is open, and stays still with &quot;Reduce motion&quot;.</value></data>
+  <data name="TsAnimateAnyway" xml:space="preserve"><value>Animate anyway</value></data>
+  <data name="TsAnimateAnywayHint" xml:space="preserve"><value>Windows “Animation effects” are off, so the background stands still. Turn this on to let Lotus animate the background anyway. Nothing changes in Windows, and the background still pauses when the window is minimized or a game is open.</value></data>
   <data name="TsAddColor" xml:space="preserve"><value>Add color</value></data>
   <data name="TsRemoveColor" xml:space="preserve"><value>Remove the last color</value></data>
   <data name="TsReadGood" xml:space="preserve"><value>Great readability</value></data>

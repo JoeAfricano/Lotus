@@ -2423,6 +2423,8 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="TsKindNoneNote" xml:space="preserve"><value>Só a cor de fundo, sem animação.</value></data>
   <data name="TsKindLotusNote" xml:space="preserve"><value>A arte original do Lotus, com a flor e as linhas em movimento.</value></data>
   <data name="TsBackdropNote" xml:space="preserve"><value>O fundo pausa sozinho com a janela minimizada ou com um jogo aberto, e fica parado com &quot;Reduzir animações&quot;.</value></data>
+  <data name="TsAnimateAnyway" xml:space="preserve"><value>Animar mesmo assim</value></data>
+  <data name="TsAnimateAnywayHint" xml:space="preserve"><value>Os “Efeitos de animação” do Windows estão desligados, por isso o fundo fica parado. Ligue aqui para o Lotus animar o fundo mesmo assim. Nada muda no Windows, e o fundo continua pausando com a janela minimizada ou com um jogo aberto.</value></data>
   <data name="TsAddColor" xml:space="preserve"><value>Adicionar cor</value></data>
   <data name="TsRemoveColor" xml:space="preserve"><value>Remover a última cor</value></data>
   <data name="TsReadGood" xml:space="preserve"><value>Leitura ótima</value></data>

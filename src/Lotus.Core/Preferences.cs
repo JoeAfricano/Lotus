@@ -9,6 +9,8 @@ public sealed record InterfacePreferences
     public string Theme { get; init; } = "Midnight";
     public bool SidebarExpanded { get; init; } = true;
     public bool ReduceMotion { get; init; }
+    // Animated backgrounds normally stop when Windows "Animation effects" is off; the player can let Lotus animate anyway.
+    public bool AnimateDespiteWindows { get; init; }
     public bool StartWithWindows { get; init; }   // opens minimized to the tray at sign-in
     public bool CloseToTray { get; init; } = true; // closing the window keeps Lotus in the background (hotkey keeps working)
     public bool UiSounds { get; init; } = true;    // soft interface sounds
@@ -152,6 +154,7 @@ public sealed class PreferencesViewModel : ObservableObject
     public bool StartWithWindows { get => service.Current.StartWithWindows; set { if (value != service.Current.StartWithWindows) { service.Update(service.Current with { StartWithWindows = value }); OnPropertyChanged(); } } }
     public bool CloseToTray { get => service.Current.CloseToTray; set { if (value != service.Current.CloseToTray) { service.Update(service.Current with { CloseToTray = value }); OnPropertyChanged(); } } }
     public bool UiSounds { get => service.Current.UiSounds; set { if (value != service.Current.UiSounds) { service.Update(service.Current with { UiSounds = value }); OnPropertyChanged(); } } }
+    public bool AnimateDespiteWindows { get => service.Current.AnimateDespiteWindows; set { if (value != service.Current.AnimateDespiteWindows) { if (!service.Update(service.Current with { AnimateDespiteWindows = value })) Message = text["SaveFailed"]; OnPropertyChanged(); } } }
     public bool PlayIntro { get => service.Current.PlayIntro; set { if (value != service.Current.PlayIntro) { service.Update(service.Current with { PlayIntro = value }); OnPropertyChanged(); } } }
     public bool AutoSessions { get => service.Current.AutoSessions; set { if (value != service.Current.AutoSessions) { service.Update(service.Current with { AutoSessions = value }); OnPropertyChanged(); } } }
     public bool MinimizeForGames { get => service.Current.MinimizeForGames; set { if (value != service.Current.MinimizeForGames) { service.Update(service.Current with { MinimizeForGames = value }); OnPropertyChanged(); } } }
