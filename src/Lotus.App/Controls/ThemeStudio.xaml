@@ -5,7 +5,7 @@
   <Border x:Name="Sheet" Width="440" HorizontalAlignment="Right" Margin="0,8,8,8" CornerRadius="16" Background="{ThemeResource ElevatedBrush}" BorderBrush="{ThemeResource CardBorderBrush}" BorderThickness="1">
    <Border.RenderTransform><TranslateTransform x:Name="SheetShift" X="460"/></Border.RenderTransform>
    <Grid>
-    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
     <!-- Header -->
     <Grid Padding="22,18,14,10" ColumnSpacing="10">
      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
@@ -16,10 +16,12 @@
      <Button Grid.Column="1" Click="OnCancel" Padding="8" Background="Transparent" BorderThickness="0" VerticalAlignment="Top" AutomationProperties.AutomationId="theme-studio-close"><FontIcon Glyph="&#xE711;" FontSize="13"/></Button>
     </Grid>
 
-    <ScrollViewer Grid.Row="1" Padding="22,0,22,0" VerticalScrollBarVisibility="Auto">
+    <!-- Three steps as pills: Base, Colors, Background (one short page each instead of one long scroll) -->
+    <StackPanel x:Name="StudioTabs" Grid.Row="1" Orientation="Horizontal" Spacing="6" Padding="22,0,22,12" AutomationProperties.AutomationId="theme-studio-tabs"/>
+    <ScrollViewer x:Name="StudioScroll" Grid.Row="2" Padding="22,0,22,0" VerticalScrollBarVisibility="Auto">
      <StackPanel Spacing="22" Padding="0,4,0,20">
       <!-- Start: dark or light, or a whole theme from one color -->
-      <StackPanel Spacing="10">
+      <StackPanel x:Name="SectionStart" Spacing="10">
        <TextBlock x:Name="StartTitle" FontWeight="SemiBold" FontSize="14"/>
        <Grid ColumnSpacing="8">
         <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
@@ -35,7 +37,7 @@
       </StackPanel>
 
       <!-- The five colors -->
-      <StackPanel Spacing="10">
+      <StackPanel x:Name="SectionColors" Spacing="10" Visibility="Collapsed">
        <TextBlock x:Name="ColorsTitle" FontWeight="SemiBold" FontSize="14"/>
        <StackPanel x:Name="ColorRows" Spacing="6"/>
        <StackPanel Spacing="2" Margin="0,6,0,0">
@@ -46,10 +48,12 @@
       </StackPanel>
 
       <!-- Background -->
-      <StackPanel Spacing="10">
+      <StackPanel x:Name="SectionBackdrop" Spacing="12" Visibility="Collapsed">
        <TextBlock x:Name="BackdropTitle" FontWeight="SemiBold" FontSize="14"/>
-       <VariableSizedWrapGrid x:Name="KindChips" Orientation="Horizontal" ItemWidth="128" ItemHeight="76" MaximumRowsOrColumns="3"/>
-       <StackPanel x:Name="BackdropOptions" Spacing="12">
+       <!-- Backgrounds by family: soft, in motion, neon, Lotus and simple -->
+       <StackPanel x:Name="KindGroups" Spacing="12"/>
+       <!-- Motion settings of the chosen background, in one card -->
+       <StackPanel x:Name="BackdropOptions" Spacing="12" Padding="14" CornerRadius="12" Background="{ThemeResource SubtleBrush}" BorderBrush="{ThemeResource CardBorderBrush}" BorderThickness="1">
         <StackPanel Spacing="6">
          <TextBlock x:Name="BackdropColorsTitle" FontSize="14"/>
          <StackPanel x:Name="BackdropColors" Orientation="Horizontal" Spacing="8"/>
@@ -68,19 +72,26 @@
         </Grid>
        </StackPanel>
        <TextBlock x:Name="BackdropNote" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
+       <!-- Windows "Animation effects" off pauses the background; the player can let Lotus animate anyway (Lotus only, Windows unchanged) -->
+       <Border x:Name="WindowsMotionRow" Visibility="Collapsed" CornerRadius="12" Padding="14,10" Background="{ThemeResource SubtleBrush}" BorderBrush="{ThemeResource CardBorderBrush}" BorderThickness="1">
+        <Grid ColumnSpacing="12"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+         <StackPanel Spacing="2" VerticalAlignment="Center"><TextBlock x:Name="WindowsMotionTitle" FontSize="14" TextWrapping="Wrap"/><TextBlock x:Name="WindowsMotionHint" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
+         <ToggleSwitch x:Name="WindowsMotionSwitch" Grid.Column="1" OnContent="" OffContent="" MinWidth="0" Toggled="OnWindowsMotion" AutomationProperties.AutomationId="theme-studio-animate-anyway"/>
+        </Grid>
+       </Border>
       </StackPanel>
 
-      <!-- Readability: what the engine checked or adjusted -->
-      <Grid x:Name="Readability" ColumnSpacing="12" Padding="14,12" CornerRadius="12" Background="{ThemeResource SubtleBrush}" BorderBrush="{ThemeResource CardBorderBrush}" BorderThickness="1">
-       <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
-       <FontIcon x:Name="ReadIcon" FontSize="16" VerticalAlignment="Top" Margin="0,2,0,0"/>
-       <StackPanel Grid.Column="1" Spacing="2"><TextBlock x:Name="ReadTitle" FontWeight="SemiBold" FontSize="14"/><TextBlock x:Name="ReadText" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
-      </Grid>
      </StackPanel>
     </ScrollViewer>
 
+    <!-- Readability: what the engine checked or adjusted -->
+    <Grid x:Name="Readability" Grid.Row="3" Margin="22,0,22,12" ColumnSpacing="12" Padding="14,12" CornerRadius="12" Background="{ThemeResource SubtleBrush}" BorderBrush="{ThemeResource CardBorderBrush}" BorderThickness="1">
+     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+     <FontIcon x:Name="ReadIcon" FontSize="16" VerticalAlignment="Top" Margin="0,2,0,0"/>
+     <StackPanel Grid.Column="1" Spacing="2"><TextBlock x:Name="ReadTitle" FontWeight="SemiBold" FontSize="14"/><TextBlock x:Name="ReadText" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
+    </Grid>
     <!-- Footer -->
-    <Grid Grid.Row="2" Padding="18,12,18,16" ColumnSpacing="8" BorderBrush="{ThemeResource DividerBrush}" BorderThickness="0,1,0,0">
+    <Grid Grid.Row="4" Padding="18,12,18,16" ColumnSpacing="8" BorderBrush="{ThemeResource DividerBrush}" BorderThickness="0,1,0,0">
      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
      <Button x:Name="CancelButton" Click="OnCancel" Style="{StaticResource SoftButtonStyle}" AutomationProperties.AutomationId="theme-studio-cancel"/>
      <Button x:Name="CopyButton" Grid.Column="1" Click="OnCopy" Style="{StaticResource SoftButtonStyle}" HorizontalAlignment="Center" AutomationProperties.AutomationId="theme-studio-copy">

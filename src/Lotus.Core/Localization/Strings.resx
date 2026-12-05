@@ -2386,6 +2386,10 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="ThPresetvampire" xml:space="preserve"><value>Vampiro</value></data>
   <data name="ThPresetice" xml:space="preserve"><value>Gelo</value></data>
   <data name="ThPresetporcelain" xml:space="preserve"><value>Porcelana</value></data>
+  <data name="ThPresetnight" xml:space="preserve"><value>Noite Estrelada</value></data>
+  <data name="ThPresetneonrain" xml:space="preserve"><value>Chuva Neon</value></data>
+  <data name="ThPresetoutrun" xml:space="preserve"><value>Outrun</value></data>
+  <data name="ThPresetfireflies" xml:space="preserve"><value>Vagalumes</value></data>
   <data name="TsEyebrow" xml:space="preserve"><value>Estúdio de temas</value></data>
   <data name="TsNewName" xml:space="preserve"><value>Meu tema</value></data>
   <data name="TsStart" xml:space="preserve"><value>Começar</value></data>
@@ -2420,9 +2424,24 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="TsKindparticles" xml:space="preserve"><value>Partículas</value></data>
   <data name="TsKindwaves" xml:space="preserve"><value>Ondas neon</value></data>
   <data name="TsKindlotus" xml:space="preserve"><value>Flor de lótus</value></data>
+  <data name="TsKindstars" xml:space="preserve"><value>Céu estrelado</value></data>
+  <data name="TsKindbokeh" xml:space="preserve"><value>Bokeh</value></data>
+  <data name="TsKindrain" xml:space="preserve"><value>Chuva neon</value></data>
+  <data name="TsKindfireflies" xml:space="preserve"><value>Vagalumes</value></data>
+  <data name="TsKindpulse" xml:space="preserve"><value>Pulso</value></data>
+  <data name="TsKindgrid" xml:space="preserve"><value>Grade synthwave</value></data>
+  <data name="TsGroupSoft" xml:space="preserve"><value>Suaves</value></data>
+  <data name="TsGroupMotion" xml:space="preserve"><value>Em movimento</value></data>
+  <data name="TsGroupNeon" xml:space="preserve"><value>Neon</value></data>
+  <data name="TsGroupSimple" xml:space="preserve"><value>Lotus e simples</value></data>
+  <data name="TsStepBase" xml:space="preserve"><value>Base</value></data>
+  <data name="TsStepColors" xml:space="preserve"><value>Cores</value></data>
+  <data name="TsStepBackdrop" xml:space="preserve"><value>Fundo</value></data>
   <data name="TsKindNoneNote" xml:space="preserve"><value>Só a cor de fundo, sem animação.</value></data>
   <data name="TsKindLotusNote" xml:space="preserve"><value>A arte original do Lotus, com a flor e as linhas em movimento.</value></data>
   <data name="TsBackdropNote" xml:space="preserve"><value>O fundo pausa sozinho com a janela minimizada ou com um jogo aberto, e fica parado com &quot;Reduzir animações&quot;.</value></data>
+  <data name="TsAnimateAnyway" xml:space="preserve"><value>Animar mesmo assim</value></data>
+  <data name="TsAnimateAnywayHint" xml:space="preserve"><value>Os “Efeitos de animação” do Windows estão desligados, por isso o fundo fica parado. Ligue aqui para o Lotus animar o fundo mesmo assim. Nada muda no Windows, e o fundo continua pausando com a janela minimizada ou com um jogo aberto.</value></data>
   <data name="TsAddColor" xml:space="preserve"><value>Adicionar cor</value></data>
   <data name="TsRemoveColor" xml:space="preserve"><value>Remover a última cor</value></data>
   <data name="TsReadGood" xml:space="preserve"><value>Leitura ótima</value></data>
@@ -3866,6 +3885,24 @@ Seus jogos e o Windows não são alterados.</value></data>
 <data name="VsResultPending" xml:space="preserve"><value>Monitor não identificado. Reconecte-o para tentar restaurar; backup preservado.</value></data>
 <data name="VsResultInvalid" xml:space="preserve"><value>Conclua o teste atual ou confira os valores escolhidos.</value></data>
 <data name="ToolsAll" xml:space="preserve"><value>Todas as ferramentas</value></data>
+<data name="SetSavedPill" xml:space="preserve"><value>Salvo na hora</value></data>
+<data name="SetYouTitle" xml:space="preserve"><value>Você e o Lotus</value></data>
+<data name="SetYouHint" xml:space="preserve"><value>Seu perfil, as boas-vindas, o tour e o que há de novo.</value></data>
+<data name="SetUpdatesHint" xml:space="preserve"><value>Veja se há versão nova e como o Lotus se atualiza.</value></data>
+<data name="SetPanelApp" xml:space="preserve"><value>LOTUS E WINDOWS</value></data>
+<data name="SetPanelGames" xml:space="preserve"><value>JOGOS E AVISOS</value></data>
+<data name="ToolsAllShort" xml:space="preserve"><value>Todas</value></data>
+<data name="ToolSafePill" xml:space="preserve"><value>Nada muda sem você confirmar</value></data>
+<data name="ToolBadgeReadOnly" xml:space="preserve"><value>Somente leitura</value></data>
+<data name="ToolBadgeBonus" xml:space="preserve"><value>Bônus</value></data>
+<data name="ToolBadgeLowRisk" xml:space="preserve"><value>Baixo risco</value></data>
+<data name="ToolBadgeLive" xml:space="preserve"><value>Tempo real</value></data>
+<data name="ToolPanelSystem" xml:space="preserve"><value>Sistema, espaço &amp; rede</value></data>
+<data name="ToolPanelGames" xml:space="preserve"><value>Jogos, tela &amp; diagnóstico</value></data>
+<data name="ToolPanelCount" xml:space="preserve"><value>{0} utilitários</value></data>
+<data name="ToolPanelCountOne" xml:space="preserve"><value>1 utilitário</value></data>
+<data name="McCardHint" xml:space="preserve"><value>4 etapas com cenas medievais e ajuste completo.</value></data>
+<data name="CkRingTip" xml:space="preserve"><value>{0} de {1} itens conferidos estão em dia.</value></data>
 <data name="VsSuggestTitle" xml:space="preserve"><value>O Lotus prepara o ponto de partida</value></data>
 <data name="VsSuggestIntro" xml:space="preserve"><value>1. Escolha uso e iluminação → 2. Compare e refine na imagem → 3. Teste no monitor e confirme.</value></data>
 <data name="VsPurpose" xml:space="preserve"><value>Para que você usa o monitor?</value></data>
@@ -3920,6 +3957,23 @@ Seus jogos e o Windows não são alterados.</value></data>
 <data name="VsTileCurve" xml:space="preserve"><value>Curva de cor</value></data>
 <data name="VsTileGamma" xml:space="preserve"><value>Gamma</value></data>
 <data name="VsTileIntensity" xml:space="preserve"><value>Intensidade</value></data>
+<data name="VsTileMonitorBrightness" xml:space="preserve"><value>Brilho do monitor</value></data>
+<data name="VsTileMonitorContrast" xml:space="preserve"><value>Contraste do monitor</value></data>
+<data name="VsTileVibrance" xml:space="preserve"><value>Vibração digital</value></data>
+<data name="VsLayersMonitor" xml:space="preserve"><value>Brilho e contraste aqui são os do próprio monitor, os mesmos do menu nos botões dele. A vibração digital é a mesma do painel da placa de vídeo.</value></data>
+<data name="VsLayersNvidia" xml:space="preserve"><value>O Painel de controle NVIDIA também está ajustando as cores (brilho, contraste e gama próprios dele). Por isso os números de lá não batem com os daqui: o Lotus mostra o brilho e o contraste do próprio monitor e aplica a curva por cima do ajuste da NVIDIA. A vibração digital é a mesma nos dois. Para deixar as cores num lugar só sem mudar a imagem, use "Trazer o ajuste da NVIDIA para o Lotus" logo abaixo.</value></data>
+<data name="VsReplaced" xml:space="preserve"><value>Seu ajuste do Lotus não está mais na tela: o Painel NVIDIA, o driver de vídeo, um jogo ou o menu do monitor trocou as cores depois. Para aplicar outra vez, abra a prévia da sugestão e toque em "Aplicar no monitor".</value></data>
+<data name="VsLayersLotusOnly" xml:space="preserve"><value>✓ Ativo: as cores deste monitor estão só no Lotus. O Painel NVIDIA está neutro (lá deve mostrar brilho 50%, contraste 50% e gama 1,00, e é assim que fica). A gama do Lotus é contada a partir da imagem que você tinha antes. Brilho e contraste são os do próprio monitor.</value></data>
+<data name="VsAdopt" xml:space="preserve"><value>Trazer o ajuste da NVIDIA para o Lotus</value></data>
+<data name="VsAdoptRemembered" xml:space="preserve"><value>O Lotus guardou a imagem que você vê agora. Nada foi mudado.</value></data>
+<data name="VsAdoptSteps" xml:space="preserve"><value>1. Abra o Painel NVIDIA → Ajustar as configurações de cor da área de trabalho e toque em "Restaurar padrões". A tela vai mudar um pouco, é normal.
+2. Volte aqui e toque em "Continuar". O Lotus devolve a mesma imagem de antes, agora só por ele, e pergunta se você quer manter. Se você não fizer nada, volta sozinho.</value></data>
+<data name="VsAdoptOpenNvidia" xml:space="preserve"><value>Abrir Painel NVIDIA</value></data>
+<data name="VsAdoptContinue" xml:space="preserve"><value>Continuar</value></data>
+<data name="VsAdoptCancel" xml:space="preserve"><value>Cancelar</value></data>
+<data name="VsAdoptNoChange" xml:space="preserve"><value>A imagem ainda é a mesma: o Painel NVIDIA não foi restaurado. Toque em "Restaurar padrões" lá e depois em "Continuar" aqui.</value></data>
+<data name="VsAdoptForeign" xml:space="preserve"><value>A imagem guardada não era a do seu ajuste do Lotus, então o Lotus não consegue refazê-la com segurança. Use "Restaurar tudo antes do Lotus" e comece de novo.</value></data>
+<data name="VsAdoptPreview" xml:space="preserve"><value>Pronto: é a mesma imagem de antes, agora só pelo Lotus. Toque em "Manter estas cores" para confirmar.</value></data>
 <data name="VsTileSame" xml:space="preserve"><value>Igual ao atual</value></data>
 <data name="VsTileNow" xml:space="preserve"><value>Agora: {0}</value></data>
 <data name="VsTileMissing" xml:space="preserve"><value>Indisponível</value></data>

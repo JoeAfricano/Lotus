@@ -28,37 +28,48 @@ public sealed partial class ToolsPanel : UserControl
         if (id == "checkup" && vm.Checkup is { Busy: false } c) { try { await c.RunAsync(); } catch (Exception ex) { Serilog.Log.Warning(ex, "Check-up from Home"); } }
     }
 
-    // ---- Tiles (visual 2.0): compact squares in four groups, filtered by the search box ----
+    // ---- Hub (premium 3.0): three highlight cards and two balanced panels, filtered by category pills and search ----
     private readonly Dictionary<string, FrameworkElement> cards = [];
-    private readonly List<(Button Tile, string Name, TextBlock Line, VariableSizedWrapGrid Wrap, FrameworkElement Group)> tiles = [];
-    private readonly List<VariableSizedWrapGrid> wraps = [];
+    private sealed record HubItem(string Id, Button View, string Name, TextBlock Line, string Category);
+    private readonly List<HubItem> highlights = [];
+    private readonly List<(Border Panel, StackPanel Rows, TextBlock Count, List<HubItem> Items)> panels = [];
     private readonly List<(ToggleButton Button, string? Category)> categoryButtons = [];
     private string? selectedCategory;
+    // Categories used by the filter pills (the same four groups as before).
     private static readonly (string Title, string[] Ids)[] Groups =
     [
         ("ToolGroupClean", ["clean", "temp", "store", "unin"]),
         ("ToolGroupSpeed", ["proc", "mem", "startup", "monitor", "features", "overlays"]),
         ("ToolGroupDiagnose", ["crash", "health", "disk", "drivers"]),
         ("ToolGroupSystem", ["windows", "net"]),
-        ("McBonusGroup", ["colors"]),
     ];
+    // Each slot shows its first available tool (the simpler fallback only when the full tool is missing).
+    private static readonly string[][] HighlightSlots = [["clean", "temp"], ["proc", "mem"], ["drivers"]];
+    private static readonly (string Title, string[][] Slots)[] PanelDefs =
+    [
+        ("ToolPanelSystem", [["store"], ["unin"], ["startup"], ["windows"], ["net"]]),
+        ("ToolPanelGames", [["monitor"], ["features"], ["overlays"], ["crash"], ["health", "disk"]]),
+    ];
+    private static readonly Dictionary<string, (string Glyph, string Title, string Status)> Defs = new()
+    {
+        ["clean"] = ("", "ClTitle", "Clean.TileStatus"), ["proc"] = ("", "PrTitle", "Processes.TileStatus"), ["store"] = ("", "StTitle", "Storage.TileStatus"), ["startup"] = ("", "SuTitle", "Startup.TileStatus"),
+        ["monitor"] = ("", "MnTitle", "Gaming.MonitorTile"), ["features"] = ("", "GfTitle", "Gaming.FeaturesTile"), ["crash"] = ("", "CrashTitle", "Crashes.TileStatus"), ["windows"] = ("", "WuTitle", "Upkeep.TileStatus"),
+        ["mem"] = ("", "ToolMemTitle", "MemoryStatus"), ["temp"] = ("", "ToolTempTitle", "TempStatus"), ["unin"] = ("", "UninTitle", "Uninstall.Summary"), ["net"] = ("", "ToolNetTile", "NetTileStatus"),
+        ["health"] = ("", "DkTitle", "DiskTool.TileStatus"), ["disk"] = ("", "ToolDiskTitle", "DiskTileStatus"), ["drivers"] = ("", "ToolDriverTitle", "DriverStatus"), ["overlays"] = ("", "OvTitle", "Overlays.Summary"),
+    };
+    private static Brush Res(string key) => (Brush)Application.Current.Resources[key];
+    private static string CategoryOf(string id) => Groups.First(g => g.Ids.Contains(id)).Title;
     private void BuildTiles(ToolsViewModel vm)
     {
-        if (TileGroups.Children.Count > 0) return;
+        if (highlights.Count > 0 || panels.Count > 0) return;
         cards["mem"] = MemCard; cards["temp"] = TempCard; cards["clean"] = CleanCard; cards["proc"] = ProcCard; cards["store"] = StoreCard; cards["startup"] = StartCard; cards["health"] = HealthCard; cards["monitor"] = MonitorCard; cards["features"] = FeaturesCard; cards["crash"] = CrashCard; cards["windows"] = UpkeepCard; cards["checkup"] = CheckupCard; cards["unin"] = UninCard; cards["net"] = NetCard; cards["disk"] = DiskCard; cards["drivers"] = DriverCard; cards["overlays"] = OverlayCard;
-        var defs = new Dictionary<string, (string Glyph, string Title, string Status)>
-        {
-            ["colors"] = ("\uE790", "McTitle", "Text[McTileHint]"),
-            ["clean"] = ("\uE74D", "ClTitle", "Clean.TileStatus"), ["proc"] = ("\uE964", "PrTitle", "Processes.TileStatus"), ["store"] = ("\uE8B7", "StTitle", "Storage.TileStatus"), ["startup"] = ("\uE7E8", "SuTitle", "Startup.TileStatus"),
-            ["monitor"] = ("\uE7F4", "MnTitle", "Gaming.MonitorTile"), ["features"] = ("\uE7FC", "GfTitle", "Gaming.FeaturesTile"), ["crash"] = ("\uE9D9", "CrashTitle", "Crashes.TileStatus"), ["windows"] = ("\uE895", "WuTitle", "Upkeep.TileStatus"),
-            ["mem"] = ("\uE964", "ToolMemTitle", "MemoryStatus"), ["temp"] = ("\uE74D", "ToolTempTitle", "TempStatus"), ["unin"] = ("\uE71D", "UninTitle", "Uninstall.Summary"), ["net"] = ("\uE701", "ToolNetTile", "NetTileStatus"),
-            ["health"] = ("\uEDA2", "DkTitle", "DiskTool.TileStatus"), ["disk"] = ("\uEDA2", "ToolDiskTitle", "DiskTileStatus"), ["drivers"] = ("\uE7F8", "ToolDriverTitle", "DriverStatus"), ["overlays"] = ("\uE7F4", "OvTitle", "Overlays.Summary"),
-        };
         cards["colors"] = ColorCard;
+        StyleChrome();
         foreach (var key in new string?[] { null }.Concat(Groups.Select(g => (string?)g.Title)))
         {
-            var filter = new ToggleButton { Content = vm.Text[key ?? "ToolsAll"], IsChecked = key is null,
-                Padding = new Thickness(14, 8, 14, 8), CornerRadius = new(12) };
+            var filter = new ToggleButton { Content = vm.Text[key ?? "ToolsAllShort"], IsChecked = key is null, FontSize = 12,
+                Padding = new Thickness(14, 6, 14, 6), CornerRadius = new(14), MinWidth = 0 };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(filter, "tools-filter-" + (key ?? "all"));
             var category = key;
             filter.Click += (_, _) =>
             {
@@ -68,60 +79,127 @@ public sealed partial class ToolsPanel : UserControl
             };
             CategoryFilters.Children.Add(filter); categoryButtons.Add((filter, key));
         }
-        foreach (var (groupTitle, ids) in Groups)
+        foreach (var slot in HighlightSlots)
+            if (slot.FirstOrDefault(id => Available(vm, id)) is { } id) highlights.Add(HighlightCard(vm, id));
+        foreach (var (title, slots) in PanelDefs)
         {
-            var wrap = new VariableSizedWrapGrid { Orientation = Orientation.Horizontal, ItemWidth = 360, ItemHeight = 128, Margin = new Thickness(0, 0, -12, 0) };
-            wraps.Add(wrap);
-            var group = new StackPanel { Spacing = 12, Tag = groupTitle };
-            var groupHead = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10 };
-            var groupGlyph = groupTitle switch { "ToolGroupClean" => "\uE74D", "ToolGroupSpeed" => "\uE945", "ToolGroupDiagnose" => "\uE9D9", "McBonusGroup" => "\uE734", _ => "\uE713" };
-            groupHead.Children.Add(new FontIcon { Glyph = groupGlyph, FontSize = 17, Foreground = (Brush)Application.Current.Resources[groupTitle == "McBonusGroup" ? "GoldBrush" : "RoseBrush"] });
-            groupHead.Children.Add(new TextBlock { Text = vm.Text[groupTitle], Style = (Style)Application.Current.Resources["SubtitleStyle"] });
-            group.Children.Add(groupHead);
-            group.Children.Add(wrap);
-            foreach (var id in ids)
-            {
-                if (!Available(vm, id)) continue;
-                var (glyph, title, status) = defs[id];
-                var badge = new FontIcon { Glyph = glyph, FontSize = 20, Foreground = (Brush)Application.Current.Resources["RoseBrush"], HorizontalAlignment = HorizontalAlignment.Left };
-                var name = new TextBlock { Text = vm.Text[title], FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, FontSize = 16, TextWrapping = TextWrapping.Wrap, MaxLines = 2, TextTrimming = TextTrimming.CharacterEllipsis };
-                var line = new TextBlock { FontSize = 12, LineHeight = 16, Foreground = (Brush)Application.Current.Resources["MutedBrush"], TextWrapping = TextWrapping.Wrap, MaxLines = 2, TextTrimming = TextTrimming.CharacterEllipsis };
-                line.SetBinding(TextBlock.TextProperty, new Microsoft.UI.Xaml.Data.Binding { Path = new PropertyPath(status) });
-                var tileHead = new Grid { ColumnSpacing = 12 }; tileHead.ColumnDefinitions.Add(new() { Width = GridLength.Auto });
-                tileHead.ColumnDefinitions.Add(new()); tileHead.ColumnDefinitions.Add(new() { Width = GridLength.Auto });
-                tileHead.Children.Add(new Border { Width = 40, Height = 40, CornerRadius = new(12), Background = (Brush)Application.Current.Resources["BadgeBrush"],
-                    HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center, Child = badge });
-                badge.HorizontalAlignment = HorizontalAlignment.Center;
-                var arrow = new FontIcon { Glyph = "\uE76C", FontSize = 12, Foreground = (Brush)Application.Current.Resources["MutedBrush"], VerticalAlignment = VerticalAlignment.Center };
-                Grid.SetColumn(arrow, 2); tileHead.Children.Add(arrow);
-                var info = new StackPanel { Spacing = 6, VerticalAlignment = VerticalAlignment.Center }; info.Children.Add(name); info.Children.Add(line);
-                Grid.SetColumn(info, 1); tileHead.Children.Add(info);
-                var tile = new Button
-                {
-                    Margin = new Thickness(0, 0, 12, 12), Padding = new Thickness(16), CornerRadius = (CornerRadius)Application.Current.Resources["CardRadius"],
-                    HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Center,
-                    Background = (Brush)Application.Current.Resources["CardBrush"], BorderBrush = (Brush)Application.Current.Resources["CardBorderBrush"], BorderThickness = new Thickness(1), Content = tileHead, Tag = id
-                };
-                Motion.SetPress(tile, true);
-                Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(tile, "tools-tile-" + id);
-                Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(tile, vm.Text[title]);
-                ToolTipService.SetToolTip(tile, vm.Text["ToolOpen"]);
-                tile.Click += (_, _) => Open(id);
-                wrap.Children.Add(tile); tiles.Add((tile, vm.Text[title], line, wrap, group));
-            }
-            if (wrap.Children.Count > 0) TileGroups.Children.Add(group);
+            var items = slots.Select(s => s.FirstOrDefault(id => Available(vm, id))).OfType<string>().Select(id => PanelRow(vm, id)).ToList();
+            if (items.Count == 0) continue;
+            var rows = new StackPanel();
+            var count = new TextBlock { FontSize = 11, Foreground = Res("MutedBrush"), VerticalAlignment = VerticalAlignment.Center };
+            var head = new Grid { Padding = new Thickness(16, 12, 16, 12), BorderBrush = Res("DividerBrush"), BorderThickness = new Thickness(0, 0, 0, 1) };
+            head.ColumnDefinitions.Add(new()); head.ColumnDefinitions.Add(new() { Width = GridLength.Auto });
+            head.Children.Add(new TextBlock { Text = vm.Text[title].ToUpper(System.Globalization.CultureInfo.CurrentCulture), FontSize = 12, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
+                CharacterSpacing = 140, Foreground = Res("RoseBrush"), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
+            Grid.SetColumn(count, 1); head.Children.Add(count);
+            var body = new StackPanel(); body.Children.Add(head); body.Children.Add(rows);
+            var panel = new Border { Child = body, Background = Res("CardBrush"), BorderBrush = Res("CardBorderBrush"), BorderThickness = new Thickness(1),
+                CornerRadius = (CornerRadius)Application.Current.Resources["CardRadius"], VerticalAlignment = VerticalAlignment.Top };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(panel, "tools-panel-" + panels.Count);
+            panels.Add((panel, rows, count, items));
         }
-        TileGroups.SizeChanged += (_, e) => FitColumns(e.NewSize.Width);
-        FitColumns(TileGroups.ActualWidth);
+        Hub.SizeChanged += (_, e) => Arrange(e.NewSize.Width);
+        if (vm.Checkup is { } checkup) { checkup.PropertyChanged += (_, _) => DispatcherQueue.TryEnqueue(() => UpdateRing(checkup)); UpdateRing(checkup); }
+        FilterTiles();
     }
-    // The tiles fill the whole width: as many ~270 px columns as fit, then stretched to the edge.
-    private void FitColumns(double width)
+    // Theme brushes only (light and dark themes stay correct); hover keeps the card's own colors.
+    private void StyleChrome()
     {
-        if (width < 100) return;
-        width += 12; // the wraps reach 12 px past the edge (their last gap)
-        var columns = Math.Clamp((int)(width / 360), 1, 3);
-        var item = Math.Floor(width / columns);
-        foreach (var wrap in wraps) wrap.ItemWidth = item;
+        SafetyPill.Background = Res("AccentSoftBrush"); SafetyPill.BorderBrush = Res("CardBorderBrush");
+        StudioCard.Background = Res("HeroBrush"); StudioCard.BorderBrush = Res("CardBorderBrush");
+        Hover(StudioCard, "CardHoverBrush", "CardHoverBorderBrush");
+    }
+    private static void Hover(Button button, string background, string? border)
+    {
+        button.Resources["ButtonBackgroundPointerOver"] = Res(background); button.Resources["ButtonBackgroundPressed"] = Res(background);
+        if (border is not null) { button.Resources["ButtonBorderBrushPointerOver"] = Res(border); button.Resources["ButtonBorderBrushPressed"] = Res(border); }
+    }
+    private static TextBlock Bound(string path, double size, string brush)
+    {
+        var text = new TextBlock { FontSize = size, Foreground = Res(brush), TextWrapping = TextWrapping.Wrap, MaxLines = 2, TextTrimming = TextTrimming.CharacterEllipsis };
+        text.SetBinding(TextBlock.TextProperty, new Microsoft.UI.Xaml.Data.Binding { Path = new PropertyPath(path) });
+        return text;
+    }
+    private HubItem HighlightCard(ToolsViewModel vm, string id)
+    {
+        var (glyph, title, status) = Defs[id];
+        var name = new TextBlock { Text = vm.Text[title], FontSize = 15, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis };
+        TextBlock badge = id switch
+        {
+            "drivers" => Bound("DriverShort", 11, "RoseBrush"),
+            "proc" or "mem" => new TextBlock { Text = vm.Text["ToolBadgeLive"], FontSize = 11, Foreground = Res("RoseBrush") },
+            _ => new TextBlock { Text = vm.Text["ToolBadgeLowRisk"], FontSize = 11, Foreground = Res("SuccessBrush") },
+        };
+        if (id == "drivers") { badge.FontFamily = new FontFamily("Consolas"); badge.MaxLines = 1; }
+        var titles = new StackPanel { Spacing = 2, VerticalAlignment = VerticalAlignment.Center }; titles.Children.Add(name); titles.Children.Add(badge);
+        var top = new Grid { ColumnSpacing = 10 };
+        top.ColumnDefinitions.Add(new() { Width = GridLength.Auto }); top.ColumnDefinitions.Add(new()); top.ColumnDefinitions.Add(new() { Width = GridLength.Auto });
+        top.Children.Add(new Border { Width = 36, Height = 36, CornerRadius = new(10), Background = Res("AccentSoftBrush"), BorderBrush = Res("CardBorderBrush"), BorderThickness = new Thickness(1),
+            Child = new FontIcon { Glyph = glyph, FontSize = 16, Foreground = Res("RoseBrush") } });
+        Grid.SetColumn(titles, 1); top.Children.Add(titles);
+        var arrow = new FontIcon { Glyph = "", FontSize = 11, Foreground = Res("MutedBrush"), VerticalAlignment = VerticalAlignment.Top };
+        Grid.SetColumn(arrow, 2); top.Children.Add(arrow);
+        var line = Bound(status, 12, "MutedBrush"); line.LineHeight = 17;
+        var content = new StackPanel { Spacing = 12 }; content.Children.Add(top); content.Children.Add(line);
+        var card = new Button
+        {
+            Padding = new Thickness(16), CornerRadius = (CornerRadius)Application.Current.Resources["CardRadius"], HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch,
+            HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Top,
+            Background = Res("CardBrush"), BorderBrush = Res("CardBorderBrush"), BorderThickness = new Thickness(1), Content = content, Tag = id
+        };
+        return Wire(vm, card, id, title, line);
+    }
+    private HubItem PanelRow(ToolsViewModel vm, string id)
+    {
+        var (_, title, status) = Defs[id];
+        var text = new StackPanel { Spacing = 2, VerticalAlignment = VerticalAlignment.Center };
+        text.Children.Add(new TextBlock { Text = vm.Text[title], FontSize = 13, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });
+        var line = Bound(status, 11, "MutedBrush"); line.MaxLines = 1; text.Children.Add(line);
+        var grid = new Grid { ColumnSpacing = 10 };
+        grid.ColumnDefinitions.Add(new()); grid.ColumnDefinitions.Add(new() { Width = GridLength.Auto }); grid.ColumnDefinitions.Add(new() { Width = GridLength.Auto });
+        grid.Children.Add(text);
+        if (id == "unin")
+        {
+            // Number of installed programs, shown only once the list was actually read.
+            var number = Bound("Uninstall.CountBadge", 11, "MainTextBrush"); number.FontFamily = new FontFamily("Consolas");
+            var chip = new Border { CornerRadius = new(6), Padding = new Thickness(8, 2, 8, 2), Background = Res("SubtleBrush"), VerticalAlignment = VerticalAlignment.Center, Child = number };
+            chip.SetBinding(VisibilityProperty, new Microsoft.UI.Xaml.Data.Binding { Path = new PropertyPath("Uninstall.CountBadge"), Converter = (Microsoft.UI.Xaml.Data.IValueConverter)Application.Current.Resources["PresenceVisibility"] });
+            Grid.SetColumn(chip, 1); grid.Children.Add(chip);
+        }
+        var arrow = new FontIcon { Glyph = "", FontSize = 11, Foreground = Res("MutedBrush"), VerticalAlignment = VerticalAlignment.Center };
+        Grid.SetColumn(arrow, 2); grid.Children.Add(arrow);
+        var row = new Button
+        {
+            Padding = new Thickness(16, 12, 16, 12), CornerRadius = new(0), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch,
+            Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent), BorderBrush = Res("DividerBrush"), BorderThickness = new Thickness(0, 1, 0, 0), Content = grid, Tag = id
+        };
+        return Wire(vm, row, id, title, line);
+    }
+    private HubItem Wire(ToolsViewModel vm, Button view, string id, string title, TextBlock line)
+    {
+        Hover(view, "CardHoverBrush", view.CornerRadius.TopLeft > 0 ? "CardHoverBorderBrush" : null);
+        Motion.SetPress(view, true);
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(view, "tools-tile-" + id);
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(view, vm.Text[title]);
+        ToolTipService.SetToolTip(view, vm.Text["ToolOpen"]);
+        view.Click += (_, _) => Open(id);
+        return new(id, view, vm.Text[title], line, CategoryOf(id));
+    }
+    // Check-up ring: items in order out of items checked (measured counts, not a score). Busy shows the spinner.
+    private void UpdateRing(Lotus.Core.Maintenance.CheckupViewModel c)
+    {
+        var total = c.Good + c.Tips + c.Attention;
+        var show = c.Done && !c.Busy && total > 0;
+        HealthRing.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        HealthIcon.Visibility = !show && !c.Busy ? Visibility.Visible : Visibility.Collapsed;
+        HealthLabel.Text = show ? $"{c.Good}/{total}" : "";
+        if (show)
+        {
+            var circumference = Math.PI * (56 - 4.5) / 4.5; // in stroke-thickness units, as StrokeDashArray expects
+            HealthRing.StrokeDashArray = new DoubleCollection { Math.Max(.01, c.Good / (double)total * circumference), circumference + 1 };
+            HealthRing.Stroke = Res(c.Attention > 0 ? "WarningBrush" : "RoseBrush");
+        }
+        ToolTipService.SetToolTip(HealthLabel.Parent as FrameworkElement, show && DataContext is ToolsViewModel vm ? vm.Text.Format("CkRingTip", c.Good, total) : null);
     }
     private static bool Available(ToolsViewModel vm, string id) => id switch
     {
@@ -133,30 +211,69 @@ public sealed partial class ToolsPanel : UserControl
         "temp" => vm.Clean is null, // Lotus Clean covers the temporary files (and much more)
         _ => true,
     };
-    // Search: hides the tiles (and empty groups) whose name does not contain the typed text; accents and case ignored.
-    private void OnToolSearch(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
-        => FilterTiles();
+    private void OnToolSearch(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args) => FilterTiles();
+    private bool Matches(HubItem item, string query) => (selectedCategory is null || item.Category == selectedCategory) &&
+        (query.Length == 0 || Fold(item.Name).Contains(query) || Fold(item.Line.Text ?? "").Contains(query));
+    // Hides what does not match and re-lays out the rest, so no empty slot or empty panel is ever left behind.
     private void FilterTiles()
     {
-        // Matches the name and the tile's own line (e.g. "disco" also finds Arquivos e Armazenamento).
-        // Matching tiles are re-added in order, so the results start at the first column without gaps.
         var query = Fold(ToolSearch.Text.Trim());
-        foreach (var wrap in wraps) wrap.Children.Clear();
-        foreach (var (tile, name, line, wrap, group) in tiles)
-            if ((selectedCategory is null || Equals(group.Tag, selectedCategory)) &&
-                (query.Length == 0 || Fold(name).Contains(query) || Fold(line.Text ?? "").Contains(query))) wrap.Children.Add(tile);
-        foreach (var (_, _, _, wrap, group) in tiles) group.Visibility = wrap.Children.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-        ToolSearchEmpty.Visibility = wraps.Any(w => w.Children.Count > 0) ? Visibility.Collapsed : Visibility.Visible;
+        foreach (var item in highlights) item.View.Visibility = Matches(item, query) ? Visibility.Visible : Visibility.Collapsed;
+        foreach (var (panel, rows, count, items) in panels)
+        {
+            rows.Children.Clear();
+            foreach (var item in items.Where(i => Matches(i, query)))
+            {
+                item.View.BorderThickness = new Thickness(0, rows.Children.Count == 0 ? 0 : 1, 0, 0);
+                rows.Children.Add(item.View);
+            }
+            count.Text = DataContext is ToolsViewModel vm ? vm.Text.Format(rows.Children.Count == 1 ? "ToolPanelCountOne" : "ToolPanelCount", rows.Children.Count) : "";
+            panel.Visibility = rows.Children.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        }
+        var any = highlights.Any(h => h.View.Visibility == Visibility.Visible) || panels.Any(p => p.Rows.Children.Count > 0);
+        ToolSearchEmpty.Visibility = any ? Visibility.Collapsed : Visibility.Visible;
+        Arrange(Hub.ActualWidth);
     }
     private static string Fold(string text)
     {
         var d = text.Normalize(System.Text.NormalizationForm.FormD);
         return new string(d.Where(ch => System.Globalization.CharUnicodeInfo.GetUnicodeCategory(ch) != System.Globalization.UnicodeCategory.NonSpacingMark).ToArray()).ToLowerInvariant();
     }
+    // Responsive grid: duo 7/5, highlights in as many columns as there are visible cards, panels 50/50; one column when narrow.
+    private void Arrange(double width)
+    {
+        if (width < 1) width = 1200;
+        var wide = width >= 900;
+        var checkup = CheckupHero.Visibility == Visibility.Visible;
+        Duo.ColumnDefinitions[0].Width = checkup ? new GridLength(7, GridUnitType.Star) : new GridLength(0);
+        Duo.ColumnDefinitions[1].Width = wide || !checkup ? new GridLength(5, GridUnitType.Star) : new GridLength(0);
+        if (!wide && checkup) Duo.ColumnDefinitions[0].Width = new GridLength(1, GridUnitType.Star);
+        Grid.SetColumn(StudioCard, wide || !checkup ? 1 : 0); Grid.SetRow(StudioCard, wide || !checkup ? 0 : 1);
+        Duo.ColumnSpacing = wide && checkup ? 16 : 0;
+
+        var searchBeside = width >= 760;
+        FilterBar.ColumnDefinitions[1].Width = searchBeside ? new GridLength(300) : new GridLength(0);
+        Grid.SetColumn(ToolSearch, searchBeside ? 1 : 0); Grid.SetRow(ToolSearch, searchBeside ? 0 : 1);
+        FilterBar.ColumnSpacing = searchBeside ? 12 : 0;
+
+        var visible = highlights.Where(h => h.View.Visibility == Visibility.Visible).ToList();
+        Place(Highlights, visible.Select(h => (FrameworkElement)h.View).ToList(), width >= 760 ? Math.Max(1, visible.Count) : 1);
+        var shown = panels.Where(p => p.Panel.Visibility == Visibility.Visible).Select(p => (FrameworkElement)p.Panel).ToList();
+        Place(Panels, shown, wide ? Math.Max(1, shown.Count) : 1);
+    }
+    private static void Place(Grid grid, List<FrameworkElement> items, int columns)
+    {
+        grid.Children.Clear(); grid.ColumnDefinitions.Clear(); grid.RowDefinitions.Clear();
+        for (var c = 0; c < columns; c++) grid.ColumnDefinitions.Add(new());
+        for (var r = 0; r < (items.Count + columns - 1) / columns; r++) grid.RowDefinitions.Add(new() { Height = GridLength.Auto });
+        for (var i = 0; i < items.Count; i++) { Grid.SetColumn(items[i], i % columns); Grid.SetRow(items[i], i / columns); grid.Children.Add(items[i]); }
+        grid.Visibility = items.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+    private void OnStudioOpen(object sender, RoutedEventArgs e) => Open("colors");
     private void Open(string id)
     {
         ColorCard.Content = id == "colors" ? ColorCard.Content ?? new MonitorColorsPanel { DataContext = DataContext } : null;
-        Tiles.Visibility = Visibility.Collapsed; CheckupHero.Visibility = Visibility.Collapsed; BackButton.Visibility = Visibility.Visible;
+        Hub.Visibility = Visibility.Collapsed; BackButton.Visibility = Visibility.Visible;
         foreach (var (key, card) in cards) card.Visibility = key == id ? Visibility.Visible : Visibility.Collapsed;
         if (id == "store" && DataContext is ToolsViewModel { Storage: { } st }) st.Load(); // drive space only; reading, no scan
         if (id == "startup" && DataContext is ToolsViewModel { Startup: { Rows.Count: 0 } su }) _ = su.LoadAsync(); // reading only
@@ -171,8 +288,8 @@ public sealed partial class ToolsPanel : UserControl
     {
         ColorCard.Content = null;
         foreach (var card in cards.Values) card.Visibility = Visibility.Collapsed;
-        BackButton.Visibility = Visibility.Collapsed; Tiles.Visibility = Visibility.Visible; CheckupHero.Visibility = DataContext is ToolsViewModel { Checkup: not null } ? Visibility.Visible : Visibility.Collapsed; Motion.EnterPage(CheckupHero);
-        Motion.EnterPage(Tiles);
+        BackButton.Visibility = Visibility.Collapsed; Hub.Visibility = Visibility.Visible;
+        Motion.EnterPage(Hub);
     }
 
     private async void OnScanOverlays(object sender, RoutedEventArgs e) { if (DataContext is ToolsViewModel { Overlays: { } o }) { try { await o.ScanAsync(); } catch (Exception ex) { Serilog.Log.Warning(ex, "Overlay check"); } } }

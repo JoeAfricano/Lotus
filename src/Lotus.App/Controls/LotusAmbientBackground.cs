@@ -18,7 +18,7 @@ public sealed class LotusAmbientBackground : FrameworkElement, IDisposable
     private readonly List<Vector2> centers = [];
     private ContainerVisual? root, flowerPlacement, flowerMotion;
     private ShapeVisual? petals;
-    private bool windowActive, windowVisible, reduceMotion, running, failed, released;
+    private bool windowActive, windowVisible, reduceMotion, running, failed, released, despiteWindows;
     private string? lastPolicy;
 #if LOTUS_AMBIENT_DIAGNOSTICS
     private readonly bool proof = Environment.GetCommandLineArgs().Contains("--ambient-motion-proof");
@@ -39,9 +39,9 @@ public sealed class LotusAmbientBackground : FrameworkElement, IDisposable
         Unloaded += OnUnloaded;
         SizeChanged += OnSizeChanged;
     }
-    public void SetWindowState(bool active, bool visible, bool reduced)
+    public void SetWindowState(bool active, bool visible, bool reduced, bool despiteWindows = false)
     {
-        windowActive = active; windowVisible = visible; reduceMotion = reduced;
+        windowActive = active; windowVisible = visible; reduceMotion = reduced; this.despiteWindows = despiteWindows;
         Refresh();
     }
     private void OnLoaded(object sender, RoutedEventArgs args) { released = false; failed = false; Refresh(); }
@@ -65,7 +65,7 @@ public sealed class LotusAmbientBackground : FrameworkElement, IDisposable
             var highContrast = new AccessibilitySettings().HighContrast;
             var windowsMotion = new UISettings().AnimationsEnabled;
             root!.Opacity = highContrast ? 0 : 1;
-            var animate = windowActive && windowVisible && !reduceMotion && !highContrast && !disabled && (windowsMotion || proof);
+            var animate = windowActive && windowVisible && !reduceMotion && !highContrast && !disabled && (windowsMotion || proof || despiteWindows);
             if (animate != running) { if (animate) Start(); else Stop(); }
             var policy = $"{animate}/{windowActive}/{windowVisible}/{reduceMotion}/{windowsMotion}/{proof}/{disabled}/{highContrast}";
             if (policy != lastPolicy)

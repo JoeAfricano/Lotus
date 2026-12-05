@@ -479,8 +479,9 @@ public sealed partial class MainWindow : Window
     {
         if (!initialized) return;
         var visible = AppWindow.IsVisible && AppWindow.Presenter is not OverlappedPresenter { State: OverlappedPresenterState.Minimized };
-        AmbientBackground.SetWindowState(windowActive, visible && AmbientBackground.Visibility == Visibility.Visible, preferences.Current.ReduceMotion); // hidden by a custom background: it stops drawing
-        ThemeScene.SetState(visible && windowActive, preferences.Current.ReduceMotion || !new Windows.UI.ViewManagement.UISettings().AnimationsEnabled);
+        var despiteWindows = preferences.Current.AnimateDespiteWindows; // the player chose to animate even with Windows animation effects off
+        AmbientBackground.SetWindowState(windowActive, visible && AmbientBackground.Visibility == Visibility.Visible, preferences.Current.ReduceMotion, despiteWindows); // hidden by a custom background: it stops drawing
+        ThemeScene.SetState(visible && windowActive, preferences.Current.ReduceMotion || (!despiteWindows && !new Windows.UI.ViewManagement.UISettings().AnimationsEnabled));
     }
     private void UpdateBrandMotion()
     {
