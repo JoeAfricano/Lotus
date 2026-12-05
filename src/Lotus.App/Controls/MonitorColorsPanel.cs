@@ -30,6 +30,13 @@ public sealed class MonitorColorsPanel : UserControl
     // Explains the other color layers (NVIDIA panel, monitor menu) so different numbers in different places make sense.
     private readonly TextBlock layers = new() { TextWrapping = TextWrapping.Wrap };
     private bool driverLayer;
+    // "Bring the NVIDIA adjustment into Lotus": remember the look on screen, the player resets the NVIDIA panel,
+    // then Lotus puts that same look back by itself (normal test with automatic revert and Keep).
+    private readonly Button adopt = new(), adoptContinue = new(), adoptCancel = new();
+    private readonly HyperlinkButton adoptOpenNvidia = new();
+    private readonly StackPanel adoptSteps = new() { Spacing = 10 };
+    private readonly Border adoptHost = new();
+    private CalibrationState? adoptSnapshot;
     private readonly TextBlock clock = new() { TextWrapping = TextWrapping.Wrap };
     private readonly InfoBar status = new() { IsClosable = false };
     private readonly Button start = new(), keep = new(), undo = new(), restore = new(), refresh = new(), next = new(), previous = new();
@@ -112,6 +119,15 @@ public sealed class MonitorColorsPanel : UserControl
         adjustedButton.Click += (_, _) => RequestComparison(false);
         restore.Click += async (_, _) => await RestoreAsync();
         refresh.Click += async (_, _) => await ReloadAsync();
+        adopt.Click += async (_, _) => await RememberLookAsync();
+        adoptCancel.Click += (_, _) => { adoptSnapshot = null; UpdateStatus(); };
+        adoptContinue.Click += async (_, _) => await AdoptAsync();
+        adoptOpenNvidia.Click += (_, _) =>
+        {
+            // Only opens the NVIDIA app; the player resets it there. Lotus never writes NVIDIA settings.
+            try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe", @"shell:AppsFolder\NVIDIACorp.NVIDIAControlPanel_56jybvy8sckqj!NVIDIACorp.NVIDIAControlPanel") { UseShellExecute = true }); }
+            catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException) { Serilog.Log.Information(ex, "Open NVIDIA Control Panel"); }
+        };
         previous.Click += (_, _) => { if (step > 0) { --step; RenderMission(); } };
         // Finishing a step is the confirmation itself; the stepper above stays free to jump around.
         next.Click += (_, _) => { completed[step] = true; if (step < 3) ++step; RenderMission(); };
@@ -243,6 +259,17 @@ public sealed class MonitorColorsPanel : UserControl
         monitorCard.Children.Add(TileRow(tiles));
         detail.Style = StyleOf("CaptionStyle"); monitorCard.Children.Add(detail);
         layers.Style = StyleOf("CaptionStyle"); monitorCard.Children.Add(layers);
+        adopt.Content = Text["VsAdopt"]; adopt.HorizontalAlignment = HorizontalAlignment.Left; AutomationProperties.SetName(adopt, Text["VsAdopt"]);
+        monitorCard.Children.Add(adopt);
+        adoptSteps.Children.Clear();
+        adoptSteps.Children.Add(new TextBlock { Text = Text["VsAdoptSteps"], TextWrapping = TextWrapping.Wrap, Style = StyleOf("BodyStyle") });
+        adoptOpenNvidia.Content = Text["VsAdoptOpenNvidia"];
+        adoptContinue.Content = Text["VsAdoptContinue"]; adoptContinue.Style = StyleOf("PrimaryButtonStyle");
+        adoptCancel.Content = Text["VsAdoptCancel"];
+        var adoptRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10 };
+        adoptRow.Children.Add(adoptContinue); adoptRow.Children.Add(adoptCancel); adoptRow.Children.Add(adoptOpenNvidia);
+        adoptSteps.Children.Add(adoptRow);
+        adoptHost.Style = StyleOf("CardStyle"); adoptHost.Child = adoptSteps; monitorCard.Children.Add(adoptHost);
         chooser.Children.Add(new Border { Style = StyleOf("CardStyle"), Child = monitorCard });
 
         var recommendations = new StackPanel { Spacing = 14 };
@@ -625,6 +652,10 @@ public sealed class MonitorColorsPanel : UserControl
         detail.Visibility = string.IsNullOrEmpty(detail.Text) ? Visibility.Collapsed : Visibility.Visible;
         layers.Text = Selected is { CanAdjust: true } ? Text[driverLayer ? "VsLayersNvidia" : "VsLayersMonitor"] : "";
         layers.Visibility = string.IsNullOrEmpty(layers.Text) ? Visibility.Collapsed : Visibility.Visible;
+        var adoptable = Selected is { CanAdjust: true } && !active && !drafting;
+        adopt.Visibility = adoptable && driverLayer && adoptSnapshot is null ? Visibility.Visible : Visibility.Collapsed;
+        adoptHost.Visibility = adoptable && adoptSnapshot is not null ? Visibility.Visible : Visibility.Collapsed;
+        adopt.IsEnabled = adoptContinue.IsEnabled = adoptCancel.IsEnabled = !busy && !updating;
         UpdateCapabilities();
         if (active) ticker.Start(); else ticker.Stop();
     }
@@ -769,6 +800,47 @@ public sealed class MonitorColorsPanel : UserControl
         var current = await Task.Run(() => MainWindow.Shell!.CalibrationDriver.Read(selected.Identity));
         if (current is not null) await Act(() => controller.Restore(current));
         await ReloadAsync(); RenderMission();
+    }
+    private async Task RememberLookAsync()
+    {
+        if (Selected is not { CanAdjust: true } selected || controller is null) return;
+        // Read only: the look the player sees now (NVIDIA curve plus any Lotus curve), kept in memory until Continue.
+        var look = await Task.Run(() => MainWindow.Shell!.CalibrationDriver.Read(selected.Identity));
+        if (!IsLoaded) return;
+        if (look is not { CanAdjust: true }) { ShowScreenError(); return; }
+        adoptSnapshot = look;
+        status.IsOpen = true; status.Severity = InfoBarSeverity.Informational; status.Message = Text["VsAdoptRemembered"];
+        UpdateStatus(); RevealStatus();
+    }
+    private async Task AdoptAsync()
+    {
+        if (adoptSnapshot is not { } look || controller is null) return;
+        var driver = MainWindow.Shell!.CalibrationDriver;
+        var (fresh, nvidia) = await Task.Run(() => (driver.Read(look.Identity), driver.DriverColorLayerActive()));
+        if (!IsLoaded) return;
+        driverLayer = nvidia;
+        if (fresh is null) { ShowScreenError(); return; }
+        // Nothing changed on screen: the NVIDIA panel was not reset yet, so there is nothing to bring back.
+        if (fresh.Same(look, 256))
+        { status.IsOpen = true; status.Severity = InfoBarSeverity.Warning; status.Message = Text["VsAdoptNoChange"]; UpdateStatus(); RevealStatus(); return; }
+        var saved = controller.ProfileFor(look.Identity);
+        var kept = controller.AppliedFor(look.Identity);
+        // A Lotus backup already exists: its original and profile rebuild the same look only if that look was Lotus's.
+        if (saved is not null && (kept is null || !look.Same(kept, 256)))
+        { status.IsOpen = true; status.Severity = InfoBarSeverity.Warning; status.Message = Text["VsAdoptForeign"]; adoptSnapshot = null; UpdateStatus(); RevealStatus(); return; }
+        var chosen = saved ?? new CalibrationProfile(look.Brightness?.Percent, look.Contrast?.Percent);
+        await Act(() =>
+        {
+            var now = driver.Read(look.Identity);
+            return now is null ? MonitorColorResult.Pending : controller.Begin(now, chosen, saved is null ? look : null);
+        });
+        if (controller.LastResult == MonitorColorResult.Preview)
+        {
+            adoptSnapshot = null; profile = verifiedProfile = chosen; usingSavedProfile = true;
+            drafting = true; MainWindow.Shell!.CalibrationDraftOpen = true;
+            status.Severity = InfoBarSeverity.Success; status.Message = Text["VsAdoptPreview"];
+        }
+        RenderMission(); UpdateStatus();
     }
     // Loading and refreshing only read the monitor; a failure there must not claim the monitor rejected a change.
     private void ShowScreenError()

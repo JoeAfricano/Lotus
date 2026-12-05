@@ -78,3 +78,16 @@ Correção:
 - Leitura (só leitura) de HKCU `Software\NVIDIA Corporation\Global\NVTweak\Devices\*\Color`: com `NvCplGammaSet=1` e algum valor 3538946–3538954 diferente de 100, o Estúdio explica que o Painel NVIDIA também ajusta as cores e como deixar num lugar só ("Restaurar padrões" ou "Substituir para modo de referência", nomes do painel atual do José, que está em "Modo de precisão da cor: Aprimorado"). Formato não documentado: serve só para dizer que a camada existe, nunca para mostrar números.
 - Ao abrir/atualizar, compara a leitura real com o último ajuste mantido (`DisplayColorLayers.Owner`, tolerância 256/65535). Se não bate, avisa que o ajuste foi substituído e como aplicar de novo, em vez de deixar "Ajuste confirmado".
 - Nada é escrito no driver, registro ou monitor por esta correção. 2 testes novos; 1106 aprovados (Debug/x64), build sem avisos. Print da tela não feito: o acesso de controle à janela do Lotus foi negado nesta sessão.
+
+### Trazer o ajuste da NVIDIA para o Lotus (05/12/2026)
+
+Pedido do José: o Lotus considerar também o ajuste da NVIDIA. Não há API oficial para outro programa mudar brilho/contraste/gama do Painel NVIDIA, então o Lotus **não escreve** nada da NVIDIA. Em vez disso:
+
+1. Botão "Trazer o ajuste da NVIDIA para o Lotus" (só aparece com a camada NVIDIA ativa): lê e guarda em memória a imagem atual (DDC, curva, vibração). Nada é alterado.
+2. O jogador abre o Painel NVIDIA (atalho `shell:AppsFolder\NVIDIACorp.NVIDIAControlPanel_56jybvy8sckqj!...`) e toca em "Restaurar padrões".
+3. "Continuar": se a imagem não mudou, avisa que a NVIDIA ainda não foi restaurada. Se mudou, inicia o teste normal (backup durável, volta sozinho, "Manter estas cores"):
+   - com ajuste do Lotus já salvo e igual à imagem guardada: reconstrói a partir do original e do perfil salvos (mesmo caminho de "ajuste substituído");
+   - sem ajuste salvo: `DisplayCalibrationController.Begin(..., baseline)` usa a imagem guardada como original (recusado se já houver backup ou se o monitor/limites forem diferentes);
+   - com ajuste salvo que não era a imagem guardada: recusa e pede "Restaurar tudo antes do Lotus".
+
+Testes: 4 novos no total desta revisão; 1110 aprovados (Debug/x64), build sem avisos. Não testado de verdade no monitor e sem prints: o acesso de controle à janela do Lotus foi negado; nenhuma escrita no monitor ou na NVIDIA foi feita nesta sessão.

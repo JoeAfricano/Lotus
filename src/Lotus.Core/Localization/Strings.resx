@@ -3924,8 +3924,18 @@ Seus jogos e o Windows não são alterados.</value></data>
 <data name="VsTileMonitorContrast" xml:space="preserve"><value>Contraste do monitor</value></data>
 <data name="VsTileVibrance" xml:space="preserve"><value>Vibração digital</value></data>
 <data name="VsLayersMonitor" xml:space="preserve"><value>Brilho e contraste aqui são os do próprio monitor, os mesmos do menu nos botões dele. A vibração digital é a mesma do painel da placa de vídeo.</value></data>
-<data name="VsLayersNvidia" xml:space="preserve"><value>O Painel de controle NVIDIA também está ajustando as cores (brilho, contraste e gama próprios dele). Por isso os números de lá não batem com os daqui: o Lotus mostra o brilho e o contraste do próprio monitor e aplica a curva por cima do ajuste da NVIDIA. A vibração digital é a mesma nos dois. Para deixar as cores num lugar só, abra o Painel NVIDIA → Ajustar as configurações de cor da área de trabalho e toque em "Restaurar padrões" (ou marque "Substituir para modo de referência"). Depois ajuste tudo aqui no Lotus.</value></data>
+<data name="VsLayersNvidia" xml:space="preserve"><value>O Painel de controle NVIDIA também está ajustando as cores (brilho, contraste e gama próprios dele). Por isso os números de lá não batem com os daqui: o Lotus mostra o brilho e o contraste do próprio monitor e aplica a curva por cima do ajuste da NVIDIA. A vibração digital é a mesma nos dois. Para deixar as cores num lugar só sem mudar a imagem, use "Trazer o ajuste da NVIDIA para o Lotus" logo abaixo.</value></data>
 <data name="VsReplaced" xml:space="preserve"><value>Seu ajuste do Lotus não está mais na tela: o Painel NVIDIA, o driver de vídeo, um jogo ou o menu do monitor trocou as cores depois. Para aplicar outra vez, abra a prévia da sugestão e toque em "Aplicar no monitor".</value></data>
+<data name="VsAdopt" xml:space="preserve"><value>Trazer o ajuste da NVIDIA para o Lotus</value></data>
+<data name="VsAdoptRemembered" xml:space="preserve"><value>O Lotus guardou a imagem que você vê agora. Nada foi mudado.</value></data>
+<data name="VsAdoptSteps" xml:space="preserve"><value>1. Abra o Painel NVIDIA → Ajustar as configurações de cor da área de trabalho e toque em "Restaurar padrões". A tela vai mudar um pouco, é normal.
+2. Volte aqui e toque em "Continuar". O Lotus devolve a mesma imagem de antes, agora só por ele, e pergunta se você quer manter. Se você não fizer nada, volta sozinho.</value></data>
+<data name="VsAdoptOpenNvidia" xml:space="preserve"><value>Abrir Painel NVIDIA</value></data>
+<data name="VsAdoptContinue" xml:space="preserve"><value>Continuar</value></data>
+<data name="VsAdoptCancel" xml:space="preserve"><value>Cancelar</value></data>
+<data name="VsAdoptNoChange" xml:space="preserve"><value>A imagem ainda é a mesma: o Painel NVIDIA não foi restaurado. Toque em "Restaurar padrões" lá e depois em "Continuar" aqui.</value></data>
+<data name="VsAdoptForeign" xml:space="preserve"><value>A imagem guardada não era a do seu ajuste do Lotus, então o Lotus não consegue refazê-la com segurança. Use "Restaurar tudo antes do Lotus" e comece de novo.</value></data>
+<data name="VsAdoptPreview" xml:space="preserve"><value>Pronto: é a mesma imagem de antes, agora só pelo Lotus. Toque em "Manter estas cores" para confirmar.</value></data>
 <data name="VsTileSame" xml:space="preserve"><value>Igual ao atual</value></data>
 <data name="VsTileNow" xml:space="preserve"><value>Agora: {0}</value></data>
 <data name="VsTileMissing" xml:space="preserve"><value>Indisponível</value></data>

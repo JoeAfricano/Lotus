@@ -205,19 +205,30 @@ public sealed class DisplayCalibrationController : IDisposable
         { lock (gate) { if (revision == timerRevision) CancelPreview(); } });
     }
     private void StopTimer() { ++timerRevision; timer?.Dispose(); timer = null; PreviewUntil = null; }
-    public MonitorColorResult Begin(CalibrationState expected, CalibrationProfile profile) => Run(() =>
+    // baseline: a look read earlier from this same monitor (e.g. before the player reset the NVIDIA panel) that
+    // becomes the starting point instead of what the monitor shows now. Only for a monitor without a Lotus backup,
+    // so an older original is never silently replaced.
+    public MonitorColorResult Begin(CalibrationState expected, CalibrationProfile profile, CalibrationState? baseline = null) => Run(() =>
     {
         if (disposed || HasPreview || !profile.Valid) return MonitorColorResult.Invalid;
         var current = driver.Read(expected.Identity); if (Block(current) is { } block) return block;
         if (!current!.Same(expected)) return MonitorColorResult.Conflict;
         var prior = entries.SingleOrDefault(e => e.Original.Identity == expected.Identity);
+        if (baseline is not null && (prior is not null || !baseline.CanAdjust || baseline.Identity != current.Identity ||
+            (baseline.Brightness is null) != (current.Brightness is null) || (baseline.Contrast is null) != (current.Contrast is null) ||
+            (baseline.Ramp is null) != (current.Ramp is null) || (baseline.Vibrance is null) != (current.Vibrance is null) ||
+            baseline.Brightness is { } bb && current.Brightness is { } cb && (bb.Minimum != cb.Minimum || bb.Maximum != cb.Maximum) ||
+            baseline.Contrast is { } bc && current.Contrast is { } cc && (bc.Minimum != cc.Minimum || bc.Maximum != cc.Maximum) ||
+            baseline.Vibrance is { } bv && current.Vibrance is { } cv && (bv.Minimum != cv.Minimum || bv.Maximum != cv.Maximum || bv.Default != cv.Default)))
+            return MonitorColorResult.Invalid;
         if (prior is not null) prior = UpgradeLegacy(prior, current);
         // A kept profile the monitor no longer shows was changed outside Lotus (monitor menu, driver reset or a
         // write that never landed). The player just confirmed this fresh snapshot, so test from it: cancelling
         // returns to it, while the first original stays available for "Restore original".
         var drifted = prior is not null && !current.Same(prior.Applied, 256);
         if (entries.Count >= 8 && prior is null) return MonitorColorResult.Invalid;
-        var original = prior is not null ? prior.Original with { Device = current.Device } : current;
+        var original = prior is not null ? prior.Original with { Device = current.Device } :
+            baseline is not null ? baseline with { Device = current.Device, Name = current.Name } : current;
         CalibrationState target; try { target = profile.Build(original); } catch (ArgumentException) { return MonitorColorResult.Unsupported; }
         var next = drifted
             ? new CalibrationBackup(original, target, current, current, profile, new(current.Brightness?.Percent, current.Contrast?.Percent), true)

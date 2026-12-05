@@ -3924,8 +3924,18 @@ Your games and Windows are not changed.</value></data>
 <data name="VsTileMonitorContrast" xml:space="preserve"><value>Monitor contrast</value></data>
 <data name="VsTileVibrance" xml:space="preserve"><value>Digital vibrance</value></data>
 <data name="VsLayersMonitor" xml:space="preserve"><value>Brightness and contrast here are the monitor's own, the same as in its button menu. Digital vibrance is the same as in the graphics card panel.</value></data>
-<data name="VsLayersNvidia" xml:space="preserve"><value>The NVIDIA Control Panel is also adjusting colors (its own brightness, contrast and gamma). That is why its numbers differ from these: Lotus shows the monitor's own brightness and contrast and applies its curve on top of the NVIDIA adjustment. Digital vibrance is the same in both. To keep colors in one place, open NVIDIA Control Panel → Adjust desktop color settings and select "Restore Defaults" (or check "Override to reference mode"). Then adjust everything here in Lotus.</value></data>
+<data name="VsLayersNvidia" xml:space="preserve"><value>The NVIDIA Control Panel is also adjusting colors (its own brightness, contrast and gamma). That is why its numbers differ from these: Lotus shows the monitor's own brightness and contrast and applies its curve on top of the NVIDIA adjustment. Digital vibrance is the same in both. To keep colors in one place without changing the picture, use "Bring the NVIDIA adjustment into Lotus" below.</value></data>
 <data name="VsReplaced" xml:space="preserve"><value>Your Lotus adjustment is no longer on screen: the NVIDIA panel, the graphics driver, a game or the monitor menu changed the colors afterwards. To apply it again, open the suggestion preview and select "Apply to monitor".</value></data>
+<data name="VsAdopt" xml:space="preserve"><value>Bring the NVIDIA adjustment into Lotus</value></data>
+<data name="VsAdoptRemembered" xml:space="preserve"><value>Lotus saved the picture you see now. Nothing was changed.</value></data>
+<data name="VsAdoptSteps" xml:space="preserve"><value>1. Open NVIDIA Control Panel → Adjust desktop color settings and select "Restore Defaults". The screen will change a little, that is normal.
+2. Come back and select "Continue". Lotus puts the same picture back, now on its own, and asks whether to keep it. If you do nothing, it reverts by itself.</value></data>
+<data name="VsAdoptOpenNvidia" xml:space="preserve"><value>Open NVIDIA Control Panel</value></data>
+<data name="VsAdoptContinue" xml:space="preserve"><value>Continue</value></data>
+<data name="VsAdoptCancel" xml:space="preserve"><value>Cancel</value></data>
+<data name="VsAdoptNoChange" xml:space="preserve"><value>The picture is still the same: the NVIDIA panel was not restored. Select "Restore Defaults" there, then "Continue" here.</value></data>
+<data name="VsAdoptForeign" xml:space="preserve"><value>The saved picture was not your Lotus adjustment, so Lotus cannot rebuild it safely. Use "Restore everything before Lotus" and start again.</value></data>
+<data name="VsAdoptPreview" xml:space="preserve"><value>Done: it is the same picture as before, now from Lotus only. Select "Keep these colors" to confirm.</value></data>
 <data name="VsTileSame" xml:space="preserve"><value>Same as now</value></data>
 <data name="VsTileNow" xml:space="preserve"><value>Now: {0}</value></data>
 <data name="VsTileMissing" xml:space="preserve"><value>Unavailable</value></data>
