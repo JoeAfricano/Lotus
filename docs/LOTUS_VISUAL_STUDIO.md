@@ -75,6 +75,6 @@ Risco real: quando o Painel NVIDIA ou o driver reaplicam a curva deles (mudar Hz
 
 Correção:
 - Cartões renomeados: "Brilho do monitor", "Contraste do monitor", "Vibração digital".
-- Leitura (só leitura) de HKCU `Software\NVIDIA Corporation\Global\NVTweak\Devices\*\Color`: com `NvCplGammaSet=1` e algum valor 3538946–3538954 diferente de 100, o Estúdio explica que o Painel NVIDIA também ajusta as cores e como deixar num lugar só ("Outros aplicativos controlam as configurações de cor"). Formato não documentado: serve só para dizer que a camada existe, nunca para mostrar números.
+- Leitura (só leitura) de HKCU `Software\NVIDIA Corporation\Global\NVTweak\Devices\*\Color`: com `NvCplGammaSet=1` e algum valor 3538946–3538954 diferente de 100, o Estúdio explica que o Painel NVIDIA também ajusta as cores e como deixar num lugar só ("Restaurar padrões" ou "Substituir para modo de referência", nomes do painel atual do José, que está em "Modo de precisão da cor: Aprimorado"). Formato não documentado: serve só para dizer que a camada existe, nunca para mostrar números.
 - Ao abrir/atualizar, compara a leitura real com o último ajuste mantido (`DisplayColorLayers.Owner`, tolerância 256/65535). Se não bate, avisa que o ajuste foi substituído e como aplicar de novo, em vez de deixar "Ajuste confirmado".
 - Nada é escrito no driver, registro ou monitor por esta correção. 2 testes novos; 1106 aprovados (Debug/x64), build sem avisos. Print da tela não feito: o acesso de controle à janela do Lotus foi negado nesta sessão.
