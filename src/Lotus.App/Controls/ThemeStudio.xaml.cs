@@ -28,7 +28,7 @@ public sealed partial class ThemeStudio : UserControl
 
     private static readonly (string Id, string Glyph)[] KindList =
         [("none", ""), ("gradient", ""), ("petals", ""), ("aurora", ""), ("particles", ""), ("waves", ""), ("lotus", ""),
-         ("stars", "\uE708"), ("bokeh", "\uE91B"), ("rain", "\uE945"), ("fireflies", "\uE734"), ("pulse", "\uE9D9"), ("grid", "\uE80A")];
+         ("stars", "\uE708"), ("bokeh", "\uE91B"), ("rain", "\uE945"), ("fireflies", "\uE706"), ("pulse", "\uE9D9"), ("grid", "\uE80A")];
     // Backgrounds by family, so the list reads at a glance instead of as one long wall of tiles.
     private static readonly (string Title, string[] Ids)[] KindGroupList =
     [
@@ -227,7 +227,7 @@ public sealed partial class ThemeStudio : UserControl
             art.Child = new FontIcon { Glyph = glyph, FontSize = 14, Foreground = new SolidColorBrush(Color.FromArgb(230, 255, 255, 255)) };
             var stack = new StackPanel { Spacing = 5 };
             stack.Children.Add(art);
-            var label = new TextBlock { Text = T("TsKind" + id) + (on ? "  ✓" : ""), FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center, FontWeight = on ? Microsoft.UI.Text.FontWeights.SemiBold : Microsoft.UI.Text.FontWeights.Normal };
+            var label = new TextBlock { Text = T("TsKind" + id), FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis, HorizontalAlignment = HorizontalAlignment.Center, FontWeight = on ? Microsoft.UI.Text.FontWeights.SemiBold : Microsoft.UI.Text.FontWeights.Normal };
             stack.Children.Add(label);
             var b = new Button
             {
