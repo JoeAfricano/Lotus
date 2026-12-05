@@ -89,6 +89,26 @@ public interface IDisplayCalibration
     IReadOnlyList<CalibrationState> Displays();
     CalibrationState? Read(string identity);
     bool TryApply(CalibrationState expected, CalibrationState target);
+    // Read-only: is the graphics driver's own desktop color (e.g. NVIDIA Control Panel) also shaping the image?
+    bool DriverColorLayerActive() => false;
+}
+
+public enum DisplayColorOwner { None, Lotus, Replaced }
+public static class DisplayColorLayers
+{
+    // A kept Lotus look is on screen only while the monitor still reads back what Lotus wrote. The NVIDIA panel,
+    // a driver reset, a game or the monitor's own menu can replace it later without telling anyone.
+    public static DisplayColorOwner Owner(CalibrationState live, CalibrationState? kept) =>
+        kept is null ? DisplayColorOwner.None : live.Same(kept, 256) ? DisplayColorOwner.Lotus : DisplayColorOwner.Replaced;
+    // NVIDIA Control Panel "Use NVIDIA settings" stores NvCplGammaSet=1 plus per-channel brightness, contrast and
+    // gamma values under NVTweak\Devices\*\Color, where 100 is neutral. The format is undocumented, so it is only
+    // used to say that the driver layer is active, never to show its numbers.
+    public static bool NvidiaCustom(IEnumerable<KeyValuePair<string, int>> values)
+    {
+        var all = values.ToArray();
+        return all.Any(v => v.Key == "NvCplGammaSet" && v.Value == 1) &&
+            all.Any(v => int.TryParse(v.Key, out var id) && id is >= 3538946 and <= 3538954 && v.Value != 100);
+    }
 }
 public sealed record CalibrationBackup(CalibrationState Original, CalibrationState Applied, CalibrationState Revert,
     CalibrationState? PriorApplied, CalibrationProfile Profile, CalibrationProfile? PriorProfile, bool Preview, CalibrationState? TransitionFrom = null);
@@ -122,6 +142,7 @@ public sealed class DisplayCalibrationController : IDisposable
     public bool PreviewMatchesOriginal => Volatile.Read(ref publishedEntries).FirstOrDefault(e => e.Preview) is { } entry && entry.Applied.Same(entry.Original);
     public bool HasBackup(string id) => Volatile.Read(ref publishedEntries).Any(e => e.Original.Identity == id);
     public CalibrationProfile? ProfileFor(string id) => Volatile.Read(ref publishedEntries).FirstOrDefault(e => e.Original.Identity == id)?.Profile;
+    public CalibrationState? AppliedFor(string id) => Volatile.Read(ref publishedEntries).FirstOrDefault(e => e.Original.Identity == id && !e.Preview)?.Applied;
     public CalibrationState? OriginalFor(string id) => Volatile.Read(ref publishedEntries).FirstOrDefault(e => e.Original.Identity == id)?.Original;
     public DisplayCalibrationController(IDisplayCalibration driver, ICalibrationStore store, Action<Exception>? log = null,
         Func<TimeSpan, Action, IDisposable>? schedule = null, Func<DateTimeOffset>? utcNow = null)

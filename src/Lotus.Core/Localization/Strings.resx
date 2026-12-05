@@ -3920,6 +3920,12 @@ Seus jogos e o Windows não são alterados.</value></data>
 <data name="VsTileCurve" xml:space="preserve"><value>Curva de cor</value></data>
 <data name="VsTileGamma" xml:space="preserve"><value>Gamma</value></data>
 <data name="VsTileIntensity" xml:space="preserve"><value>Intensidade</value></data>
+<data name="VsTileMonitorBrightness" xml:space="preserve"><value>Brilho do monitor</value></data>
+<data name="VsTileMonitorContrast" xml:space="preserve"><value>Contraste do monitor</value></data>
+<data name="VsTileVibrance" xml:space="preserve"><value>Vibração digital</value></data>
+<data name="VsLayersMonitor" xml:space="preserve"><value>Brilho e contraste aqui são os do próprio monitor, os mesmos do menu nos botões dele. A vibração digital é a mesma do painel da placa de vídeo.</value></data>
+<data name="VsLayersNvidia" xml:space="preserve"><value>O Painel de controle NVIDIA também está ajustando as cores (brilho, contraste e gama próprios dele). Por isso os números de lá não batem com os daqui: o Lotus mostra o brilho e o contraste do próprio monitor e aplica a curva por cima do ajuste da NVIDIA. A vibração digital é a mesma nos dois. Para deixar as cores num lugar só, abra o Painel NVIDIA → Ajustar configurações de cor da área de trabalho e marque "Outros aplicativos controlam as configurações de cor".</value></data>
+<data name="VsReplaced" xml:space="preserve"><value>Seu ajuste do Lotus não está mais na tela: o Painel NVIDIA, o driver de vídeo, um jogo ou o menu do monitor trocou as cores depois. Para aplicar outra vez, abra a prévia da sugestão e toque em "Aplicar no monitor".</value></data>
 <data name="VsTileSame" xml:space="preserve"><value>Igual ao atual</value></data>
 <data name="VsTileNow" xml:space="preserve"><value>Agora: {0}</value></data>
 <data name="VsTileMissing" xml:space="preserve"><value>Indisponível</value></data>

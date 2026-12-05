@@ -27,6 +27,9 @@ public sealed class MonitorColorsPanel : UserControl
     private readonly DisplayComparisonPreview image = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
     private readonly TextBlock objective = new() { TextWrapping = TextWrapping.Wrap, FontSize = 20, FontWeight = FontWeights.SemiBold };
     private readonly TextBlock detail = new() { TextWrapping = TextWrapping.Wrap };
+    // Explains the other color layers (NVIDIA panel, monitor menu) so different numbers in different places make sense.
+    private readonly TextBlock layers = new() { TextWrapping = TextWrapping.Wrap };
+    private bool driverLayer;
     private readonly TextBlock clock = new() { TextWrapping = TextWrapping.Wrap };
     private readonly InfoBar status = new() { IsClosable = false };
     private readonly Button start = new(), keep = new(), undo = new(), restore = new(), refresh = new(), next = new(), previous = new();
@@ -230,7 +233,7 @@ public sealed class MonitorColorsPanel : UserControl
         var monitorCard = new StackPanel { Spacing = 14 };
         monitorCard.Children.Add(SectionHeader("\uE7F4", Text["VsMonitorTitle"], null));
         AutomationProperties.SetName(monitors, Text["McMonitor"]); monitorCard.Children.Add(monitors);
-        string[] tileKeys = ["VsTileBrightness", "VsTileContrast", "VsTileCurve", "VsTileIntensity"];
+        string[] tileKeys = ["VsTileMonitorBrightness", "VsTileMonitorContrast", "VsTileCurve", "VsTileVibrance"];
         var tiles = new List<FrameworkElement>();
         for (var i = 0; i < 4; i++)
         {
@@ -239,6 +242,7 @@ public sealed class MonitorColorsPanel : UserControl
         }
         monitorCard.Children.Add(TileRow(tiles));
         detail.Style = StyleOf("CaptionStyle"); monitorCard.Children.Add(detail);
+        layers.Style = StyleOf("CaptionStyle"); monitorCard.Children.Add(layers);
         chooser.Children.Add(new Border { Style = StyleOf("CardStyle"), Child = monitorCard });
 
         var recommendations = new StackPanel { Spacing = 14 };
@@ -404,11 +408,17 @@ public sealed class MonitorColorsPanel : UserControl
         busy = true; UpdateStatus();
         try
         {
-            var id = Selected?.Identity; var values = await Task.Run(() => MainWindow.Shell!.CalibrationDriver.Displays());
+            var id = Selected?.Identity; var driver = MainWindow.Shell!.CalibrationDriver;
+            var (values, nvidia) = await Task.Run(() => (driver.Displays(), driver.DriverColorLayerActive()));
             if (!IsLoaded) return;
+            driverLayer = nvidia;
             rendering = true; monitors.ItemsSource = values;
             monitors.SelectedItem = values.FirstOrDefault(s => s.Identity == id) ?? values.FirstOrDefault(s => s.CanAdjust) ?? values.FirstOrDefault();
             rendering = false; LoadSelection();
+            // Only a fresh read can tell whether the kept look is still on screen; any later write clears the flag.
+            var replaced = Selected is { CanAdjust: true } live && !controller.HasPreview &&
+                DisplayColorLayers.Owner(live, controller.AppliedFor(live.Identity)) == DisplayColorOwner.Replaced;
+            if (replaced) { status.IsOpen = true; status.Severity = InfoBarSeverity.Warning; status.Message = Text["VsReplaced"]; }
         }
         catch (Exception ex) { Serilog.Log.Warning(ex, "Display studio refresh"); ShowScreenError(); }
         finally { rendering = false; busy = false; UpdateStatus(); }
@@ -613,6 +623,8 @@ public sealed class MonitorColorsPanel : UserControl
             _ => Text["VsUnsupported"]
         };
         detail.Visibility = string.IsNullOrEmpty(detail.Text) ? Visibility.Collapsed : Visibility.Visible;
+        layers.Text = Selected is { CanAdjust: true } ? Text[driverLayer ? "VsLayersNvidia" : "VsLayersMonitor"] : "";
+        layers.Visibility = string.IsNullOrEmpty(layers.Text) ? Visibility.Collapsed : Visibility.Visible;
         UpdateCapabilities();
         if (active) ticker.Start(); else ticker.Stop();
     }

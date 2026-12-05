@@ -60,3 +60,21 @@ Ensaio físico autorizado e executado uma vez: `artifacts/calibration-physical-s
 
 
 Após separar as quatro cenas, Debug/x64 e Release/x64 recompilados com zero avisos e erros (`artifacts/calibration-scenes-debug.log`, `artifacts/calibration-scenes-release.log`). Os quatro assets foram conferidos distintos por SHA256 e copiados para a saída Release. Os 883 testes anteriores continuam válidos para o núcleo, que não mudou neste incremento visual. Lotus reaberto para revisão manual; sem instalador.
+
+## Valores diferentes no Painel NVIDIA (05/12/2026)
+
+Print do José: Painel NVIDIA com brilho 57%, contraste 50%, gama 0,94, vibração 58%; Estúdio visual com brilho 65%, contraste 60%, curva SDR, intensidade 58% e "Ajuste confirmado".
+
+Leitura no PC (somente leitura): DDC/CI brilho 65 e contraste 60; curva do Windows `r[128]=32792`, exatamente a curva "Applied" de `monitor-calibration.json`; log de 05/12 15:09 com `Preview` e `Kept`. **O Lotus estava aplicado de fato.** Os números diferem porque são camadas diferentes:
+
+1. Brilho/contraste do Lotus = os do próprio monitor (DDC/CI, mesmos do menu nos botões).
+2. Brilho/contraste/gama do Painel NVIDIA = ajuste do driver ("Usar configurações NVIDIA") na mesma curva de cor (LUT) da placa. O Lotus capturou essa curva como base (`Original r[128]=32125`, não neutra) e aplicou gama 1,03 por cima. O painel NVIDIA não sabe disso e continua mostrando os números dele.
+3. Vibração digital = a mesma nos dois (58%).
+
+Risco real: quando o Painel NVIDIA ou o driver reaplicam a curva deles (mudar Hz/resolução, reinício do driver, mexer nos sliders), o ajuste do Lotus some sem aviso.
+
+Correção:
+- Cartões renomeados: "Brilho do monitor", "Contraste do monitor", "Vibração digital".
+- Leitura (só leitura) de HKCU `Software\NVIDIA Corporation\Global\NVTweak\Devices\*\Color`: com `NvCplGammaSet=1` e algum valor 3538946–3538954 diferente de 100, o Estúdio explica que o Painel NVIDIA também ajusta as cores e como deixar num lugar só ("Outros aplicativos controlam as configurações de cor"). Formato não documentado: serve só para dizer que a camada existe, nunca para mostrar números.
+- Ao abrir/atualizar, compara a leitura real com o último ajuste mantido (`DisplayColorLayers.Owner`, tolerância 256/65535). Se não bate, avisa que o ajuste foi substituído e como aplicar de novo, em vez de deixar "Ajuste confirmado".
+- Nada é escrito no driver, registro ou monitor por esta correção. 2 testes novos; 1106 aprovados (Debug/x64), build sem avisos. Print da tela não feito: o acesso de controle à janela do Lotus foi negado nesta sessão.
