@@ -91,3 +91,5 @@ Pedido do José: o Lotus considerar também o ajuste da NVIDIA. Não há API ofi
    - com ajuste salvo que não era a imagem guardada: recusa e pede "Restaurar tudo antes do Lotus".
 
 Testes: 4 novos no total desta revisão; 1110 aprovados (Debug/x64), build sem avisos. Não testado de verdade no monitor e sem prints: o acesso de controle à janela do Lotus foi negado; nenhuma escrita no monitor ou na NVIDIA foi feita nesta sessão.
+
+Teste do José (05/12, ~16h15): NVIDIA restaurada (registro com todos os valores 100), curva ao vivo `r[128]=33434` igual ao "Applied" do backup, perfil mantido com gama 1,06. O fluxo funcionou. Correções depois do teste: o cartão "Gamma" mostrava sempre "Agora: 1,00×" (valor fixo no código) e o Estúdio não dizia que estava ativo. Agora "Agora" e o cartão "Curva de cor" mostram a gama do ajuste do Lotus que está realmente na tela, e aparece "✓ Ativo: as cores deste monitor estão só no Lotus" quando a NVIDIA está neutra e o ajuste foi lido de volta.

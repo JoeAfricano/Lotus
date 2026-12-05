@@ -30,6 +30,9 @@ public sealed class MonitorColorsPanel : UserControl
     // Explains the other color layers (NVIDIA panel, monitor menu) so different numbers in different places make sense.
     private readonly TextBlock layers = new() { TextWrapping = TextWrapping.Wrap };
     private bool driverLayer;
+    private DisplayColorOwner owner;
+    // The Lotus look the monitor shows right now (kept and still read back), or null for "nothing from Lotus".
+    private CalibrationProfile? ActiveProfile => owner == DisplayColorOwner.Lotus && Selected is { } s ? controller?.ProfileFor(s.Identity) : null;
     // "Bring the NVIDIA adjustment into Lotus": remember the look on screen, the player resets the NVIDIA panel,
     // then Lotus puts that same look back by itself (normal test with automatic revert and Keep).
     private readonly Button adopt = new(), adoptContinue = new(), adoptCancel = new();
@@ -441,11 +444,11 @@ public sealed class MonitorColorsPanel : UserControl
             driverLayer = nvidia;
             rendering = true; monitors.ItemsSource = values;
             monitors.SelectedItem = values.FirstOrDefault(s => s.Identity == id) ?? values.FirstOrDefault(s => s.CanAdjust) ?? values.FirstOrDefault();
+            // Only a fresh read can tell whether the kept look is still on screen.
+            owner = Selected is { CanAdjust: true } live && !controller.HasPreview
+                ? DisplayColorLayers.Owner(live, controller.AppliedFor(live.Identity)) : DisplayColorOwner.None;
             rendering = false; LoadSelection();
-            // Only a fresh read can tell whether the kept look is still on screen; any later write clears the flag.
-            var replaced = Selected is { CanAdjust: true } live && !controller.HasPreview &&
-                DisplayColorLayers.Owner(live, controller.AppliedFor(live.Identity)) == DisplayColorOwner.Replaced;
-            if (replaced) { status.IsOpen = true; status.Severity = InfoBarSeverity.Warning; status.Message = Text["VsReplaced"]; }
+            if (owner == DisplayColorOwner.Replaced) { status.IsOpen = true; status.Severity = InfoBarSeverity.Warning; status.Message = Text["VsReplaced"]; }
         }
         catch (Exception ex) { Serilog.Log.Warning(ex, "Display studio refresh"); ShowScreenError(); }
         finally { rendering = false; busy = false; UpdateStatus(); }
@@ -486,8 +489,10 @@ public sealed class MonitorColorsPanel : UserControl
             profile.Gamma.ToString("0.00", System.Globalization.CultureInfo.CurrentCulture) + "×", saturation is { } sat ? sat.ToString("0") + "%" : "—"];
         // Each tile compares the suggestion with what the monitor shows now, so the two rows never read as duplicates.
         var state = Selected;
-        string[] now = [state?.Brightness is { } nb ? nb.Percent.ToString("0") + "%" : "—", White(0),
-            (1d).ToString("0.00", System.Globalization.CultureInfo.CurrentCulture) + "×", state?.Vibrance is { } nv ? nv.Percent(nv.Current).ToString("0") + "%" : "—"];
+        // "Now" is what the monitor really shows: the kept Lotus look when it is still on screen, otherwise neutral.
+        var active = ActiveProfile;
+        string[] now = [state?.Brightness is { } nb ? nb.Percent.ToString("0") + "%" : "—", White(active?.Warmth ?? 0),
+            (active?.Gamma ?? 1d).ToString("0.00", System.Globalization.CultureInfo.CurrentCulture) + "×", state?.Vibrance is { } nv ? nv.Percent(nv.Current).ToString("0") + "%" : "—"];
         for (var i = 0; i < suggestedValues.Length; i++)
         {
             if (suggestedValues[i] is not { } tile || suggestedDeltas[i] is not { } delta) continue;
@@ -650,7 +655,7 @@ public sealed class MonitorColorsPanel : UserControl
             _ => Text["VsUnsupported"]
         };
         detail.Visibility = string.IsNullOrEmpty(detail.Text) ? Visibility.Collapsed : Visibility.Visible;
-        layers.Text = Selected is { CanAdjust: true } ? Text[driverLayer ? "VsLayersNvidia" : "VsLayersMonitor"] : "";
+        layers.Text = Selected is { CanAdjust: true } ? Text[driverLayer ? "VsLayersNvidia" : owner == DisplayColorOwner.Lotus ? "VsLayersLotusOnly" : "VsLayersMonitor"] : "";
         layers.Visibility = string.IsNullOrEmpty(layers.Text) ? Visibility.Collapsed : Visibility.Visible;
         var adoptable = Selected is { CanAdjust: true } && !active && !drafting;
         adopt.Visibility = adoptable && driverLayer && adoptSnapshot is null ? Visibility.Visible : Visibility.Collapsed;
@@ -667,7 +672,8 @@ public sealed class MonitorColorsPanel : UserControl
         [
             (state?.Brightness is { } br ? br.Percent.ToString("0") + "%" : "—", state?.Brightness is not null),
             (state?.Contrast is { } co ? co.Percent.ToString("0") + "%" : "—", state?.Contrast is not null),
-            (state?.Ramp is not null ? "SDR" : "—", state?.Ramp is not null),
+            // With a Lotus look on screen, the curve tile shows its gamma instead of just "SDR".
+            (state?.Ramp is null ? "—" : ActiveProfile is { } look ? look.Gamma.ToString("0.00", System.Globalization.CultureInfo.CurrentCulture) + "×" : "SDR", state?.Ramp is not null),
             (state?.Vibrance is { } vi ? vi.Percent(vi.Current).ToString("0") + "%" : "—", state?.Vibrance is not null)
         ];
         for (var i = 0; i < tiles.Length; i++)
