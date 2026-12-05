@@ -78,6 +78,15 @@ public sealed class ToolsViewModel(IAppCloser apps, ITempCleaner temp, IConnecti
     public string TempStatus { get; private set; } = "";
     public string NetStatus { get; private set; } = "";
     public string DriverStatus { get; private set; } = "";
+    // Short form for the Tools highlight card, e.g. "RTX 5060 · v621.40" (read from the installed driver).
+    public string DriverShort { get; private set; } = "";
+    // "NVIDIA GeForce RTX 5060" -> "RTX 5060"; "AMD Radeon RX 7800 XT" -> "RX 7800 XT". Unknown names stay whole.
+    public static string ShortGpuName(string name)
+    {
+        foreach (var prefix in new[] { "NVIDIA GeForce ", "NVIDIA ", "AMD Radeon(TM) ", "AMD Radeon ", "AMD ", "Intel(R) ", "Intel " })
+            if (name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) && name.Length > prefix.Length) return name[prefix.Length..].Trim();
+        return name.Trim();
+    }
     public string? DriverUrl { get; private set; }
     public bool HasTemp { get; private set; }
     public long TempBytes => tempScan?.Bytes ?? 0;
@@ -114,6 +123,7 @@ public sealed class ToolsViewModel(IAppCloser apps, ITempCleaner temp, IConnecti
                 if (free < 15) DiskTip = Text.Format("ToolDiskLow", x.Letter);
             }
             var g = await Task.Run(driver.Read);
+            DriverShort = g is null ? "" : $"{ShortGpuName(g.Name)} · v{g.FriendlyVersion}";
             DriverStatus = g is null ? Text["ToolDriverNone"] : Text.Format("ToolDriverLine", g.Name, g.FriendlyVersion == g.Version ? g.Version : $"{g.FriendlyVersion} ({g.Version})", g.Date?.ToString("d", Culture) ?? "?");
             DriverUrl = g?.Vendor switch
             {
@@ -344,7 +354,7 @@ public sealed class ToolsViewModel(IAppCloser apps, ITempCleaner temp, IConnecti
     }
     private void Notify()
     {
-        foreach (var p in new[] { nameof(MemoryStatus), nameof(TempStatus), nameof(NetStatus), nameof(DriverStatus), nameof(DriverUrl), nameof(HasTemp), nameof(Busy), nameof(Message), nameof(DiskTip), nameof(DiskTileStatus), nameof(NetTileStatus) }) OnPropertyChanged(p);
+        foreach (var p in new[] { nameof(MemoryStatus), nameof(TempStatus), nameof(NetStatus), nameof(DriverStatus), nameof(DriverShort), nameof(DriverUrl), nameof(HasTemp), nameof(Busy), nameof(Message), nameof(DiskTip), nameof(DiskTileStatus), nameof(NetTileStatus) }) OnPropertyChanged(p);
     }
     public void RefreshLanguage() => _ = RefreshAsync();
 }

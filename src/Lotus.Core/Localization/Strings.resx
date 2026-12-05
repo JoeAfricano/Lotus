@@ -3866,6 +3866,18 @@ Seus jogos e o Windows não são alterados.</value></data>
 <data name="VsResultPending" xml:space="preserve"><value>Monitor não identificado. Reconecte-o para tentar restaurar; backup preservado.</value></data>
 <data name="VsResultInvalid" xml:space="preserve"><value>Conclua o teste atual ou confira os valores escolhidos.</value></data>
 <data name="ToolsAll" xml:space="preserve"><value>Todas as ferramentas</value></data>
+<data name="ToolsAllShort" xml:space="preserve"><value>Todas</value></data>
+<data name="ToolSafePill" xml:space="preserve"><value>Nada muda sem você confirmar</value></data>
+<data name="ToolBadgeReadOnly" xml:space="preserve"><value>Somente leitura</value></data>
+<data name="ToolBadgeBonus" xml:space="preserve"><value>Bônus</value></data>
+<data name="ToolBadgeLowRisk" xml:space="preserve"><value>Baixo risco</value></data>
+<data name="ToolBadgeLive" xml:space="preserve"><value>Tempo real</value></data>
+<data name="ToolPanelSystem" xml:space="preserve"><value>Sistema, espaço &amp; rede</value></data>
+<data name="ToolPanelGames" xml:space="preserve"><value>Jogos, tela &amp; diagnóstico</value></data>
+<data name="ToolPanelCount" xml:space="preserve"><value>{0} utilitários</value></data>
+<data name="ToolPanelCountOne" xml:space="preserve"><value>1 utilitário</value></data>
+<data name="McCardHint" xml:space="preserve"><value>4 etapas com cenas medievais e ajuste completo.</value></data>
+<data name="CkRingTip" xml:space="preserve"><value>{0} de {1} itens conferidos estão em dia.</value></data>
 <data name="VsSuggestTitle" xml:space="preserve"><value>O Lotus prepara o ponto de partida</value></data>
 <data name="VsSuggestIntro" xml:space="preserve"><value>1. Escolha uso e iluminação → 2. Compare e refine na imagem → 3. Teste no monitor e confirme.</value></data>
 <data name="VsPurpose" xml:space="preserve"><value>Para que você usa o monitor?</value></data>

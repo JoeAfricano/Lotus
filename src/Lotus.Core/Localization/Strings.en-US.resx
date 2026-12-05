@@ -3866,6 +3866,18 @@ Your games and Windows are not changed.</value></data>
 <data name="VsResultPending" xml:space="preserve"><value>Monitor not identified. Reconnect to retry restoration; backup preserved.</value></data>
 <data name="VsResultInvalid" xml:space="preserve"><value>Finish the current preview or check the selected values.</value></data>
 <data name="ToolsAll" xml:space="preserve"><value>All tools</value></data>
+<data name="ToolsAllShort" xml:space="preserve"><value>All</value></data>
+<data name="ToolSafePill" xml:space="preserve"><value>Nothing changes without your OK</value></data>
+<data name="ToolBadgeReadOnly" xml:space="preserve"><value>Read only</value></data>
+<data name="ToolBadgeBonus" xml:space="preserve"><value>Bonus</value></data>
+<data name="ToolBadgeLowRisk" xml:space="preserve"><value>Low risk</value></data>
+<data name="ToolBadgeLive" xml:space="preserve"><value>Live</value></data>
+<data name="ToolPanelSystem" xml:space="preserve"><value>System, storage &amp; network</value></data>
+<data name="ToolPanelGames" xml:space="preserve"><value>Games, display &amp; diagnostics</value></data>
+<data name="ToolPanelCount" xml:space="preserve"><value>{0} utilities</value></data>
+<data name="ToolPanelCountOne" xml:space="preserve"><value>1 utility</value></data>
+<data name="McCardHint" xml:space="preserve"><value>4 steps with medieval scenes and full adjustment.</value></data>
+<data name="CkRingTip" xml:space="preserve"><value>{0} of {1} checked items are in order.</value></data>
 <data name="VsSuggestTitle" xml:space="preserve"><value>Lotus prepares a starting point</value></data>
 <data name="VsSuggestIntro" xml:space="preserve"><value>1. Choose use and lighting → 2. Compare and fine-tune the image → 3. Test on monitor and confirm.</value></data>
 <data name="VsPurpose" xml:space="preserve"><value>What do you use the monitor for?</value></data>
