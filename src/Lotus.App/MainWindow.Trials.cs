@@ -78,7 +78,7 @@ public sealed partial class MainWindow
             new(text[advice.Kind == "best" ? "LtUseBest" : "LtTryNext"], () =>
             {
                 Notice.Hide();
-                DispatcherQueue.TryEnqueue(async () =>
+                DispatcherQueue.TryEnqueueSafe(async () =>
                 {
                     var ok = await games.UseLimiterAsync(game, advice.Mode);
                     Serilog.Log.Information("Limiter for {Game}: {Mode} {Result}", game.Name, advice.Mode, ok ? "set" : "not set");

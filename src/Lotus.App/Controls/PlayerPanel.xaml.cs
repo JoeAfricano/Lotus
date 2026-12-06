@@ -42,7 +42,7 @@ public sealed partial class PlayerPanel : UserControl
         UiSound.Play(UiSound.Cue.Open);
         // Focus moves into the panel; Escape / close gives it back to whatever opened it.
         returnFocus = XamlRoot is { } root ? Microsoft.UI.Xaml.Input.FocusManager.GetFocusedElement(root) as Control : null;
-        DispatcherQueue.TryEnqueue(() => CloseButton.Focus(FocusState.Programmatic));
+        DispatcherQueue.TryEnqueueSafe(() => CloseButton.Focus(FocusState.Programmatic));
     }
 
     public void Close()

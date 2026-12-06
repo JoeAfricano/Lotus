@@ -22,8 +22,8 @@ public sealed partial class MainWindow
         {
             if (Lotus.Infrastructure.Integrations.LotusOverlayLayout.WindowActive())
                 window = new(process.Id, OverlaySensors, OverlayLook,
-                    () => DispatcherQueue.TryEnqueue(() => UpdateOverlaySettings(s => s.NextPosition())),
-                    () => DispatcherQueue.TryEnqueue(() => UpdateOverlaySettings(s => s with { Visible = !s.Visible })));
+                    () => DispatcherQueue.TryEnqueueSafe(() => UpdateOverlaySettings(s => s.NextPosition())),
+                    () => DispatcherQueue.TryEnqueueSafe(() => UpdateOverlaySettings(s => s with { Visible = !s.Visible })));
             var ownedWindow = window;
             var disposed = 0;
             void Cleanup()
@@ -53,8 +53,8 @@ public sealed partial class MainWindow
             if (want)
             {
                 overlayWindowPid = process!.Pid;
-                overlayWindow = new(process.Pid, OverlaySensors, OverlayLook, () => DispatcherQueue.TryEnqueue(() => UpdateOverlaySettings(s => s.NextPosition())),
-                    () => DispatcherQueue.TryEnqueue(() => UpdateOverlaySettings(s => s with { Visible = !s.Visible })));
+                overlayWindow = new(process.Pid, OverlaySensors, OverlayLook, () => DispatcherQueue.TryEnqueueSafe(() => UpdateOverlaySettings(s => s.NextPosition())),
+                    () => DispatcherQueue.TryEnqueueSafe(() => UpdateOverlaySettings(s => s with { Visible = !s.Visible })));
                 Serilog.Log.Information("Overlay window for {Game} (pid {Pid}), frames {Frames}", running!.Name, process.Pid, overlayWindow.ReceivingFrames);
             }
             UpdateMonitoringDemand();

@@ -137,7 +137,7 @@ public sealed partial class MainWindow
     }
 
     // Window state (AppWindow) may only be read on the UI thread: called from the tune worker, it is queued there.
-    private void RunOnUi(Action action) { if (DispatcherQueue.HasThreadAccess) action(); else DispatcherQueue.TryEnqueue(() => action()); }
+    private void RunOnUi(Action action) { if (DispatcherQueue.HasThreadAccess) action(); else DispatcherQueue.TryEnqueueSafe(() => action()); }
 
     private async Task<(IReadOnlyList<TuneSample> Samples, bool DriverReset, double Score)> RunGpuLoadAsync(TimeSpan length, IProgress<double>? progress, CancellationToken token)
     {

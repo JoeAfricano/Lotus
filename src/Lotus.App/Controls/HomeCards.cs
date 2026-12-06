@@ -32,7 +32,7 @@ public sealed partial class ContinueCard : UserControl
     public void Show(SectionViewModel vm)
     {
         // A note written elsewhere (diary, end-of-session notice, player panel) shows up here right away.
-        if (!watching && MainWindow.Shell?.Resume is { } notes) { watching = true; notes.Changed += (_, _) => DispatcherQueue.TryEnqueue(() => { if (shown is { } v && IsLoaded) Show(v); }); }
+        if (!watching && MainWindow.Shell?.Resume is { } notes) { watching = true; notes.Changed += (_, _) => DispatcherQueue.TryEnqueueSafe(() => { if (shown is { } v && IsLoaded) Show(v); }); }
         shown = vm;
         root.Children.Clear();
         var t = vm.Text; var games = vm.Games;
@@ -264,10 +264,10 @@ public sealed partial class ReadinessCard : UserControl
             {
                 long bytes = 0;
                 foreach (var pid in pids) { try { using var proc = System.Diagnostics.Process.GetProcessById(pid); bytes += proc.WorkingSet64; } catch (ArgumentException) { } catch (InvalidOperationException) { } }
-                DispatcherQueue.TryEnqueue(() => { heavyLive = bytes > 0 ? (name, bytes) : (name, 0); Render(); });
+                DispatcherQueue.TryEnqueueSafe(() => { heavyLive = bytes > 0 ? (name, bytes) : (name, 0); Render(); });
             });
         }
-        DispatcherQueue.TryEnqueue(Render);
+        DispatcherQueue.TryEnqueueSafe(Render);
     }
     // Called after Liberar memória / Check-up / applying a profile: read again now instead of waiting for the cycle.
     public void RefreshNow() { heavyLive = null; lastSignature = ""; Render(); }

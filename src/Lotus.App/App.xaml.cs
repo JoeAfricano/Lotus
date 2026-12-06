@@ -206,7 +206,7 @@ public partial class App : Application
         StartIntro((MainWindow)window, preferences);
         StartPortsIntegration(window);
         var main = (MainWindow)window;
-        new Thread(() => { while (showSignal.WaitOne()) main.DispatcherQueue.TryEnqueue(main.BringBack); }) { IsBackground = true, Name = "Lotus single instance" }.Start();
+        new Thread(() => { while (showSignal.WaitOne()) main.DispatcherQueue.TryEnqueueSafe(main.BringBack); }) { IsBackground = true, Name = "Lotus single instance" }.Start();
         // Started with Windows: go straight to the tray (the hotkey and background features keep working).
         if (Environment.GetCommandLineArgs().Contains(Lotus.Infrastructure.Setup.WindowsStartup.MinimizedArgument)) (window as MainWindow)?.HideToTray(firstTime: false);
     }

@@ -2,6 +2,12 @@
 
 Todas as versões estão em [Releases](../../releases). Para atualizar, rode o instalador novo por cima do atual: seus jogos, diário, conquistas e configurações continuam como estão.
 
+## 2.0.15-beta "Lotus 1.0.15 Beta" (06/12/2026)
+
+### Corrigido
+- **O Lotus não fecha mais sozinho ao trocar de tela.** Trocar rápido entre Diário, Início e Ferramentas às vezes fazia o Lotus fechar de repente, sem aviso. Agora, se uma tela tropeçar, o Lotus continua aberto e guarda o motivo no registro para a gente corrigir de vez.
+- **Anel do Check-up em Ferramentas** só se atualiza enquanto a aba está aberta.
+
 ## 2.0.14-beta "Lotus 1.0.14 Beta" (06/12/2026)
 
 ### Novo

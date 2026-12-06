@@ -41,7 +41,7 @@ public sealed partial class GameTunePanel : UserControl
         Add(sb, Backdrop, "Opacity", 0, 1, 220); Add(sb, Sheet, "Opacity", 0, 1, 260);
         Add(sb, SheetScale, "ScaleX", 0.96, 1, 340); Add(sb, SheetScale, "ScaleY", 0.96, 1, 340);
         sb.Begin();
-        DispatcherQueue.TryEnqueue(() => CloseButton.Focus(FocusState.Programmatic));
+        DispatcherQueue.TryEnqueueSafe(() => CloseButton.Focus(FocusState.Programmatic));
         if (MainWindow.Shell?.AdaptiveSync is null && XamlRoot is { } xamlRoot) await AskAdaptiveSyncAsync(xamlRoot, model);
         await Reload();
     }

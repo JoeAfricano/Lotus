@@ -109,8 +109,8 @@ public sealed class PcScanCard : UserControl
         if (checkup is not null) { checkup.PropertyChanged -= OnChanged; checkup.Work.PropertyChanged -= OnChanged; }
         if (monitoring is not null) monitoring.Updated -= OnUpdated;
     }
-    private void OnChanged(object? sender, PropertyChangedEventArgs e) => DispatcherQueue.TryEnqueue(Render);
-    private void OnUpdated(object? sender, EventArgs e) => DispatcherQueue.TryEnqueue(Render);
+    private void OnChanged(object? sender, PropertyChangedEventArgs e) => DispatcherQueue.TryEnqueueSafe(Render);
+    private void OnUpdated(object? sender, EventArgs e) => DispatcherQueue.TryEnqueueSafe(Render);
 
     private bool Busy => experience?.IsAnalyzing == true || checkup?.Busy == true;
     private bool Done => checkup?.Done == true || experience?.HasResult == true;

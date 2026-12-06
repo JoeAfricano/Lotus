@@ -19,7 +19,7 @@ public sealed partial class MainWindow
         Tour.LanguageRequested += (_, language) =>
         {
             preferencesViewModel.LanguageIndex = language == "en-US" ? 1 : 0;
-            DispatcherQueue.TryEnqueue(() => { if (Tour.IsOpen) Tour.Retext(NewTourModel(tourFirstRun)); });
+            DispatcherQueue.TryEnqueueSafe(() => { if (Tour.IsOpen) Tour.Retext(NewTourModel(tourFirstRun)); });
         };
         Tour.Closed += (_, _) =>
         {
@@ -71,7 +71,7 @@ public sealed partial class MainWindow
     // Runs after the opening intro (right away when there is none), so nothing opens or plays underneath it.
     private void AfterIntro(Action action)
     {
-        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+        DispatcherQueue.TryEnqueueSafe(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
         {
             if (Intro.Visibility != Visibility.Visible) { action(); return; }
             EventHandler? handler = null;

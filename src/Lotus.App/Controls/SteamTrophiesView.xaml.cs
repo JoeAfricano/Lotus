@@ -16,7 +16,7 @@ public sealed partial class SteamTrophiesView : UserControl
 
     private void OnVm(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(AchievementsViewModel.HasSelected) or nameof(AchievementsViewModel.HasSteam)) DispatcherQueue.TryEnqueue(Paint);
+        if (e.PropertyName is nameof(AchievementsViewModel.HasSelected) or nameof(AchievementsViewModel.HasSteam)) DispatcherQueue.TryEnqueueSafe(Paint);
     }
 
     private void Paint()

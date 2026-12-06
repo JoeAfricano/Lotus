@@ -13,8 +13,8 @@ public sealed partial class MainWindow
 
     private void WatchCpuHeat()
     {
-        sessionHub.Started += (_, game) => DispatcherQueue.TryEnqueue(() => StartHeatWatch(game));
-        sessionHub.Stopped += (_, _) => DispatcherQueue.TryEnqueue(StopHeatWatch);
+        sessionHub.Started += (_, game) => DispatcherQueue.TryEnqueueSafe(() => StartHeatWatch(game));
+        sessionHub.Stopped += (_, _) => DispatcherQueue.TryEnqueueSafe(StopHeatWatch);
     }
 
     private void StartHeatWatch(GameEntry game)

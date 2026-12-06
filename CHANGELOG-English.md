@@ -2,6 +2,12 @@
 
 Release notes in English, shown on the What's new page when Lotus is in English. The full history (in Portuguese) is in [CHANGELOG.md](CHANGELOG.md).
 
+## 2.0.15-beta "Lotus 1.0.15 Beta" (12/06/2026)
+
+### Fixed
+- **Lotus no longer closes by itself when switching screens.** Switching quickly between Diary, Home and Tools sometimes closed Lotus suddenly, with no warning. Now, if a screen stumbles, Lotus stays open and keeps the reason in its log so it can be fixed for good.
+- **Check-up ring in Tools** only updates while the tab is open.
+
 ## 2.0.14-beta "Lotus 1.0.14 Beta" (12/06/2026)
 
 ### New

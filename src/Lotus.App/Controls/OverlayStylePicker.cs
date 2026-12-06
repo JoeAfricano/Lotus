@@ -138,7 +138,7 @@ public sealed class OverlayStylePicker : UserControl
     {
         if (renderQueued || !IsLoaded) return;
         renderQueued = true;
-        if (!DispatcherQueue.TryEnqueue(() => { renderQueued = false; if (IsLoaded) Render(); })) renderQueued = false;
+        if (!DispatcherQueue.TryEnqueueSafe(() => { renderQueued = false; if (IsLoaded) Render(); })) renderQueued = false;
     }
 
     private void Render()

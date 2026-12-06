@@ -99,7 +99,14 @@ public sealed partial class ToolsPanel : UserControl
             panels.Add((panel, rows, count, items));
         }
         Hub.SizeChanged += (_, e) => Arrange(e.NewSize.Width);
-        if (vm.Checkup is { } checkup) { checkup.PropertyChanged += (_, _) => DispatcherQueue.TryEnqueue(() => UpdateRing(checkup)); UpdateRing(checkup); }
+        // One ring handler at a time (this runs on every build), and none while the tab is off screen.
+        if (ringSource is not null && ringHandler is not null) ringSource.PropertyChanged -= ringHandler;
+        ringSource = null; ringHandler = null;
+        if (vm.Checkup is { } checkup)
+        {
+            ringHandler = (_, _) => DispatcherQueue.TryEnqueueSafe(() => { if (IsLoaded) UpdateRing(checkup); });
+            checkup.PropertyChanged += ringHandler; ringSource = checkup; UpdateRing(checkup);
+        }
         FilterTiles();
     }
     // Theme brushes only (light and dark themes stay correct); hover keeps the card's own colors.
@@ -186,6 +193,8 @@ public sealed partial class ToolsPanel : UserControl
         return new(id, view, vm.Text[title], line, CategoryOf(id));
     }
     // Check-up ring: items in order out of items checked (measured counts, not a score). Busy shows the spinner.
+    private Lotus.Core.Maintenance.CheckupViewModel? ringSource;
+    private System.ComponentModel.PropertyChangedEventHandler? ringHandler;
     private void UpdateRing(Lotus.Core.Maintenance.CheckupViewModel c)
     {
         var total = c.Good + c.Tips + c.Attention;
@@ -199,7 +208,7 @@ public sealed partial class ToolsPanel : UserControl
             HealthRing.StrokeDashArray = new DoubleCollection { Math.Max(.01, c.Good / (double)total * circumference), circumference + 1 };
             HealthRing.Stroke = Res(c.Attention > 0 ? "WarningBrush" : "RoseBrush");
         }
-        ToolTipService.SetToolTip(HealthLabel.Parent as FrameworkElement, show && DataContext is ToolsViewModel vm ? vm.Text.Format("CkRingTip", c.Good, total) : null);
+        if (HealthLabel.Parent is FrameworkElement tipHost) ToolTipService.SetToolTip(tipHost, show && DataContext is ToolsViewModel vm ? vm.Text.Format("CkRingTip", c.Good, total) : null);
     }
     private static bool Available(ToolsViewModel vm, string id) => id switch
     {

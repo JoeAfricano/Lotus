@@ -112,7 +112,7 @@ public sealed partial class PowerProfilesPanel : UserControl
         // IsCustom is the last of the three notifications a switch raises: react once per switch.
         if (sender is not Lotus.Core.Optimization.PowerProfilesViewModel vm || e.PropertyName != "IsCustom") return;
         var check = vm.IsGame ? GameCheck : vm.IsDaily ? DailyCheck : CustomCheck;
-        DispatcherQueue.TryEnqueue(() =>
+        DispatcherQueue.TryEnqueueSafe(() =>
         {
             RenderPlan();
             // Neutral hint style (the success/warning look belongs to a finished apply or undo).
@@ -125,7 +125,7 @@ public sealed partial class PowerProfilesPanel : UserControl
     private void OnResultShown(object? sender, EventArgs e)
     {
         if (sender is not Lotus.Core.Optimization.PowerProfilesViewModel vm) return;
-        DispatcherQueue.TryEnqueue(() =>
+        DispatcherQueue.TryEnqueueSafe(() =>
         {
             var brush = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources[vm.ResultOk ? "SuccessBrush" : "WarningBrush"];
             ResultIcon.Glyph = vm.ResultOk ? "" : ""; ResultIcon.Foreground = brush; ResultRing.Stroke = brush;

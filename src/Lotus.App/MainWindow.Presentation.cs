@@ -23,9 +23,9 @@ public sealed partial class MainWindow
                     .Select(x=>new GamePresentationRegistration(x.Game.Key,x.Game.InstallDir??Path.GetDirectoryName(x.Game.ExePath??"")??"",x.Prefs));
                 presentation.SetGames(registrations);
             }
-            playPrefs.Changed+=(_,_)=>DispatcherQueue.TryEnqueue(Refresh);
-            games.PropertyChanged+=(_,e)=> { if(e.PropertyName is "IsEmpty" or "Summary") DispatcherQueue.TryEnqueue(Refresh); };
-            presentation.Changed+=(_,state)=>DispatcherQueue.TryEnqueue(()=>
+            playPrefs.Changed+=(_,_)=>DispatcherQueue.TryEnqueueSafe(Refresh);
+            games.PropertyChanged+=(_,e)=> { if(e.PropertyName is "IsEmpty" or "Summary") DispatcherQueue.TryEnqueueSafe(Refresh); };
+            presentation.Changed+=(_,state)=>DispatcherQueue.TryEnqueueSafe(()=>
             {
                 PresentationChanged?.Invoke(this,EventArgs.Empty);
                 // Quiet line in the tray icon while Modo Console should be on and is not (never a balloon over the game).
@@ -44,7 +44,7 @@ public sealed partial class MainWindow
             startTimer.Tick+=async (_,_)=>await games.EnsureRtssAtStartAsync();
             startTimer.Start();
             // A game that started on its own and needs RivaTuner (overlay or a RivaTuner plan): opened and confirmed now.
-            sessionHub.Started+=(_,game)=>DispatcherQueue.TryEnqueue(async ()=>
+            sessionHub.Started+=(_,game)=>DispatcherQueue.TryEnqueueSafe(async ()=>
             {
                 var opened=await games.EnsureRtssForDetectedGameAsync(game);
                 if(opened==true) trayStatus.Set("rtss",text["RtssOpenedReopen"]);

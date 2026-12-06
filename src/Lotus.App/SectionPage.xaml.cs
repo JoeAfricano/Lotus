@@ -52,7 +52,7 @@ public sealed partial class SectionPage : Page
             // The library may still be scanning (startup): redraw when it fills in.
             var redraw = DispatcherQueue.CreateTimer(); redraw.Interval = TimeSpan.FromMilliseconds(400); redraw.IsRepeating = false;
             redraw.Tick += (_, _) => ContinueCard?.Show(vm);
-            void OnLibrary(object? s, System.Collections.Specialized.NotifyCollectionChangedEventArgs a) => DispatcherQueue.TryEnqueue(() => { redraw.Stop(); redraw.Start(); });
+            void OnLibrary(object? s, System.Collections.Specialized.NotifyCollectionChangedEventArgs a) => DispatcherQueue.TryEnqueueSafe(() => { redraw.Stop(); redraw.Start(); });
             games.Games.CollectionChanged += OnLibrary;
             ContinueCard.Unloaded += (_, _) => { games.Games.CollectionChanged -= OnLibrary; redraw.Stop(); }; // the library outlives this page
             await games.EnsureLoadedAsync();
@@ -173,7 +173,7 @@ public sealed partial class SectionPage : Page
     {
         if (MainWindow.Shell is not { } s) return;
         paint();
-        EventHandler h = (_, _) => DispatcherQueue.TryEnqueue(() => paint());
+        EventHandler h = (_, _) => DispatcherQueue.TryEnqueueSafe(() => paint());
         s.Diary.Changed += h;
         owner.Unloaded += (_, _) => s.Diary.Changed -= h;
     }

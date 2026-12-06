@@ -30,7 +30,7 @@ public sealed partial class MainWindow
             AutoEnabled = () => preferences.Current.AutoUpdate,
             SetAuto = on => preferences.Update(preferences.Current with { AutoUpdate = on }),
         };
-        updates.Found += (_, release) => DispatcherQueue.TryEnqueue(() => OnUpdateFound(release));
+        updates.Found += (_, release) => DispatcherQueue.TryEnqueueSafe(() => OnUpdateFound(release));
         var timer = DispatcherQueue.CreateTimer(); timer.Interval = TimeSpan.FromSeconds(30);
         timer.Tick += async (_, _) =>
         {
