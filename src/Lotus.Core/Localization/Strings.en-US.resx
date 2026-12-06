@@ -727,6 +727,7 @@ Current conditions: {1}</value></data>
   <data name="FeatPriorityHigh" xml:space="preserve"><value>High</value></data>
   <data name="FeatPriorityMedium" xml:space="preserve"><value>Medium</value></data>
   <data name="FeatPriorityLow" xml:space="preserve"><value>Low</value></data>
+  <data name="BoWindowsPriorityHint" xml:space="preserve"><value>Windows gives games more priority in its multimedia scheduler (system responsiveness 10, High category). Unlike the other items it stays on, because it only acts while a game runs. Asks for administrator permission when turned on and off. The effect depends on the game; no FPS gain is guaranteed.</value></data>
   <data name="FeatNamedisplay-refresh" xml:space="preserve"><value>Display refresh rate</value></data>
   <data name="FeatAdvicedisplay-refresh" xml:space="preserve"><value>Using the highest rate your monitor supports makes games visibly smoother. Windows often stays at 60 Hz on 144 Hz monitors.</value></data>
   <data name="StartupDisable" xml:space="preserve"><value>Disable</value></data>
@@ -2069,6 +2070,8 @@ Your games and Windows are not changed.</value></data>
   <data name="DriverOldBody" xml:space="preserve"><value>Your {1} driver {0} is more than six months old. It is worth checking the maker's site for a newer one.</value></data>
   <data name="DriverOpenPage" xml:space="preserve"><value>Open the driver page</value></data>
   <data name="DriverLater" xml:space="preserve"><value>Not now</value></data>
+  <data name="SetShowScsKiller" xml:space="preserve"><value>Show SCSKiller in the optimizations</value></data>
+  <data name="SetShowScsKillerHint" xml:space="preserve"><value>When off, Lotus hides the "Turn off SCSKiller" button, "Prepare shaders" and the invitation to install SCSKiller. Nothing changes in your games: whatever was on or off stays as it is.</value></data>
   <data name="SetDriverNotices" xml:space="preserve"><value>Tell me when a new graphics driver is out</value></data>
   <data name="SetDriverNoticesHint" xml:space="preserve"><value>One check a week on NVIDIA's site (AMD and Intel: a note when the driver is over six months old). Lotus never downloads or installs drivers.</value></data>
   <data name="WhyUnknownStutterTip" xml:space="preserve"><value>Tip: update the graphics driver and verify the game files.</value></data>

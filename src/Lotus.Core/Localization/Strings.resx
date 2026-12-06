@@ -727,6 +727,7 @@ Condições atuais: {1}</value></data>
   <data name="FeatPriorityHigh" xml:space="preserve"><value>Alta</value></data>
   <data name="FeatPriorityMedium" xml:space="preserve"><value>Média</value></data>
   <data name="FeatPriorityLow" xml:space="preserve"><value>Baixa</value></data>
+  <data name="BoWindowsPriorityHint" xml:space="preserve"><value>O Windows dá mais prioridade aos jogos no agendador multimídia (resposta do sistema 10, categoria Alta). Diferente dos outros itens, fica ligado o tempo todo, porque só age enquanto um jogo roda. Pede permissão de administrador ao ligar e ao desligar. O efeito depende do jogo; nenhum ganho de FPS é garantido.</value></data>
   <data name="FeatNamedisplay-refresh" xml:space="preserve"><value>Taxa de atualização do monitor</value></data>
   <data name="FeatAdvicedisplay-refresh" xml:space="preserve"><value>Usar a maior taxa que o monitor suporta deixa o jogo visivelmente mais fluido. É comum o Windows ficar em 60 Hz em monitores de 144 Hz.</value></data>
   <data name="StartupDisable" xml:space="preserve"><value>Desativar</value></data>
@@ -2069,6 +2070,8 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="DriverOldBody" xml:space="preserve"><value>Seu driver {0} da {1} tem mais de seis meses. Vale conferir se há um mais novo no site do fabricante.</value></data>
   <data name="DriverOpenPage" xml:space="preserve"><value>Abrir a página do driver</value></data>
   <data name="DriverLater" xml:space="preserve"><value>Agora não</value></data>
+  <data name="SetShowScsKiller" xml:space="preserve"><value>Mostrar o SCSKiller nas otimizações</value></data>
+  <data name="SetShowScsKillerHint" xml:space="preserve"><value>Desligado, o Lotus esconde o botão "Desligar SCSKiller", o "Preparar shaders" e o convite para instalar o SCSKiller. Nada muda nos seus jogos: o que já estava ligado ou desligado continua igual.</value></data>
   <data name="SetDriverNotices" xml:space="preserve"><value>Avisar quando sair driver de vídeo novo</value></data>
   <data name="SetDriverNoticesHint" xml:space="preserve"><value>Uma consulta por semana no site da NVIDIA (AMD e Intel: aviso de driver com mais de seis meses). O Lotus nunca baixa nem instala drivers.</value></data>
   <data name="WhyUnknownStutterTip" xml:space="preserve"><value>Dica: atualize o driver de vídeo e verifique os arquivos do jogo.</value></data>

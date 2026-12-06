@@ -136,6 +136,11 @@
         <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[BoPriority]}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[BoPriorityHint]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
         <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.GamePriority, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[BoPriority]}"/>
        </Grid></Border>
+       <Border Style="{StaticResource SettingRowStyle}" Visibility="{Binding PowerProfiles.GamePriority, Converter={StaticResource PresenceVisibility}}"><Grid ColumnSpacing="16"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <FontIcon Glyph="&#xE9D9;" FontSize="18" Foreground="{ThemeResource RoseBrush}" VerticalAlignment="Center"/>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[FeatNamegame-priority]}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[BoWindowsPriorityHint]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
+        <ToggleSwitch Grid.Column="2" IsOn="{Binding PowerProfiles.GamePriority.IsOn, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[FeatNamegame-priority]}" AutomationProperties.AutomationId="boost-windows-priority"/>
+       </Grid></Border>
       </StackPanel>
      </StackPanel>
     </Border>
@@ -324,6 +329,11 @@
       <FontIcon Glyph="&#xE7F4;" FontSize="18" Foreground="{ThemeResource RoseBrush}" VerticalAlignment="Center"/>
       <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[SetDriverNotices]}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[SetDriverNoticesHint]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
       <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.DriverNotices, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[SetDriverNotices]}" AutomationProperties.AutomationId="settings-driver-notices"/>
+     </Grid></Border>
+     <Border Style="{StaticResource PanelRowStyle}"><Grid ColumnSpacing="16"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <FontIcon Glyph="&#xE7B8;" FontSize="18" Foreground="{ThemeResource RoseBrush}" VerticalAlignment="Center"/>
+      <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[SetShowScsKiller]}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[SetShowScsKillerHint]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
+      <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.ShowScsKiller, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[SetShowScsKiller]}" AutomationProperties.AutomationId="settings-show-scskiller"/>
      </Grid></Border>
      <Border Style="{StaticResource PanelRowStyle}"><Grid ColumnSpacing="16"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
       <FontIcon Glyph="&#xE895;" FontSize="18" Foreground="{ThemeResource RoseBrush}" VerticalAlignment="Center"/>

@@ -74,7 +74,7 @@ public sealed partial class GameTunePanel : UserControl
         Body.Children.Add(top);
         Body.Children.Add(await PlayModesAsync(tune)); // its own header with the quick switch (premium concept, 29/11/2026)
         // "Desligar SCSKiller" and other hooks in the game folder, under the cards (moved from the game page, 28/11/2026).
-        var hooks = new GameHooksCard(); hooks.Show(card.Game, vm.Text); Body.Children.Add(hooks);
+        var hooks = new GameHooksCard(); hooks.Show(card.Game, vm.Text); Body.Children.Add(hooks); // SCSKiller rows hidden when Settings say so
         var left = new StackPanel { Spacing = 24 }; var right = new StackPanel { Spacing = 24 };
         left.Children.Add(Section(vm.Text["TuneTips"], TipList(tune)));
         right.Children.Add(Section(vm.Text["TuneLast"], LastCheck(tune)));
@@ -356,6 +356,7 @@ public sealed partial class GameTunePanel : UserControl
         SecondaryAction.IsEnabled=(t.Settings.HasOriginal || vm.PrefsFor(card!.Game).Presentation.Enabled) && !t.Running;
         ShaderAction.Content=text["TunePrepareShaders"];
         ShaderAction.IsEnabled=card!.CanPrecompile && !t.Running && !vm.ShaderJobActive;
+        ShaderAction.Visibility = vm.ShowScsKiller ? Visibility.Visible : Visibility.Collapsed;
         ToolTipService.SetToolTip(ShaderAction,text["TunePrepareShadersHint"]);
         Footer.Visibility = Visibility.Visible;
         void Set(Button b, Act a)

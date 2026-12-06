@@ -27,6 +27,13 @@ public sealed class GamePriorityAction(IGamePriorityRegistry registry) : IOptimi
     // Already at (or beyond) the game values: nothing to write.
     public ConfigurationState Plan(ConfigurationState before, Guid operation) =>
         IsGame(before.Value) ? before : new(Encode(new(GameResponsiveness, GameCategory)), 0, null);
+    // "game" or "default" (Windows' own 20 · Medium, used to turn it off when Lotus did not make the change itself).
+    public ConfigurationState Plan(ConfigurationState before, Guid operation, string? desired) => desired switch
+    {
+        null or "game" => Plan(before, operation),
+        "default" => IsDefault(before.Value) ? before : new(Encode(new(DefaultResponsiveness, DefaultCategory)), 0, null),
+        _ => throw new NotSupportedException("Unknown desired state."),
+    };
     public ConfigurationState Restore(ConfigurationState before, ConfigurationState applied, Guid operation) => before;
     public bool Exchange(ConfigurationState expected, ConfigurationState target)
     {
@@ -47,4 +54,38 @@ public sealed class GamePriorityAction(IGamePriorityRegistry registry) : IOptimi
         && (v.Responsiveness ?? DefaultResponsiveness) <= GameResponsiveness && GameCategory.Equals(v.Category, StringComparison.OrdinalIgnoreCase);
     public static bool IsDefault(string? raw) => Decode(raw) is { } v
         && (v.Responsiveness ?? DefaultResponsiveness) == DefaultResponsiveness && (v.Category ?? DefaultCategory).Equals(DefaultCategory, StringComparison.OrdinalIgnoreCase);
+}
+
+// The switch in "Ajustar o perfil Jogo". Unlike the other steps it stays on (it only matters while a game runs, and
+// applying it at every game would ask for administrator twice per session). On = game values; off = exact undo of
+// Lotus' own change, or Windows' default when the values were set some other way. Each change asks for administrator once.
+public sealed partial class GamePrioritySwitch(OptimizationEngine engine, GamePriorityAction action, Action<Exception> log) : CommunityToolkit.Mvvm.ComponentModel.ObservableObject
+{
+    private bool busy;
+    public bool IsOn
+    {
+        get { try { return GamePriorityAction.IsGame(action.Detect().Value); } catch (Exception ex) { log(ex); return false; } }
+        set { if (!busy && value != IsOn) _ = SetAsync(value); }
+    }
+    public event Action<bool>? Changed; // true = the requested state is in place
+    public async Task<bool> SetAsync(bool on)
+    {
+        if (busy) return false;
+        busy = true;
+        try
+        {
+            var plans = await engine.RecoverAsync();
+            OptimizationPlan plan;
+            if (!on && plans.Where(p => p.Stage == OperationStage.Applied).MaxBy(p => p.CreatedUtc) is { } mine && action.Detect() == mine.Desired)
+                plan = await engine.RevertAsync(mine.Id, confirmed: true);
+            else
+            {
+                plan = await engine.AnalyzeAsync(on ? "game" : "default", "game");
+                if (plan.Stage == OperationStage.Planned) plan = await engine.ApplyAsync(plan.Id, confirmed: true);
+            }
+            return plan.Stage is OperationStage.Applied or OperationStage.Reverted or OperationStage.NoChange && IsOn == on;
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception or UnauthorizedAccessException or IOException) { log(ex); return false; }
+        finally { busy = false; OnPropertyChanged(nameof(IsOn)); Changed?.Invoke(IsOn == on); }
+    }
 }

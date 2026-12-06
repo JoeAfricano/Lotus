@@ -63,6 +63,7 @@ public sealed record InterfacePreferences
     [System.Text.Json.Serialization.JsonIgnore]
     public Lotus.Core.Benchmark.OverlayWindowSettings OverlayWindow =>
         ((OverlayProfiles is { Count: 3 } p ? p : Lotus.Core.Benchmark.OverlayWindowSettings.DefaultProfiles)[Math.Clamp(OverlayProfile, 0, 2)]).Normalized();
+    public bool ShowScsKiller { get; init; } = true; // SCSKiller (shader pre-compiler) in the game optimizations; off hides it for players who do not use it
     public bool DriverNotices { get; init; } = true; // a quiet weekly check for a newer graphics driver (Lotus never installs it)
     public DateTimeOffset? DriverCheckedAt { get; init; }
     public string? DriverNoticeKey { get; init; } // the last driver notice shown ("nvidia:581.57"), so each one is told once
@@ -166,6 +167,7 @@ public sealed class PreferencesViewModel : ObservableObject
     public bool BoostNotifications { get => service.Current.BoostNotifications; set { if (value != service.Current.BoostNotifications) { service.Update(service.Current with { BoostNotifications = value }); OnPropertyChanged(); } } }
     public bool BoostRecording { get => service.Current.BoostRecording; set { if (value != service.Current.BoostRecording) { service.Update(service.Current with { BoostRecording = value }); OnPropertyChanged(); } } }
     public bool BoostMemory { get => service.Current.BoostMemory; set { if (value != service.Current.BoostMemory) { service.Update(service.Current with { BoostMemory = value }); OnPropertyChanged(); } } }
+    public bool ShowScsKiller { get => service.Current.ShowScsKiller; set { if (value != service.Current.ShowScsKiller) { service.Update(service.Current with { ShowScsKiller = value }); OnPropertyChanged(); } } }
     public bool DriverNotices { get => service.Current.DriverNotices; set { if (value != service.Current.DriverNotices) { service.Update(service.Current with { DriverNotices = value }); OnPropertyChanged(); } } }
     public bool FpsDataUpdates { get => service.Current.FpsDataUpdates; set { if (value != service.Current.FpsDataUpdates) { service.Update(service.Current with { FpsDataUpdates = value }); OnPropertyChanged(); } } }
     public bool ResumePrompts { get => service.Current.ResumePrompts; set { if (value != service.Current.ResumePrompts) { service.Update(service.Current with { ResumePrompts = value }); OnPropertyChanged(); } } }

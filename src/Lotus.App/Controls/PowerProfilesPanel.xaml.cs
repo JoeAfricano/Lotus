@@ -51,6 +51,7 @@ public sealed partial class PowerProfilesPanel : UserControl
             if (s.Recording) GameTimeline.Children.Add(Item("", t["BoRecording"], t["PfWhyRecording"]));
             if (s.Memory) GameTimeline.Children.Add(Item("", t["BoMemory"], t["PfWhyMemory"]));
             if (s.Priority) GameTimeline.Children.Add(Item("", t["PfPriorityLine"], t["PfWhyPriority"]));
+            if (vm.GamePriority?.IsOn == true) GameTimeline.Children.Add(Item("", t["FeatNamegame-priority"], t["BoWindowsPriorityHint"]));
             if (!(s.Power || s.Notifications || s.Recording || s.Priority || s.Memory)) GameTimeline.Children.Add(Item("", t["PfNothingOn"], t["PfNothingOnWhy"]));
             GameTimeline.Children.Add(Stage("2", t["PfStagePlaying"]));
             GameTimeline.Children.Add(Item("", t["PfPlayingLine"], t["PfWhyPlaying"]));

@@ -49,6 +49,8 @@ public sealed class PowerProfilesViewModel : ObservableObject
     public Func<(bool On, bool Power, bool Notifications, bool Recording, bool Priority, bool Memory)>? BoostState { get; set; }
     public Func<string?>? PlayingGame { get; set; }
     // Applying Jogo changes nothing in Windows right away: it arms the session boost, shown as a result.
+    // "Prioridade de jogos do Windows" switch (set by the app; null in tests and where unavailable).
+    public GamePrioritySwitch? GamePriority { get; set; }
     public void ArmGameSession() { ProfileApplied?.Invoke("game"); ShowResult("PfArmedTitle", true, Text["PfArmedBody"]); }
     private string ProfileTitle => Text[IsGame ? "PfGameTitle" : IsDaily ? "PfDailyTitle" : "PfCustomTitle"];
     private void ShowResult(string titleKey, bool ok, string detail)

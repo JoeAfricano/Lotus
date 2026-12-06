@@ -59,11 +59,30 @@ public sealed class GamePriorityTests : IDisposable
         Assert.Null(GamePriorityElevatedHelper.TryRun(["Lotus.App.exe"]));
     }
 
-    [Fact] public void OnlyTheGameProfileRecommendsIt()
+    [Fact] public async Task SwitchStaysOutOfTheProfileUndoesItsOwnChangeAndElseRestoresWindowsDefault()
     {
-        Assert.Equal(FeatureState.On, GameFeatureRules.Desired(GamePriorityAction.FeatureId, "game"));
-        Assert.Null(GameFeatureRules.Desired(GamePriorityAction.FeatureId, "daily"));
+        Assert.Null(GameFeatureRules.Desired(GamePriorityAction.FeatureId, "game")); // never applied/undone around each game
+        var reg = new FakeRegistry(responsiveness: null, category: null); var action = new GamePriorityAction(reg);
+        var toggle = new GamePrioritySwitch(new OptimizationEngine(Journal, action), action, _ => { });
+        Assert.False(toggle.IsOn);
+        Assert.True(await toggle.SetAsync(true)); Assert.True(toggle.IsOn); Assert.Equal(new GamePriorityValues(10, "High"), reg.Values);
+        Assert.True(await toggle.SetAsync(false)); Assert.Equal(new GamePriorityValues(null, null), reg.Values); // exact undo: absent again
+
+        reg.Values = new(10, "High"); // set some other way (by hand, another tool)
+        Assert.True(toggle.IsOn);
+        Assert.True(await toggle.SetAsync(false)); Assert.Equal(new GamePriorityValues(20, "Medium"), reg.Values);
+
+        reg.Accept = false; // administrator prompt declined
+        Assert.False(await toggle.SetAsync(true)); Assert.False(toggle.IsOn);
         var text = new TextCatalog();
-        Assert.NotEqual("FeatNamegame-priority", text["FeatNamegame-priority"]);
+        Assert.NotEqual("BoWindowsPriorityHint", text["BoWindowsPriorityHint"]);
+    }
+
+    [Fact] public void ScsKillerShowsByDefaultAndTheSettingHasText()
+    {
+        Assert.True(new InterfacePreferences().ShowScsKiller);
+        var text = new TextCatalog();
+        Assert.NotEqual("SetShowScsKiller", text["SetShowScsKiller"]);
+        Assert.NotEqual("SetShowScsKillerHint", text["SetShowScsKillerHint"]);
     }
 }

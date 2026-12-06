@@ -38,7 +38,7 @@ public sealed partial class GameHooksCard : UserControl
         var game = shownGame ?? page?.Installed; var text = shownText ?? page?.Text;
         if (game is null || text is null || MainWindow.Shell is not { } shell) { Visibility = Visibility.Collapsed; return; }
         IReadOnlyList<GameHook> hooks;
-        try { hooks = await Task.Run(() => shell.Hooks.Find(game)); }
+        try { hooks = await Task.Run(() => shell.Hooks.Find(game)); if (!shell.ShowScsKiller) hooks = [.. hooks.Where(h => !h.IsScsKiller)]; }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { hooks = []; }
         if (mine != build || (shownGame ?? page?.Installed)?.Key != game.Key) return;
         Rows.Children.Clear();

@@ -20,6 +20,7 @@ public sealed partial class MainWindow : Window
     private readonly ThemePalette palette;
     private readonly Lotus.Core.Profile.OnboardingViewModel onboarding;
     public static MainWindow? Shell { get; private set; }
+    public bool ShowScsKiller => preferences.Current.ShowScsKiller; // Settings › "Mostrar o SCSKiller nas otimizações"
     private bool initialized;
     private bool updatingLayout;
     private bool? narrow;
@@ -192,6 +193,8 @@ public sealed partial class MainWindow : Window
         tools.Storage = new Lotus.Core.Maintenance.StorageViewModel(new Lotus.Core.Maintenance.StorageScanner(places.Resolve), new Lotus.Infrastructure.Maintenance.ShellFileRecycler(),
             new Lotus.Infrastructure.Maintenance.ExplorerRevealer(), Lotus.Infrastructure.Maintenance.LocalDrives.Read, places.Resolve, text, tools.Journal, ex => Serilog.Log.Warning(ex, "Storage"));
         games.Rtss = integrations.Rtss;
+        games.ScsKillerVisible = () => preferences.Current.ShowScsKiller;
+        preferencesViewModel.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(PreferencesViewModel.ShowScsKiller)) games.RefreshScsKillerVisibility(); };
         // Perfil Jogo is for game sessions: applying it turns on the boost and the game priority; Diário turns both off.
         powerProfiles.BoostState = () => (preferences.Current.GameBoost, preferences.Current.BoostPower, preferences.Current.BoostNotifications, preferences.Current.BoostRecording, preferences.Current.GamePriority, preferences.Current.BoostMemory);
         powerProfiles.PlayingGame = () => lightGame?.Name;

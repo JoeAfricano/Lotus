@@ -30,9 +30,13 @@ public partial class App : Application
         {
             ["background-recording"] = new(journal, Lotus.Core.Optimization.RegistryDwordAction.BackgroundRecording(registry)),
             ["gamemode"] = new(journal, Lotus.Core.Optimization.RegistryDwordAction.GameMode(registry)),
-            [Lotus.Core.Optimization.DisplayRefreshAction.FeatureId] = new(journal, new Lotus.Core.Optimization.DisplayRefreshAction(new Lotus.Infrastructure.Optimization.WindowsDisplayModes())),
-            [Lotus.Core.Optimization.GamePriorityAction.FeatureId] = new(journal, new Lotus.Core.Optimization.GamePriorityAction(new Lotus.Infrastructure.Optimization.WindowsGamePriorityRegistry()))
+            [Lotus.Core.Optimization.DisplayRefreshAction.FeatureId] = new(journal, new Lotus.Core.Optimization.DisplayRefreshAction(new Lotus.Infrastructure.Optimization.WindowsDisplayModes()))
         };
+    }
+    private static Lotus.Core.Optimization.GamePrioritySwitch GamePrioritySwitch(Lotus.Infrastructure.Optimization.SqliteOptimizationJournal journal)
+    {
+        var action = new Lotus.Core.Optimization.GamePriorityAction(new Lotus.Infrastructure.Optimization.WindowsGamePriorityRegistry());
+        return new(new Lotus.Core.Optimization.OptimizationEngine(journal, action), action, ex => Log.Warning(ex, "Game priority"));
     }
     private Mutex? single;          // held for the life of the main instance
     private EventWaitHandle showSignal = null!;
@@ -144,7 +148,10 @@ public partial class App : Application
                     new Lotus.Core.Optimization.WindowedOptimizationsAction(new Lotus.Infrastructure.Optimization.WindowsDirectXUserSettings())),
                 FeatureEngines(p.GetRequiredService<Lotus.Infrastructure.Optimization.SqliteOptimizationJournal>()),
                 new Lotus.Infrastructure.Optimization.WindowsStartupApprovalStore(),
-                action => new Lotus.Core.Optimization.OptimizationEngine(p.GetRequiredService<Lotus.Infrastructure.Optimization.SqliteOptimizationJournal>(), action)))
+                action => new Lotus.Core.Optimization.OptimizationEngine(p.GetRequiredService<Lotus.Infrastructure.Optimization.SqliteOptimizationJournal>(), action))
+            {
+                GamePriority = GamePrioritySwitch(p.GetRequiredService<Lotus.Infrastructure.Optimization.SqliteOptimizationJournal>()),
+            })
             .AddSingleton(p => new Lotus.Core.Diagnostics.HardwareDiagnosticsViewModel(new Lotus.Infrastructure.Diagnostics.WindowsHardwareFacts(),
                 p.GetRequiredService<MonitoringViewModel>(), p.GetRequiredService<ITextCatalog>(), ex => Log.Warning(ex, "Hardware diagnostics failed")))
             .AddSingleton(p => new Lotus.Core.Games.GamesViewModel(new Lotus.Infrastructure.Games.WindowsGameLibrary(),
