@@ -141,24 +141,25 @@ public sealed class WindowsMemoryRelief(Func<IReadOnlyCollection<string>>? gameE
 
     public void Settle(TimeSpan time) => Thread.Sleep(time);
 
-    // WsaClient.exe: next to the running WSA program (package folder or its WsaClient\ subfolder), else the
-    // "WsaClient.exe" alias Windows puts in %LOCALAPPDATA%\Microsoft\WindowsApps. Only that file runs, with "/shutdown".
+    // "WsaClient.exe /shutdown" through the alias Windows puts in %LOCALAPPDATA%\Microsoft\WindowsApps first: started
+    // from the package folder directly it runs without the package identity and hangs (seen 06/12/2026 on WSA-Next).
+    // A run that does not finish is ended; success is read from the subsystem itself (vmmemWSA/WsaService gone).
     public bool ShutdownAndroid(string? path)
     {
         try
         {
-            var candidates = new List<string>();
+            var candidates = new List<string> { Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Microsoft", "WindowsApps", "WsaClient.exe") };
             if (Path.GetDirectoryName(path ?? "") is { Length: > 0 } dir)
-                candidates.AddRange([Path.Combine(dir, "WsaClient.exe"), Path.Combine(dir, "WsaClient", "WsaClient.exe"), Path.Combine(Path.GetDirectoryName(dir) ?? dir, "WsaClient.exe")]);
-            candidates.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Microsoft", "WindowsApps", "WsaClient.exe"));
+                candidates.AddRange([Path.Combine(dir, "WsaClient.exe"), Path.Combine(dir, "WsaClient", "WsaClient.exe")]);
             var client = candidates.FirstOrDefault(File.Exists);
             if (client is null) { LastAndroid = "WsaClient.exe not found"; Serilog.Log.Information("Android subsystem: {Result}", LastAndroid); return false; }
             using var p = Process.Start(new ProcessStartInfo(client, "/shutdown") { UseShellExecute = false, CreateNoWindow = true });
-            if (p is null) { LastAndroid = "not started: " + client; return false; }
-            var exited = p.WaitForExit(20000);
-            LastAndroid = $"{client} /shutdown: " + (exited ? "exit " + p.ExitCode : "still running after 20 s");
+            if (p is not null && !p.WaitForExit(30000)) { try { p.Kill(); } catch (InvalidOperationException) { } }
+            var stopped = false;
+            for (var i = 0; i < 20 && !stopped; i++) { stopped = !IsRunning("vmmemWSA") && !IsRunning("WsaService"); if (!stopped) Thread.Sleep(500); }
+            LastAndroid = $"{client} /shutdown: " + (stopped ? "stopped" : "still running");
             Serilog.Log.Information("Android subsystem: {Result}", LastAndroid);
-            return exited; // the subsystem itself takes a few seconds more to stop; vmmemWSA is checked by the caller's log
+            return stopped;
         }
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or IOException or UnauthorizedAccessException) { LastAndroid = ex.Message; return false; }
     }
