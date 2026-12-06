@@ -46,6 +46,7 @@ public sealed record InterfacePreferences
     // jogar" are asked to close (never forced) and reopen after; idle programs give memory back; Wallpaper Engine pauses.
     public bool BoostMemory { get; init; } = true;
     public bool BoostCloseHeavy { get; init; } = true; // José 06/12: on by default; with "Liberar memória": also close heavy programs not needed while playing (reopened after)
+    public bool BoostCloseBrowsers { get; init; } = true; // José 06/12: browsers may be in use next to the game; off keeps them open even when heavy
     [System.Text.Json.Serialization.JsonIgnore]
     public Lotus.Core.Games.BoostOptions BoostOptions => new(BoostPower, BoostNotifications, BoostRecording, BoostMemory);
     public bool ResumePrompts { get; init; } = true; // after a game closes normally, offer to write "Onde eu parei?" (discreet in-app notice)
@@ -168,6 +169,7 @@ public sealed class PreferencesViewModel : ObservableObject
     public bool BoostNotifications { get => service.Current.BoostNotifications; set { if (value != service.Current.BoostNotifications) { service.Update(service.Current with { BoostNotifications = value }); OnPropertyChanged(); } } }
     public bool BoostRecording { get => service.Current.BoostRecording; set { if (value != service.Current.BoostRecording) { service.Update(service.Current with { BoostRecording = value }); OnPropertyChanged(); } } }
     public bool BoostCloseHeavy { get => service.Current.BoostCloseHeavy; set { if (value != service.Current.BoostCloseHeavy) { service.Update(service.Current with { BoostCloseHeavy = value }); OnPropertyChanged(); } } }
+    public bool BoostCloseBrowsers { get => service.Current.BoostCloseBrowsers; set { if (value != service.Current.BoostCloseBrowsers) { service.Update(service.Current with { BoostCloseBrowsers = value }); OnPropertyChanged(); } } }
     public bool BoostMemory { get => service.Current.BoostMemory; set { if (value != service.Current.BoostMemory) { service.Update(service.Current with { BoostMemory = value }); OnPropertyChanged(); } } }
     public bool ShowScsKiller { get => service.Current.ShowScsKiller; set { if (value != service.Current.ShowScsKiller) { service.Update(service.Current with { ShowScsKiller = value }); OnPropertyChanged(); } } }
     public bool DriverNotices { get => service.Current.DriverNotices; set { if (value != service.Current.DriverNotices) { service.Update(service.Current with { DriverNotices = value }); OnPropertyChanged(); } } }

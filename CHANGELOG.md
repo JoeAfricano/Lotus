@@ -6,7 +6,8 @@ Todas as versões estão em [Releases](../../releases). Para atualizar, rode o i
 
 ### Novo
 - **Fechar programas pesados que você não usa no jogo.** No perfil Jogo, quando o jogo abre, o Lotus fecha normalmente, como no X, os programas abertos que estão usando muita memória e não ajudam no jogo (navegadores, apps de anotação e parecidos) e desliga o Subsistema Android. Quando o jogo fecha, eles reabrem minimizados. Steam e as outras lojas, Discord, OBS, música, programas do controle, overlays e o que estiver marcado como "Nunca encolher" ficam como estão. A opção vem ligada e fica em Otimizar meu PC › Ajustar o perfil Jogo.
-- **Subsistema Android em "Fechar antes de jogar".** Se o WSA estiver na sua lista, o Lotus desliga o subsistema pelo comando do próprio WSA quando o jogo abre. Ele volta sozinho quando você abrir um app Android.
+- **Subsistema Android em "Fechar antes de jogar".** Se o WSA estiver na sua lista, o Lotus desliga o subsistema pelo comando do próprio WSA quando o jogo abre. Ele volta sozinho quando você abrir um app Android. O desligamento usa o atalho oficial do Windows, sem a janela de erro "gfxstream_backend.dll não foi encontrado".
+- **Fechar também os navegadores.** Logo abaixo de "Fechar programas pesados", uma opção própria decide se Chrome, Edge, Opera, Firefox e outros navegadores entram nessa limpeza. Vem ligada. Desligue se você usa o navegador junto com o jogo, como um guia, uma live ou uma chamada.
 - **Esconder o SCSKiller.** Em Configurações › Jogos e avisos, "Mostrar o SCSKiller nas otimizações" esconde o botão "Desligar SCSKiller", o "Preparar shaders" e o convite para instalar o SCSKiller, para quem não usa. Nada muda nos seus jogos.
 
 ## 2.0.13-beta "Lotus 1.0.13 Beta" (05/12/2026)

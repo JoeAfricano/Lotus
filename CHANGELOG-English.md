@@ -6,7 +6,8 @@ Release notes in English, shown on the What's new page when Lotus is in English.
 
 ### New
 - **Close heavy programs you don't use while playing.** In the Game profile, when the game opens, Lotus closes normally, like the X, the open programs using a lot of memory that don't help the game (browsers, note apps and the like) and shuts down the Android subsystem. When the game closes, they reopen minimized. Steam and other stores, Discord, OBS, music, controller tools, overlays and anything marked "Never shrink" are left alone. The option comes on and lives in Optimize my PC › Adjust the Game profile.
-- **Android subsystem in "Close before playing".** If WSA is on your list, Lotus shuts the subsystem down with WSA's own command when the game opens. It starts again by itself when you open an Android app.
+- **Android subsystem in "Close before playing".** If WSA is on your list, Lotus shuts the subsystem down with WSA's own command when the game opens. It starts again by itself when you open an Android app. The shutdown goes through the official Windows shortcut, without the "gfxstream_backend.dll was not found" error box.
+- **Also close browsers.** Right below "Close heavy programs", a separate option decides whether Chrome, Edge, Opera, Firefox and other browsers are part of that cleanup. It comes on. Turn it off if you use the browser while playing, such as a guide, a stream or a call.
 - **Hide SCSKiller.** In Settings › Games and notices, "Show SCSKiller in the optimizations" hides the "Turn off SCSKiller" button, "Prepare shaders" and the invitation to install SCSKiller, for players who don't use it. Nothing changes in your games.
 
 ## 2.0.13-beta "Lotus 1.0.13 Beta" (12/05/2026)
