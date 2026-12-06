@@ -33,11 +33,6 @@ public partial class App : Application
             [Lotus.Core.Optimization.DisplayRefreshAction.FeatureId] = new(journal, new Lotus.Core.Optimization.DisplayRefreshAction(new Lotus.Infrastructure.Optimization.WindowsDisplayModes()))
         };
     }
-    private static Lotus.Core.Optimization.GamePrioritySwitch GamePrioritySwitch(Lotus.Infrastructure.Optimization.SqliteOptimizationJournal journal)
-    {
-        var action = new Lotus.Core.Optimization.GamePriorityAction(new Lotus.Infrastructure.Optimization.WindowsGamePriorityRegistry());
-        return new(new Lotus.Core.Optimization.OptimizationEngine(journal, action), action, ex => Log.Warning(ex, "Game priority"));
-    }
     private Mutex? single;          // held for the life of the main instance
     private EventWaitHandle showSignal = null!;
     protected override void OnLaunched(LaunchActivatedEventArgs args)
@@ -46,8 +41,6 @@ public partial class App : Application
         if (Lotus.Infrastructure.Integrations.RtssElevatedHelper.TryRun(Environment.GetCommandLineArgs()) is { } helperExit) { Environment.Exit(helperExit); return; }
         // Short-lived elevated helper that saves the GPU tune into MSI Afterburner's profiles (backup, check, roll back).
         if (Lotus.Infrastructure.Integrations.AfterburnerElevatedHelper.TryRun(Environment.GetCommandLineArgs()) is { } abExit) { Environment.Exit(abExit); return; }
-        // Short-lived elevated helper for the Game profile's MMCSS priority (two fixed values, validated).
-        if (Lotus.Infrastructure.Optimization.GamePriorityElevatedHelper.TryRun(Environment.GetCommandLineArgs()) is { } prioExit) { Environment.Exit(prioExit); return; }
         // Short-lived elevated helper for the DNS switch (fixed provider list, backup in the user's Lotus folder).
         if (Lotus.Infrastructure.Tools.DnsElevatedHelper.TryRun(Environment.GetCommandLineArgs()) is { } dnsExit) { Environment.Exit(dnsExit); return; }
         // Short-lived elevated helper that stops ETW sessions Lotus left stuck (names "Lotus*-<32 hex>" only) before a recording.
@@ -148,10 +141,7 @@ public partial class App : Application
                     new Lotus.Core.Optimization.WindowedOptimizationsAction(new Lotus.Infrastructure.Optimization.WindowsDirectXUserSettings())),
                 FeatureEngines(p.GetRequiredService<Lotus.Infrastructure.Optimization.SqliteOptimizationJournal>()),
                 new Lotus.Infrastructure.Optimization.WindowsStartupApprovalStore(),
-                action => new Lotus.Core.Optimization.OptimizationEngine(p.GetRequiredService<Lotus.Infrastructure.Optimization.SqliteOptimizationJournal>(), action))
-            {
-                GamePriority = GamePrioritySwitch(p.GetRequiredService<Lotus.Infrastructure.Optimization.SqliteOptimizationJournal>()),
-            })
+                action => new Lotus.Core.Optimization.OptimizationEngine(p.GetRequiredService<Lotus.Infrastructure.Optimization.SqliteOptimizationJournal>(), action)))
             .AddSingleton(p => new Lotus.Core.Diagnostics.HardwareDiagnosticsViewModel(new Lotus.Infrastructure.Diagnostics.WindowsHardwareFacts(),
                 p.GetRequiredService<MonitoringViewModel>(), p.GetRequiredService<ITextCatalog>(), ex => Log.Warning(ex, "Hardware diagnostics failed")))
             .AddSingleton(p => new Lotus.Core.Games.GamesViewModel(new Lotus.Infrastructure.Games.WindowsGameLibrary(),

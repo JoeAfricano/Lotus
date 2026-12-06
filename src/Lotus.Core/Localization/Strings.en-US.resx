@@ -719,15 +719,6 @@ Current conditions: {1}</value></data>
   <data name="FeatReverted" xml:space="preserve"><value>{0}: previous value restored and verified.</value></data>
   <data name="FeatConfirmTitle" xml:space="preserve"><value>Adjust: {0}?</value></data>
   <data name="FeatConfirmBody" xml:space="preserve"><value>Lotus will change only this option, the same one found in Windows Settings, without admin rights. The previous value is journaled and can be restored with Undo. More FPS is not guaranteed.</value></data>
-  <data name="FeatNamegame-priority" xml:space="preserve"><value>Windows game priority</value></data>
-  <data name="FeatAdvicegame-priority" xml:space="preserve"><value>Gives games priority in the Windows multimedia scheduler (system responsiveness 10, High category). Asks for administrator permission once. The effect depends on each game and no FPS gain is guaranteed.</value></data>
-  <data name="FeatPriorityGame" xml:space="preserve"><value>Games first (10 · High)</value></data>
-  <data name="FeatPriorityDefault" xml:space="preserve"><value>Windows default (20 · Medium)</value></data>
-  <data name="FeatPriorityOther" xml:space="preserve"><value>{0} · {1}</value></data>
-  <data name="FeatPriorityHigh" xml:space="preserve"><value>High</value></data>
-  <data name="FeatPriorityMedium" xml:space="preserve"><value>Medium</value></data>
-  <data name="FeatPriorityLow" xml:space="preserve"><value>Low</value></data>
-  <data name="BoWindowsPriorityHint" xml:space="preserve"><value>Windows gives games more priority in its multimedia scheduler (system responsiveness 10, High category). Unlike the other items it stays on, because it only acts while a game runs. Asks for administrator permission when turned on and off. The effect depends on the game; no FPS gain is guaranteed.</value></data>
   <data name="FeatNamedisplay-refresh" xml:space="preserve"><value>Display refresh rate</value></data>
   <data name="FeatAdvicedisplay-refresh" xml:space="preserve"><value>Using the highest rate your monitor supports makes games visibly smoother. Windows often stays at 60 Hz on 144 Hz monitors.</value></data>
   <data name="StartupDisable" xml:space="preserve"><value>Disable</value></data>
@@ -3443,6 +3434,8 @@ Your games and Windows are not changed.</value></data>
   <data name="BoNotificationsHint" xml:space="preserve"><value>Windows only applies this switch after signing out and back in, so it may not work in the same session. To silence right away, use Windows&apos; automatic &quot;Do not disturb&quot; while gaming (Settings › System › Notifications).</value></data>
   <data name="BoRecording" xml:space="preserve"><value>Turn off Xbox background recording</value></data>
   <data name="BoRecordingHint" xml:space="preserve"><value>Game Bar stops recording the last minutes while you play; it comes back when the game closes.</value></data>
+  <data name="BoCloseHeavy" xml:space="preserve"><value>Close heavy programs you don't use while playing</value></data>
+  <data name="BoCloseHeavyHint" xml:space="preserve"><value>When the game opens, Lotus closes normally, like the X, the open programs using more than 250 MB, such as browsers and note apps, and shuts down the Android subsystem. They reopen minimized when the game closes. It never closes Steam and other stores, Discord, OBS, music, controller tools, overlays, Claude or anything marked "Never shrink".</value></data>
   <data name="BoMemory" xml:space="preserve"><value>Free memory when a game opens</value></data>
   <data name="BoMemoryHint" xml:space="preserve"><value>Idle programs give their RAM back to Windows, Wallpaper Engine pauses and the programs in your &quot;Close before playing&quot; list close normally. Everything comes back when the game closes. To protect a program, tick the &quot;Never shrink&quot; shield in Tools › Free memory for gaming.</value></data>
   <data name="PfWhyMemory" xml:space="preserve"><value>Once, when the game opens: idle programs give their RAM back to Windows and the game loads with more free memory. Only the programs you put in "Close before playing" close, and they reopen afterwards.</value></data>

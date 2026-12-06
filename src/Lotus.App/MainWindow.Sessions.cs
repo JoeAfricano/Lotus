@@ -21,7 +21,7 @@ public sealed partial class MainWindow
         new Lotus.Core.Games.MemoryReliefStep(
             new Lotus.Infrastructure.Games.WindowsMemoryRelief(() => [.. games.InstalledGames().Select(g => g.ExePath).OfType<string>()]),
             () => new Lotus.Infrastructure.Maintenance.JsonCloseList(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Lotus", "Maintenance", "close-before-play.json")).Load(),
-            r => lastRelief = r, keepList: () => new Lotus.Infrastructure.Maintenance.JsonCloseList(KeepListFile).Load()),
+            r => lastRelief = r, keepList: () => new Lotus.Infrastructure.Maintenance.JsonCloseList(KeepListFile).Load(), closeHeavy: () => preferences.Current.BoostCloseHeavy),
     ], new Lotus.Infrastructure.Games.FileBoostJournal(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Lotus", "game-boost.json")));
 
     // Balloons wait while a game is open; quiet lines (crash, Modo Console) live in the tray icon's tooltip and menu.

@@ -131,15 +131,15 @@
         <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[BoMemory]}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[BoMemoryHint]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
         <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.BoostMemory, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[BoMemory]}" AutomationProperties.AutomationId="boost-memory"/>
        </Grid></Border>
+       <Border Style="{StaticResource SettingRowStyle}" Margin="34,0,0,0" Visibility="{Binding Preferences.BoostMemory, Converter={StaticResource BooleanVisibility}}"><Grid ColumnSpacing="16"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <FontIcon Glyph="&#xE711;" FontSize="18" Foreground="{ThemeResource RoseBrush}" VerticalAlignment="Center"/>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[BoCloseHeavy]}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[BoCloseHeavyHint]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
+        <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.BoostCloseHeavy, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[BoCloseHeavy]}" AutomationProperties.AutomationId="boost-close-heavy"/>
+       </Grid></Border>
        <Border Style="{StaticResource SettingRowStyle}"><Grid ColumnSpacing="16"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
         <FontIcon Glyph="&#xE8CB;" FontSize="18" Foreground="{ThemeResource RoseBrush}" VerticalAlignment="Center"/>
         <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[BoPriority]}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[BoPriorityHint]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
         <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.GamePriority, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[BoPriority]}"/>
-       </Grid></Border>
-       <Border Style="{StaticResource SettingRowStyle}" Visibility="{Binding PowerProfiles.GamePriority, Converter={StaticResource PresenceVisibility}}"><Grid ColumnSpacing="16"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-        <FontIcon Glyph="&#xE9D9;" FontSize="18" Foreground="{ThemeResource RoseBrush}" VerticalAlignment="Center"/>
-        <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[FeatNamegame-priority]}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[BoWindowsPriorityHint]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
-        <ToggleSwitch Grid.Column="2" IsOn="{Binding PowerProfiles.GamePriority.IsOn, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[FeatNamegame-priority]}" AutomationProperties.AutomationId="boost-windows-priority"/>
        </Grid></Border>
       </StackPanel>
      </StackPanel>

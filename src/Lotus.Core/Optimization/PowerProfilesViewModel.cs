@@ -49,8 +49,6 @@ public sealed class PowerProfilesViewModel : ObservableObject
     public Func<(bool On, bool Power, bool Notifications, bool Recording, bool Priority, bool Memory)>? BoostState { get; set; }
     public Func<string?>? PlayingGame { get; set; }
     // Applying Jogo changes nothing in Windows right away: it arms the session boost, shown as a result.
-    // "Prioridade de jogos do Windows" switch (set by the app; null in tests and where unavailable).
-    public GamePrioritySwitch? GamePriority { get; set; }
     public void ArmGameSession() { ProfileApplied?.Invoke("game"); ShowResult("PfArmedTitle", true, Text["PfArmedBody"]); }
     private string ProfileTitle => Text[IsGame ? "PfGameTitle" : IsDaily ? "PfDailyTitle" : "PfCustomTitle"];
     private void ShowResult(string titleKey, bool ok, string detail)
@@ -263,16 +261,7 @@ public sealed class PowerProfilesViewModel : ObservableObject
         raw is null or "<absent>" ? Text["FeatStateSystemDefault"]
         : featureId == WindowedOptimizationsAction.FeatureId ? Text[WindowedOptimizationsAction.IsEnabled(raw) ? "FeatStateOn" : "FeatStateOff"]
         : featureId == DisplayRefreshAction.FeatureId ? DisplayRefreshAction.Label(raw)
-        : featureId == GamePriorityAction.FeatureId ? PriorityLabel(raw)
         : Text[raw == "0" ? "FeatStateOff" : "FeatStateOn"];
-
-    private string PriorityLabel(string raw)
-    {
-        if (GamePriorityAction.IsGame(raw)) return Text["FeatPriorityGame"];
-        if (GamePriorityAction.IsDefault(raw)) return Text["FeatPriorityDefault"];
-        var v = GamePriorityAction.Decode(raw);
-        return Text.Format("FeatPriorityOther", v?.Responsiveness ?? GamePriorityAction.DefaultResponsiveness, Text["FeatPriority" + (v?.Category ?? GamePriorityAction.DefaultCategory)]);
-    }
 
     // Applies every planned change (the confirmation came from the dialog), verifying each through its engine.
     public Task ApplyProfileAsync(IReadOnlyList<PlannedChange> changes) => Run(async () =>

@@ -719,15 +719,6 @@ Condições atuais: {1}</value></data>
   <data name="FeatReverted" xml:space="preserve"><value>{0}: valor anterior restaurado e verificado.</value></data>
   <data name="FeatConfirmTitle" xml:space="preserve"><value>Ajustar: {0}?</value></data>
   <data name="FeatConfirmBody" xml:space="preserve"><value>O Lotus vai alterar só esta opção, a mesma das Configurações do Windows, sem pedir administrador. O valor anterior fica registrado e pode ser restaurado em Desfazer. Não há garantia de mais FPS.</value></data>
-  <data name="FeatNamegame-priority" xml:space="preserve"><value>Prioridade de jogos do Windows</value></data>
-  <data name="FeatAdvicegame-priority" xml:space="preserve"><value>Dá prioridade aos jogos no agendador multimídia do Windows (resposta do sistema 10 e categoria Alta). Pede permissão de administrador uma vez. O efeito depende de cada jogo e não há ganho de FPS garantido.</value></data>
-  <data name="FeatPriorityGame" xml:space="preserve"><value>Jogos em primeiro (10 · Alta)</value></data>
-  <data name="FeatPriorityDefault" xml:space="preserve"><value>Padrão do Windows (20 · Média)</value></data>
-  <data name="FeatPriorityOther" xml:space="preserve"><value>{0} · {1}</value></data>
-  <data name="FeatPriorityHigh" xml:space="preserve"><value>Alta</value></data>
-  <data name="FeatPriorityMedium" xml:space="preserve"><value>Média</value></data>
-  <data name="FeatPriorityLow" xml:space="preserve"><value>Baixa</value></data>
-  <data name="BoWindowsPriorityHint" xml:space="preserve"><value>O Windows dá mais prioridade aos jogos no agendador multimídia (resposta do sistema 10, categoria Alta). Diferente dos outros itens, fica ligado o tempo todo, porque só age enquanto um jogo roda. Pede permissão de administrador ao ligar e ao desligar. O efeito depende do jogo; nenhum ganho de FPS é garantido.</value></data>
   <data name="FeatNamedisplay-refresh" xml:space="preserve"><value>Taxa de atualização do monitor</value></data>
   <data name="FeatAdvicedisplay-refresh" xml:space="preserve"><value>Usar a maior taxa que o monitor suporta deixa o jogo visivelmente mais fluido. É comum o Windows ficar em 60 Hz em monitores de 144 Hz.</value></data>
   <data name="StartupDisable" xml:space="preserve"><value>Desativar</value></data>
@@ -3443,6 +3434,8 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="BoNotificationsHint" xml:space="preserve"><value>O Windows só aplica esta chave depois de sair e entrar na conta, então ela pode não valer na mesma sessão. Para silenciar já, use o &quot;Não incomodar&quot; automático do Windows ao jogar (Configurações › Sistema › Notificações).</value></data>
   <data name="BoRecording" xml:space="preserve"><value>Desligar a gravação em segundo plano do Xbox</value></data>
   <data name="BoRecordingHint" xml:space="preserve"><value>A Game Bar para de gravar os últimos minutos enquanto você joga; volta quando o jogo fecha.</value></data>
+  <data name="BoCloseHeavy" xml:space="preserve"><value>Fechar programas pesados que você não usa no jogo</value></data>
+  <data name="BoCloseHeavyHint" xml:space="preserve"><value>Quando o jogo abre, o Lotus fecha normalmente, como no X, os programas abertos que estão usando mais de 250 MB, como navegadores e apps de anotação, e desliga o Subsistema Android. Eles reabrem minimizados quando o jogo fecha. Nunca fecha Steam e outras lojas, Discord, OBS, música, controle, overlays, o Claude nem o que estiver marcado como "Nunca encolher".</value></data>
   <data name="BoMemory" xml:space="preserve"><value>Liberar memória ao abrir um jogo</value></data>
   <data name="BoMemoryHint" xml:space="preserve"><value>Os programas parados devolvem a RAM ao Windows, o Wallpaper Engine pausa e os programas da sua lista &quot;Fechar antes de jogar&quot; fecham normalmente. Tudo volta quando o jogo fecha. Para proteger um programa, marque o escudo &quot;Nunca encolher&quot; em Ferramentas › Liberar memória para jogar.</value></data>
   <data name="PfWhyMemory" xml:space="preserve"><value>Uma vez, ao abrir o jogo: a RAM dos programas parados volta para o Windows e o jogo carrega com mais memória livre. Só fecham os programas que você pôs em "Fechar antes de jogar", e eles reabrem depois.</value></data>
