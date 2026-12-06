@@ -126,4 +126,20 @@ public sealed class WindowsMemoryRelief(Func<IReadOnlyCollection<string>>? gameE
     }
 
     public void Settle(TimeSpan time) => Thread.Sleep(time);
+
+    // WsaClient.exe sits in the package folder or its WsaClient\ subfolder; only that file of the same package runs.
+    public bool ShutdownAndroid(string path)
+    {
+        try
+        {
+            var dir = Path.GetDirectoryName(path);
+            if (dir is null) return false;
+            var client = new[] { Path.Combine(dir, "WsaClient.exe"), Path.Combine(dir, "WsaClient", "WsaClient.exe"), Path.Combine(Path.GetDirectoryName(dir) ?? dir, "WsaClient.exe") }
+                .FirstOrDefault(File.Exists);
+            if (client is null) return false;
+            using var p = Process.Start(new ProcessStartInfo(client, "/shutdown") { UseShellExecute = false, CreateNoWindow = true });
+            return p is not null && p.WaitForExit(15000) && p.ExitCode == 0;
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or IOException or UnauthorizedAccessException) { return false; }
+    }
 }

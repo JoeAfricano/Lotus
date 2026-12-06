@@ -28,6 +28,7 @@ public sealed class MemoryReliefTests
         public bool IsRunning(string exeName) => Running.Contains(exeName);
         public bool Reopen(string exe) { Log.Add("open " + exe); return true; }
         public void Settle(TimeSpan time) { }
+        public bool ShutdownAndroid(string path) { Log.Add("android " + path); return true; }
     }
 
     private static ReliefProcess P(int pid, string exe, ProcessKind kind = ProcessKind.Normal, bool window = true, string? path = null) =>
@@ -196,5 +197,25 @@ public sealed class MemoryReliefTests
         Assert.Empty(sys.Log);
         Assert.False(new BoostOptions(Memory: false).Wants(BoostSteps.Memory));
         Assert.True(new InterfacePreferences().BoostMemory); // on by default
+    }
+
+    [Fact]
+    public void Android_subsystem_stops_only_when_listed_and_is_not_reopened()
+    {
+        ReliefProcess Wsa() => P(40, "WsaClient", window: false, path: @"C:\Program Files\WSA-Next\WsaClient\WsaClient.exe");
+        var sys = new FakeSystem { List = [Wsa()] };
+        MemoryReliefReport? report = null;
+        new MemoryReliefStep(sys, () => [], r => report = r, Self).Apply(Game);
+        Assert.DoesNotContain(sys.Log, l => l.StartsWith("android"));
+        Assert.False(report!.AndroidStopped);
+
+        sys = new FakeSystem { List = [Wsa()] };
+        var step = new MemoryReliefStep(sys, () => ["wsaclient"], r => report = r, Self);
+        var undo = step.Apply(Game)!;
+        Assert.Equal([@"android C:\Program Files\WSA-Next\WsaClient\WsaClient.exe"], sys.Log); // shut down, not closed or trimmed
+        Assert.True(report!.AndroidStopped);
+        sys.Log.Clear();
+        step.Revert(undo);
+        Assert.Empty(sys.Log); // starts again by itself when an Android app is opened
     }
 }

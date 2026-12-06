@@ -27,15 +27,22 @@ public interface IMemoryReliefSystem
     bool IsRunning(string exeName);
     bool Reopen(string exePath);
     void Settle(TimeSpan time);
+    // Windows Subsystem for Android: its own command line ("WsaClient.exe /shutdown") stops the Android virtual machine;
+    // it starts again by itself the next time an Android app is opened. path = any running WSA program of that package.
+    bool ShutdownAndroid(string path) => false;
 }
 
-public sealed record MemoryReliefReport(long FreedBytes, long TrimmedBytes, IReadOnlyList<string> Closed, bool WallpaperPaused, int Trimmed);
+public sealed record MemoryReliefReport(long FreedBytes, long TrimmedBytes, IReadOnlyList<string> Closed, bool WallpaperPaused, int Trimmed, bool AndroidStopped = false);
 
 public sealed record MemoryReliefUndo(List<string> Closed, string? Wallpaper);
 
 public static class MemoryRelief
 {
     public static readonly HashSet<string> WallpaperExes = new(StringComparer.OrdinalIgnoreCase) { "wallpaper64", "wallpaper32" };
+    // Windows Subsystem for Android has no window to close: when the player puts any of these in "Fechar antes de jogar"
+    // the subsystem is shut down through its own command line. Not reopened when the game closes (it starts again by
+    // itself when an Android app is opened), so the memory stays free.
+    public static readonly HashSet<string> AndroidExes = new(StringComparer.OrdinalIgnoreCase) { "WsaClient", "WsaService", "vmmemWSA" };
     // Kept as they are even though they are "normal" programs: the game's launcher and overlay (Steam overlay lives in
     // steamwebhelper), voice and streaming (a call or a recording would stutter), and the shell's own helpers.
     public static readonly HashSet<string> NeverTrim = new(StringComparer.OrdinalIgnoreCase)
@@ -82,19 +89,23 @@ public sealed class MemoryReliefStep(IMemoryReliefSystem system, Func<IReadOnlyL
             foreach (var p in group) asked |= system.CloseGracefully(p);
             if (asked && group.Select(p => p.Path).FirstOrDefault(x => x is { Length: > 0 }) is { } path) closed.Add(path);
         }
+        var android = false;
+        if (list.Any(MemoryRelief.AndroidExes.Contains)
+            && all.FirstOrDefault(p => MemoryRelief.AndroidExes.Contains(p.ExeName) && p.Kind == ProcessKind.Normal && p.Path is { Length: > 0 }) is { Path: { } wsa })
+            android = system.ShutdownAndroid(wsa);
         if (all.FirstOrDefault(p => MemoryRelief.WallpaperExes.Contains(p.ExeName) && p.Path is { Length: > 0 }) is { Path: { } wp } && system.PauseWallpaper(wp)) wallpaper = wp;
 
         var foreground = system.ForegroundPid();
         var closedNames = new HashSet<string>(closed.Select(System.IO.Path.GetFileNameWithoutExtension).OfType<string>(), StringComparer.OrdinalIgnoreCase);
         long trimmed = 0; var count = 0;
-        foreach (var p in all.Where(p => MemoryRelief.CanTrim(p, game.Pid, foreground, self) && !closedNames.Contains(p.ExeName)))
+        foreach (var p in all.Where(p => MemoryRelief.CanTrim(p, game.Pid, foreground, self) && !closedNames.Contains(p.ExeName) && !(android && MemoryRelief.AndroidExes.Contains(p.ExeName))))
         {
             var down = system.Trim(p);
             if (down > 0) { trimmed += down; count++; }
         }
         system.Settle(TimeSpan.FromSeconds(2)); // closed programs exit and trimmed pages reach the standby list
         var freed = Math.Max(0, system.AvailableBytes() - before);
-        report?.Invoke(new(freed, trimmed, closed, wallpaper is not null, count));
+        report?.Invoke(new(freed, trimmed, closed, wallpaper is not null, count, android));
         // Always recorded (even with nothing to undo) so the session log shows the step ran.
         return JsonSerializer.Serialize(new MemoryReliefUndo(closed, wallpaper));
     }
