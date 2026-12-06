@@ -103,8 +103,8 @@ public sealed partial class MainWindow : Window
         diaryPage.Deals = new Lotus.Core.Diary.DiaryDealsViewModel(diary, catalog, text, ex => Serilog.Log.Warning(ex, "Diary deals"));
         diaryEditor = new Lotus.Core.Diary.DiaryEditorViewModel(diary, text);
         diaryEditor.Resume = resume;
-        diary.Changed += (_, _) => DispatcherQueue.TryEnqueue(ShowDiaryLevel);
-        diary.ProgressChanged += (_, _) => DispatcherQueue.TryEnqueue(ShowDiaryLevel);
+        diary.Changed += (_, _) => DispatcherQueue.TryEnqueueSafe(ShowDiaryLevel);
+        diary.ProgressChanged += (_, _) => DispatcherQueue.TryEnqueueSafe(ShowDiaryLevel);
         // Achievements: Lotus ones, Steam ones read from this PC, all feeding the diary level.
         trophies = new Lotus.Core.Achievements.TrophyCenter(diary, new Lotus.Infrastructure.Games.SteamAchievementReader(preferences.Current.Language),
             new Lotus.Infrastructure.Games.SteamRarityClient(), new Lotus.Infrastructure.Games.JsonTrophyLedgerStore(),
@@ -142,7 +142,7 @@ public sealed partial class MainWindow : Window
         games.Watch = sessionHub; // the light-mode check, shared (no second polling loop)
         games.LatencyCeiling = () => preferences.Current.LatencyCeilingMs;
         Lotus.Infrastructure.Integrations.LotusOverlayLayout.LatencyLine = preferences.Current.OverlayLatency;
-        sessionHub.Stopped += (_, e) => DispatcherQueue.TryEnqueue(() => OfferLimiterAdvice(e.Game));
+        sessionHub.Stopped += (_, e) => DispatcherQueue.TryEnqueueSafe(() => OfferLimiterAdvice(e.Game));
         games.Memory = new Lotus.Infrastructure.Games.WindowsMemoryPressure();
         games.HitchContext = new Lotus.Infrastructure.Games.PdhHitchContextSampler(); // cause of each hitch in "Por que está travando?"
         games.Heat = cpuHeat;
@@ -150,7 +150,7 @@ public sealed partial class MainWindow : Window
         RecoverGpuTune(); // undo a GPU tune left unfinished by a crash
         Lotus.Infrastructure.Integrations.LotusOverlayLayout.PulseCap = () => integrations.Rtss.GlobalCap();
         RefreshGeneratedOverlays();
-        _ = Task.Run(() => { var mpo = Lotus.Infrastructure.Benchmark.MpoProbe.Query(); Serilog.Log.Information("Display MPO {Status}", mpo); DispatcherQueue.TryEnqueue(() => { benchmark.Mpo = mpo; integrations.DisplayMpo = mpo; }); });
+        _ = Task.Run(() => { var mpo = Lotus.Infrastructure.Benchmark.MpoProbe.Query(); Serilog.Log.Information("Display MPO {Status}", mpo); DispatcherQueue.TryEnqueueSafe(() => { benchmark.Mpo = mpo; integrations.DisplayMpo = mpo; }); });
         SetUpPreparation();
         SetUpSaves();
         SetUpUpdates();
@@ -215,7 +215,7 @@ public sealed partial class MainWindow : Window
         integrations.ChangeWindowSettings = UpdateOverlaySettings; // the picker redraws itself
         integrations.WindowProfile = () => Math.Clamp(preferences.Current.OverlayProfile, 0, 2);
         integrations.UseWindowProfile = UseOverlayProfile;
-        sessionHub.Stopped += (_, _) => DispatcherQueue.TryEnqueue(async () => { try { await integrations.OnGameClosedAsync(); } catch (Exception ex) { Serilog.Log.Warning(ex, "Overlay style after game"); } });
+        sessionHub.Stopped += (_, _) => DispatcherQueue.TryEnqueueSafe(async () => { try { await integrations.OnGameClosedAsync(); } catch (Exception ex) { Serilog.Log.Warning(ex, "Overlay style after game"); } });
         games.AdaptiveSync = () => preferences.Current.AdaptiveSync;
         games.Display = new Lotus.Infrastructure.Games.WindowsDisplaySync();
         // Per-game settings: the game's FPS curve from the Lotus Score (table, Steam requirements, own measurement).
@@ -237,8 +237,8 @@ public sealed partial class MainWindow : Window
         SetUpBackground();
         try { experience.QuickFacts = Lotus.Infrastructure.Tools.QuickHardwareFacts.Read(); } catch (Exception ex) { Serilog.Log.Warning(ex, "Quick hardware facts"); }
         games.SessionEnded += OnGameSessionEnded;
-        games.LaunchFailed += (_, message) => DispatcherQueue.TryEnqueue(() => { UiSound.Play(UiSound.Cue.Fail); ShowWarning(message); });
-        games.RtssWarning += (_, message) => DispatcherQueue.TryEnqueue(() => ShowWarning(message));
+        games.LaunchFailed += (_, message) => DispatcherQueue.TryEnqueueSafe(() => { UiSound.Play(UiSound.Cue.Fail); ShowWarning(message); });
+        games.RtssWarning += (_, message) => DispatcherQueue.TryEnqueueSafe(() => ShowWarning(message));
         // Lotus Score: sensors during the tests (3DMark-style) and the player's games for the FPS estimates.
         score.Sensors = () => { var s = monitoring.Snapshot; var g = s?.Gpu.Devices.FirstOrDefault(); return (s?.Cpu.TotalUtilizationPercent.Value, g?.Get(Lotus.Core.Telemetry.GpuSensor.Temperature)?.Value, g?.Get(Lotus.Core.Telemetry.GpuSensor.Power)?.Value); };
         score.FindGame = (q, t) => catalog.RequirementsAsync(q, t);
@@ -249,7 +249,7 @@ public sealed partial class MainWindow : Window
             return entry is not null && games.LastReport(entry) is { AverageFps: > 0 } r ? (r.AverageFps, r.Low1Fps, r.When) : null;
         };
         score.InstalledGames = () => games.InstalledGames().Select(g => (g.Name, g.Store == Lotus.Core.Games.GameStores.Steam ? (string?)g.Id : null));
-        score.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(score.Busy)) DispatcherQueue.TryEnqueue(() => { UpdateMonitoringDemand(); UpdateLightMode(); }); };
+        score.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(score.Busy)) DispatcherQueue.TryEnqueueSafe(() => { UpdateMonitoringDemand(); UpdateLightMode(); }); };
         InitializeComponent();
         Shell = this;
         ShellRoot.DataContext = ViewModel;
@@ -344,7 +344,7 @@ public sealed partial class MainWindow : Window
             UpdateAmbientState();
             // Deactivation alone does not interrupt an explicit analysis.
             UpdateBrandMotion();
-            DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, UpdateMonitoringDemand);
+            DispatcherQueue.TryEnqueueSafe(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, UpdateMonitoringDemand);
         };
         AppWindow.Changed += (_, _) => { UpdateMonitoringDemand(); UpdateBrandMotion(); UpdateAmbientState(); UpdateLightMode(); };
         TitleLogo.SizeChanged += (_, _) => UpdateBrandMotion();
@@ -362,7 +362,7 @@ public sealed partial class MainWindow : Window
             if (brandProofRequested && !brandProofShown)
             {
                 brandProofShown = true;
-                DispatcherQueue.TryEnqueue(async () =>
+                DispatcherQueue.TryEnqueueSafe(async () =>
                 {
                     try
                     {
@@ -421,7 +421,7 @@ public sealed partial class MainWindow : Window
         if (ShellRoot.IsLoaded) UpdateNavigationMode(ShellRoot.ActualWidth); // keep icon-only menu when narrow
         UpdatePaneChrome();
         // Replace only the current visual page, retaining the same destination and preferences VM.
-        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+        DispatcherQueue.TryEnqueueSafe(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
         {
             ShowRoute(force: true);
         });
@@ -476,7 +476,7 @@ public sealed partial class MainWindow : Window
         ShowDiaryLevel();
         UpdateToggleAccessibility(Navigation, text[open ? "CloseNavigation" : "OpenNavigation"]);
         UpdateBrandMotion();
-        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, UpdateBrandMotion);
+        DispatcherQueue.TryEnqueueSafe(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, UpdateBrandMotion);
     }
     private void UpdateAmbientState()
     {
@@ -598,10 +598,10 @@ public sealed partial class MainWindow : Window
     private void SetUpBackground()
     {
         tray = new TrayIcon("Lotus", text["TrayOpen"], text["TrayExit"]);
-        trayStatus.Changed += (_, line) => DispatcherQueue.TryEnqueue(() => tray?.SetStatus(line));
-        tray.Open +=(_, _) => DispatcherQueue.TryEnqueue(ShowFromTray);
-        tray.Exit += (_, _) => DispatcherQueue.TryEnqueue(() => { exiting = true; Close(); });
-        tray.Hotkey += (_, _) => DispatcherQueue.TryEnqueue(() => _ = AnalyseRunningGameAsync());
+        trayStatus.Changed += (_, line) => DispatcherQueue.TryEnqueueSafe(() => tray?.SetStatus(line));
+        tray.Open +=(_, _) => DispatcherQueue.TryEnqueueSafe(ShowFromTray);
+        tray.Exit += (_, _) => DispatcherQueue.TryEnqueueSafe(() => { exiting = true; Close(); });
+        tray.Hotkey += (_, _) => DispatcherQueue.TryEnqueueSafe(() => _ = AnalyseRunningGameAsync());
         tray.Show();
         AppWindow.Closing += (_, args) =>
         {
@@ -761,7 +761,7 @@ public sealed partial class MainWindow : Window
     // Achievements: toasts for anything new, a first look at Steam a few seconds after start, then every 10 minutes.
     private void StartAchievements()
     {
-        trophies.News += (_, news) => DispatcherQueue.TryEnqueue(() => Toast.Show(news, text));
+        trophies.News += (_, news) => DispatcherQueue.TryEnqueueSafe(() => Toast.Show(news, text));
         trophies.Evaluate();
         if (DateTime.Now.Hour == 0) Lotus.Core.Achievements.Activity.Record(Lotus.Core.Achievements.Activity.Midnight);
         steamTimer = DispatcherQueue.CreateTimer();

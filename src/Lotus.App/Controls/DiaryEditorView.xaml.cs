@@ -148,7 +148,7 @@ public sealed partial class DiaryEditorView : UserControl
     private void PaintStatus()
     {
         if (Vm is not { } vm) return;
-        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+        DispatcherQueue.TryEnqueueSafe(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
         {
             var colors = (IValueConverter)Application.Current.Resources["DiaryBrush"];
             for (var i = 0; i < StatusList.Items.Count; i++)

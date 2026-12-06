@@ -9,8 +9,8 @@ public sealed partial class MainWindow
 {
     public void AttachPortsSessions(Lotus.Infrastructure.PortsLink.LotusIntegrationHandler handler)
     {
-        handler.SessionStarted += s => DispatcherQueue.TryEnqueue(() => PutAwayForGame(s.GameTitle));
-        handler.SessionEnded += (s, start, seconds) => DispatcherQueue.TryEnqueue(() =>
+        handler.SessionStarted += s => DispatcherQueue.TryEnqueueSafe(() => PutAwayForGame(s.GameTitle));
+        handler.SessionEnded += (s, start, seconds) => DispatcherQueue.TryEnqueueSafe(() =>
         {
             RestoreAfterGame(s.GameTitle);
             RecordPortsSession(s.LotusGameKey, s.GameTitle, start, seconds);

@@ -77,7 +77,7 @@ public sealed partial class MainWindow
             Serilog.Log.Information("Save backup {Game}: {Status} {Failure} in {Ms} ms", game.Name, result.Status, result.Failure, (int)(DateTimeOffset.Now - started).TotalMilliseconds - 20000);
             if (result.Status != SnapshotStatus.Failed) return;
             var why = new GameSavesViewModel(saves, game, text, IsGameRunning).FailureText(result.Failure);
-            DispatcherQueue.TryEnqueue(() => Notice.Show(new(text["SpTitle"], text.Format("SpAutoFailTitle", game.Name), why, "", null,
+            DispatcherQueue.TryEnqueueSafe(() => Notice.Show(new(text["SpTitle"], text.Format("SpAutoFailTitle", game.Name), why, "", null,
                 [new(text["GsClose"], () => Notice.Hide())], Seconds: 10)));
         }
         catch (Exception ex) { Serilog.Log.Warning(ex, "Save backup after session"); }

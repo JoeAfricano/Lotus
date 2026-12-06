@@ -47,7 +47,7 @@ public sealed partial class GameDetailView : UserControl
         }), true);
         Shots.RegisterPropertyChangedCallback(ScrollViewer.ScrollableWidthProperty, (_, _) => PaintShotArrows());
         // Repaint the diary buttons when the diary changes (saved from the sheet, removed, added elsewhere).
-        EventHandler onDiary = (_, _) => DispatcherQueue.TryEnqueue(PaintDiary);
+        EventHandler onDiary = (_, _) => DispatcherQueue.TryEnqueueSafe(PaintDiary);
         Loaded += (_, _) => { if (MainWindow.Shell is { } s) { s.Diary.Changed -= onDiary; s.Diary.Changed += onDiary; s.Trophies.Changed -= onDiary; s.Trophies.Changed += onDiary; } PaintDiary(); };
         Unloaded += (_, _) => { if (MainWindow.Shell is { } s) { s.Diary.Changed -= onDiary; s.Trophies.Changed -= onDiary; } };
         DataContextChanged += (_, _) =>
@@ -62,7 +62,7 @@ public sealed partial class GameDetailView : UserControl
 
     private void OnVm(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(GameDetailsViewModel.Art) or nameof(GameDetailsViewModel.DifficultyLevel) or nameof(GameDetailsViewModel.MetacriticKind) or nameof(GameDetailsViewModel.Title)) DispatcherQueue.TryEnqueue(Render);
+        if (e.PropertyName is nameof(GameDetailsViewModel.Art) or nameof(GameDetailsViewModel.DifficultyLevel) or nameof(GameDetailsViewModel.MetacriticKind) or nameof(GameDetailsViewModel.Title)) DispatcherQueue.TryEnqueueSafe(Render);
     }
 
     private string? shownArt;

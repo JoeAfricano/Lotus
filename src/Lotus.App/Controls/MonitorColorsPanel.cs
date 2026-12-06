@@ -794,7 +794,7 @@ public sealed class MonitorColorsPanel : UserControl
         catch (Exception ex) { Serilog.Log.Warning(ex, "Display calibration action"); Show(MonitorColorResult.DriverError); }
         finally { busy = physicalOperation = false; operations.Release(); shell?.EndCalibrationWork(); if (IsLoaded) UpdateStatus(); }
     }
-    private void RevealStatus() => DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+    private void RevealStatus() => DispatcherQueue.TryEnqueueSafe(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
     {
         if (IsLoaded && status.IsOpen) status.StartBringIntoView(new BringIntoViewOptions { AnimationDesired = false, VerticalAlignmentRatio = 0 });
     });
@@ -860,7 +860,7 @@ public sealed class MonitorColorsPanel : UserControl
         var unchanged = !showingOriginal && controller?.PreviewMatchesOriginal == true;
         status.Message = result == MonitorColorResult.Preview ? Text[showingOriginal ? "VsShowingOriginal" : unchanged ? "VsShowingUnchanged" : "VsShowingAdjusted"] : Text["VsResult" + result];
     }
-    private void OnChanged(object? sender, EventArgs e) => DispatcherQueue.TryEnqueue(() =>
+    private void OnChanged(object? sender, EventArgs e) => DispatcherQueue.TryEnqueueSafe(() =>
     {
         if (!IsLoaded || controller is null) return;
         if (!busy && !updating) Show(controller.LastResult);

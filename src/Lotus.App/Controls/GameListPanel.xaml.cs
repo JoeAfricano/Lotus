@@ -95,7 +95,7 @@ public sealed partial class GameListPanel : UserControl
         {
             if (repaintQueued) return;
             repaintQueued = true;
-            DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+            DispatcherQueue.TryEnqueueSafe(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
             {
                 repaintQueued = false;
                 if (Vm is not { } v) return;

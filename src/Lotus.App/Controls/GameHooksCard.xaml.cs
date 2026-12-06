@@ -30,7 +30,7 @@ public sealed partial class GameHooksCard : UserControl
         Unloaded += (_, _) => { if (page is not null) page.PropertyChanged -= OnPage; };
     }
     public void Show(GameEntry game, Lotus.Core.ITextCatalog text) { shownGame = game; shownText = text; results.Clear(); _ = BuildAsync(); }
-    private void OnPage(object? sender, System.ComponentModel.PropertyChangedEventArgs e) { if (e.PropertyName is nameof(GameDetailsViewModel.Installed) or null or "") DispatcherQueue.TryEnqueue(() => { results.Clear(); _ = BuildAsync(); }); }
+    private void OnPage(object? sender, System.ComponentModel.PropertyChangedEventArgs e) { if (e.PropertyName is nameof(GameDetailsViewModel.Installed) or null or "") DispatcherQueue.TryEnqueueSafe(() => { results.Clear(); _ = BuildAsync(); }); }
 
     private async Task BuildAsync()
     {

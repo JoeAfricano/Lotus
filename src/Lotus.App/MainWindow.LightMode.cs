@@ -47,7 +47,7 @@ public sealed partial class MainWindow
         finally
         {
             checkingGame = false;
-            if (gameCheckPending) { gameCheckPending = false; DispatcherQueue.TryEnqueue(() => _ = CheckGameAsync()); }
+            if (gameCheckPending) { gameCheckPending = false; DispatcherQueue.TryEnqueueSafe(() => _ = CheckGameAsync()); }
         }
     }
 
@@ -65,7 +65,7 @@ public sealed partial class MainWindow
             {
                 var process = games.GameProcess(game);
                 if (process is null || !await Lotus.Infrastructure.Games.GameExitSignal.WaitAsync(process, token)) return;
-                DispatcherQueue.TryEnqueue(() =>
+                DispatcherQueue.TryEnqueueSafe(() =>
                 {
                     if (!initialized || !ReferenceEquals(gameExitWatch, watch)) return;
                     watchedGame = null; // reattach if this was a launcher handing off to the real game

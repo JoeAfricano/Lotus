@@ -53,7 +53,7 @@ public sealed class GpuTunePanel : UserControl
     {
         if (e.PropertyName == nameof(GpuTuneViewModel.Progress))
         {
-            DispatcherQueue.TryEnqueue(() => { if (vm is null) return; if (autoProgress is not null) autoProgress.Value = vm.Progress; });
+            DispatcherQueue.TryEnqueueSafe(() => { if (vm is null) return; if (autoProgress is not null) autoProgress.Value = vm.Progress; });
             return;
         }
         QueueRender();
@@ -62,7 +62,7 @@ public sealed class GpuTunePanel : UserControl
     {
         if (renderQueued || !IsLoaded) return;
         renderQueued = true;
-        if (!DispatcherQueue.TryEnqueue(() => { renderQueued = false; if (IsLoaded) Render(); })) renderQueued = false;
+        if (!DispatcherQueue.TryEnqueueSafe(() => { renderQueued = false; if (IsLoaded) Render(); })) renderQueued = false;
     }
 
     private static Border Card(UIElement child) => new() { Style = (Style)Application.Current.Resources["CardStyle"], Child = child };
