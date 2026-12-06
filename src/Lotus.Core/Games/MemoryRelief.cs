@@ -28,11 +28,12 @@ public interface IMemoryReliefSystem
     bool Reopen(string exePath);
     void Settle(TimeSpan time);
     // Windows Subsystem for Android: its own command line ("WsaClient.exe /shutdown") stops the Android virtual machine;
-    // it starts again by itself the next time an Android app is opened. path = any running WSA program of that package.
-    bool ShutdownAndroid(string path) => false;
+    // it starts again by itself the next time an Android app is opened. path = a running WSA program of that package
+    // when one is visible from this session, else null (the installed WsaClient is looked up).
+    bool ShutdownAndroid(string? path) => false;
 }
 
-public sealed record MemoryReliefReport(long FreedBytes, long TrimmedBytes, IReadOnlyList<string> Closed, bool WallpaperPaused, int Trimmed, bool AndroidStopped = false);
+public sealed record MemoryReliefReport(long FreedBytes, long TrimmedBytes, IReadOnlyList<string> Closed, bool WallpaperPaused, int Trimmed, bool AndroidStopped = false, IReadOnlyList<string>? Heavy = null);
 
 public sealed record MemoryReliefUndo(List<string> Closed, string? Wallpaper);
 
@@ -103,9 +104,11 @@ public sealed class MemoryReliefStep(IMemoryReliefSystem system, Func<IReadOnlyL
         var all = system.Processes().Where(p => !keep.Contains(p.ExeName)).ToList();
         // "Fechar programas pesados ao abrir um jogo": the heavy programs join the list for this session, and the
         // Android subsystem is shut down too (it holds its memory even with no app open).
+        IReadOnlyList<string> heavy = [];
         if (closeHeavy?.Invoke() == true)
         {
-            list.AddRange(MemoryRelief.HeavyPrograms(all, game.Pid, system.ForegroundPid()));
+            heavy = MemoryRelief.HeavyPrograms(all, game.Pid, system.ForegroundPid());
+            list.AddRange(heavy);
             list.Add("WsaClient");
         }
         var closed = new List<string>(); string? wallpaper = null;
@@ -117,9 +120,9 @@ public sealed class MemoryReliefStep(IMemoryReliefSystem system, Func<IReadOnlyL
             if (asked && group.Select(p => p.Path).FirstOrDefault(x => x is { Length: > 0 }) is { } path) closed.Add(path);
         }
         var android = false;
-        if (list.Any(MemoryRelief.AndroidExes.Contains)
-            && all.FirstOrDefault(p => MemoryRelief.AndroidExes.Contains(p.ExeName) && p.Kind == ProcessKind.Normal && p.Path is { Length: > 0 }) is { Path: { } wsa })
-            android = system.ShutdownAndroid(wsa);
+        // vmmemWSA and WsaService run in another session (no path from here): checked by name, any session.
+        if (list.Any(MemoryRelief.AndroidExes.Contains) && MemoryRelief.AndroidExes.Any(system.IsRunning))
+            android = system.ShutdownAndroid(all.FirstOrDefault(p => MemoryRelief.AndroidExes.Contains(p.ExeName) && p.Kind == ProcessKind.Normal && p.Path is { Length: > 0 })?.Path);
         if (all.FirstOrDefault(p => MemoryRelief.WallpaperExes.Contains(p.ExeName) && p.Path is { Length: > 0 }) is { Path: { } wp } && system.PauseWallpaper(wp)) wallpaper = wp;
 
         var foreground = system.ForegroundPid();
@@ -132,7 +135,7 @@ public sealed class MemoryReliefStep(IMemoryReliefSystem system, Func<IReadOnlyL
         }
         system.Settle(TimeSpan.FromSeconds(2)); // closed programs exit and trimmed pages reach the standby list
         var freed = Math.Max(0, system.AvailableBytes() - before);
-        report?.Invoke(new(freed, trimmed, closed, wallpaper is not null, count, android));
+        report?.Invoke(new(freed, trimmed, closed, wallpaper is not null, count, android, heavy));
         // Always recorded (even with nothing to undo) so the session log shows the step ran.
         return JsonSerializer.Serialize(new MemoryReliefUndo(closed, wallpaper));
     }

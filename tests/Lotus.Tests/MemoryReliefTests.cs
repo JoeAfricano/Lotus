@@ -28,7 +28,7 @@ public sealed class MemoryReliefTests
         public bool IsRunning(string exeName) => Running.Contains(exeName);
         public bool Reopen(string exe) { Log.Add("open " + exe); return true; }
         public void Settle(TimeSpan time) { }
-        public bool ShutdownAndroid(string path) { Log.Add("android " + path); return true; }
+        public bool ShutdownAndroid(string? path) { Log.Add("android " + path); return true; }
     }
 
     private static ReliefProcess P(int pid, string exe, ProcessKind kind = ProcessKind.Normal, bool window = true, string? path = null) =>
@@ -209,7 +209,7 @@ public sealed class MemoryReliefTests
         Assert.DoesNotContain(sys.Log, l => l.StartsWith("android"));
         Assert.False(report!.AndroidStopped);
 
-        sys = new FakeSystem { List = [Wsa()] };
+        sys = new FakeSystem { List = [Wsa()], Running = new(StringComparer.OrdinalIgnoreCase) { "WsaClient" } };
         var step = new MemoryReliefStep(sys, () => ["wsaclient"], r => report = r, Self);
         var undo = step.Apply(Game)!;
         Assert.Equal([@"android C:\Program Files\WSA-Next\WsaClient\WsaClient.exe"], sys.Log); // shut down, not closed or trimmed
@@ -231,7 +231,7 @@ public sealed class MemoryReliefTests
         new MemoryReliefStep(off, () => [], null, Self, closeHeavy: () => false).Apply(Game);
         Assert.DoesNotContain(off.Log, l => l.StartsWith("close") || l.StartsWith("android"));
 
-        var on = new FakeSystem { List = Procs() };
+        var on = new FakeSystem { List = Procs(), Running = new(StringComparer.OrdinalIgnoreCase) { "vmmemWSA" } }; // seen by name only (another session)
         MemoryReliefReport? report = null;
         new MemoryReliefStep(on, () => [], r => report = r, Self, closeHeavy: () => true).Apply(Game);
         Assert.Contains("close opera", on.Log);                      // 400 MB in all its processes
@@ -243,5 +243,6 @@ public sealed class MemoryReliefTests
         Assert.DoesNotContain("close NVIDIA app", on.Log);           // overlay
         Assert.DoesNotContain("close bigtool", on.Log);              // no window to close
         Assert.True(report!.AndroidStopped);
+        Assert.Equal(["opera"], report.Heavy);
     }
 }

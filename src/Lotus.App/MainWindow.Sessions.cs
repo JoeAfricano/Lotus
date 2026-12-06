@@ -117,8 +117,8 @@ public sealed partial class MainWindow
     private (string Title, string Body)? pendingReliefNote;
     private void ReportRelief(Lotus.Core.Games.MemoryReliefReport r, string game)
     {
-        Serilog.Log.Information("Memory relief for {Game}: {Freed} MB available more, {Trimmed} MB trimmed from {Count} programs, closed [{Closed}], wallpaper paused {Wallpaper}, Android subsystem stopped {Android}",
-            game, r.FreedBytes >> 20, r.TrimmedBytes >> 20, r.Trimmed, string.Join(", ", r.Closed.Select(Path.GetFileName)), r.WallpaperPaused, r.AndroidStopped);
+        Serilog.Log.Information("Memory relief for {Game}: {Freed} MB available more, {Trimmed} MB trimmed from {Count} programs, closed [{Closed}], heavy picked [{Heavy}], wallpaper paused {Wallpaper}, Android subsystem stopped {Android}",
+            game, r.FreedBytes >> 20, r.TrimmedBytes >> 20, r.Trimmed, string.Join(", ", r.Closed.Select(Path.GetFileName)), string.Join(", ", r.Heavy ?? []), r.WallpaperPaused, r.AndroidStopped);
         try { tools.Journal.Add(new(DateTimeOffset.Now, "processes", "game-memory", $"{game}: {r.FreedBytes} bytes available more; {r.TrimmedBytes} bytes trimmed from {r.Trimmed} programs; closed {r.Closed.Count}; wallpaper paused {r.WallpaperPaused}; Android subsystem stopped {r.AndroidStopped}", true)); }
         catch (Exception ex) { Serilog.Log.Warning(ex, "Memory relief history"); }
         if (r.FreedBytes < Lotus.Core.Games.MemoryRelief.ShownFrom) return; // only a measured, meaningful number is shown
