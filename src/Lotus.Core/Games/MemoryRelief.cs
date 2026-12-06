@@ -54,6 +54,12 @@ public static class MemoryRelief
         "DS4Windows", "DSX", "x360ce", "FanControl", "NVIDIA app", "NVIDIA Overlay", "NVIDIA Share", "RadeonSoftware", "AMDRSServ", "Teams", "ms-teams", "Zoom", "Skype", "TeamSpeak", "ts3client_win64",
         "Mumble", "Overwolf", "Medal", "ShareX", "WhatsApp", "Telegram",
     };
+    // Web browsers: the heavy switch closes them only while "Fechar navegadores" is on (a player may keep a guide,
+    // a stream or a call open in the browser next to the game). WebView2 hosts are not browsers and are not listed.
+    public static readonly HashSet<string> Browsers = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "chrome", "msedge", "firefox", "opera", "brave", "vivaldi", "browser", "waterfox", "librewolf", "floorp", "zen", "Arc", "thorium", "chromium", "iexplore", "palemoon", "seamonkey", "yandex",
+    };
     public static readonly HashSet<string> AndroidExes = new(StringComparer.OrdinalIgnoreCase) { "WsaClient", "WsaService", "vmmemWSA" };
     // Kept as they are even though they are "normal" programs: the game's launcher and overlay (Steam overlay lives in
     // steamwebhelper), voice and streaming (a call or a recording would stutter), and the shell's own helpers.
@@ -81,8 +87,9 @@ public static class MemoryRelief
 
     // The programs the heavy switch picks: the player's own programs with a window whose processes together hold
     // HeavyFrom or more, except the game, the window in front, launchers/voice/overlays and the lists above.
-    public static IReadOnlyList<string> HeavyPrograms(IReadOnlyList<ReliefProcess> all, int gamePid, int foregroundPid) =>
+    public static IReadOnlyList<string> HeavyPrograms(IReadOnlyList<ReliefProcess> all, int gamePid, int foregroundPid, bool browsers = true) =>
         [.. all.Where(p => p.Kind == ProcessKind.Normal && p.Pid != gamePid && p.Pid > 4 && !NeverTrim.Contains(p.ExeName) && !NeverCloseAutomatically.Contains(p.ExeName)
+                && (browsers || !Browsers.Contains(p.ExeName))
                 && !WallpaperExes.Contains(p.ExeName) && !AndroidExes.Contains(p.ExeName))
             .GroupBy(p => p.ExeName, StringComparer.OrdinalIgnoreCase)
             .Where(g => g.Any(p => p.HasWindow) && g.All(p => p.Pid != foregroundPid) && g.Sum(p => Math.Min(p.Bytes, 64L << 30)) >= HeavyFrom)
@@ -90,7 +97,7 @@ public static class MemoryRelief
 }
 
 public sealed class MemoryReliefStep(IMemoryReliefSystem system, Func<IReadOnlyList<string>> closeList, Action<MemoryReliefReport>? report = null, int? selfPid = null,
-    Func<IReadOnlyList<string>>? keepList = null, Func<bool>? closeHeavy = null) : IBoostStep
+    Func<IReadOnlyList<string>>? keepList = null, Func<bool>? closeHeavy = null, Func<bool>? closeBrowsers = null) : IBoostStep
 {
     public string Id => BoostSteps.Memory;
     private readonly int self = selfPid ?? Environment.ProcessId;
@@ -107,7 +114,7 @@ public sealed class MemoryReliefStep(IMemoryReliefSystem system, Func<IReadOnlyL
         IReadOnlyList<string> heavy = [];
         if (closeHeavy?.Invoke() == true)
         {
-            heavy = MemoryRelief.HeavyPrograms(all, game.Pid, system.ForegroundPid());
+            heavy = MemoryRelief.HeavyPrograms(all, game.Pid, system.ForegroundPid(), closeBrowsers?.Invoke() ?? true);
             list.AddRange(heavy);
             list.Add("WsaClient");
         }

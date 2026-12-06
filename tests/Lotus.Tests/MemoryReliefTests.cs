@@ -245,4 +245,33 @@ public sealed class MemoryReliefTests
         Assert.True(report!.AndroidStopped);
         Assert.Equal(["opera"], report.Heavy);
     }
+
+    [Fact]
+    public void Browsers_stay_open_when_the_browser_switch_is_off()
+    {
+        static ReliefProcess R(int pid, string exe, long mb) => new(pid, exe, $@"C:\Apps\{exe}.exe", ProcessKind.Normal, true, mb << 20);
+        List<ReliefProcess> Procs() => [R(10, "opera", 900), R(20, "chrome", 600), R(30, "Notion", 500)];
+        Assert.True(new InterfacePreferences().BoostCloseBrowsers); // on by default, same as the switch above it
+
+        var keep = new FakeSystem { List = Procs() };
+        MemoryReliefReport? report = null;
+        new MemoryReliefStep(keep, () => [], r => report = r, Self, closeHeavy: () => true, closeBrowsers: () => false).Apply(Game);
+        Assert.DoesNotContain("close opera", keep.Log);
+        Assert.DoesNotContain("close chrome", keep.Log);
+        Assert.Contains("close Notion", keep.Log);
+        Assert.Equal(["Notion"], report!.Heavy);
+
+        var close = new FakeSystem { List = Procs() };
+        new MemoryReliefStep(close, () => [], null, Self, closeHeavy: () => true, closeBrowsers: () => true).Apply(Game);
+        Assert.Contains("close opera", close.Log);
+        Assert.Contains("close chrome", close.Log);
+    }
+
+    [Fact]
+    public void A_browser_the_player_listed_still_closes_with_the_browser_switch_off()
+    {
+        var sys = new FakeSystem { List = [new(10, "opera", @"C:\Apps\opera.exe", ProcessKind.Normal, true, 900L << 20)] };
+        new MemoryReliefStep(sys, () => ["opera"], null, Self, closeHeavy: () => true, closeBrowsers: () => false).Apply(Game);
+        Assert.Contains("close opera", sys.Log); // "Fechar antes de jogar" is the player's own choice
+    }
 }
