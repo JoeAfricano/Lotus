@@ -148,11 +148,12 @@ public sealed class WindowsMemoryRelief(Func<IReadOnlyCollection<string>>? gameE
     {
         try
         {
-            var candidates = new List<string> { Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Microsoft", "WindowsApps", "WsaClient.exe") };
-            if (Path.GetDirectoryName(path ?? "") is { Length: > 0 } dir)
-                candidates.AddRange([Path.Combine(dir, "WsaClient.exe"), Path.Combine(dir, "WsaClient", "WsaClient.exe")]);
-            var client = candidates.FirstOrDefault(File.Exists);
-            if (client is null) { LastAndroid = "WsaClient.exe not found"; Serilog.Log.Information("Android subsystem: {Result}", LastAndroid); return false; }
+            // Only through the Windows app alias: started from its package folder (C:\Program Files\WSA-Next\WsaClient\WsaClient.exe)
+            // the client can't find gfxstream_backend.dll (it sits one folder up, only the alias adds it to the search) and
+            // Windows shows the player a "DLL not found" error box (José, 06/12/2026). No alias = left running, never that box.
+            _ = path;
+            var client = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Microsoft", "WindowsApps", "WsaClient.exe");
+            if (!File.Exists(client)) { LastAndroid = "WsaClient alias not found"; Serilog.Log.Information("Android subsystem: {Result}", LastAndroid); return false; }
             using var p = Process.Start(new ProcessStartInfo(client, "/shutdown") { UseShellExecute = false, CreateNoWindow = true });
             if (p is not null && !p.WaitForExit(30000)) { try { p.Kill(); } catch (InvalidOperationException) { } }
             var stopped = false;
