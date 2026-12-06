@@ -2061,6 +2061,8 @@ Your games and Windows are not changed.</value></data>
   <data name="DriverOldBody" xml:space="preserve"><value>Your {1} driver {0} is more than six months old. It is worth checking the maker's site for a newer one.</value></data>
   <data name="DriverOpenPage" xml:space="preserve"><value>Open the driver page</value></data>
   <data name="DriverLater" xml:space="preserve"><value>Not now</value></data>
+  <data name="SetShowScsKiller" xml:space="preserve"><value>Show SCSKiller in the optimizations</value></data>
+  <data name="SetShowScsKillerHint" xml:space="preserve"><value>When off, Lotus hides the "Turn off SCSKiller" button, "Prepare shaders" and the invitation to install SCSKiller. Nothing changes in your games: whatever was on or off stays as it is.</value></data>
   <data name="SetDriverNotices" xml:space="preserve"><value>Tell me when a new graphics driver is out</value></data>
   <data name="SetDriverNoticesHint" xml:space="preserve"><value>One check a week on NVIDIA's site (AMD and Intel: a note when the driver is over six months old). Lotus never downloads or installs drivers.</value></data>
   <data name="WhyUnknownStutterTip" xml:space="preserve"><value>Tip: update the graphics driver and verify the game files.</value></data>
@@ -3432,6 +3434,8 @@ Your games and Windows are not changed.</value></data>
   <data name="BoNotificationsHint" xml:space="preserve"><value>Windows only applies this switch after signing out and back in, so it may not work in the same session. To silence right away, use Windows&apos; automatic &quot;Do not disturb&quot; while gaming (Settings › System › Notifications).</value></data>
   <data name="BoRecording" xml:space="preserve"><value>Turn off Xbox background recording</value></data>
   <data name="BoRecordingHint" xml:space="preserve"><value>Game Bar stops recording the last minutes while you play; it comes back when the game closes.</value></data>
+  <data name="BoCloseHeavy" xml:space="preserve"><value>Close heavy programs you don't use while playing</value></data>
+  <data name="BoCloseHeavyHint" xml:space="preserve"><value>When the game opens, Lotus closes normally, like the X, the open programs using more than 250 MB, such as browsers and note apps, and shuts down the Android subsystem. They reopen minimized when the game closes. It never closes Steam and other stores, Discord, OBS, music, controller tools, overlays, Claude or anything marked "Never shrink".</value></data>
   <data name="BoMemory" xml:space="preserve"><value>Free memory when a game opens</value></data>
   <data name="BoMemoryHint" xml:space="preserve"><value>Idle programs give their RAM back to Windows, Wallpaper Engine pauses and the programs in your &quot;Close before playing&quot; list close normally. Everything comes back when the game closes. To protect a program, tick the &quot;Never shrink&quot; shield in Tools › Free memory for gaming.</value></data>
   <data name="PfWhyMemory" xml:space="preserve"><value>Once, when the game opens: idle programs give their RAM back to Windows and the game loads with more free memory. Only the programs you put in "Close before playing" close, and they reopen afterwards.</value></data>

@@ -27,15 +27,34 @@ public interface IMemoryReliefSystem
     bool IsRunning(string exeName);
     bool Reopen(string exePath);
     void Settle(TimeSpan time);
+    // Windows Subsystem for Android: its own command line ("WsaClient.exe /shutdown") stops the Android virtual machine;
+    // it starts again by itself the next time an Android app is opened. path = a running WSA program of that package
+    // when one is visible from this session, else null (the installed WsaClient is looked up).
+    bool ShutdownAndroid(string? path) => false;
 }
 
-public sealed record MemoryReliefReport(long FreedBytes, long TrimmedBytes, IReadOnlyList<string> Closed, bool WallpaperPaused, int Trimmed);
+public sealed record MemoryReliefReport(long FreedBytes, long TrimmedBytes, IReadOnlyList<string> Closed, bool WallpaperPaused, int Trimmed, bool AndroidStopped = false, IReadOnlyList<string>? Heavy = null);
 
 public sealed record MemoryReliefUndo(List<string> Closed, string? Wallpaper);
 
 public static class MemoryRelief
 {
     public static readonly HashSet<string> WallpaperExes = new(StringComparer.OrdinalIgnoreCase) { "wallpaper64", "wallpaper32" };
+    // Windows Subsystem for Android has no window to close: when the player puts any of these in "Fechar antes de jogar"
+    // the subsystem is shut down through its own command line. Not reopened when the game closes (it starts again by
+    // itself when an Android app is opened), so the memory stays free.
+    // "Fechar programas pesados ao abrir um jogo": open programs (with a window) holding at least this much RAM in all
+    // their processes are asked to close like the X, then reopen minimized when the game closes.
+    public const long HeavyFrom = 250L << 20;
+    // Never closed by that switch even when heavy: what the game, the player's controller, voice/music, overlays and
+    // measuring need while playing. The player's own "Fechar antes de jogar" list still closes any of them on purpose.
+    public static readonly HashSet<string> NeverCloseAutomatically = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Spotify", "AppleMusic", "iTunes", "Deezer", "TIDAL", "foobar2000", "vlc", "wmplayer", "Music.UI", "SCSKiller", "PalasSteamBridge", "HidHide", "HidHideClient",
+        "DS4Windows", "DSX", "x360ce", "FanControl", "NVIDIA app", "NVIDIA Overlay", "NVIDIA Share", "RadeonSoftware", "AMDRSServ", "Teams", "ms-teams", "Zoom", "Skype", "TeamSpeak", "ts3client_win64",
+        "Mumble", "Overwolf", "Medal", "ShareX", "WhatsApp", "Telegram",
+    };
+    public static readonly HashSet<string> AndroidExes = new(StringComparer.OrdinalIgnoreCase) { "WsaClient", "WsaService", "vmmemWSA" };
     // Kept as they are even though they are "normal" programs: the game's launcher and overlay (Steam overlay lives in
     // steamwebhelper), voice and streaming (a call or a recording would stutter), and the shell's own helpers.
     public static readonly HashSet<string> NeverTrim = new(StringComparer.OrdinalIgnoreCase)
@@ -59,10 +78,19 @@ public static class MemoryRelief
     public static bool CanClose(ReliefProcess p, IReadOnlyCollection<string> closeList, int gamePid) =>
         p.Kind == ProcessKind.Normal && p.HasWindow && p.Pid != gamePid && closeList.Contains(p.ExeName, StringComparer.OrdinalIgnoreCase)
         && !WallpaperExes.Contains(p.ExeName);
+
+    // The programs the heavy switch picks: the player's own programs with a window whose processes together hold
+    // HeavyFrom or more, except the game, the window in front, launchers/voice/overlays and the lists above.
+    public static IReadOnlyList<string> HeavyPrograms(IReadOnlyList<ReliefProcess> all, int gamePid, int foregroundPid) =>
+        [.. all.Where(p => p.Kind == ProcessKind.Normal && p.Pid != gamePid && p.Pid > 4 && !NeverTrim.Contains(p.ExeName) && !NeverCloseAutomatically.Contains(p.ExeName)
+                && !WallpaperExes.Contains(p.ExeName) && !AndroidExes.Contains(p.ExeName))
+            .GroupBy(p => p.ExeName, StringComparer.OrdinalIgnoreCase)
+            .Where(g => g.Any(p => p.HasWindow) && g.All(p => p.Pid != foregroundPid) && g.Sum(p => Math.Min(p.Bytes, 64L << 30)) >= HeavyFrom)
+            .Select(g => g.Key)];
 }
 
 public sealed class MemoryReliefStep(IMemoryReliefSystem system, Func<IReadOnlyList<string>> closeList, Action<MemoryReliefReport>? report = null, int? selfPid = null,
-    Func<IReadOnlyList<string>>? keepList = null) : IBoostStep
+    Func<IReadOnlyList<string>>? keepList = null, Func<bool>? closeHeavy = null) : IBoostStep
 {
     public string Id => BoostSteps.Memory;
     private readonly int self = selfPid ?? Environment.ProcessId;
@@ -70,10 +98,19 @@ public sealed class MemoryReliefStep(IMemoryReliefSystem system, Func<IReadOnlyL
     public string? Apply(RunningGame game)
     {
         var before = system.AvailableBytes();
-        var list = closeList();
+        var list = closeList().ToList();
         // "Nunca encolher" (Ferramentas > Memória e Processos): left exactly as they are, also never closed or paused.
         var keep = new HashSet<string>(keepList?.Invoke() ?? [], StringComparer.OrdinalIgnoreCase);
         var all = system.Processes().Where(p => !keep.Contains(p.ExeName)).ToList();
+        // "Fechar programas pesados ao abrir um jogo": the heavy programs join the list for this session, and the
+        // Android subsystem is shut down too (it holds its memory even with no app open).
+        IReadOnlyList<string> heavy = [];
+        if (closeHeavy?.Invoke() == true)
+        {
+            heavy = MemoryRelief.HeavyPrograms(all, game.Pid, system.ForegroundPid());
+            list.AddRange(heavy);
+            list.Add("WsaClient");
+        }
         var closed = new List<string>(); string? wallpaper = null;
 
         foreach (var group in all.Where(p => MemoryRelief.CanClose(p, list, game.Pid)).GroupBy(p => p.ExeName, StringComparer.OrdinalIgnoreCase))
@@ -82,19 +119,23 @@ public sealed class MemoryReliefStep(IMemoryReliefSystem system, Func<IReadOnlyL
             foreach (var p in group) asked |= system.CloseGracefully(p);
             if (asked && group.Select(p => p.Path).FirstOrDefault(x => x is { Length: > 0 }) is { } path) closed.Add(path);
         }
+        var android = false;
+        // vmmemWSA and WsaService run in another session (no path from here): checked by name, any session.
+        if (list.Any(MemoryRelief.AndroidExes.Contains) && MemoryRelief.AndroidExes.Any(system.IsRunning))
+            android = system.ShutdownAndroid(all.FirstOrDefault(p => MemoryRelief.AndroidExes.Contains(p.ExeName) && p.Kind == ProcessKind.Normal && p.Path is { Length: > 0 })?.Path);
         if (all.FirstOrDefault(p => MemoryRelief.WallpaperExes.Contains(p.ExeName) && p.Path is { Length: > 0 }) is { Path: { } wp } && system.PauseWallpaper(wp)) wallpaper = wp;
 
         var foreground = system.ForegroundPid();
         var closedNames = new HashSet<string>(closed.Select(System.IO.Path.GetFileNameWithoutExtension).OfType<string>(), StringComparer.OrdinalIgnoreCase);
         long trimmed = 0; var count = 0;
-        foreach (var p in all.Where(p => MemoryRelief.CanTrim(p, game.Pid, foreground, self) && !closedNames.Contains(p.ExeName)))
+        foreach (var p in all.Where(p => MemoryRelief.CanTrim(p, game.Pid, foreground, self) && !closedNames.Contains(p.ExeName) && !(android && MemoryRelief.AndroidExes.Contains(p.ExeName))))
         {
             var down = system.Trim(p);
             if (down > 0) { trimmed += down; count++; }
         }
         system.Settle(TimeSpan.FromSeconds(2)); // closed programs exit and trimmed pages reach the standby list
         var freed = Math.Max(0, system.AvailableBytes() - before);
-        report?.Invoke(new(freed, trimmed, closed, wallpaper is not null, count));
+        report?.Invoke(new(freed, trimmed, closed, wallpaper is not null, count, android, heavy));
         // Always recorded (even with nothing to undo) so the session log shows the step ran.
         return JsonSerializer.Serialize(new MemoryReliefUndo(closed, wallpaper));
     }

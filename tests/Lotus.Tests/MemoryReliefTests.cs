@@ -28,6 +28,7 @@ public sealed class MemoryReliefTests
         public bool IsRunning(string exeName) => Running.Contains(exeName);
         public bool Reopen(string exe) { Log.Add("open " + exe); return true; }
         public void Settle(TimeSpan time) { }
+        public bool ShutdownAndroid(string? path) { Log.Add("android " + path); return true; }
     }
 
     private static ReliefProcess P(int pid, string exe, ProcessKind kind = ProcessKind.Normal, bool window = true, string? path = null) =>
@@ -196,5 +197,52 @@ public sealed class MemoryReliefTests
         Assert.Empty(sys.Log);
         Assert.False(new BoostOptions(Memory: false).Wants(BoostSteps.Memory));
         Assert.True(new InterfacePreferences().BoostMemory); // on by default
+    }
+
+    [Fact]
+    public void Android_subsystem_stops_only_when_listed_and_is_not_reopened()
+    {
+        ReliefProcess Wsa() => P(40, "WsaClient", window: false, path: @"C:\Program Files\WSA-Next\WsaClient\WsaClient.exe");
+        var sys = new FakeSystem { List = [Wsa()] };
+        MemoryReliefReport? report = null;
+        new MemoryReliefStep(sys, () => [], r => report = r, Self).Apply(Game);
+        Assert.DoesNotContain(sys.Log, l => l.StartsWith("android"));
+        Assert.False(report!.AndroidStopped);
+
+        sys = new FakeSystem { List = [Wsa()], Running = new(StringComparer.OrdinalIgnoreCase) { "WsaClient" } };
+        var step = new MemoryReliefStep(sys, () => ["wsaclient"], r => report = r, Self);
+        var undo = step.Apply(Game)!;
+        Assert.Equal([@"android C:\Program Files\WSA-Next\WsaClient\WsaClient.exe"], sys.Log); // shut down, not closed or trimmed
+        Assert.True(report!.AndroidStopped);
+        sys.Log.Clear();
+        step.Revert(undo);
+        Assert.Empty(sys.Log); // starts again by itself when an Android app is opened
+    }
+
+    [Fact]
+    public void Heavy_switch_closes_big_unneeded_programs_and_the_android_subsystem_only_when_on()
+    {
+        static ReliefProcess R(int pid, string exe, long mb, bool window = true, ProcessKind kind = ProcessKind.Normal) => new(pid, exe, $@"C:\Apps\{exe}.exe", kind, window, mb << 20);
+        List<ReliefProcess> Procs() => [R(10, "opera", 200), R(11, "opera", 200, window: false), R(20, "Notion", 100), R(30, "Spotify", 500), R(40, "Discord", 900),
+            R(50, "claude", 3000, kind: ProcessKind.Lotus), R(60, "WsaClient", 72, window: false), R(70, "NVIDIA app", 300), R(80, "bigtool", 400, window: false)];
+        Assert.True(new InterfacePreferences().BoostCloseHeavy); // on by default (José, 06/12/2026)
+
+        var off = new FakeSystem { List = Procs() };
+        new MemoryReliefStep(off, () => [], null, Self, closeHeavy: () => false).Apply(Game);
+        Assert.DoesNotContain(off.Log, l => l.StartsWith("close") || l.StartsWith("android"));
+
+        var on = new FakeSystem { List = Procs(), Running = new(StringComparer.OrdinalIgnoreCase) { "vmmemWSA" } }; // seen by name only (another session)
+        MemoryReliefReport? report = null;
+        new MemoryReliefStep(on, () => [], r => report = r, Self, closeHeavy: () => true).Apply(Game);
+        Assert.Contains("close opera", on.Log);                      // 400 MB in all its processes
+        Assert.Contains(@"android C:\Apps\WsaClient.exe", on.Log);
+        Assert.DoesNotContain("close Notion", on.Log);               // under 250 MB
+        Assert.DoesNotContain("close Spotify", on.Log);              // music keeps playing
+        Assert.DoesNotContain("close Discord", on.Log);              // voice
+        Assert.DoesNotContain("close claude", on.Log);
+        Assert.DoesNotContain("close NVIDIA app", on.Log);           // overlay
+        Assert.DoesNotContain("close bigtool", on.Log);              // no window to close
+        Assert.True(report!.AndroidStopped);
+        Assert.Equal(["opera"], report.Heavy);
     }
 }

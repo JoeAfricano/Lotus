@@ -20,6 +20,7 @@ public sealed class WindowsMemoryRelief(Func<IReadOnlyCollection<string>>? gameE
     [DllImport("kernel32.dll")] private static extern bool CloseHandle(IntPtr h);
     [DllImport("kernel32.dll", SetLastError = true)] private static extern bool SetProcessWorkingSetSizeEx(IntPtr h, nint min, nint max, uint flags);
     [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] private static extern bool ShowWindowAsync(IntPtr hwnd, int command);
     [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hwnd, out int pid);
     private const uint SetQuota = 0x0100, QueryLimited = 0x1000;
 
@@ -120,10 +121,47 @@ public sealed class WindowsMemoryRelief(Func<IReadOnlyCollection<string>>? gameE
             if (!File.Exists(exePath)) return false;
             // The shell may hand the start to an instance already running (no process object back): still started.
             using var p = Process.Start(new ProcessStartInfo(exePath) { UseShellExecute = true, WindowStyle = ProcessWindowStyle.Minimized, WorkingDirectory = Path.GetDirectoryName(exePath) ?? "" });
+            // Browsers (Chromium) ignore the "start minimized" hint: their new window is minimized once it shows up.
+            var name = Path.GetFileNameWithoutExtension(exePath);
+            _ = Task.Run(async () =>
+            {
+                for (var i = 0; i < 20; i++)
+                {
+                    await Task.Delay(500);
+                    foreach (var q in Process.GetProcessesByName(name))
+                        using (q)
+                            try { if (q.MainWindowHandle != IntPtr.Zero) { ShowWindowAsync(q.MainWindowHandle, 6); return; } } // SW_MINIMIZE
+                            catch (InvalidOperationException) { }
+                }
+            });
             return true;
         }
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException) { return false; }
     }
 
     public void Settle(TimeSpan time) => Thread.Sleep(time);
+
+    // "WsaClient.exe /shutdown" through the alias Windows puts in %LOCALAPPDATA%\Microsoft\WindowsApps first: started
+    // from the package folder directly it runs without the package identity and hangs (seen 06/12/2026 on WSA-Next).
+    // A run that does not finish is ended; success is read from the subsystem itself (vmmemWSA/WsaService gone).
+    public bool ShutdownAndroid(string? path)
+    {
+        try
+        {
+            var candidates = new List<string> { Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Microsoft", "WindowsApps", "WsaClient.exe") };
+            if (Path.GetDirectoryName(path ?? "") is { Length: > 0 } dir)
+                candidates.AddRange([Path.Combine(dir, "WsaClient.exe"), Path.Combine(dir, "WsaClient", "WsaClient.exe")]);
+            var client = candidates.FirstOrDefault(File.Exists);
+            if (client is null) { LastAndroid = "WsaClient.exe not found"; Serilog.Log.Information("Android subsystem: {Result}", LastAndroid); return false; }
+            using var p = Process.Start(new ProcessStartInfo(client, "/shutdown") { UseShellExecute = false, CreateNoWindow = true });
+            if (p is not null && !p.WaitForExit(30000)) { try { p.Kill(); } catch (InvalidOperationException) { } }
+            var stopped = false;
+            for (var i = 0; i < 20 && !stopped; i++) { stopped = !IsRunning("vmmemWSA") && !IsRunning("WsaService"); if (!stopped) Thread.Sleep(500); }
+            LastAndroid = $"{client} /shutdown: " + (stopped ? "stopped" : "still running");
+            Serilog.Log.Information("Android subsystem: {Result}", LastAndroid);
+            return stopped;
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or IOException or UnauthorizedAccessException) { LastAndroid = ex.Message; return false; }
+    }
+    public string? LastAndroid { get; private set; }
 }

@@ -146,3 +146,11 @@ Também foi corrigido o seguinte: a entrada "Iniciar com o Windows" do Lotus pod
 - Início com a nota no fim.
 
 **Não executados:** nenhuma mudança de taxa, ajuste de recurso nem ponto de restauração foi feito no PC.
+
+## 1.0.14 Beta (06/12/2026): fechar programas pesados no perfil Jogo
+
+- **Onde:** Otimizar meu PC › Ajustar o perfil Jogo, abaixo de "Liberar memória ao abrir um jogo". Ligado por padrão (decisão do José) e só age com o perfil Jogo ligado.
+- **O que faz:** quando o jogo abre, programas do jogador com janela cujos processos somam 250 MB ou mais são fechados como no X (nunca à força) e reabrem minimizados quando o jogo fecha (ou no próximo início, se o Lotus caiu). O Subsistema Android é desligado com `WsaClient.exe /shutdown` e não é reaberto (volta sozinho ao abrir um app Android).
+- **Nunca fecha automaticamente:** o jogo, a janela em primeiro plano, Windows, antitrapaças, o Lotus e suas ferramentas, o Claude, lojas e overlays (Steam, Epic, EA, GOG, Ubisoft, Battle.net, Xbox), Discord, OBS, música (Spotify e outros), programas de controle (HidHide, DS4Windows, PalasSteamBridge), FanControl, NVIDIA App/Overlay, apps de chamada e o que estiver em "Nunca encolher". A lista "Fechar antes de jogar" continua fechando o que o jogador escolheu.
+- **Por que:** no estudo de 06/12 no Wukong (Ryzen 5 5500, 16 GB), o processador estava no limite e havia cerca de 3 GB a menos de RAM livre com o navegador e o WSA abertos. O ajuste de prioridade do Windows (SystemResponsiveness/MMCSS) visto num vídeo não mostrou ganho e não entrou no Lotus.
+- **Configurações:** "Mostrar o SCSKiller nas otimizações" (ligado por padrão) esconde o "Desligar SCSKiller", o "Preparar shaders" e o convite para instalar.

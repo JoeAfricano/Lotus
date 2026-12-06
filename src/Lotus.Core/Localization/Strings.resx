@@ -2061,6 +2061,8 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="DriverOldBody" xml:space="preserve"><value>Seu driver {0} da {1} tem mais de seis meses. Vale conferir se há um mais novo no site do fabricante.</value></data>
   <data name="DriverOpenPage" xml:space="preserve"><value>Abrir a página do driver</value></data>
   <data name="DriverLater" xml:space="preserve"><value>Agora não</value></data>
+  <data name="SetShowScsKiller" xml:space="preserve"><value>Mostrar o SCSKiller nas otimizações</value></data>
+  <data name="SetShowScsKillerHint" xml:space="preserve"><value>Desligado, o Lotus esconde o botão "Desligar SCSKiller", o "Preparar shaders" e o convite para instalar o SCSKiller. Nada muda nos seus jogos: o que já estava ligado ou desligado continua igual.</value></data>
   <data name="SetDriverNotices" xml:space="preserve"><value>Avisar quando sair driver de vídeo novo</value></data>
   <data name="SetDriverNoticesHint" xml:space="preserve"><value>Uma consulta por semana no site da NVIDIA (AMD e Intel: aviso de driver com mais de seis meses). O Lotus nunca baixa nem instala drivers.</value></data>
   <data name="WhyUnknownStutterTip" xml:space="preserve"><value>Dica: atualize o driver de vídeo e verifique os arquivos do jogo.</value></data>
@@ -3432,6 +3434,8 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="BoNotificationsHint" xml:space="preserve"><value>O Windows só aplica esta chave depois de sair e entrar na conta, então ela pode não valer na mesma sessão. Para silenciar já, use o &quot;Não incomodar&quot; automático do Windows ao jogar (Configurações › Sistema › Notificações).</value></data>
   <data name="BoRecording" xml:space="preserve"><value>Desligar a gravação em segundo plano do Xbox</value></data>
   <data name="BoRecordingHint" xml:space="preserve"><value>A Game Bar para de gravar os últimos minutos enquanto você joga; volta quando o jogo fecha.</value></data>
+  <data name="BoCloseHeavy" xml:space="preserve"><value>Fechar programas pesados que você não usa no jogo</value></data>
+  <data name="BoCloseHeavyHint" xml:space="preserve"><value>Quando o jogo abre, o Lotus fecha normalmente, como no X, os programas abertos que estão usando mais de 250 MB, como navegadores e apps de anotação, e desliga o Subsistema Android. Eles reabrem minimizados quando o jogo fecha. Nunca fecha Steam e outras lojas, Discord, OBS, música, controle, overlays, o Claude nem o que estiver marcado como "Nunca encolher".</value></data>
   <data name="BoMemory" xml:space="preserve"><value>Liberar memória ao abrir um jogo</value></data>
   <data name="BoMemoryHint" xml:space="preserve"><value>Os programas parados devolvem a RAM ao Windows, o Wallpaper Engine pausa e os programas da sua lista &quot;Fechar antes de jogar&quot; fecham normalmente. Tudo volta quando o jogo fecha. Para proteger um programa, marque o escudo &quot;Nunca encolher&quot; em Ferramentas › Liberar memória para jogar.</value></data>
   <data name="PfWhyMemory" xml:space="preserve"><value>Uma vez, ao abrir o jogo: a RAM dos programas parados volta para o Windows e o jogo carrega com mais memória livre. Só fecham os programas que você pôs em "Fechar antes de jogar", e eles reabrem depois.</value></data>

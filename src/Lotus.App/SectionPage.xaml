@@ -131,6 +131,11 @@
         <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[BoMemory]}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[BoMemoryHint]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
         <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.BoostMemory, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[BoMemory]}" AutomationProperties.AutomationId="boost-memory"/>
        </Grid></Border>
+       <Border Style="{StaticResource SettingRowStyle}" Margin="34,0,0,0" Visibility="{Binding Preferences.BoostMemory, Converter={StaticResource BooleanVisibility}}"><Grid ColumnSpacing="16"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <FontIcon Glyph="&#xE711;" FontSize="18" Foreground="{ThemeResource RoseBrush}" VerticalAlignment="Center"/>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[BoCloseHeavy]}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[BoCloseHeavyHint]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
+        <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.BoostCloseHeavy, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[BoCloseHeavy]}" AutomationProperties.AutomationId="boost-close-heavy"/>
+       </Grid></Border>
        <Border Style="{StaticResource SettingRowStyle}"><Grid ColumnSpacing="16"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
         <FontIcon Glyph="&#xE8CB;" FontSize="18" Foreground="{ThemeResource RoseBrush}" VerticalAlignment="Center"/>
         <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[BoPriority]}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[BoPriorityHint]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
@@ -324,6 +329,11 @@
       <FontIcon Glyph="&#xE7F4;" FontSize="18" Foreground="{ThemeResource RoseBrush}" VerticalAlignment="Center"/>
       <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[SetDriverNotices]}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[SetDriverNoticesHint]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
       <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.DriverNotices, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[SetDriverNotices]}" AutomationProperties.AutomationId="settings-driver-notices"/>
+     </Grid></Border>
+     <Border Style="{StaticResource PanelRowStyle}"><Grid ColumnSpacing="16"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <FontIcon Glyph="&#xE7B8;" FontSize="18" Foreground="{ThemeResource RoseBrush}" VerticalAlignment="Center"/>
+      <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[SetShowScsKiller]}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[SetShowScsKillerHint]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
+      <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.ShowScsKiller, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[SetShowScsKiller]}" AutomationProperties.AutomationId="settings-show-scskiller"/>
      </Grid></Border>
      <Border Style="{StaticResource PanelRowStyle}"><Grid ColumnSpacing="16"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
       <FontIcon Glyph="&#xE895;" FontSize="18" Foreground="{ThemeResource RoseBrush}" VerticalAlignment="Center"/>

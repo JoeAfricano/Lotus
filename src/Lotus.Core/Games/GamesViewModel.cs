@@ -595,7 +595,11 @@ public sealed partial class GamesViewModel : ObservableObject
     // ---- Optional shader pre-compilation (SCSKiller) ----
     public const string ScsKillerReleases = "https://github.com/BlueHeisenberg/SCSKiller/releases/latest";
     public bool ShaderToolInstalled => shaders?.IsAvailable == true;
-    public bool ShowShaderToolOffer => shaders is not null && !ShaderToolInstalled && loaded && all.Count > 0;
+    // Settings › "Mostrar o SCSKiller nas otimizações": off hides every SCSKiller offer (install, pre-compile, turn off).
+    public Func<bool>? ScsKillerVisible { get; set; }
+    public bool ShowScsKiller => ScsKillerVisible?.Invoke() ?? true;
+    public bool ShowShaderToolOffer => ShowScsKiller && shaders is not null && !ShaderToolInstalled && loaded && all.Count > 0;
+    public void RefreshScsKillerVisibility() => OnPropertyChanged(nameof(ShowShaderToolOffer));
 
     // ---- Por que está travando? ----
     public IMemoryPressure? Memory { get; set; }
@@ -693,7 +697,7 @@ public sealed partial class GamesViewModel : ObservableObject
             var steps = await GameProfile.PreviewAsync();
             var shader = ScsKillerOutput.Match(shaderStatuses, card.Game);
             status = ""; Notify();
-            return new(card, steps, card.CanPrecompile && ShaderToolInstalled, shader?.State == ShaderState.Stale);
+            return new(card, steps, ShowScsKiller && card.CanPrecompile && ShaderToolInstalled, shader?.State == ShaderState.Stale);
         }
         catch (Exception ex) { log(ex); status = Text["PlayFailed"]; Notify(); return null; }
     }
