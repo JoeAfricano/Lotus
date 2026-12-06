@@ -20,6 +20,7 @@ public sealed class WindowsMemoryRelief(Func<IReadOnlyCollection<string>>? gameE
     [DllImport("kernel32.dll")] private static extern bool CloseHandle(IntPtr h);
     [DllImport("kernel32.dll", SetLastError = true)] private static extern bool SetProcessWorkingSetSizeEx(IntPtr h, nint min, nint max, uint flags);
     [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] private static extern bool ShowWindowAsync(IntPtr hwnd, int command);
     [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hwnd, out int pid);
     private const uint SetQuota = 0x0100, QueryLimited = 0x1000;
 
@@ -120,6 +121,19 @@ public sealed class WindowsMemoryRelief(Func<IReadOnlyCollection<string>>? gameE
             if (!File.Exists(exePath)) return false;
             // The shell may hand the start to an instance already running (no process object back): still started.
             using var p = Process.Start(new ProcessStartInfo(exePath) { UseShellExecute = true, WindowStyle = ProcessWindowStyle.Minimized, WorkingDirectory = Path.GetDirectoryName(exePath) ?? "" });
+            // Browsers (Chromium) ignore the "start minimized" hint: their new window is minimized once it shows up.
+            var name = Path.GetFileNameWithoutExtension(exePath);
+            _ = Task.Run(async () =>
+            {
+                for (var i = 0; i < 20; i++)
+                {
+                    await Task.Delay(500);
+                    foreach (var q in Process.GetProcessesByName(name))
+                        using (q)
+                            try { if (q.MainWindowHandle != IntPtr.Zero) { ShowWindowAsync(q.MainWindowHandle, 6); return; } } // SW_MINIMIZE
+                            catch (InvalidOperationException) { }
+                }
+            });
             return true;
         }
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException) { return false; }
