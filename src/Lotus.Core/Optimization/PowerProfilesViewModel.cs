@@ -261,7 +261,16 @@ public sealed class PowerProfilesViewModel : ObservableObject
         raw is null or "<absent>" ? Text["FeatStateSystemDefault"]
         : featureId == WindowedOptimizationsAction.FeatureId ? Text[WindowedOptimizationsAction.IsEnabled(raw) ? "FeatStateOn" : "FeatStateOff"]
         : featureId == DisplayRefreshAction.FeatureId ? DisplayRefreshAction.Label(raw)
+        : featureId == GamePriorityAction.FeatureId ? PriorityLabel(raw)
         : Text[raw == "0" ? "FeatStateOff" : "FeatStateOn"];
+
+    private string PriorityLabel(string raw)
+    {
+        if (GamePriorityAction.IsGame(raw)) return Text["FeatPriorityGame"];
+        if (GamePriorityAction.IsDefault(raw)) return Text["FeatPriorityDefault"];
+        var v = GamePriorityAction.Decode(raw);
+        return Text.Format("FeatPriorityOther", v?.Responsiveness ?? GamePriorityAction.DefaultResponsiveness, Text["FeatPriority" + (v?.Category ?? GamePriorityAction.DefaultCategory)]);
+    }
 
     // Applies every planned change (the confirmation came from the dialog), verifying each through its engine.
     public Task ApplyProfileAsync(IReadOnlyList<PlannedChange> changes) => Run(async () =>

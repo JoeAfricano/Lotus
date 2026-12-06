@@ -719,6 +719,14 @@ Current conditions: {1}</value></data>
   <data name="FeatReverted" xml:space="preserve"><value>{0}: previous value restored and verified.</value></data>
   <data name="FeatConfirmTitle" xml:space="preserve"><value>Adjust: {0}?</value></data>
   <data name="FeatConfirmBody" xml:space="preserve"><value>Lotus will change only this option, the same one found in Windows Settings, without admin rights. The previous value is journaled and can be restored with Undo. More FPS is not guaranteed.</value></data>
+  <data name="FeatNamegame-priority" xml:space="preserve"><value>Windows game priority</value></data>
+  <data name="FeatAdvicegame-priority" xml:space="preserve"><value>Gives games priority in the Windows multimedia scheduler (system responsiveness 10, High category). Asks for administrator permission once. The effect depends on each game and no FPS gain is guaranteed.</value></data>
+  <data name="FeatPriorityGame" xml:space="preserve"><value>Games first (10 · High)</value></data>
+  <data name="FeatPriorityDefault" xml:space="preserve"><value>Windows default (20 · Medium)</value></data>
+  <data name="FeatPriorityOther" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="FeatPriorityHigh" xml:space="preserve"><value>High</value></data>
+  <data name="FeatPriorityMedium" xml:space="preserve"><value>Medium</value></data>
+  <data name="FeatPriorityLow" xml:space="preserve"><value>Low</value></data>
   <data name="FeatNamedisplay-refresh" xml:space="preserve"><value>Display refresh rate</value></data>
   <data name="FeatAdvicedisplay-refresh" xml:space="preserve"><value>Using the highest rate your monitor supports makes games visibly smoother. Windows often stays at 60 Hz on 144 Hz monitors.</value></data>
   <data name="StartupDisable" xml:space="preserve"><value>Disable</value></data>

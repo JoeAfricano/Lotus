@@ -30,7 +30,8 @@ public partial class App : Application
         {
             ["background-recording"] = new(journal, Lotus.Core.Optimization.RegistryDwordAction.BackgroundRecording(registry)),
             ["gamemode"] = new(journal, Lotus.Core.Optimization.RegistryDwordAction.GameMode(registry)),
-            [Lotus.Core.Optimization.DisplayRefreshAction.FeatureId] = new(journal, new Lotus.Core.Optimization.DisplayRefreshAction(new Lotus.Infrastructure.Optimization.WindowsDisplayModes()))
+            [Lotus.Core.Optimization.DisplayRefreshAction.FeatureId] = new(journal, new Lotus.Core.Optimization.DisplayRefreshAction(new Lotus.Infrastructure.Optimization.WindowsDisplayModes())),
+            [Lotus.Core.Optimization.GamePriorityAction.FeatureId] = new(journal, new Lotus.Core.Optimization.GamePriorityAction(new Lotus.Infrastructure.Optimization.WindowsGamePriorityRegistry()))
         };
     }
     private Mutex? single;          // held for the life of the main instance
@@ -41,6 +42,8 @@ public partial class App : Application
         if (Lotus.Infrastructure.Integrations.RtssElevatedHelper.TryRun(Environment.GetCommandLineArgs()) is { } helperExit) { Environment.Exit(helperExit); return; }
         // Short-lived elevated helper that saves the GPU tune into MSI Afterburner's profiles (backup, check, roll back).
         if (Lotus.Infrastructure.Integrations.AfterburnerElevatedHelper.TryRun(Environment.GetCommandLineArgs()) is { } abExit) { Environment.Exit(abExit); return; }
+        // Short-lived elevated helper for the Game profile's MMCSS priority (two fixed values, validated).
+        if (Lotus.Infrastructure.Optimization.GamePriorityElevatedHelper.TryRun(Environment.GetCommandLineArgs()) is { } prioExit) { Environment.Exit(prioExit); return; }
         // Short-lived elevated helper for the DNS switch (fixed provider list, backup in the user's Lotus folder).
         if (Lotus.Infrastructure.Tools.DnsElevatedHelper.TryRun(Environment.GetCommandLineArgs()) is { } dnsExit) { Environment.Exit(dnsExit); return; }
         // Short-lived elevated helper that stops ETW sessions Lotus left stuck (names "Lotus*-<32 hex>" only) before a recording.

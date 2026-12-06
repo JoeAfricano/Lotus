@@ -719,6 +719,14 @@ Condições atuais: {1}</value></data>
   <data name="FeatReverted" xml:space="preserve"><value>{0}: valor anterior restaurado e verificado.</value></data>
   <data name="FeatConfirmTitle" xml:space="preserve"><value>Ajustar: {0}?</value></data>
   <data name="FeatConfirmBody" xml:space="preserve"><value>O Lotus vai alterar só esta opção, a mesma das Configurações do Windows, sem pedir administrador. O valor anterior fica registrado e pode ser restaurado em Desfazer. Não há garantia de mais FPS.</value></data>
+  <data name="FeatNamegame-priority" xml:space="preserve"><value>Prioridade de jogos do Windows</value></data>
+  <data name="FeatAdvicegame-priority" xml:space="preserve"><value>Dá prioridade aos jogos no agendador multimídia do Windows (resposta do sistema 10 e categoria Alta). Pede permissão de administrador uma vez. O efeito depende de cada jogo e não há ganho de FPS garantido.</value></data>
+  <data name="FeatPriorityGame" xml:space="preserve"><value>Jogos em primeiro (10 · Alta)</value></data>
+  <data name="FeatPriorityDefault" xml:space="preserve"><value>Padrão do Windows (20 · Média)</value></data>
+  <data name="FeatPriorityOther" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="FeatPriorityHigh" xml:space="preserve"><value>Alta</value></data>
+  <data name="FeatPriorityMedium" xml:space="preserve"><value>Média</value></data>
+  <data name="FeatPriorityLow" xml:space="preserve"><value>Baixa</value></data>
   <data name="FeatNamedisplay-refresh" xml:space="preserve"><value>Taxa de atualização do monitor</value></data>
   <data name="FeatAdvicedisplay-refresh" xml:space="preserve"><value>Usar a maior taxa que o monitor suporta deixa o jogo visivelmente mais fluido. É comum o Windows ficar em 60 Hz em monitores de 144 Hz.</value></data>
   <data name="StartupDisable" xml:space="preserve"><value>Desativar</value></data>

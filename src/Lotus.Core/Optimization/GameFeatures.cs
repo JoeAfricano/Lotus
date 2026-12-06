@@ -15,6 +15,7 @@ public static class GameFeatureRules
         ("gamemode", "game") => FeatureState.On,
         ("background-recording", "game") => FeatureState.Off,
         ("windowed-optimizations", "game") => FeatureState.On,
+        ("game-priority", "game") => FeatureState.On,
         ("gamemode", "daily") => FeatureState.On,
         ("display-refresh", "game" or "daily") => FeatureState.On,
         _ => null
