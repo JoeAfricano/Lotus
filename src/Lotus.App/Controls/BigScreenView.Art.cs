@@ -80,10 +80,13 @@ public sealed partial class BigScreenView
 
     private async Task SetWideAsync(Image image, GameEntry game) => Chain(image, (await ArtOf(game)).Wide, 760);
 
-    // A Steam cover whose guessed path failed: the exact portrait from the store, once.
-    private async void ExactCover(Image image, string appId, string? tried, int width)
+    // The exact portrait from the store, when it differs from the path already tried and (if asked) only while that one
+    // has not loaded.
+    private async void ExactCover(Image image, string appId, string? tried, int width, Func<bool>? stillWanted = null)
     {
-        if ((await H.Assets(appId))?.Portrait is { } exact && !string.Equals(exact, tried, StringComparison.OrdinalIgnoreCase) && Source(exact, width) is { } s)
+        SteamAssets? assets = null;
+        try { assets = await H.Assets(appId); } catch (Exception ex) { Serilog.Log.Debug(ex, "Big screen cover"); }
+        if (assets?.Portrait is { } exact && !string.Equals(exact, tried, StringComparison.OrdinalIgnoreCase) && (stillWanted?.Invoke() ?? true) && Source(exact, width) is { } s)
         {
             image.Source = s;
             image.Visibility = Visibility.Visible;

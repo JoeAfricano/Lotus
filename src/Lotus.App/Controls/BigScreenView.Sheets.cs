@@ -114,9 +114,23 @@ public sealed partial class BigScreenView
         catch (Exception ex) { Serilog.Log.Warning(ex, "Big screen: launch"); }
     }
 
-    private void ContinuePaused()
+    // The big screen goes to black, the game wakes behind it and its sound fades in; on failure the screen comes back.
+    private bool continuing;
+    private async void ContinuePaused()
     {
-        if (H.Continue()) return;
+        if (continuing) return;
+        continuing = true;
+        bool ok;
+        try
+        {
+            HideComboTip();
+            await FadeToBlack();
+            ok = await H.Continue();
+        }
+        catch (Exception ex) { Serilog.Log.Warning(ex, "Big screen: continue"); ok = false; }
+        finally { continuing = false; }
+        if (ok) return;
+        FadeFromBlack();
         if (H.Resume.Paused is not null) { ShowSheet(T["BsContinueFailedTitle"], T["BsContinueFailed"], null, [("A", T["BsOk"], true, () => { })]); return; }
         ShowSheet(T["BsGoneTitle"], T["BsGone"], null, [("A", T["BsOk"], true, () => { })]);
     }
@@ -174,12 +188,18 @@ public sealed partial class BigScreenView
     }
 
     // From the home hero or the in-game menu: freeze the game where it is.
-    private void PauseFlow(GameEntry game)
+    private bool pausing;
+    private async void PauseFlow(GameEntry game)
     {
-        if (!QuickOn) return;
+        if (!QuickOn || pausing) return;
         var check = H.Resume.Check(game);
         if (!check.CanPause) { ShowBlocked(game, check); return; }
-        var result = H.Pause(game);
+        pausing = true;
+        FreezeResult result;
+        try { result = await H.Pause(game); }
+        catch (Exception ex) { Serilog.Log.Warning(ex, "Big screen: keep"); result = FreezeResult.Failed; }
+        finally { pausing = false; }
+        FadeFromBlack();
         if (result == FreezeResult.Ok) { CloseSheet(restore: false); page = Page.Home; homeSelected = game; focusTag = null; UiSound.Play(UiSound.Cue.Done); Refresh(keepFocus: false); EnterPage(HomePage); return; }
         ShowSheet(T["BsPauseFailedTitle"], T[result == FreezeResult.AccessDenied ? "BsPauseAdmin" : "BsPauseFailed"], null, [("A", T["BsOk"], true, () => { })]);
     }
@@ -205,6 +225,7 @@ public sealed partial class BigScreenView
     public void ShowInGameMenu(GameEntry game, GameEntry? askVerdictFor = null)
     {
         if (host is null) return;
+        FadeFromBlack(); // back from the game: the black it went out on lifts
         if (QuickOn && askVerdictFor is { } asked && H.Resume.Verdict(asked) is null)
         {
             ShowSheet(T.Format("BsVerdictTitle", asked.Name), T["BsVerdictBody"], null,

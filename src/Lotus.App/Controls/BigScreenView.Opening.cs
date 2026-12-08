@@ -3,7 +3,7 @@ using Microsoft.UI.Xaml.Media.Animation;
 
 namespace Lotus.App.Controls;
 
-// Opening (about 1.9 s): the lotus unfolds petal by petal from the center, a rosé ring and glow bloom, "Lotus" rises with
+// Opening (about 1.9 s): the lotus unfolds petal by petal from the back to the front, a light runs along its gold rim, a rosé ring and glow bloom, "Lotus" rises with
 // a light passing over it, then the flower flies to the top bar and becomes its logo while the screen rises behind it.
 // One storyboard of independent animations (transforms and opacity run on the compositor), so building the pages at the
 // same moment never makes it stutter. Skipped with Reduce motion.
@@ -31,18 +31,26 @@ public sealed partial class BigScreenView
         EasingFunctionBase Soft() => new SineEase { EasingMode = EasingMode.EaseInOut };
 
         Keys(sb, OpeningBack, "Opacity", (0, 1, null), (1150, 1, null), (1750, 0, Soft()));
-        // Petals: the center grows up from its base, the inner pair then the outer pair open outward (with a little spring).
-        Keys(sb, PetalCenter, "Opacity", (0, 0, null), (60, 0, null), (300, 1, Soft()));
-        Keys(sb, CenterT, "ScaleY", (0, 0.15, null), (60, 0.15, null), (700, 1, Spring()));
-        Keys(sb, CenterT, "ScaleX", (0, 0.55, null), (60, 0.55, null), (700, 1, Spring()));
-        foreach (var (petal, transform, angle, at) in new[] { (PetalInnerLeft, InnerLeftT, 28.0, 180.0), (PetalInnerRight, InnerRightT, -28.0, 180.0), (PetalOuterLeft, OuterLeftT, 46.0, 300.0), (PetalOuterRight, OuterRightT, -46.0, 300.0) })
+        // Petals unfold from the back to the front: the outer pair, then the inner pair open outward (with a little
+        // spring), then the front petal grows up from its base; its inner light and the gold core come last.
+        Keys(sb, PetalCenter, "Opacity", (0, 0, null), (340, 0, null), (560, 1, Soft()));
+        Keys(sb, CenterT, "ScaleY", (0, 0.15, null), (340, 0.15, null), (960, 1, Spring()));
+        Keys(sb, CenterT, "ScaleX", (0, 0.55, null), (340, 0.55, null), (960, 1, Spring()));
+        Keys(sb, PetalLight, "Opacity", (0, 0, null), (700, 0, null), (980, 1, Soft()));
+        Keys(sb, Sparks, "Opacity", (0, 0, null), (760, 0, null), (1000, 1, Soft()));
+        // A light runs once along the gold rim.
+        Keys(sb, Sheen, "Opacity", (0, 0, null), (900, 0, null), (960, 1, null), (1260, 1, null), (1320, 0, null));
+        Keys(sb, SheenA, "Offset", (0, 0, null), (900, 0, null), (1260, 0.88, Soft()));
+        Keys(sb, SheenB, "Offset", (0, 0.06, null), (900, 0.06, null), (1260, 0.94, Soft()));
+        Keys(sb, SheenC, "Offset", (0, 0.12, null), (900, 0.12, null), (1260, 1, Soft()));
+        foreach (var (petal, transform, angle, at) in new[] { (PetalOuterLeft, OuterLeftT, 46.0, 60.0), (PetalOuterRight, OuterRightT, -46.0, 60.0), (PetalInnerLeft, InnerLeftT, 28.0, 200.0), (PetalInnerRight, InnerRightT, -28.0, 200.0) })
         {
             Keys(sb, petal, "Opacity", (0, 0, null), (at, 0, null), (at + 220, 1, Soft()));
             Keys(sb, transform, "Rotation", (0, angle, null), (at, angle, null), (at + 680, 0, Spring(0.45)));
             Keys(sb, transform, "ScaleX", (0, 0.6, null), (at, 0.6, null), (at + 600, 1, Out()));
             Keys(sb, transform, "ScaleY", (0, 0.6, null), (at, 0.6, null), (at + 600, 1, Out()));
         }
-        Keys(sb, PetalCore, "Opacity", (0, 0, null), (520, 0, null), (800, 1, Soft()));
+        Keys(sb, PetalCore, "Opacity", (0, 0, null), (640, 0, null), (900, 1, Soft()));
         // Light: a thin ring expands once, a soft glow breathes behind the flower and fades as it leaves.
         Keys(sb, Ring, "Opacity", (0, 0, null), (380, 0, null), (480, 0.85, null), (1300, 0, Soft()));
         Keys(sb, RingScale, "ScaleX", (0, 0.55, null), (380, 0.55, null), (1300, 2.6, Out()));
@@ -86,7 +94,7 @@ public sealed partial class BigScreenView
     private void ResetOpening()
     {
         Fly.TranslateX = Fly.TranslateY = 0; Fly.ScaleX = Fly.ScaleY = 1; OpeningFlower.Opacity = 1;
-        foreach (var p in new UIElement[] { PetalCenter, PetalInnerLeft, PetalInnerRight, PetalOuterLeft, PetalOuterRight, PetalCore, OpeningWords, Glow, Ring }) p.Opacity = 0;
+        foreach (var p in new UIElement[] { PetalCenter, PetalInnerLeft, PetalInnerRight, PetalOuterLeft, PetalOuterRight, PetalCore, PetalLight, Sparks, Sheen, OpeningWords, Glow, Ring }) p.Opacity = 0;
     }
 
     private static void Keys(Storyboard sb, DependencyObject target, string property, params (double Ms, double Value, EasingFunctionBase? Ease)[] keys)

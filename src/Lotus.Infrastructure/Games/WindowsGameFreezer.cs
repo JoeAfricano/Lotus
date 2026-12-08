@@ -125,6 +125,19 @@ public sealed class WindowsGameFreezer : IGameFreezer
         }
     }
 
+    // The game's own top-level windows (shown or hidden) get WM_CLOSE, as Alt+F4 sends: the game closes the way it normally does.
+    public void RequestClose(IReadOnlyList<FrozenProcess> processes)
+    {
+        var pids = processes.Select(p => p.Pid).ToHashSet();
+        var list = new List<IntPtr>();
+        EnumWindows((hwnd, _) =>
+        {
+            GetWindowThreadProcessId(hwnd, out var pid);
+            if (pids.Contains((int)pid) && GetWindow(hwnd, GwOwner) == IntPtr.Zero) list.Add(hwnd);
+            return true;
+        }, IntPtr.Zero);
+        foreach (var w in list) PostMessage(w, WmClose, IntPtr.Zero, IntPtr.Zero);
+    }
     // "Guardar jogo": the game's visible top-level windows are hidden (taskbar too) before it freezes. A window answers
     // on its own thread, so the hide is asked without waiting and checked for up to ~0.6 s.
     public IReadOnlyList<long> HideWindows(IReadOnlyList<FrozenProcess> processes)
@@ -211,6 +224,8 @@ public sealed class WindowsGameFreezer : IGameFreezer
     private const uint QueryLimited = 0x1000, QueryInformation = 0x0400, SetQuota = 0x0100, SuspendResume = 0x0800, Terminate_ = 0x0001, StillActive = 259;
     private const int AccessDeniedError = 5, SwRestore = 9, SwHide = 0, SwShow = 5;
     [DllImport("user32.dll")] private static extern bool ShowWindowAsync(IntPtr hwnd, int command);
+    [DllImport("user32.dll")] private static extern bool PostMessage(IntPtr hwnd, uint message, IntPtr w, IntPtr l);
+    private const uint WmClose = 0x0010;
     [DllImport("user32.dll")] private static extern bool IsWindow(IntPtr hwnd);
     [DllImport("kernel32.dll", EntryPoint = "K32EmptyWorkingSet")] private static extern bool EmptyWorkingSet(IntPtr process);
     private const uint GwOwner = 4;

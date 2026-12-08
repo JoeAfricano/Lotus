@@ -22,8 +22,8 @@ public sealed class BigScreenHost
     public required Func<GameEntry?> Running { get; init; }            // library game running now (latest check)
     public required Func<DateTimeOffset?> RunningSince { get; init; }  // when this session started
     public required Action Exit { get; init; }
-    public required Func<GameEntry, FreezeResult> Pause { get; init; } // freezes and records the pause
-    public required Func<bool> Continue { get; init; }                 // lets the paused game run again, in front
+    public required Func<GameEntry, Task<FreezeResult>> Pause { get; init; } // freezes and records the pause
+    public required Func<Task<bool>> Continue { get; init; }                 // lets the paused game run again, in front
     public required Action<GameEntry> BackToGame { get; init; }
     public required Action<GameEntry> CloseGame { get; init; }
     public required Func<(double Used, double Total)?> Memory { get; init; }
@@ -47,7 +47,7 @@ public sealed class BigScreenHost
 public sealed partial class BigScreenView : UserControl
 {
     private BigScreenHost? host;
-    private enum Page { Home, Library, Discover, Game, Store }
+    private enum Page { Home, Library, Discover, Diary, Game, Store, Entry }
     private Page page = Page.Home, beforeDetail = Page.Home;
     private GameEntry? shownGame;
     private CatalogItem? shownItem;
@@ -95,6 +95,8 @@ public sealed partial class BigScreenView : UserControl
         IsTabStop = true; UseSystemFocusVisuals = false; Focus(FocusState.Programmatic);
         if (H.Animate()) PlayOpening();
         else { Opening.Visibility = Visibility.Collapsed; Shell.Opacity = 1; ShellMove.Y = 0; LogoSlot.Opacity = 1; FocusSoon(); }
+        FadeCover.Opacity = 0;
+        if (QuickOn) ShowComboTip(TimeSpan.FromMilliseconds(H.Animate() ? 2600 : 700)); // once per opening
     }
 
     public void Close()
@@ -107,7 +109,8 @@ public sealed partial class BigScreenView : UserControl
         Visibility = Visibility.Collapsed;
         Stage.Show(null, animate: false);
         if (H.Catalog is { } c && searchedHere) { c.Query = ""; searchedHere = false; } // the Game list page gets its chart back
-        foreach (var p in new[] { HomePage, LibraryPage, DiscoverPage, GamePage, StorePage }) p.Children.Clear(); // images go back to Windows
+        StopRotation(); HideComboTip();
+        foreach (var p in new[] { HomePage, LibraryPage, DiscoverPage, GamePage, StorePage, DiaryPage, EntryPage }) p.Children.Clear(); // images go back to Windows
     }
 
     private Microsoft.UI.Dispatching.DispatcherQueueTimer CreateClock()
@@ -156,6 +159,7 @@ public sealed partial class BigScreenView : UserControl
         BuildTabs();
         HomePage.Visibility = Show(page == Page.Home); LibraryPage.Visibility = Show(page == Page.Library); DiscoverPage.Visibility = Show(page == Page.Discover);
         GamePage.Visibility = Show(page == Page.Game); StorePage.Visibility = Show(page == Page.Store);
+        DiaryPage.Visibility = Show(page == Page.Diary); EntryPage.Visibility = Show(page == Page.Entry);
         switch (page)
         {
             case Page.Home: BuildHome(); break;
@@ -163,9 +167,12 @@ public sealed partial class BigScreenView : UserControl
             case Page.Discover: BuildDiscover(); break;
             case Page.Game: if (shownGame is { } g) BuildGame(g); break;
             case Page.Store: if (shownItem is { } i) BuildStore(i); break;
+            case Page.Diary: BuildDiary(); break;
+            case Page.Entry: if (shownEntry is { } e) BuildEntry(e); else page = Page.Diary; break;
         }
         // The art is the main layer on Home and on game pages; on lists it only tints the universe.
-        var full = page is Page.Home or Page.Game or Page.Store;
+        var full = page is Page.Home or Page.Game or Page.Store or Page.Entry;
+        if (page != Page.Discover) StopRotation();
         Stage.SetStrength(full ? 1f : 0.22f, Moving);
         SideVeil.Opacity = full ? 1 : 0.55;
         entering = false;
@@ -175,17 +182,17 @@ public sealed partial class BigScreenView : UserControl
 
     private void Go(Page next, GameEntry? game = null, CatalogItem? item = null, FrameworkElement? from = null)
     {
-        if (next is Page.Game or Page.Store)
+        if (next is Page.Game or Page.Store or Page.Entry)
         {
-            if (page is not (Page.Game or Page.Store)) beforeDetail = page;
+            if (page is not (Page.Game or Page.Store or Page.Entry)) beforeDetail = page;
             shownGame = game; shownItem = item;
             PrepareFlight(from);
         }
         if (next != page)
         {
-            Cosmos.Nudge(Order(next) < Order(page) ? -3f : 3f, next is Page.Game or Page.Store ? 1.5f : 0);
-            if (next is Page.Home or Page.Library or Page.Discover && page is Page.Home or Page.Library or Page.Discover) Sound(ElementSoundKind.MoveNext);
-            else Sound(next is Page.Game or Page.Store ? ElementSoundKind.Invoke : ElementSoundKind.GoBack);
+            Cosmos.Nudge(Order(next) < Order(page) ? -3f : 3f, next is Page.Game or Page.Store or Page.Entry ? 1.5f : 0);
+            if (next is Page.Home or Page.Library or Page.Discover or Page.Diary && page is Page.Home or Page.Library or Page.Discover or Page.Diary) Sound(ElementSoundKind.MoveNext);
+            else Sound(next is Page.Game or Page.Store or Page.Entry ? ElementSoundKind.Invoke : ElementSoundKind.GoBack);
         }
         var leaving = page;
         page = next;
@@ -194,15 +201,15 @@ public sealed partial class BigScreenView : UserControl
         Refresh(keepFocus: false);
         if (next != leaving) EnterPage(Current());
     }
-    private static int Order(Page p) => p switch { Page.Home => 0, Page.Library => 1, Page.Discover => 2, Page.Game => 3, _ => 4 };
-    private Grid Current() => page switch { Page.Home => HomePage, Page.Library => LibraryPage, Page.Discover => DiscoverPage, Page.Game => GamePage, _ => StorePage };
+    private static int Order(Page p) => p switch { Page.Home => 0, Page.Library => 1, Page.Discover => 2, Page.Diary => 3, Page.Game => 4, Page.Entry => 5, _ => 6 };
+    private Grid Current() => page switch { Page.Home => HomePage, Page.Library => LibraryPage, Page.Discover => DiscoverPage, Page.Diary => DiaryPage, Page.Game => GamePage, Page.Entry => EntryPage, _ => StorePage };
 
     // Coming back from a game page, the focus lands on the game that was opened.
     private string? lastOpenedTag;
-    private string? ReturnTag(Page next) => next == beforeDetail && next is not (Page.Game or Page.Store) ? lastOpenedTag : null;
+    private string? ReturnTag(Page next) => next == beforeDetail && next is not (Page.Game or Page.Store or Page.Entry) ? lastOpenedTag : null;
 
-    private IReadOnlyList<Page> TabPages => H.Catalog is null ? [Page.Home, Page.Library] : [Page.Home, Page.Library, Page.Discover];
-    private Page TabOf(Page p) => p is Page.Game or Page.Store ? beforeDetail : p;
+    private IReadOnlyList<Page> TabPages => H.Catalog is null ? [Page.Home, Page.Library, Page.Diary] : [Page.Home, Page.Library, Page.Discover, Page.Diary];
+    private Page TabOf(Page p) => p is Page.Game or Page.Store or Page.Entry ? beforeDetail : p;
 
     private void BuildTabs()
     {
@@ -212,7 +219,7 @@ public sealed partial class BigScreenView : UserControl
         foreach (var target in TabPages)
         {
             var on = target == current;
-            var label = new TextBlock { Text = T[target switch { Page.Home => "BsHome", Page.Library => "BsLibrary", _ => "BsDiscover" }], FontSize = 17, FontWeight = on ? Microsoft.UI.Text.FontWeights.SemiBold : Microsoft.UI.Text.FontWeights.Normal,
+            var label = new TextBlock { Text = T[target switch { Page.Home => "BsHome", Page.Library => "BsLibrary", Page.Diary => "BsDiaryTab", _ => "BsDiscover" }], FontSize = 17, FontWeight = on ? Microsoft.UI.Text.FontWeights.SemiBold : Microsoft.UI.Text.FontWeights.Normal,
                 Foreground = on ? Dark : Ink, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Opacity = on ? 1 : 0.78 };
             var cell = new Grid { Width = TabWidth, Height = 44, Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent), Children = { label } };
             var t = target;
@@ -241,8 +248,8 @@ public sealed partial class BigScreenView : UserControl
         if (sheetKind == SheetKind.Keyboard && HandleKeyboardPad(command)) return;
         switch (command)
         {
-            case PadCommand.Up: Move(FocusNavigationDirection.Up); break;
-            case PadCommand.Down: Move(FocusNavigationDirection.Down); break;
+            case PadCommand.Up: if (!ScrollReview(down: false)) Move(FocusNavigationDirection.Up); break;
+            case PadCommand.Down: if (!ScrollReview(down: true)) Move(FocusNavigationDirection.Down); break;
             case PadCommand.Left: Move(FocusNavigationDirection.Left); break;
             case PadCommand.Right: Move(FocusNavigationDirection.Right); break;
             case PadCommand.Accept: InvokeFocused(); break;
@@ -285,7 +292,7 @@ public sealed partial class BigScreenView : UserControl
     private void Back()
     {
         if (SheetOpen) { Sound(ElementSoundKind.Hide); sheetCancel?.Invoke(); return; }
-        if (page is Page.Game or Page.Store) { Go(beforeDetail); return; }
+        if (page is Page.Game or Page.Store or Page.Entry) { Go(beforeDetail); return; }
         if (page != Page.Home) { Go(Page.Home); return; }
         ConfirmExit();
     }

@@ -4233,8 +4233,8 @@ Your games and Windows are not changed.</value></data>
   <data name="PmParamLatencyLow" xml:space="preserve"><value>Lowest latency</value></data>
   <data name="PmParamLatencyStraight" xml:space="preserve"><value>Straight line</value></data>
   <data name="OvLatencyNextUse" xml:space="preserve"><value>Done. The line shows when you use a Lotus style.</value></data>
-  <data name="BsOpen" xml:space="preserve"><value>Big screen mode</value></data>
-  <data name="BsOpenHint" xml:space="preserve"><value>Open big screen mode, made for playing with a controller (F11)</value></data>
+  <data name="BsOpen" xml:space="preserve"><value>Lotus Mode</value></data>
+  <data name="BsOpenHint" xml:space="preserve"><value>Open Lotus Mode, made for playing with a controller (F11)</value></data>
   <data name="BsHome" xml:space="preserve"><value>Home</value></data>
   <data name="BsLibrary" xml:space="preserve"><value>Library</value></data>
   <data name="BsPadOn" xml:space="preserve"><value>Controller connected</value></data>
@@ -4308,7 +4308,7 @@ Your games and Windows are not changed.</value></data>
   <data name="BsSeeLotus" xml:space="preserve"><value>See Lotus</value></data>
   <data name="BsHintSelect" xml:space="preserve"><value>Select</value></data>
   <data name="BsHintBack" xml:space="preserve"><value>Back</value></data>
-  <data name="BsHintExit" xml:space="preserve"><value>Leave big screen mode</value></data>
+  <data name="BsHintExit" xml:space="preserve"><value>Leave Lotus Mode</value></data>
   <data name="BsHintTabs" xml:space="preserve"><value>Switch tab</value></data>
   <data name="BsMomentAgo" xml:space="preserve"><value>moments</value></data>
   <data name="BsMinutes" xml:space="preserve"><value>{0} min</value></data>
@@ -4325,7 +4325,7 @@ Your games and Windows are not changed.</value></data>
   <data name="BsDiscover" xml:space="preserve"><value>Discover</value></data>
   <data name="BsDiscoverHint" xml:space="preserve"><value>Steam games</value></data>
   <data name="BsDiscoverSub" xml:space="preserve"><value>Browse, search and keep games to download later</value></data>
-  <data name="BsExit" xml:space="preserve"><value>Leave big screen</value></data>
+  <data name="BsExit" xml:space="preserve"><value>Leave Lotus Mode</value></data>
   <data name="BsExitBody" xml:space="preserve"><value>Lotus goes back to its normal window. Nothing changes in your games.</value></data>
   <data name="BsExitTitle" xml:space="preserve"><value>Options</value></data>
   <data name="BsGamesCount" xml:space="preserve"><value>{0} games</value></data>
@@ -4361,7 +4361,7 @@ Your games and Windows are not changed.</value></data>
   <data name="BsOff" xml:space="preserve"><value>Off</value></data>
   <data name="BsOn" xml:space="preserve"><value>On</value></data>
   <data name="BsOpenSteam" xml:space="preserve"><value>See on Steam</value></data>
-  <data name="BsOpeningSub" xml:space="preserve"><value>Big screen mode</value></data>
+  <data name="BsOpeningSub" xml:space="preserve"><value>Lotus Mode</value></data>
   <data name="BsPauseAndBackDetail" xml:space="preserve"><value>Leaves the screen, frees its memory and comes back at the same scene when you continue.</value></data>
   <data name="BsPlayMode" xml:space="preserve"><value>Play mode</value></data>
   <data name="BsPlayedTime" xml:space="preserve"><value>{0} played</value></data>
@@ -4410,4 +4410,19 @@ Your games and Windows are not changed.</value></data>
   <data name="BsScreenshotHint" xml:space="preserve"><value>A to see full screen</value></data>
   <data name="BsShotNext" xml:space="preserve"><value>Next picture</value></data>
   <data name="BsShotOf" xml:space="preserve"><value>{0} of {1}</value></data>
+  <data name="BsDiaryTab" xml:space="preserve"><value>Diary</value></data>
+  <data name="BsTimeline" xml:space="preserve"><value>Timeline</value></data>
+  <data name="BsTimelineHint" xml:space="preserve"><value>The games you played last</value></data>
+  <data name="BsTimelineLast" xml:space="preserve"><value>Last time: {0}</value></data>
+  <data name="BsDiaryAll" xml:space="preserve"><value>All</value></data>
+  <data name="BsDiaryEmptyTitle" xml:space="preserve"><value>Your diary is still empty</value></data>
+  <data name="BsDiaryEmptyBody" xml:space="preserve"><value>Add games and write about them in My diary, in the regular Lotus. Here you see it all with the controller.</value></data>
+  <data name="BsDiaryReadOnly" xml:space="preserve"><value>View only. To write or change, use My diary in the regular Lotus.</value></data>
+  <data name="BsDiaryDone" xml:space="preserve"><value>{0} finished</value></data>
+  <data name="BsDiaryFeatsCount" xml:space="preserve"><value>{0} achievements</value></data>
+  <data name="BsDiaryNoReview" xml:space="preserve"><value>You have not written about this game yet.</value></data>
+  <data name="BsDiarySeeEntry" xml:space="preserve"><value>See in the diary</value></data>
+  <data name="BsDiaryDates" xml:space="preserve"><value>{0} → {1}</value></data>
+  <data name="BsDiaryScrollHint" xml:space="preserve"><value>Scroll the text with the stick</value></data>
+  <data name="BsCloseAskingGame" xml:space="preserve"><value>Closing {0}</value></data>
 </root>

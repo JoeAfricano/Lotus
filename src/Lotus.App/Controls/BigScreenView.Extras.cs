@@ -44,7 +44,7 @@ public sealed partial class BigScreenView
             var quote = Body("“" + note + "”", 15, muted: true); quote.MaxLines = 2; quote.TextTrimming = TextTrimming.WordEllipsis; quote.FontStyle = Windows.UI.Text.FontStyle.Italic;
             stack.Children.Add(quote);
         }
-        stack.Children.Add(SmallAction(DiaryGlyph, T["BsDiaryOpen"], () => ShowDiary(entry), "diary:open"));
+        stack.Children.Add(SmallAction(DiaryGlyph, T["BsDiarySeeEntry"], () => OpenEntry(entry, null, "game:" + game.Key), "diary:open"));
         return InfoCard(DiaryGlyph, T["BsDiary"], stack, 440);
     }
 
@@ -59,68 +59,6 @@ public sealed partial class BigScreenView
         b.HorizontalAlignment = HorizontalAlignment.Left;
         b.Margin = new Thickness(0, 4, 0, 0);
         AutomationProperties.SetName(b, label);
-        return b;
-    }
-
-    // The diary sheet: totals, the latest sessions and the whole note.
-    private void ShowDiary(DiaryEntry entry)
-    {
-        var extra = new StackPanel { Spacing = 14 };
-        extra.Children.Add(MetaLine([Played(entry.Minutes), entry.Sessions.Count == 1 ? T["BsDiaryOneSession"] : T.Format("BsDiarySessions", entry.Sessions.Count), StatusText(entry.Status),
-            entry.Rating is { } r ? T.Format("BsDiaryRating", r.ToString("0.#", Culture)) : null], 16));
-        var sessions = entry.Sessions.OrderByDescending(s => s.Start).Take(6).ToList();
-        if (sessions.Count > 0)
-        {
-            extra.Children.Add(Eyebrow(T["BsDiaryRecentHint"]));
-            var list = new StackPanel { Spacing = 8 };
-            foreach (var s in sessions)
-            {
-                var line = new Grid { ColumnSpacing = 14 };
-                line.ColumnDefinitions.Add(new ColumnDefinition());
-                line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-                line.Children.Add(new TextBlock { Text = At(s.Start), FontSize = 16, Foreground = Ink });
-                var len = new TextBlock { Text = Played(s.Minutes), FontSize = 16, FontWeight = FontWeights.SemiBold, Foreground = Muted };
-                Grid.SetColumn(len, 1); line.Children.Add(len);
-                list.Children.Add(new Border { Padding = new Thickness(16, 10, 16, 10), CornerRadius = new CornerRadius(12), Background = Glass, Child = line });
-            }
-            extra.Children.Add(list);
-        }
-        if (entry.Review.Trim() is { Length: > 0 } note)
-        {
-            extra.Children.Add(Eyebrow(T["BsDiaryReview"]));
-            var text = Body(note, 16); text.MaxLines = 8; text.TextTrimming = TextTrimming.WordEllipsis;
-            extra.Children.Add(text);
-        }
-        ShowSheet(entry.Name, "", extra, [("A", T["BsOk"], true, () => { }), ("B", T["BsCancel"], false, () => { })], eyebrow: T["BsDiary"]);
-    }
-
-    // ---------------- Latest sessions (Home) ----------------
-    private IReadOnlyList<(DiaryEntry Entry, PlaySession Session)> RecentSessions(int count) =>
-        [.. H.WantList().SelectMany(e => e.Sessions.Select(s => (e, s))).OrderByDescending(x => x.s.Start).Take(count)];
-
-    private Button SessionTile(DiaryEntry entry, PlaySession session, IReadOnlyList<GameEntry> games)
-    {
-        var grid = new Grid { ColumnSpacing = 14 };
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        grid.ColumnDefinitions.Add(new ColumnDefinition());
-        var installed = games.FirstOrDefault(g => Same(g.Key, entry.Key) || (entry.AppId is { } id && g.Store == GameStores.Steam && g.Id == id));
-        var cover = CoverBody(entry.Name, installed?.CoverPath ?? entry.Cover, 56, 84, entry.AppId);
-        cover.CornerRadius = new CornerRadius(8);
-        grid.Children.Add(cover);
-        var text = new StackPanel { Spacing = 4, VerticalAlignment = VerticalAlignment.Center };
-        text.Children.Add(new TextBlock { Text = entry.Name, FontSize = 16, FontWeight = FontWeights.SemiBold, Foreground = Ink, TextTrimming = TextTrimming.CharacterEllipsis, MaxLines = 1 });
-        text.Children.Add(new TextBlock { Text = At(session.Start), FontSize = 14, Foreground = Muted, TextTrimming = TextTrimming.CharacterEllipsis });
-        text.Children.Add(new TextBlock { Text = Played(session.Minutes), FontSize = 14, FontWeight = FontWeights.SemiBold, Foreground = RoseInk });
-        Grid.SetColumn(text, 1);
-        grid.Children.Add(text);
-        var body = new Border { Width = 300, Height = 108, Padding = new Thickness(12), CornerRadius = new CornerRadius(16), Background = Glass, BorderBrush = GlassEdge, BorderThickness = new Thickness(1), Child = grid };
-        var tag = "session:" + entry.Key + ":" + session.Start.Ticks.ToString(CultureInfo.InvariantCulture);
-        var b = Focusable(body, body.CornerRadius, 1.05, () =>
-        {
-            if (installed is not null) { lastOpenedTag = tag; Go(Page.Game, installed, from: body); }
-            else ShowDiary(entry);
-        }, tag, () => (entry.Name, SessionLine(session)));
-        AutomationProperties.SetName(b, entry.Name);
         return b;
     }
 

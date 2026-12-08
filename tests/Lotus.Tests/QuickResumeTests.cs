@@ -20,6 +20,8 @@ public sealed class QuickResumeTests
         public FreezeResult Suspend(IReadOnlyList<FrozenProcess> list) { if (Next == FreezeResult.Ok) foreach (var p in list) Frozen.Add(p.Pid); return Next; }
         public bool Focus(IReadOnlyList<FrozenProcess> list) { Focused++; return true; }
         public void Terminate(IReadOnlyList<FrozenProcess> list) { Terminated++; Running.RemoveAll(list.Contains); }
+        public int CloseAsked; public bool ClosesWhenAsked;
+        public void RequestClose(IReadOnlyList<FrozenProcess> list) { CloseAsked++; if (ClosesWhenAsked) Running.Clear(); }
         public Dictionary<int, long> Memory = [];
         public List<long> Shown = [];
         public bool ResumeFails;
@@ -141,13 +143,21 @@ public sealed class QuickResumeTests
     }
 
     [Fact]
-    public void CloseEndsThePausedGame()
+    public async Task CloseAsksTheGameToCloseAndEndsItOnlyWhenItDoesNot()
     {
         var freezer = new FakeFreezer();
         var qr = new QuickResume(freezer, new MemoryStore());
         qr.Pause(Game, Now);
-        qr.Close();
-        Assert.Equal(1, freezer.Terminated);
+        await qr.CloseAsync(TimeSpan.Zero);
+        Assert.Equal(1, freezer.CloseAsked);
+        Assert.Equal(1, freezer.Terminated); // the fake game ignores the request
+
+        var polite = new FakeFreezer { ClosesWhenAsked = true };
+        var qr2 = new QuickResume(polite, new MemoryStore());
+        qr2.Pause(Game, Now);
+        await qr2.CloseAsync(TimeSpan.FromSeconds(2));
+        Assert.Equal(0, polite.Terminated);
+        Assert.Null(qr2.Paused);
         Assert.Null(qr.Paused);
     }
 

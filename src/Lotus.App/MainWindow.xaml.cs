@@ -818,6 +818,8 @@ public sealed partial class MainWindow : Window
     private async void OnGameSessionEnded(object? sender, Lotus.Core.Games.PlaySessionEnded session)
     {
         if (!session.ProfileApplied || ShellRoot.XamlRoot is null) return;
+        // In Modo Lotus the Jogo profile simply stays (the player plays the next game from there): no question over the big screen.
+        if (BigScreen.IsOpen) { BigScreen.Reveal(); Serilog.Log.Information("Modo Lotus: {Game} closed, Jogo profile kept", session.Game.Name); return; }
         var dialog = new ContentDialog
         {
             XamlRoot = ShellRoot.XamlRoot, RequestedTheme = ThemePalette.Element, DefaultButton = ContentDialogButton.Primary,

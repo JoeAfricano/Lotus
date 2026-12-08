@@ -40,6 +40,7 @@ public interface IGameFreezer
     long? MemoryBytes(IReadOnlyList<FrozenProcess> processes);    // private memory of the processes, measured
     bool Focus(IReadOnlyList<FrozenProcess> processes);           // brings the game's window to the front
     void Terminate(IReadOnlyList<FrozenProcess> processes);
+    void RequestClose(IReadOnlyList<FrozenProcess> processes) { } // asks the game's windows to close (WM_CLOSE), without waiting
     IReadOnlyList<long> HideWindows(IReadOnlyList<FrozenProcess> processes); // the game's visible windows, hidden (handles kept to show them again)
     void ShowWindows(IReadOnlyList<long> windows);
     long? TrimMemory(IReadOnlyList<FrozenProcess> processes);     // RAM handed to the page file, measured (working set before − after)
@@ -170,14 +171,26 @@ public sealed class QuickResume
         return true;
     }
 
-    // Closes the paused game. Anything not saved in the game is lost (the screen says so before).
-    public void Close()
+    // Closes the kept game. Anything not saved in the game is lost (the screen says so before). A frozen game killed
+    // outright looks like a crash (its crash reporter opens), so it runs again, still hidden, and is asked to close the
+    // way Alt+F4 does; only when it does not close in time is it ended.
+    public void Close() => _ = CloseAsync();
+
+    public async Task CloseAsync(TimeSpan? wait = null)
     {
         if (Paused is not { } p) return;
         var alive = p.Processes.Where(freezer.Alive).ToList();
         Data.Paused = null;
         Save();
-        if (alive.Count > 0) freezer.Terminate(alive);
+        if (alive.Count == 0) return;
+        freezer.Resume(alive);
+        var main = alive.Where(x => x.Pid == p.MainPid).ToList();
+        if (main.Count == 0) main = alive;
+        freezer.RequestClose(main);
+        var until = DateTime.UtcNow + (wait ?? TimeSpan.FromSeconds(10));
+        while (DateTime.UtcNow < until && main.Any(freezer.Alive)) await Task.Delay(250).ConfigureAwait(false);
+        var left = alive.Where(freezer.Alive).ToList();
+        if (left.Count > 0) freezer.Terminate(left);
     }
 
     // While a kept game is alive, a shutdown or restart would lose its scene: Lotus asks Windows to wait and says why.

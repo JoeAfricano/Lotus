@@ -15,7 +15,7 @@
   </Grid>
   <!-- Big-screen mode: top right, next to the window buttons (F11 does the same) -->
   <Button x:Name="BigScreenButton" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,146,0" Width="40" Height="32" Padding="0" CornerRadius="8" Background="Transparent" BorderThickness="0" AutomationProperties.AutomationId="title-big-screen">
-   <FontIcon Glyph="&#xE7F4;" FontSize="16" Foreground="{ThemeResource GoldBrush}"/>
+   <FontIcon Glyph="&#xE7FC;" FontSize="17" Foreground="{ThemeResource GoldBrush}"/>
   </Button>
   <InfoBar x:Name="PreferenceWarning" Grid.Row="1" Severity="Warning" IsOpen="False" IsClosable="True" Margin="12,0,12,8" CornerRadius="12"/>
   <NavigationView Grid.Row="2" x:Name="Navigation" Background="Transparent" IsBackButtonVisible="Collapsed" IsSettingsVisible="False" PaneDisplayMode="Left" OpenPaneLength="232" CompactPaneLength="60" IsPaneToggleButtonVisible="True" SelectionChanged="OnSelectionChanged" ItemInvoked="OnItemInvoked" IsPaneOpen="True" IsTitleBarAutoPaddingEnabled="False" AutomationProperties.Name="{Binding Text[Navigation]}">

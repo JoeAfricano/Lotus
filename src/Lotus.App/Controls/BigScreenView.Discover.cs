@@ -17,7 +17,8 @@ public sealed partial class BigScreenView
     private Microsoft.UI.Dispatching.DispatcherQueueTimer? catalogTimer;
     private GameListViewModel Catalog => H.Catalog!;
 
-    private void CatalogChanged() => DispatcherQueue.TryEnqueueSafe(() =>
+    private void CatalogChanged() { if (!toppingUp) CatalogChangedLater(); }
+    private void CatalogChangedLater() => DispatcherQueue.TryEnqueueSafe(() =>
     {
         if (sheetKind == SheetKind.Keyboard) UpdateKeyField();
         if (!IsOpen || page != Page.Discover || discoverMode != "chart") return;
@@ -33,6 +34,18 @@ public sealed partial class BigScreenView
     private static string SteamKey(string appId) => Lotus.Core.Diary.DiaryEntry.SteamKey(appId);
     private bool Listed(string appId) => H.DiaryEntry(SteamKey(appId)) is not null;
     private IReadOnlyList<Lotus.Core.Diary.DiaryEntry> Wanted() => [.. H.WantList().Where(e => e.Status == DiaryStatus.Want).OrderByDescending(e => e.Added)];
+
+    // Descobrir shows the chart 100 games at a time (the list itself grows by its own page size).
+    private const int ShownStep = 100;
+    private int discoverShown = ShownStep;
+    private bool toppingUp;
+    private void TopUp(GameListViewModel c)
+    {
+        if (c.Items.Count == 0 || c.Loading) return;
+        toppingUp = true;
+        try { while (c.Items.Count < discoverShown && c.CanShowMore) c.ShowMore(); }
+        finally { toppingUp = false; }
+    }
 
     private void BuildDiscover()
     {
@@ -61,7 +74,7 @@ public sealed partial class BigScreenView
             {
                 discoverMode = "chart";
                 if (c.Query.Length > 0) { c.Query = ""; searchedHere = false; }
-                c.Chart = chart;
+                c.Chart = chart; discoverShown = ShownStep;
                 focusTag = "chart:" + chart; Sound(ElementSoundKind.Invoke);
                 Refresh(keepFocus: false);
             }, "chart:" + chart));
@@ -72,8 +85,8 @@ public sealed partial class BigScreenView
         Grid.SetRow(controlScroll, 1);
         root.Children.Add(controlScroll);
 
-        var wrap = new VariableSizedWrapGrid { Orientation = Orientation.Horizontal, ItemWidth = 244, ItemHeight = 356, Margin = new Thickness(0, 6, 0, 0) };
-        UIElement content = new ScrollViewer { Content = wrap, VerticalScrollBarVisibility = ScrollBarVisibility.Hidden, Padding = new Thickness(34, 30, 34, 40), Margin = new Thickness(-34, -30, -34, 0) };
+        var wrap = new VariableSizedWrapGrid { Orientation = Orientation.Horizontal, ItemWidth = 244, ItemHeight = 356, Margin = new Thickness(34, 36, 34, 40) }; // room for the focus ring: a ScrollViewer clips inside its own padding
+        UIElement content = new ScrollViewer { Content = wrap, VerticalScrollBarVisibility = ScrollBarVisibility.Hidden, Margin = new Thickness(-34, -30, -34, 0) };
         if (discoverMode == "mine")
         {
             foreach (var e in wanted) wrap.Children.Add(WantTile(e));
@@ -82,11 +95,13 @@ public sealed partial class BigScreenView
         }
         else
         {
-            foreach (var card in c.Items) wrap.Children.Add(CatalogTile(card));
-            if (c.CanShowMore) wrap.Children.Add(ShowMoreTile());
+            TopUp(c);
+            foreach (var card in c.Items.Take(discoverShown)) wrap.Children.Add(CatalogTile(card));
+            if (c.Items.Count > discoverShown || c.CanShowMore) wrap.Children.Add(ShowMoreTile());
             if (c.Items.Count == 0) content = c.Loading ? LoadingState(c.Status) : EmptyState("", c.Status, "");
             defaultFocus = c.Items.Count > 0 ? "cat:" + c.Items[0].Item.AppId : searching ? "search" : "chart:" + c.Chart;
-            if (c.Items.FirstOrDefault() is { } top) ShowCatalogArt(top.Item.AppId, top.Item.Wide);
+            if (c.Items.FirstOrDefault() is { } top && !c.Items.Take(discoverShown).Any(x => focusTag == "cat:" + x.Item.AppId)) { rotationIndex = 0; ShowCatalogArt(top.Item.AppId, top.Item.Wide); }
+            RestartRotation();
         }
         Grid.SetRow((FrameworkElement)content, 2);
         root.Children.Add(content);
@@ -122,7 +137,7 @@ public sealed partial class BigScreenView
         var tag = "cat:" + item.AppId;
         var b = Focusable(body, body.CornerRadius, 1.08, () => { lastOpenedTag = tag; Go(Page.Store, item: item, from: body); }, tag,
             () => (item.Name, string.Join("  •  ", new[] { card.Rank.Length > 0 ? "#" + card.Rank : null, card.Meta, card.Installed ? T["BsInstalled"] : Listed(item.AppId) ? T["BsListed"] : null }.Where(x => !string.IsNullOrEmpty(x)))),
-            () => ShowCatalogArt(item.AppId, item.Wide));
+            () => { ShowCatalogArt(item.AppId, item.Wide); rotationIndex = Math.Max(0, Catalog.Items.IndexOf(card)); RestartRotation(); });
         b.HorizontalAlignment = HorizontalAlignment.Left; b.VerticalAlignment = VerticalAlignment.Top;
         AutomationProperties.SetName(b, item.Name);
         return b;
@@ -155,8 +170,9 @@ public sealed partial class BigScreenView
         var body = new Border { Width = 204, Height = 306, CornerRadius = new CornerRadius(14), Background = Glass, BorderBrush = GlassEdge, BorderThickness = new Thickness(1), Child = stack };
         var b = Focusable(body, body.CornerRadius, 1.06, () =>
         {
-            var before = c.Items.Count;
-            c.ShowMore();
+            var before = Math.Min(c.Items.Count, discoverShown);
+            discoverShown += ShownStep;
+            TopUp(c);
             if (c.Items.Count > before) focusTag = "cat:" + c.Items[before].Item.AppId;
             Refresh(keepFocus: false);
         }, "more", () => (T["BsShowMore"], c.MoreText));
@@ -226,12 +242,12 @@ public sealed partial class BigScreenView
         var reviews = new StackPanel { Spacing = 6 }; reviews.Children.Add(Body(T["BsChecking"], 15, muted: true));
         var length = new StackPanel { Spacing = 6 }; length.Children.Add(Body(T["BsChecking"], 15, muted: true));
         var difficulty = new StackPanel { Spacing = 6 }; difficulty.Children.Add(Body(T["BsChecking"], 15, muted: true));
-        var cards = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 22 };
+        var cards = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 22, Margin = new Thickness(30) }; // room for the focus ring (not the scroller's padding, which clips)
         cards.Children.Add(InfoCard("", T["BsReviews"], reviews, 400));
         cards.Children.Add(InfoCard("", T["BsLength"], length, 400));
         cards.Children.Add(InfoCard("", T["BsDifficulty"], difficulty, 400));
         cards.Children.Add(PicturesCard(async () => (await H.Details(item.AppId))?.Screenshots ?? [], item.AppId));
-        var cardScroll = new ScrollViewer { Content = cards, HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled, HorizontalScrollMode = ScrollMode.Enabled, VerticalScrollMode = ScrollMode.Disabled, Padding = new Thickness(30), Margin = new Thickness(-30) };
+        var cardScroll = new ScrollViewer { Content = cards, HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled, HorizontalScrollMode = ScrollMode.Enabled, VerticalScrollMode = ScrollMode.Disabled, Margin = new Thickness(-30) };
         Grid.SetRow(cardScroll, 1);
         root.Children.Add(cardScroll);
         StorePage.Children.Add(root);

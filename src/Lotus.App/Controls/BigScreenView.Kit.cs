@@ -280,13 +280,13 @@ public sealed partial class BigScreenView
         if (Source(path, (int)(width * 2)) is { } source)
         {
             var image = new Image { Source = source, Stretch = Stretch.UniformToFill, IsHitTestVisible = false };
-            var retried = false; // a Steam cover whose guessed path fails asks the store for the exact one, once
-            image.ImageFailed += (_, _) =>
-            {
-                image.Visibility = Visibility.Collapsed;
-                if (steamId is { Length: > 0 } && !retried) { retried = true; ExactCover(image, steamId, path, (int)(width * 2)); }
-            };
+            // A Steam cover asks the store for its exact path at once (batched and cached): whichever comes first is shown,
+            // and the exact one replaces a guessed path that has not loaded yet or failed.
+            var opened = false;
+            image.ImageOpened += (_, _) => opened = true;
+            image.ImageFailed += (_, _) => image.Visibility = Visibility.Collapsed;
             grid.Children.Add(image);
+            if (steamId is { Length: > 0 }) ExactCover(image, steamId, path, (int)(width * 2), () => !opened);
         }
         else if (steamId is { Length: > 0 })
         {

@@ -196,10 +196,19 @@ public sealed partial class MainWindow
             mode => mode == PlayModes.Console ? games.UseConsoleModeAsync(game, info, vrr) : games.UsePcModeAsync(game, info, vrr));
     }
 
-    private FreezeResult PauseGame(GameEntry game)
+    // Guardar: the game's sound fades out first, then it is frozen; its level is put back while it sleeps (a frozen
+    // process makes no sound), so nothing is left changed if Lotus closes.
+    private async Task<FreezeResult> PauseGame(GameEntry game)
     {
         if (!preferences.Current.QuickResume) return FreezeResult.Failed; // switched off by the player
-        var result = quickResume!.Pause(game, DateTimeOffset.Now);
+        var audio = await Task.Run(() => GameAudio.Of(freezer.GameProcesses(game).Select(p => p.Pid)));
+        FreezeResult result;
+        try
+        {
+            await audio.RampAsync(1f, 0f, 380);
+            result = quickResume!.Pause(game, DateTimeOffset.Now);
+        }
+        finally { await Task.Run(audio.Restore); }
         Serilog.Log.Information("Quick resume: keep {Game} → {Result}, {Windows} windows hidden, {Freed} MB moved out of RAM", game.Name, result,
             quickResume.Paused?.Windows?.Count ?? 0, (quickResume.Paused?.FreedBytes ?? 0) >> 20);
         if (result == FreezeResult.Ok) sessions.Pause(DateTimeOffset.Now);
@@ -224,16 +233,25 @@ public sealed partial class MainWindow
         if (quickResume?.Recover() is not { } kept) return;
         Serilog.Log.Information("Kept game: PC woke with {Game} still kept", kept.Name);
         if (!BigScreen.IsOpen) EnterBigScreen(animate: false);
-        else BigScreen.Refresh();
+        else { BigScreen.Refresh(); BigScreen.Reveal(); }
         ShowFromTray();
         try { WindowsGameFreezer.Bring(WinRT.Interop.WindowNative.GetWindowHandle(this)); }
         catch (Exception ex) { Serilog.Log.Debug(ex, "Kept game: bring to front"); }
     }
 
-    private bool ContinueGame()
+    // Continuar: the game wakes silent and comes up in front, then its sound fades in (always back to the player's level).
+    private async Task<bool> ContinueGame()
     {
         var paused = quickResume!.Paused;
-        var ok = quickResume.Continue(focus: true);
+        var audio = paused is null ? null : await Task.Run(() => GameAudio.Of(paused.Processes.Select(p => p.Pid)));
+        bool ok;
+        try
+        {
+            audio?.Set(0f);
+            ok = quickResume.Continue(focus: true);
+            if (ok && audio is not null) { await Task.Delay(450); await audio.RampAsync(0f, 1f, 800); }
+        }
+        finally { if (audio is not null) await Task.Run(audio.Restore); }
         if (!ok && quickResume.Paused is not null) { Serilog.Log.Warning("Quick resume: {Game} could not run again; still kept", paused?.Name); return false; }
         sessions.Resume(DateTimeOffset.Now);
         Serilog.Log.Information("Quick resume: continue {Game} → {Ok}", paused?.Name, ok);
