@@ -178,8 +178,7 @@ public sealed class QuickResumeTests
     {
         var t = new PlaySessionTracker();
         var start = Now;
-        t.Update(Game, start);
-        t.Update(Game, start.AddMinutes(30));
+        for (var m = 0; m <= 30; m += 2) t.Update(Game, start.AddMinutes(m)); // the check runs every few seconds; 2 min steps are enough here
         t.Pause(start.AddMinutes(30));
         t.Update(Game, start.AddMinutes(90));  // frozen for an hour: still the same session
         t.Resume(start.AddMinutes(90));

@@ -152,7 +152,6 @@ public sealed partial class MainWindow : Window
         RefreshGeneratedOverlays();
         _ = Task.Run(() => { var mpo = Lotus.Infrastructure.Benchmark.MpoProbe.Query(); Serilog.Log.Information("Display MPO {Status}", mpo); DispatcherQueue.TryEnqueueSafe(() => { benchmark.Mpo = mpo; integrations.DisplayMpo = mpo; }); });
         SetUpPreparation();
-        SetUpBigScreen();
         SetUpSaves();
         SetUpUpdates();
         SetUpGameWindow();
@@ -257,6 +256,7 @@ public sealed partial class MainWindow : Window
         ShellRoot.Language = text.Language;
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(DragRegion);
+        SetUpBigScreen(); // needs the XAML fields (BigScreen, BigScreenButton, ShellRoot)
         var icon = Path.Combine(AppContext.BaseDirectory, "Assets", "Lotus.ico");
         if (File.Exists(icon)) AppWindow.SetIcon(icon);
         AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
