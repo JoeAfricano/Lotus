@@ -227,9 +227,11 @@ public sealed partial class BigScreenView : UserControl
 
     private FrameworkElement EmptyHero() => Hero(null, T["BsHome"], T["BsEmptyTitle"], [], T["BsEmpty"], []);
 
-    private Border Hero(GameEntry? game, string eyebrow, string title, IReadOnlyList<(string Text, bool Rose)> chips, string body, IReadOnlyList<UIElement> actions)
+    private Border Hero(GameEntry? game, string eyebrow, string title, IReadOnlyList<(string Text, bool Rose)> chips, string body, IReadOnlyList<UIElement> actions, double? height = null)
     {
+        // The art never sizes the card (a tall cover would push everything off screen): fixed height or the row's star.
         var card = new Border { CornerRadius = new CornerRadius(26), BorderBrush = GlassEdge, BorderThickness = new Thickness(1), MinHeight = 330 };
+        if (height is { } h) card.Height = h;
         var grid = new Grid();
         if (game is not null) grid.Children.Add(ArtImage(game, wide: true));
         grid.Children.Add(new Border { Background = Fade(0xEB, 0x8C, 0x00) });
@@ -305,7 +307,7 @@ public sealed partial class BigScreenView : UserControl
             actions.Add(Cta("A", T[H.Games.CanPrepare ? "BsPrepare" : "BsPlay"], true, () => StartGame(game)));
             if (H.Games.CanPrepare) actions.Add(Cta("X", T["BsOpenOnly"], false, () => StartGame(game, prepare: false)));
         }
-        var hero = Hero(game, game.Store, game.Name, chips, "", actions);
+        var hero = Hero(game, game.Store, game.Name, chips, "", actions, height: 380);
         var grid = new Grid { RowSpacing = 22 };
         grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
@@ -552,12 +554,45 @@ public sealed partial class BigScreenView : UserControl
     }
 
     private DependencyObject SearchRoot => SheetOpen ? SheetContent : Pages;
+    // Console-like moves: Left/Right stay in the same row (the hero's buttons, a shelf of games) and Up/Down stay in the
+    // same column band when they can; otherwise the nearest target in that direction wins.
     private void Move(FocusNavigationDirection direction)
     {
-        if (FocusManager.GetFocusedElement(XamlRoot) is not DependencyObject current || !IsInside(current, SearchRoot)) { FocusFirst(); return; }
-        try { FocusManager.TryMoveFocus(direction, new FindNextElementOptions { SearchRoot = SearchRoot, XYFocusNavigationStrategyOverride = XYFocusNavigationStrategyOverride.Projection }); }
+        if (FocusManager.GetFocusedElement(XamlRoot) is not Button current || !IsInside(current, SearchRoot)) { FocusFirst(); return; }
+        try
+        {
+            var from = Bounds(current);
+            var horizontal = direction is FocusNavigationDirection.Left or FocusNavigationDirection.Right;
+            Button? best = null; var bestScore = double.MaxValue;
+            foreach (var b in Descendants(SearchRoot).OfType<Button>())
+            {
+                if (ReferenceEquals(b, current) || !b.IsTabStop || !b.IsEnabled || b.ActualWidth <= 0) continue;
+                var to = Bounds(b);
+                double along, across; bool overlap;
+                switch (direction)
+                {
+                    case FocusNavigationDirection.Right:
+                        if (to.Left < from.Left + from.Width / 2) continue;
+                        along = to.Left - from.Right; across = Center(to).Y - Center(from).Y; overlap = to.Top < from.Bottom && to.Bottom > from.Top; break;
+                    case FocusNavigationDirection.Left:
+                        if (to.Right > from.Right - from.Width / 2) continue;
+                        along = from.Left - to.Right; across = Center(to).Y - Center(from).Y; overlap = to.Top < from.Bottom && to.Bottom > from.Top; break;
+                    case FocusNavigationDirection.Down:
+                        if (to.Top < from.Top + from.Height / 2) continue;
+                        along = to.Top - from.Bottom; across = Center(to).X - Center(from).X; overlap = to.Left < from.Right && to.Right > from.Left; break;
+                    default:
+                        if (to.Bottom > from.Bottom - from.Height / 2) continue;
+                        along = from.Top - to.Bottom; across = Center(to).X - Center(from).X; overlap = to.Left < from.Right && to.Right > from.Left; break;
+                }
+                var score = (overlap ? 0 : 100000) + Math.Max(0, along) + Math.Abs(across) * (horizontal ? 2 : 0.5);
+                if (score < bestScore) { bestScore = score; best = b; }
+            }
+            best?.Focus(FocusState.Keyboard);
+        }
         catch (Exception ex) { Serilog.Log.Debug(ex, "Big screen focus move"); }
     }
+    private Windows.Foundation.Rect Bounds(FrameworkElement e) => e.TransformToVisual(Root).TransformBounds(new Windows.Foundation.Rect(0, 0, e.ActualWidth, e.ActualHeight));
+    private static Windows.Foundation.Point Center(Windows.Foundation.Rect r) => new(r.X + r.Width / 2, r.Y + r.Height / 2);
 
     private void InvokeFocused()
     {

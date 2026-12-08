@@ -18,7 +18,7 @@
    </Setter>
   </Style>
  </UserControl.Resources>
- <Grid x:Name="Root" Background="#120C17" KeyDown="OnKeyDown">
+ <Grid x:Name="Root" Background="#120C17" PreviewKeyDown="OnKeyDown">
   <!-- Backdrop: the focused game's wide art, cross-faded, under a plum veil -->
   <Image x:Name="BackdropA" Stretch="UniformToFill" Opacity="0" IsHitTestVisible="False"/>
   <Image x:Name="BackdropB" Stretch="UniformToFill" Opacity="0" IsHitTestVisible="False"/>

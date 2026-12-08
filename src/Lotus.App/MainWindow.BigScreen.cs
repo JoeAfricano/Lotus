@@ -51,6 +51,7 @@ public sealed partial class MainWindow
         var f11 = new KeyboardAccelerator { Key = Windows.System.VirtualKey.F11 };
         f11.Invoked += (_, a) => { a.Handled = true; if (BigScreen.IsOpen) ExitBigScreen(); else EnterBigScreen(); };
         ShellRoot.KeyboardAccelerators.Add(f11);
+        ShellRoot.KeyboardAcceleratorPlacementMode = KeyboardAcceleratorPlacementMode.Hidden; // no F11 chip over the screen
         Activated += (_, _) => DispatcherQueue.TryEnqueueSafe(UpdatePadPolling); // after the shell's own handler updated windowActive
     }
 
