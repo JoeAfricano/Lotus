@@ -152,6 +152,7 @@ public sealed partial class MainWindow : Window
         RefreshGeneratedOverlays();
         _ = Task.Run(() => { var mpo = Lotus.Infrastructure.Benchmark.MpoProbe.Query(); Serilog.Log.Information("Display MPO {Status}", mpo); DispatcherQueue.TryEnqueueSafe(() => { benchmark.Mpo = mpo; integrations.DisplayMpo = mpo; }); });
         SetUpPreparation();
+        SetUpBigScreen();
         SetUpSaves();
         SetUpUpdates();
         SetUpGameWindow();
@@ -837,6 +838,7 @@ public sealed partial class MainWindow : Window
     }
     public void PrepareForClose()
     {
+        ReleasePausedGame();
         StopLightMode();
         overlayWindow?.Dispose(); overlayWindow = null;
         initialized = false;

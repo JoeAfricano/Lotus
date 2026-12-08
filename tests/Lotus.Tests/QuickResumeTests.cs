@@ -1,0 +1,221 @@
+using Lotus.Core.Diary;
+using Lotus.Core.Games;
+using Lotus.Infrastructure.Games;
+using Xunit;
+
+namespace Lotus.Tests;
+
+public sealed class QuickResumeTests
+{
+    private sealed class FakeFreezer : IGameFreezer
+    {
+        public List<FrozenProcess> Running = [new(10, 111), new(11, 222)];
+        public List<string> Files = ["Game.exe", @"Data\textures\vanguard_tank.png"];
+        public HashSet<int> Frozen = [];
+        public FreezeResult Next = FreezeResult.Ok;
+        public int Focused, Terminated, FileScans;
+        public IReadOnlyList<FrozenProcess> GameProcesses(GameEntry game) => Running;
+        public IReadOnlyList<string> GameFiles(GameEntry game) { FileScans++; return Files; }
+        public bool Alive(FrozenProcess p) => Running.Contains(p);
+        public FreezeResult Suspend(IReadOnlyList<FrozenProcess> list) { if (Next == FreezeResult.Ok) foreach (var p in list) Frozen.Add(p.Pid); return Next; }
+        public bool Resume(IReadOnlyList<FrozenProcess> list) { foreach (var p in list) Frozen.Remove(p.Pid); return true; }
+        public long? MemoryBytes(IReadOnlyList<FrozenProcess> list) => 6L * 1024 * 1024 * 1024;
+        public bool Focus(IReadOnlyList<FrozenProcess> list) { Focused++; return true; }
+        public void Terminate(IReadOnlyList<FrozenProcess> list) { Terminated++; Running.RemoveAll(list.Contains); }
+    }
+    private sealed class MemoryStore : IQuickResumeStore
+    {
+        public QuickResumeData Data = new();
+        public int Saves;
+        public QuickResumeData Load() => Data;
+        public void Save(QuickResumeData data) { Data = data; Saves++; }
+    }
+
+    private static readonly GameEntry Game = new(GameStores.Steam, "1174180", "Red Dead Redemption 2", @"D:\Games\RDR2");
+    private static readonly GameEntry Other = new(GameStores.Epic, "x", "Outro jogo", @"D:\Games\Outro");
+    private static readonly DateTimeOffset Now = new(2026, 12, 8, 12, 0, 0, TimeSpan.FromHours(-3));
+
+    [Fact]
+    public void PauseFreezesEveryProcessAndRemembersMeasuredMemory()
+    {
+        var freezer = new FakeFreezer(); var store = new MemoryStore();
+        var qr = new QuickResume(freezer, store);
+        Assert.Equal(FreezeResult.Ok, qr.Pause(Game, Now));
+        Assert.Equal(new[] { 10, 11 }, freezer.Frozen.Order());
+        Assert.True(qr.IsPaused(Game));
+        Assert.Equal(6L * 1024 * 1024 * 1024, qr.Paused!.MemoryBytes);
+        Assert.Equal(Now, store.Data.Paused!.Since);
+    }
+
+    [Fact]
+    public void ContinueResumesAndFocusesTheGame()
+    {
+        var freezer = new FakeFreezer();
+        var qr = new QuickResume(freezer, new MemoryStore());
+        qr.Pause(Game, Now);
+        Assert.True(qr.Continue());
+        Assert.Empty(freezer.Frozen);
+        Assert.Equal(1, freezer.Focused);
+        Assert.Null(qr.Paused);
+    }
+
+    [Fact]
+    public void ContinueAfterRestartReportsTheGameIsGone()
+    {
+        var freezer = new FakeFreezer();
+        var qr = new QuickResume(freezer, new MemoryStore());
+        qr.Pause(Game, Now);
+        freezer.Running.Clear(); // PC restarted: the processes no longer exist
+        Assert.False(qr.Continue());
+        Assert.Null(qr.Paused);
+        Assert.Equal(0, freezer.Focused);
+    }
+
+    [Fact]
+    public void RecoverKeepsAPauseOnlyWhileTheGameStillExists()
+    {
+        var freezer = new FakeFreezer(); var store = new MemoryStore();
+        new QuickResume(freezer, store).Pause(Game, Now);
+        Assert.NotNull(new QuickResume(freezer, store).Recover());
+        freezer.Running.Clear();
+        Assert.Null(new QuickResume(freezer, store).Recover());
+        Assert.Null(store.Data.Paused);
+    }
+
+    [Fact]
+    public void AntiCheatBlocksThePauseAndIsScannedOnce()
+    {
+        var freezer = new FakeFreezer { Files = ["Game.exe", @"EasyAntiCheat\EasyAntiCheat_EOS_Setup.exe"] };
+        var qr = new QuickResume(freezer, new MemoryStore());
+        var check = qr.Check(Game);
+        Assert.Equal(PauseBlock.AntiCheat, check.Block);
+        Assert.Equal("Easy Anti-Cheat", check.AntiCheat);
+        Assert.Equal(FreezeResult.Failed, qr.Pause(Game, Now));
+        Assert.Empty(freezer.Frozen);
+        Assert.Equal(1, freezer.FileScans);
+    }
+
+    [Theory]
+    [InlineData(@"BattlEye\BEService_x64.exe", "BattlEye")]
+    [InlineData(@"bin\x64\BEClient_x64.dll", "BattlEye")]
+    [InlineData("start_protected_game.exe", "Easy Anti-Cheat")]
+    [InlineData(@"EAAntiCheat.GameServiceLauncher.exe", "EA Javelin")]
+    [InlineData(@"Win64\mhyprot3.sys", "HoYoverse")]
+    [InlineData(@"Textures\vanguard_tank.png", null)]
+    [InlineData(@"Sound\ricochet_01.wav", null)]
+    [InlineData("RDR2.exe", null)]
+    public void AntiCheatIsMatchedByFileAndFolderNames(string path, string? expected) => Assert.Equal(expected, AntiCheatScan.Detect([path]));
+
+    [Fact]
+    public void OnlineOnlySteamGamesAreBlocked()
+    {
+        var qr = new QuickResume(new FakeFreezer(), new MemoryStore());
+        Assert.Equal(PauseBlock.OnlineOnly, qr.Check(new GameEntry(GameStores.Steam, "730", "Counter-Strike 2", @"D:\Games\CS2")).Block);
+        Assert.True(qr.Check(Game).CanPause);
+    }
+
+    [Fact]
+    public void OnlyOneGameCanBePausedAtATime()
+    {
+        var qr = new QuickResume(new FakeFreezer(), new MemoryStore());
+        qr.Pause(Game, Now);
+        Assert.Equal(PauseBlock.AnotherPaused, qr.Check(Other).Block);
+        Assert.Equal(FreezeResult.Failed, qr.Pause(Other, Now));
+        Assert.True(qr.Check(Game).CanPause);
+    }
+
+    [Fact]
+    public void AFailedFreezeLeavesNothingPaused()
+    {
+        var freezer = new FakeFreezer { Next = FreezeResult.AccessDenied };
+        var qr = new QuickResume(freezer, new MemoryStore());
+        Assert.Equal(FreezeResult.AccessDenied, qr.Pause(Game, Now));
+        Assert.Null(qr.Paused);
+    }
+
+    [Fact]
+    public void CloseEndsThePausedGame()
+    {
+        var freezer = new FakeFreezer();
+        var qr = new QuickResume(freezer, new MemoryStore());
+        qr.Pause(Game, Now);
+        qr.Close();
+        Assert.Equal(1, freezer.Terminated);
+        Assert.Null(qr.Paused);
+    }
+
+    [Fact]
+    public void VerdictIsRememberedAndShownOnTheNextCheck()
+    {
+        var store = new MemoryStore();
+        var qr = new QuickResume(new FakeFreezer(), store);
+        Assert.Null(qr.Verdict(Game));
+        qr.SetVerdict(Game, cameBackWell: false);
+        Assert.True(new QuickResume(new FakeFreezer(), store).Check(Game).CameBackBadly);
+    }
+
+    [Fact]
+    public void JsonStoreRoundTripsThePausedGame()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "lotus-qr-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var store = new JsonQuickResumeStore(Path.Combine(dir, "quick-resume.json"));
+            var data = new QuickResumeData { Paused = new("Steam:1174180", "Red Dead Redemption 2", Now, [new(10, 111)], 123) };
+            data.Verdicts["Steam:1174180"] = "good";
+            store.Save(data);
+            store.Save(data); // second save goes through File.Replace with a .bak
+            var back = store.Load();
+            Assert.Equal("Red Dead Redemption 2", back.Paused!.Name);
+            Assert.Equal(111, back.Paused.Processes[0].StartTime);
+            Assert.Equal("good", back.Verdicts["steam:1174180"]);
+        }
+        finally { try { Directory.Delete(dir, true); } catch (IOException) { } }
+    }
+
+    [Fact]
+    public void PausedTimeIsNotPlayTime()
+    {
+        var t = new PlaySessionTracker();
+        var start = Now;
+        t.Update(Game, start);
+        t.Update(Game, start.AddMinutes(30));
+        t.Pause(start.AddMinutes(30));
+        t.Update(Game, start.AddMinutes(90));  // frozen for an hour: still the same session
+        t.Resume(start.AddMinutes(90));
+        t.Update(Game, start.AddMinutes(100));
+        var done = t.Update(null, start.AddMinutes(101));
+        Assert.NotNull(done);
+        Assert.Equal(40, done!.Minutes);
+    }
+
+    [Fact]
+    public void NavigatorTurnsPressesIntoCommandsWithRepeat()
+    {
+        var nav = new PadNavigator();
+        var t = TimeSpan.Zero;
+        Assert.Equal(new[] { PadCommand.Accept }, nav.Step(new(true, PadButtons.A), t));
+        Assert.Empty(nav.Step(new(true, PadButtons.A), t + TimeSpan.FromMilliseconds(16))); // held: no second press
+        Assert.Equal(new[] { PadCommand.Right }, nav.Step(new(true, PadButtons.None, 30000, 0), t + TimeSpan.FromMilliseconds(32)));
+        Assert.Empty(nav.Step(new(true, PadButtons.None, 30000, 0), t + TimeSpan.FromMilliseconds(200)));
+        Assert.Equal(new[] { PadCommand.Right }, nav.Step(new(true, PadButtons.None, 30000, 0), t + TimeSpan.FromMilliseconds(500)));
+        Assert.Equal(new[] { PadCommand.Down }, nav.Step(new(true, PadButtons.None, 0, -30000), t + TimeSpan.FromMilliseconds(520)));
+        Assert.Empty(nav.Step(new(true, PadButtons.None, 3000, 3000), t + TimeSpan.FromMilliseconds(540))); // inside the dead zone
+    }
+
+    [Fact]
+    public void ViewPlusMenuIsTheComboNotAMenuPress()
+    {
+        var nav = new PadNavigator();
+        Assert.Empty(nav.Step(new(true, PadButtons.View | PadButtons.Menu), TimeSpan.Zero));
+        var combo = new ComboHold(TimeSpan.FromMilliseconds(700));
+        var both = new PadState(true, PadButtons.View | PadButtons.Menu);
+        Assert.False(combo.Step(both, TimeSpan.Zero));
+        Assert.False(combo.Step(both, TimeSpan.FromMilliseconds(600)));
+        Assert.True(combo.Step(both, TimeSpan.FromMilliseconds(720)));
+        Assert.False(combo.Step(both, TimeSpan.FromMilliseconds(900)));   // once per hold
+        Assert.False(combo.Step(new(true, PadButtons.View), TimeSpan.FromMilliseconds(950)));
+        Assert.False(combo.Step(both, TimeSpan.FromMilliseconds(1000)));
+        Assert.True(combo.Step(both, TimeSpan.FromMilliseconds(1800)));
+    }
+}

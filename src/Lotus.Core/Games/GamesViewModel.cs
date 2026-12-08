@@ -268,6 +268,7 @@ public sealed partial class GamesViewModel : ObservableObject
     // Installed games (not hidden), for the Game list "you have it" marks and the game page Play button.
     public IReadOnlyList<GameEntry> InstalledGames() => [.. all.Where(g => !hidden.Contains(g.Key))];
     public void Play(GameEntry game) => Launch(Card(game));
+    public GameCard CardFor(GameEntry game) => Card(game); // big-screen mode: the same card the library uses
     public event EventHandler<string>? LaunchFailed;
     public event EventHandler<GameEntry>? Launched; // the launcher accepted the game (it may still take a while to appear)
     // "Continue playing": the most recently played game (Steam keeps the date), else the first one in the library.

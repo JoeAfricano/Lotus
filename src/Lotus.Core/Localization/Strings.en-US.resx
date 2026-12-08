@@ -4233,4 +4233,87 @@ Your games and Windows are not changed.</value></data>
   <data name="PmParamLatencyLow" xml:space="preserve"><value>Lowest latency</value></data>
   <data name="PmParamLatencyStraight" xml:space="preserve"><value>Straight line</value></data>
   <data name="OvLatencyNextUse" xml:space="preserve"><value>Done. The line shows when you use a Lotus style.</value></data>
+  <data name="BsOpen" xml:space="preserve"><value>Big screen mode</value></data>
+  <data name="BsOpenHint" xml:space="preserve"><value>Open big screen mode, made for playing with a controller (F11)</value></data>
+  <data name="BsHome" xml:space="preserve"><value>Home</value></data>
+  <data name="BsLibrary" xml:space="preserve"><value>Library</value></data>
+  <data name="BsPadOn" xml:space="preserve"><value>Controller connected</value></data>
+  <data name="BsPadOff" xml:space="preserve"><value>No controller</value></data>
+  <data name="BsYourGames" xml:space="preserve"><value>Your games</value></data>
+  <data name="BsContinueEyebrow" xml:space="preserve"><value>Pick up where you left off</value></data>
+  <data name="BsLastEyebrow" xml:space="preserve"><value>Last played</value></data>
+  <data name="BsPausedFor" xml:space="preserve"><value>⏸ Paused {0} ago</value></data>
+  <data name="BsMemoryUsed" xml:space="preserve"><value>{0} GB of memory in use</value></data>
+  <data name="BsPausedBody" xml:space="preserve"><value>The game is frozen at the exact moment you left. It comes back in seconds, as long as the PC is not shut down or restarted.</value></data>
+  <data name="BsContinue" xml:space="preserve"><value>Continue</value></data>
+  <data name="BsCloseGame" xml:space="preserve"><value>Close the game</value></data>
+  <data name="BsPlaying" xml:space="preserve"><value>Playing now</value></data>
+  <data name="BsSession" xml:space="preserve"><value>{0} this session</value></data>
+  <data name="BsBackToGame" xml:space="preserve"><value>Back to the game</value></data>
+  <data name="BsPauseHere" xml:space="preserve"><value>Pause here</value></data>
+  <data name="BsRunningBody" xml:space="preserve"><value>Pause to freeze the game where it is and continue later, at the same moment.</value></data>
+  <data name="BsRunningNoPause" xml:space="preserve"><value>Lotus cannot pause this game (online game or anti-cheat).</value></data>
+  <data name="BsPrepare" xml:space="preserve"><value>Get ready and play</value></data>
+  <data name="BsPlay" xml:space="preserve"><value>Play</value></data>
+  <data name="BsDetails" xml:space="preserve"><value>Details</value></data>
+  <data name="BsLastPlayed" xml:space="preserve"><value>Last played: {0}</value></data>
+  <data name="BsComboHint" xml:space="preserve"><value>While playing, hold View + Menu on the controller to open Lotus.</value></data>
+  <data name="BsEmptyTitle" xml:space="preserve"><value>No games yet</value></data>
+  <data name="BsEmpty" xml:space="preserve"><value>Games from your stores (Steam, Epic, GOG, EA, Ubisoft, Xbox) show up here as soon as Lotus finds them.</value></data>
+  <data name="BsAll" xml:space="preserve"><value>All · {0}</value></data>
+  <data name="BsPausedFilter" xml:space="preserve"><value>Paused</value></data>
+  <data name="BsPausedChip" xml:space="preserve"><value>Paused</value></data>
+  <data name="BsResumeWorks" xml:space="preserve"><value>✓ Comes back well from a pause</value></data>
+  <data name="BsResumeBad" xml:space="preserve"><value>Did not come back well from a pause</value></data>
+  <data name="BsOpenOnly" xml:space="preserve"><value>Just open</value></data>
+  <data name="BsWillDo" xml:space="preserve"><value>When you play, Lotus will</value></data>
+  <data name="BsChecking" xml:space="preserve"><value>Checking the PC…</value></data>
+  <data name="BsPlanUnavailable" xml:space="preserve"><value>The PC could not be checked right now. The game opens normally.</value></data>
+  <data name="BsReady" xml:space="preserve"><value>The PC is already ready to play. Nothing needs to change.</value></data>
+  <data name="BsWillUndo" xml:space="preserve"><value>Everything can be undone later.</value></data>
+  <data name="BsQuickResume" xml:space="preserve"><value>Quick pause</value></data>
+  <data name="BsPauseYes" xml:space="preserve"><value>Can be paused. Hold View + Menu while playing and choose Pause. The game continues at the same moment as long as the PC stays on.</value></data>
+  <data name="BsPauseWarnBad" xml:space="preserve"><value>Can be paused, but last time it did not come back well. Save in the game before pausing.</value></data>
+  <data name="BsPauseNoAntiCheat" xml:space="preserve"><value>Cannot be paused: it uses anti-cheat ({0}). Freezing it can disconnect you or look like cheating.</value></data>
+  <data name="BsPauseNoOnline" xml:space="preserve"><value>Cannot be paused: it is an online game. Freezing it can drop you from the match.</value></data>
+  <data name="BsAnotherPausedTitle" xml:space="preserve"><value>{0} is paused</value></data>
+  <data name="BsAnotherPausedBody" xml:space="preserve"><value>It still uses {1} GB of memory. Closing {0} before opening {2} leaves more memory for the new game. Anything not saved in {0} will be lost.</value></data>
+  <data name="BsClosePausedAndPlay" xml:space="preserve"><value>Close it and play</value></data>
+  <data name="BsPlayAnyway" xml:space="preserve"><value>Play anyway</value></data>
+  <data name="BsCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="BsOk" xml:space="preserve"><value>Got it</value></data>
+  <data name="BsGoneTitle" xml:space="preserve"><value>The paused game is no longer open</value></data>
+  <data name="BsGone" xml:space="preserve"><value>The PC was restarted or the game was closed. Open the game again and load your last save to continue.</value></data>
+  <data name="BsCloseTitle" xml:space="preserve"><value>Close {0}?</value></data>
+  <data name="BsCloseBody" xml:space="preserve"><value>Anything not saved in the game will be lost.</value></data>
+  <data name="BsPauseFailedTitle" xml:space="preserve"><value>Could not pause</value></data>
+  <data name="BsPauseFailed" xml:space="preserve"><value>The game was not paused and nothing changed. It keeps running normally.</value></data>
+  <data name="BsPauseAdmin" xml:space="preserve"><value>The game was started as administrator and Lotus has no permission to pause it. Nothing changed.</value></data>
+  <data name="BsBlockedTitle" xml:space="preserve"><value>This game cannot be paused</value></data>
+  <data name="BsBlockedAntiCheat" xml:space="preserve"><value>It uses anti-cheat ({0}). Freezing a game like this can disconnect you or be seen as cheating. To be safe, Lotus does not pause this game.</value></data>
+  <data name="BsBlockedOnline" xml:space="preserve"><value>It is an online game. Freezing it can drop you from the match. To be safe, Lotus does not pause this game.</value></data>
+  <data name="BsBlockedAnother" xml:space="preserve"><value>{0} is already paused. Continue or close it before pausing another game.</value></data>
+  <data name="BsVerdictTitle" xml:space="preserve"><value>Did {0} come back well from the pause?</value></data>
+  <data name="BsVerdictBody" xml:space="preserve"><value>Sound, picture and controller working? Lotus keeps your answer to warn you next time.</value></data>
+  <data name="BsVerdictGood" xml:space="preserve"><value>It came back well</value></data>
+  <data name="BsVerdictBad" xml:space="preserve"><value>Something went wrong</value></data>
+  <data name="BsLater" xml:space="preserve"><value>Later</value></data>
+  <data name="BsPcMemory" xml:space="preserve"><value>PC memory</value></data>
+  <data name="BsMemoryOf" xml:space="preserve"><value>{0} of {1} GB in use</value></data>
+  <data name="BsMemoryFree" xml:space="preserve"><value>{0} GB free</value></data>
+  <data name="BsBeforePause" xml:space="preserve"><value>Before you pause</value></data>
+  <data name="BsBeforePauseBody" xml:space="preserve"><value>If the PC is shut down or restarted, the paused game is lost. Save in the game when you can.</value></data>
+  <data name="BsBeforePauseBad" xml:space="preserve"><value>Last time this game did not come back well from a pause. Save in the game before pausing.</value></data>
+  <data name="BsPauseAndBack" xml:space="preserve"><value>Pause and go back to Lotus</value></data>
+  <data name="BsSeeLotus" xml:space="preserve"><value>See Lotus</value></data>
+  <data name="BsHintSelect" xml:space="preserve"><value>Select</value></data>
+  <data name="BsHintBack" xml:space="preserve"><value>Back</value></data>
+  <data name="BsHintExit" xml:space="preserve"><value>Leave big screen mode</value></data>
+  <data name="BsHintTabs" xml:space="preserve"><value>Switch tab</value></data>
+  <data name="BsMomentAgo" xml:space="preserve"><value>moments</value></data>
+  <data name="BsMinutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="BsHours" xml:space="preserve"><value>{0} h {1} min</value></data>
+  <data name="BsToday" xml:space="preserve"><value>today</value></data>
+  <data name="BsYesterday" xml:space="preserve"><value>yesterday</value></data>
+  <data name="BsDaysAgo" xml:space="preserve"><value>{0} days ago</value></data>
 </root>

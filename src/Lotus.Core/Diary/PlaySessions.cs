@@ -20,7 +20,19 @@ public sealed class PlaySessionTracker
     public const int MinMinutes = 2;
     private GameEntry? game;
     private DateTimeOffset start, seen;
+    // Pausa rápida: time the game spent frozen is not play time.
+    private TimeSpan pausedTotal;
+    private DateTimeOffset? pausedAt;
     public GameEntry? Current => game;
+    public bool IsPaused => pausedAt is not null;
+
+    public void Pause(DateTimeOffset now) { if (game is not null && pausedAt is null) pausedAt = now; }
+    public void Resume(DateTimeOffset now)
+    {
+        if (pausedAt is not { } at) return;
+        if (now > at) pausedTotal += now - at;
+        pausedAt = null;
+    }
     public DateTimeOffset? StartedAt => game is null ? null : start;
 
     public FinishedSession? Update(GameEntry? running, DateTimeOffset now)
@@ -28,11 +40,12 @@ public sealed class PlaySessionTracker
         FinishedSession? done = null;
         if (game is not null)
         {
+            if (pausedAt is not null && running is not null && string.Equals(running.Key, game.Key, StringComparison.OrdinalIgnoreCase)) { seen = now; return null; } // frozen, still there
             if (now - seen > Gap) done = Finish(SessionEnd.Gap);
             else if (running is null) done = Finish(SessionEnd.Closed);
             else if (!string.Equals(running.Key, game.Key, StringComparison.OrdinalIgnoreCase)) done = Finish(SessionEnd.Switched);
         }
-        if (running is not null) { if (game is null) { game = running; start = now; } seen = now; }
+        if (running is not null) { if (game is null) { game = running; start = now; pausedTotal = TimeSpan.Zero; pausedAt = null; } seen = now; }
         return done;
     }
 
@@ -42,7 +55,9 @@ public sealed class PlaySessionTracker
     private FinishedSession? Finish(SessionEnd end)
     {
         var g = game!; game = null;
-        var minutes = (int)Math.Round((seen - start).TotalMinutes);
+        var paused = pausedTotal + (pausedAt is { } at && seen > at ? seen - at : TimeSpan.Zero);
+        pausedTotal = TimeSpan.Zero; pausedAt = null;
+        var minutes = (int)Math.Round(Math.Max(0, (seen - start - paused).TotalMinutes));
         return minutes >= MinMinutes ? new(g, start, minutes, end) : null;
     }
 }

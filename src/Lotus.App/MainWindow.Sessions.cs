@@ -37,6 +37,7 @@ public sealed partial class MainWindow
         if (!initialized) return;
         if (Notices.SetGameOpen(running is not null)) tray?.ClearBalloon(); // a game just opened: nothing stays over it
         sessionHub.Observe(running, DateTimeOffset.Now); // shared with "Preparar e jogar" (no second polling loop)
+        OnBigScreenGameCheck(running);
         var crashed = running is null ? games.CrashedGame : null;
         if (sessions.Update(running, DateTimeOffset.Now) is { } done)
         {
