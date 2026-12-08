@@ -59,9 +59,16 @@ public sealed partial class BigScreenView
         var token = ++artToken;
         var set = await ArtOf(key, steamId, cover);
         if (token != artToken || !IsOpen) return;
+        Stage.FadeMs = 520;
         Stage.Show(set.Hero.FirstOrDefault(), Moving, [.. set.Hero.Skip(1)]);
     }
-    private void ShowArt(GameEntry game) => ShowHero(game.Key, SteamIdOf(game), game.CoverPath);
+    private void ShowArt(GameEntry game)
+    {
+        if (page is Page.Home or Page.Game && slideKey is { } k && Same(k, game.Key)) return; // the same game: its slideshow goes on
+        ShowHero(game.Key, SteamIdOf(game), game.CoverPath);
+        if (page is Page.Home or Page.Game) StartSlides(game.Key, SteamIdOf(game));
+        else StopSlides();
+    }
     private void ShowCatalogArt(string appId, string? wide) => ShowHero("steam:" + appId, appId, wide);
 
     // An image that walks its candidates when one fails to load; collapsed when none loads.

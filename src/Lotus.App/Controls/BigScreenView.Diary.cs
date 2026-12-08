@@ -43,7 +43,8 @@ public sealed partial class BigScreenView
         grid.Children.Add(text);
         var body = new Border { Width = 320, Height = 108, Padding = new Thickness(12), CornerRadius = new CornerRadius(16), Background = Glass, BorderBrush = GlassEdge, BorderThickness = new Thickness(1), Child = grid };
         var tag = "timeline:" + entry.Key;
-        var b = Focusable(body, body.CornerRadius, 1.05, () => OpenEntry(entry, body, tag), tag, () => (entry.Name, T.Format("BsTimelineLast", At(last))));
+        var b = Focusable(body, body.CornerRadius, 1.05, () => OpenEntry(entry, body, tag), tag, () => (entry.Name, T.Format("BsTimelineLast", At(last))),
+            () => ShowEntryArt(entry)); // the background follows this game too, when its art exists
         AutomationProperties.SetName(b, entry.Name);
         return b;
     }

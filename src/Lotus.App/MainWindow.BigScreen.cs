@@ -1,4 +1,4 @@
-using System.Runtime.InteropServices;
+﻿using System.Runtime.InteropServices;
 using Lotus.Core.Games;
 using Lotus.Infrastructure.Games;
 using Microsoft.UI.Windowing;
@@ -77,6 +77,7 @@ public sealed partial class MainWindow
         }
         catch (Exception ex) { Serilog.Log.Warning(ex, "Kept game: shutdown guard unavailable"); }
         BigScreenButton.Click += (_, _) => EnterBigScreen();
+        SetUpModeButton();
         ToolTipService.SetToolTip(BigScreenButton, text["BsOpenHint"]);
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(BigScreenButton, text["BsOpen"]);
         var f11 = new KeyboardAccelerator { Key = Windows.System.VirtualKey.F11 };
@@ -213,6 +214,42 @@ public sealed partial class MainWindow
             quickResume.Paused?.Windows?.Count ?? 0, (quickResume.Paused?.FreedBytes ?? 0) >> 20);
         if (result == FreezeResult.Ok) sessions.Pause(DateTimeOffset.Now);
         return result;
+    }
+
+    // The Modo Lotus pill in the title bar: its name, the sheen clipped to its round shape, and on hover a
+    // rosé glow plus one light passing over it (once per hover; nothing loops). Without motion only the glow shows.
+    private void SetUpModeButton()
+    {
+        ModeText.Text = text["BsOpen"];
+        ModeInner.SizeChanged += (_, e) => ModeInner.Clip = new Microsoft.UI.Xaml.Media.RectangleGeometry { Rect = new Windows.Foundation.Rect(0, 0, e.NewSize.Width, e.NewSize.Height) };
+        Microsoft.UI.Xaml.Media.Animation.Storyboard? hover = null;
+        void Glow(bool on)
+        {
+            hover?.Stop();
+            var motion = BigScreenMotion();
+            var sb = new Microsoft.UI.Xaml.Media.Animation.Storyboard();
+            void Animate(DependencyObject target, string property, double? from, double to, int ms)
+            {
+                var a = new Microsoft.UI.Xaml.Media.Animation.DoubleAnimation { From = from, To = to, Duration = TimeSpan.FromMilliseconds(motion ? ms : 1), EnableDependentAnimation = true,
+                    EasingFunction = new Microsoft.UI.Xaml.Media.Animation.CubicEase { EasingMode = Microsoft.UI.Xaml.Media.Animation.EasingMode.EaseOut } };
+                Microsoft.UI.Xaml.Media.Animation.Storyboard.SetTarget(a, target);
+                Microsoft.UI.Xaml.Media.Animation.Storyboard.SetTargetProperty(a, property);
+                sb.Children.Add(a);
+            }
+            Animate(ModeGlow, "Opacity", null, on ? 1 : 0, on ? 240 : 320);
+            if (on && motion)
+            {
+                ModeSheen.Opacity = 1;
+                Animate(ModeSheenMove, "TranslateX", -50, ModeInner.ActualWidth + 20, 700);
+            }
+            else ModeSheen.Opacity = 0;
+            hover = sb;
+            sb.Begin();
+        }
+        BigScreenButton.PointerEntered += (_, _) => Glow(true);
+        BigScreenButton.PointerExited += (_, _) => Glow(false);
+        // Keyboard focus keeps the system focus ring: the window gives this button focus when it opens, and a glow that
+        // stays lit from the start would not be "on hover" anymore.
     }
 
     // "Desligar guardando": Windows hibernates (everything open goes to the disk), the kept game included. Lotus comes

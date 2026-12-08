@@ -109,7 +109,7 @@ public sealed partial class BigScreenView : UserControl
         Visibility = Visibility.Collapsed;
         Stage.Show(null, animate: false);
         if (H.Catalog is { } c && searchedHere) { c.Query = ""; searchedHere = false; } // the Game list page gets its chart back
-        StopRotation(); HideComboTip();
+        StopRotation(); StopSlides(); HideComboTip();
         foreach (var p in new[] { HomePage, LibraryPage, DiscoverPage, GamePage, StorePage, DiaryPage, EntryPage }) p.Children.Clear(); // images go back to Windows
     }
 
@@ -129,6 +129,7 @@ public sealed partial class BigScreenView : UserControl
     {
         var on = IsOpen && active && Moving;
         Cosmos.SetAnimating(on); Stage.SetDrifting(on);
+        if (on) ResumeSlides(); else slideTimer?.Stop();
     }
 
     public void SetPad(bool connected)
@@ -173,6 +174,7 @@ public sealed partial class BigScreenView : UserControl
         // The art is the main layer on Home and on game pages; on lists it only tints the universe.
         var full = page is Page.Home or Page.Game or Page.Store or Page.Entry;
         if (page != Page.Discover) StopRotation();
+        if (page is not (Page.Home or Page.Game)) StopSlides();
         Stage.SetStrength(full ? 1f : 0.22f, Moving);
         SideVeil.Opacity = full ? 1 : 0.55;
         entering = false;

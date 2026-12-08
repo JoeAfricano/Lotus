@@ -40,6 +40,9 @@ public sealed class ArtStage : FrameworkElement
     }
 
     // How much of the art shows (0..1): full on Home and on a game page, a faint tint on lists.
+    // How long one picture takes to cross-fade into the next (the slideshow uses a slower one).
+    public int FadeMs { get; set; } = 520;
+
     public void SetStrength(float value, bool animate)
     {
         strength = Math.Clamp(value, 0, 1);
@@ -103,8 +106,8 @@ public sealed class ArtStage : FrameworkElement
             Place(next);
             next.Visual.Opacity = 0;
             root.Children.Remove(next.Visual); root.Children.InsertAtTop(next.Visual); // the new art comes in over the old
-            Fade(next.Visual, strength, animate ? 520 : 0);
-            Fade(old.Visual, 0, animate ? 520 : 0);
+            Fade(next.Visual, strength, animate ? FadeMs : 0);
+            Fade(old.Visual, 0, animate ? FadeMs : 0);
             front = 1 - front;
             if (drifting) Drift(next.Visual);
         };

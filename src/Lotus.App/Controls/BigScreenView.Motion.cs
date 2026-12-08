@@ -98,6 +98,64 @@ public sealed partial class BigScreenView
 
     private void StopRotation() => rotation?.Stop();
 
+    // ---------------- Home and game page: the game's pictures in the background ----------------
+    // The key art first (about 6 s), then the game's own screenshots (full size, cached by the catalog) cross-fade one by
+    // one and the cycle goes back to the key art. Only while this screen is in front, on Home or a game page, with motion
+    // allowed and no game running; one picture is loaded at a time (the next one). Without screenshots, the art stays.
+    private Microsoft.UI.Dispatching.DispatcherQueueTimer? slideTimer;
+    private string? slideKey, slideHero;
+    private IReadOnlyList<string> slides = [];
+    private int slideIndex, slideToken;
+
+    private async void StartSlides(string key, string? steamId)
+    {
+        slideTimer?.Stop();
+        slides = []; slideIndex = -1; slideKey = key; slideHero = null;
+        var mine = ++slideToken;
+        if (steamId is null) return;
+        IReadOnlyList<string> shots = [];
+        try
+        {
+            shots = (await H.Details(steamId))?.Screenshots ?? [];
+            slideHero = (await ArtOf(key, steamId, null)).Hero.FirstOrDefault();
+        }
+        catch (Exception ex) { Serilog.Log.Debug(ex, "Big screen slideshow"); }
+        if (mine != slideToken || shots.Count == 0) return;
+        slides = [.. shots.Take(12)];
+        ResumeSlides();
+    }
+
+    private bool SlidesAllowed => IsOpen && active && Moving && !SheetOpen && page is Page.Home or Page.Game
+        && !(H.Running() is { } r && !H.Resume.IsPaused(r));
+
+    private void ResumeSlides()
+    {
+        if (slides.Count == 0 || !SlidesAllowed) return;
+        if (slideTimer is null)
+        {
+            slideTimer = DispatcherQueue.CreateTimer();
+            slideTimer.IsRepeating = true;
+            slideTimer.Tick += (t, _) =>
+            {
+                if (!SlidesAllowed || slides.Count == 0) { t.Stop(); return; }
+                slideIndex++;
+                if (slideIndex >= slides.Count) slideIndex = slideHero is null ? 0 : -1; // the cycle goes back to the key art
+                var next = slideIndex < 0 ? slideHero : slides[slideIndex];
+                Stage.FadeMs = 1200;
+                Stage.Show(next, true);
+                t.Interval = TimeSpan.FromSeconds(slideIndex < 0 ? 6 : 7);
+            };
+        }
+        slideTimer.Interval = TimeSpan.FromSeconds(6);
+        slideTimer.Start();
+    }
+
+    private void StopSlides()
+    {
+        slideTimer?.Stop();
+        slideToken++; slides = []; slideKey = null; slideHero = null;
+    }
+
     // ---------------- Into and out of the game ----------------
     // The big screen goes to black before the game takes the screen, and comes back from black after it is kept.
     private Task FadeToBlack(int ms = 320)
