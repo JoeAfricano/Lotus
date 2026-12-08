@@ -29,7 +29,7 @@ public sealed partial class MainWindow
     private readonly TrayStatus trayStatus = new();
     private NoticeQueue? notices;
     private NoticeQueue Notices => notices ??= new((t, b) => tray?.Notify(t, b));
-    private void TrayNotify(string title, string body) => DispatcherQueue.TryEnqueueSafe(() => Notices.Notify(title, body));
+    private void TrayNotify(string title, string body) => DispatcherQueue.TryEnqueueSafe(() => { if (!BigScreen.IsOpen) Notices.Notify(title, body); }); // nothing over the big screen
     private string? crashReported;
 
     private async Task OnGameCheckAsync(GameEntry? running)
@@ -37,6 +37,7 @@ public sealed partial class MainWindow
         if (!initialized) return;
         if (Notices.SetGameOpen(running is not null)) tray?.ClearBalloon(); // a game just opened: nothing stays over it
         sessionHub.Observe(running, DateTimeOffset.Now); // shared with "Preparar e jogar" (no second polling loop)
+        OnBigScreenGameCheck(running);
         var crashed = running is null ? games.CrashedGame : null;
         if (sessions.Update(running, DateTimeOffset.Now) is { } done)
         {

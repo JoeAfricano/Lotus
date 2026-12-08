@@ -4233,4 +4233,196 @@ Your games and Windows are not changed.</value></data>
   <data name="PmParamLatencyLow" xml:space="preserve"><value>Lowest latency</value></data>
   <data name="PmParamLatencyStraight" xml:space="preserve"><value>Straight line</value></data>
   <data name="OvLatencyNextUse" xml:space="preserve"><value>Done. The line shows when you use a Lotus style.</value></data>
+  <data name="BsOpen" xml:space="preserve"><value>Lotus Mode</value></data>
+  <data name="BsOpenHint" xml:space="preserve"><value>Open Lotus Mode, made for playing with a controller (F11)</value></data>
+  <data name="BsHome" xml:space="preserve"><value>Home</value></data>
+  <data name="BsLibrary" xml:space="preserve"><value>Library</value></data>
+  <data name="BsPadOn" xml:space="preserve"><value>Controller connected</value></data>
+  <data name="BsPadOff" xml:space="preserve"><value>No controller</value></data>
+  <data name="BsYourGames" xml:space="preserve"><value>Your games</value></data>
+  <data name="BsContinueEyebrow" xml:space="preserve"><value>Pick up where you left off</value></data>
+  <data name="BsLastEyebrow" xml:space="preserve"><value>Last played</value></data>
+  <data name="BsPausedFor" xml:space="preserve"><value>Kept for {0}</value></data>
+  <data name="BsMemoryUsed" xml:space="preserve"><value>{0} GB of memory in use</value></data>
+  <data name="BsPausedBody" xml:space="preserve"><value>The game is kept at the exact scene: off the screen and with its memory freed. Continue whenever you like. To turn the PC off without losing the scene, use Shut down and keep.</value></data>
+  <data name="BsContinue" xml:space="preserve"><value>Continue</value></data>
+  <data name="BsCloseGame" xml:space="preserve"><value>Close the game</value></data>
+  <data name="BsPlaying" xml:space="preserve"><value>Playing now</value></data>
+  <data name="BsSession" xml:space="preserve"><value>{0} this session</value></data>
+  <data name="BsBackToGame" xml:space="preserve"><value>Back to the game</value></data>
+  <data name="BsPauseHere" xml:space="preserve"><value>Keep game</value></data>
+  <data name="BsRunningBody" xml:space="preserve"><value>Keep the game to take it off the screen and free its memory. It comes back at the same scene.</value></data>
+  <data name="BsRunningNoPause" xml:space="preserve"><value>Lotus cannot pause this game (online game or anti-cheat).</value></data>
+  <data name="BsPrepare" xml:space="preserve"><value>Get ready and play</value></data>
+  <data name="BsPlay" xml:space="preserve"><value>Play</value></data>
+  <data name="BsDetails" xml:space="preserve"><value>Details</value></data>
+  <data name="BsLastPlayed" xml:space="preserve"><value>Last played: {0}</value></data>
+  <data name="BsComboHint" xml:space="preserve"><value>While playing, hold the two middle buttons of the controller for 1 second to open Lotus.</value></data>
+  <data name="BsEmptyTitle" xml:space="preserve"><value>No games yet</value></data>
+  <data name="BsEmpty" xml:space="preserve"><value>Games from your stores (Steam, Epic, GOG, EA, Ubisoft, Xbox) show up here as soon as Lotus finds them.</value></data>
+  <data name="BsAll" xml:space="preserve"><value>All · {0}</value></data>
+  <data name="BsPausedFilter" xml:space="preserve"><value>Kept</value></data>
+  <data name="BsPausedChip" xml:space="preserve"><value>Kept</value></data>
+  <data name="BsResumeWorks" xml:space="preserve"><value>✓ Comes back well from a pause</value></data>
+  <data name="BsResumeBad" xml:space="preserve"><value>Did not come back well from a pause</value></data>
+  <data name="BsOpenOnly" xml:space="preserve"><value>Just open</value></data>
+  <data name="BsWillDo" xml:space="preserve"><value>When you play, Lotus will</value></data>
+  <data name="BsChecking" xml:space="preserve"><value>Checking the PC…</value></data>
+  <data name="BsPlanUnavailable" xml:space="preserve"><value>The PC could not be checked right now. The game opens normally.</value></data>
+  <data name="BsReady" xml:space="preserve"><value>The PC is already ready to play. Nothing needs to change.</value></data>
+  <data name="BsWillUndo" xml:space="preserve"><value>Everything can be undone later.</value></data>
+  <data name="BsQuickResume" xml:space="preserve"><value>Keep game</value></data>
+  <data name="BsPauseYes" xml:space="preserve"><value>It can be kept. While playing, hold the two middle buttons of the controller and choose Keep game. It comes back at the same scene, also after Shut down and keep.</value></data>
+  <data name="BsPauseWarnBad" xml:space="preserve"><value>It can be kept, but last time it did not come back well. Save in the game before keeping it.</value></data>
+  <data name="BsPauseNoAntiCheat" xml:space="preserve"><value>Cannot be paused: it uses anti-cheat ({0}). Freezing it can disconnect you or look like cheating.</value></data>
+  <data name="BsPauseNoOnline" xml:space="preserve"><value>Cannot be paused: it is an online game. Freezing it can drop you from the match.</value></data>
+  <data name="BsAnotherPausedTitle" xml:space="preserve"><value>{0} is paused</value></data>
+  <data name="BsAnotherPausedBody" xml:space="preserve"><value>It still uses {1} GB of memory. Closing {0} before opening {2} leaves more memory for the new game. Anything not saved in {0} will be lost.</value></data>
+  <data name="BsClosePausedAndPlay" xml:space="preserve"><value>Close it and play</value></data>
+  <data name="BsPlayAnyway" xml:space="preserve"><value>Play anyway</value></data>
+  <data name="BsCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="BsOk" xml:space="preserve"><value>Got it</value></data>
+  <data name="BsGoneTitle" xml:space="preserve"><value>The kept game is no longer open</value></data>
+  <data name="BsGone" xml:space="preserve"><value>The game was closed or the PC was turned off without hibernating. Open the game again and load the last save.</value></data>
+  <data name="BsCloseTitle" xml:space="preserve"><value>Close {0}?</value></data>
+  <data name="BsCloseBody" xml:space="preserve"><value>Anything not saved in the game will be lost.</value></data>
+  <data name="BsPauseFailedTitle" xml:space="preserve"><value>Could not pause</value></data>
+  <data name="BsPauseFailed" xml:space="preserve"><value>The game was not paused and nothing changed. It keeps running normally.</value></data>
+  <data name="BsPauseAdmin" xml:space="preserve"><value>The game was started as administrator and Lotus has no permission to pause it. Nothing changed.</value></data>
+  <data name="BsBlockedTitle" xml:space="preserve"><value>This game cannot be paused</value></data>
+  <data name="BsBlockedAntiCheat" xml:space="preserve"><value>It uses anti-cheat ({0}). Freezing a game like this can disconnect you or be seen as cheating. To be safe, Lotus does not pause this game.</value></data>
+  <data name="BsBlockedOnline" xml:space="preserve"><value>It is an online game. Freezing it can drop you from the match. To be safe, Lotus does not pause this game.</value></data>
+  <data name="BsBlockedAnother" xml:space="preserve"><value>{0} is already paused. Continue or close it before pausing another game.</value></data>
+  <data name="BsVerdictTitle" xml:space="preserve"><value>Did {0} come back well from the pause?</value></data>
+  <data name="BsVerdictBody" xml:space="preserve"><value>Sound, picture and controller working? Lotus keeps your answer to warn you next time.</value></data>
+  <data name="BsVerdictGood" xml:space="preserve"><value>It came back well</value></data>
+  <data name="BsVerdictBad" xml:space="preserve"><value>Something went wrong</value></data>
+  <data name="BsLater" xml:space="preserve"><value>Later</value></data>
+  <data name="BsPcMemory" xml:space="preserve"><value>PC memory</value></data>
+  <data name="BsMemoryOf" xml:space="preserve"><value>{0} of {1} GB in use</value></data>
+  <data name="BsMemoryFree" xml:space="preserve"><value>{0} GB free</value></data>
+  <data name="BsBeforePause" xml:space="preserve"><value>Before keeping it</value></data>
+  <data name="BsBeforePauseBody" xml:space="preserve"><value>To turn the PC off without losing the scene, use Shut down and keep: the PC hibernates and the game comes back at the same point. Turning off or restarting any other way loses the scene.</value></data>
+  <data name="BsBeforePauseBad" xml:space="preserve"><value>Last time this game did not come back well. Save in the game before keeping it.</value></data>
+  <data name="BsPauseAndBack" xml:space="preserve"><value>Keep game</value></data>
+  <data name="BsSeeLotus" xml:space="preserve"><value>See Lotus</value></data>
+  <data name="BsHintSelect" xml:space="preserve"><value>Select</value></data>
+  <data name="BsHintBack" xml:space="preserve"><value>Back</value></data>
+  <data name="BsHintExit" xml:space="preserve"><value>Leave Lotus Mode</value></data>
+  <data name="BsHintTabs" xml:space="preserve"><value>Switch tab</value></data>
+  <data name="BsMomentAgo" xml:space="preserve"><value>moments</value></data>
+  <data name="BsMinutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="BsHours" xml:space="preserve"><value>{0} h {1} min</value></data>
+  <data name="BsToday" xml:space="preserve"><value>today</value></data>
+  <data name="BsYesterday" xml:space="preserve"><value>yesterday</value></data>
+  <data name="BsDaysAgo" xml:space="preserve"><value>{0} days ago</value></data>
+  <data name="BsAddedOn" xml:space="preserve"><value>On your list since {0}</value></data>
+  <data name="BsClearSearch" xml:space="preserve"><value>Clear search</value></data>
+  <data name="BsCloseDetail" xml:space="preserve"><value>Anything not saved in the game will be lost.</value></data>
+  <data name="BsComboHintOff" xml:space="preserve"><value>While playing, hold the two middle buttons of the controller for 1 second to go back to Lotus.</value></data>
+  <data name="BsDifficulty" xml:space="preserve"><value>Difficulty</value></data>
+  <data name="BsDifficultyNote" xml:space="preserve"><value>Estimated from the tags Steam players use.</value></data>
+  <data name="BsDiscover" xml:space="preserve"><value>Discover</value></data>
+  <data name="BsDiscoverHint" xml:space="preserve"><value>Steam games</value></data>
+  <data name="BsDiscoverSub" xml:space="preserve"><value>Browse, search and keep games to download later</value></data>
+  <data name="BsExit" xml:space="preserve"><value>Leave Lotus Mode</value></data>
+  <data name="BsExitBody" xml:space="preserve"><value>Lotus goes back to its normal window. Nothing changes in your games.</value></data>
+  <data name="BsExitTitle" xml:space="preserve"><value>Options</value></data>
+  <data name="BsGamesCount" xml:space="preserve"><value>{0} games</value></data>
+  <data name="BsHintClose" xml:space="preserve"><value>Close</value></data>
+  <data name="BsHintMenu" xml:space="preserve"><value>Options</value></data>
+  <data name="BsHintOpen" xml:space="preserve"><value>Open</value></data>
+  <data name="BsHintOpenOnly" xml:space="preserve"><value>Just open</value></data>
+  <data name="BsHintSearch" xml:space="preserve"><value>Search</value></data>
+  <data name="BsHintSteam" xml:space="preserve"><value>See on Steam</value></data>
+  <data name="BsHintType" xml:space="preserve"><value>Type</value></data>
+  <data name="BsInstalled" xml:space="preserve"><value>In your library</value></data>
+  <data name="BsKeyClear" xml:space="preserve"><value>Clear</value></data>
+  <data name="BsKeyDelete" xml:space="preserve"><value>Delete</value></data>
+  <data name="BsKeyDone" xml:space="preserve"><value>Done</value></data>
+  <data name="BsKeySpace" xml:space="preserve"><value>Space</value></data>
+  <data name="BsLength" xml:space="preserve"><value>Time to beat</value></data>
+  <data name="BsListed" xml:space="preserve"><value>On your list</value></data>
+  <data name="BsListedAction" xml:space="preserve"><value>On your list</value></data>
+  <data name="BsModeChoose" xml:space="preserve"><value>Choose this mode</value></data>
+  <data name="BsModeCustomNow" xml:space="preserve"><value>This game uses a Custom mode. Choosing PC Mode or Console Mode replaces it.</value></data>
+  <data name="BsModeFailed" xml:space="preserve"><value>The mode could not be changed now. Try it in Optimize this game.</value></data>
+  <data name="BsModeFailedTitle" xml:space="preserve"><value>The mode did not change</value></data>
+  <data name="BsModeInUse" xml:space="preserve"><value>In use</value></data>
+  <data name="BsModeLine" xml:space="preserve"><value>{0} Hz  •  {1} FPS cap</value></data>
+  <data name="BsModesHint" xml:space="preserve"><value>Applies when the game is opened from Lotus. When the game closes, the screen goes back to normal.</value></data>
+  <data name="BsModesRunning" xml:space="preserve"><value>Close the game to change the mode.</value></data>
+  <data name="BsModesRunningTitle" xml:space="preserve"><value>The game is open</value></data>
+  <data name="BsModesUnavailable" xml:space="preserve"><value>Modes are not available for this game right now.</value></data>
+  <data name="BsMyList" xml:space="preserve"><value>My list · {0}</value></data>
+  <data name="BsMyListEmpty" xml:space="preserve"><value>Your list is empty</value></data>
+  <data name="BsMyListEmptyBody" xml:space="preserve"><value>Open a game in Discover and choose Want to play. It is kept here and in your diary to download later.</value></data>
+  <data name="BsNoData" xml:space="preserve"><value>No data for this game.</value></data>
+  <data name="BsOff" xml:space="preserve"><value>Off</value></data>
+  <data name="BsOn" xml:space="preserve"><value>On</value></data>
+  <data name="BsOpenSteam" xml:space="preserve"><value>See on Steam</value></data>
+  <data name="BsOpeningSub" xml:space="preserve"><value>Lotus Mode</value></data>
+  <data name="BsPauseAndBackDetail" xml:space="preserve"><value>Leaves the screen, frees its memory and comes back at the same scene when you continue.</value></data>
+  <data name="BsPlayMode" xml:space="preserve"><value>Play mode</value></data>
+  <data name="BsPlayedTime" xml:space="preserve"><value>{0} played</value></data>
+  <data name="BsQuickOffBody" xml:space="preserve"><value>Keep game is off: Lotus does not keep any game.</value></data>
+  <data name="BsQuickOnNote" xml:space="preserve"><value>While playing, hold the two middle buttons of the controller to keep the game.</value></data>
+  <data name="BsQuickSwitch" xml:space="preserve"><value>Keep game (continue where you left off)</value></data>
+  <data name="BsReviews" xml:space="preserve"><value>Reviews</value></data>
+  <data name="BsSearch" xml:space="preserve"><value>Search</value></data>
+  <data name="BsSearchHint" xml:space="preserve"><value>Type the name of a Steam game</value></data>
+  <data name="BsSearchPlaceholder" xml:space="preserve"><value>Search games</value></data>
+  <data name="BsSeeLibrary" xml:space="preserve"><value>Library</value></data>
+  <data name="BsShowMore" xml:space="preserve"><value>Show more</value></data>
+  <data name="BsStay" xml:space="preserve"><value>Stay</value></data>
+  <data name="BsWant" xml:space="preserve"><value>Want to play</value></data>
+  <data name="BsKeptFreed" xml:space="preserve"><value>{0} GB of memory freed</value></data>
+  <data name="BsShutdownKeep" xml:space="preserve"><value>Shut down and keep</value></data>
+  <data name="BsShutdownKeepDetail" xml:space="preserve"><value>The PC hibernates. When it starts, the game comes back at this scene.</value></data>
+  <data name="BsShutdownKeepTitle" xml:space="preserve"><value>Shut down and keep {0}?</value></data>
+  <data name="BsShutdownKeepBody" xml:space="preserve"><value>The PC will hibernate: everything open is saved on the disk and the PC turns off. When you turn it on again, {0} comes back at this exact scene. Turn it on with the PC&apos;s button, as usual.</value></data>
+  <data name="BsShutdownKeepGo" xml:space="preserve"><value>Hibernate now</value></data>
+  <data name="BsNoHibernate" xml:space="preserve"><value>This PC does not offer hibernation, so Lotus cannot shut down and keep. Save in the game before turning it off.</value></data>
+  <data name="BsHibernateFailed" xml:space="preserve"><value>Windows did not hibernate. The game is still kept; save in the game before turning off.</value></data>
+  <data name="BsCloseKeptTitle" xml:space="preserve"><value>Close without hibernating?</value></data>
+  <data name="BsCloseKeptBody" xml:space="preserve"><value>If you close the game now, the kept scene is lost. Next time the game opens from its last save, not at this exact point.</value></data>
+  <data name="BsCloseAnyway" xml:space="preserve"><value>Close anyway</value></data>
+  <data name="BsGoBack" xml:space="preserve"><value>Back</value></data>
+  <data name="BsShutdownReason" xml:space="preserve"><value>{0} is kept. Turning off now loses the scene; the game comes back from its last save.</value></data>
+  <data name="BsContinueFailedTitle" xml:space="preserve"><value>The game is still kept</value></data>
+  <data name="BsContinueFailed" xml:space="preserve"><value>Windows did not let the game come back right now. It is still kept; try Continue again.</value></data>
+  <data name="BsMiddleButtons" xml:space="preserve"><value>To pause, hold the two middle buttons for 1 second</value></data>
+  <data name="BsMiddleButtonsShort" xml:space="preserve"><value>Hold the two middle buttons</value></data>
+  <data name="BsLaunching" xml:space="preserve"><value>Opening {0}</value></data>
+  <data name="BsLaunchingSub" xml:space="preserve"><value>The game shows up in a moment.</value></data>
+  <data name="BsDiary" xml:space="preserve"><value>Your diary</value></data>
+  <data name="BsDiaryPlayed" xml:space="preserve"><value>{0} played</value></data>
+  <data name="BsDiarySessions" xml:space="preserve"><value>{0} sessions</value></data>
+  <data name="BsDiaryOneSession" xml:space="preserve"><value>1 session</value></data>
+  <data name="BsDiaryLast" xml:space="preserve"><value>Last session: {0}, {1}</value></data>
+  <data name="BsDiaryNone" xml:space="preserve"><value>No sessions in the diary yet. Lotus writes one down each time you play.</value></data>
+  <data name="BsDiaryRating" xml:space="preserve"><value>Your rating: {0}</value></data>
+  <data name="BsDiaryOpen" xml:space="preserve"><value>See sessions</value></data>
+  <data name="BsDiaryRecent" xml:space="preserve"><value>Diary</value></data>
+  <data name="BsDiaryRecentHint" xml:space="preserve"><value>Your latest sessions</value></data>
+  <data name="BsDiaryReview" xml:space="preserve"><value>Your note</value></data>
+  <data name="BsScreenshots" xml:space="preserve"><value>Game pictures</value></data>
+  <data name="BsScreenshotHint" xml:space="preserve"><value>A to see full screen</value></data>
+  <data name="BsShotNext" xml:space="preserve"><value>Next picture</value></data>
+  <data name="BsShotOf" xml:space="preserve"><value>{0} of {1}</value></data>
+  <data name="BsDiaryTab" xml:space="preserve"><value>Diary</value></data>
+  <data name="BsTimeline" xml:space="preserve"><value>Timeline</value></data>
+  <data name="BsTimelineHint" xml:space="preserve"><value>The games you played last</value></data>
+  <data name="BsTimelineLast" xml:space="preserve"><value>Last time: {0}</value></data>
+  <data name="BsDiaryAll" xml:space="preserve"><value>All</value></data>
+  <data name="BsDiaryEmptyTitle" xml:space="preserve"><value>Your diary is still empty</value></data>
+  <data name="BsDiaryEmptyBody" xml:space="preserve"><value>Add games and write about them in My diary, in the regular Lotus. Here you see it all with the controller.</value></data>
+  <data name="BsDiaryReadOnly" xml:space="preserve"><value>View only. To write or change, use My diary in the regular Lotus.</value></data>
+  <data name="BsDiaryDone" xml:space="preserve"><value>{0} finished</value></data>
+  <data name="BsDiaryFeatsCount" xml:space="preserve"><value>{0} achievements</value></data>
+  <data name="BsDiaryNoReview" xml:space="preserve"><value>You have not written about this game yet.</value></data>
+  <data name="BsDiarySeeEntry" xml:space="preserve"><value>See in the diary</value></data>
+  <data name="BsDiaryDates" xml:space="preserve"><value>{0} → {1}</value></data>
+  <data name="BsDiaryScrollHint" xml:space="preserve"><value>Scroll the text with the stick</value></data>
+  <data name="BsCloseAskingGame" xml:space="preserve"><value>Closing {0}</value></data>
 </root>

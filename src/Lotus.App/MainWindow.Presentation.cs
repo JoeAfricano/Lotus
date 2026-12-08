@@ -13,6 +13,9 @@ public sealed partial class MainWindow
     {
         games.DisplayControl=new WindowsGameDisplay();
         if(games.Rtss is null) return;
+        // Two Lotus changing the same screen fight over its Hz (RDR2, 08/12/2026: the installed one asked 60 Hz again and
+        // again while the development build put 74.973 back from the shared recovery file). The installed one keeps it.
+        if(DevBesideInstalled()) { Serilog.Log.Information("Modo Console: left to the installed Lotus (development instance)"); return; }
         try
         {
             presentation=new(games.DisplayControl,games.Rtss,ex=>Serilog.Log.Warning(ex,"Per-game display session"),line=>Serilog.Log.Information("{Line}",line));

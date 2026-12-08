@@ -1,0 +1,218 @@
+<UserControl x:Class="Lotus.App.Controls.BigScreenView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="using:Lotus.App.Controls"
+             Visibility="Collapsed" IsTabStop="False" AutomationProperties.AutomationId="big-screen" RequestedTheme="Dark" KeyboardAcceleratorPlacementMode="Hidden">
+ <!-- Big-screen mode: full screen, made for the controller (10-foot UI). Its own dark plum look, whatever the Lotus theme is.
+      Layers, back to front: the universe, the focused game's key art dissolving into it, two soft veils for legibility,
+      the shell (top bar, page, caption + controller hints), the sheets (acrylic) and the opening animation. -->
+ <UserControl.Resources>
+  <Style x:Key="BsBare" TargetType="Button">
+   <Setter Property="Padding" Value="0"/>
+   <Setter Property="Background" Value="Transparent"/>
+   <Setter Property="BorderThickness" Value="0"/>
+   <Setter Property="UseSystemFocusVisuals" Value="False"/>
+   <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+   <Setter Property="VerticalContentAlignment" Value="Stretch"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="Button">
+      <ContentPresenter Content="{TemplateBinding Content}" Background="Transparent" HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <LinearGradientBrush x:Key="BsPetalFill" StartPoint="0,0" EndPoint="1,1">
+   <GradientStop Color="#FBE3D3" Offset="0"/><GradientStop Color="#F2A3B4" Offset="0.5"/><GradientStop Color="#D9467E" Offset="1"/>
+  </LinearGradientBrush>
+  <!-- The official logo (crimson petals, rose-gold rim and sparks) in layers: the back petals deeper, the front one lit
+       from the top, a soft highlight inside it and a gold core. -->
+  <LinearGradientBrush x:Key="BsPetalBack" StartPoint="0.5,0" EndPoint="0.5,1"><GradientStop Color="#B8185A" Offset="0"/><GradientStop Color="#7E0E3E" Offset="0.6"/><GradientStop Color="#4A0824" Offset="1"/></LinearGradientBrush>
+  <LinearGradientBrush x:Key="BsPetalMid" StartPoint="0.5,0" EndPoint="0.5,1"><GradientStop Color="#E0408C" Offset="0"/><GradientStop Color="#A8155A" Offset="0.6"/><GradientStop Color="#650B33" Offset="1"/></LinearGradientBrush>
+  <LinearGradientBrush x:Key="BsPetalFront" StartPoint="0.5,0" EndPoint="0.5,1"><GradientStop Color="#FF7DB7" Offset="0"/><GradientStop Color="#F0479A" Offset="0.3"/><GradientStop Color="#C2185B" Offset="0.72"/><GradientStop Color="#7A0E3B" Offset="1"/></LinearGradientBrush>
+  <LinearGradientBrush x:Key="BsPetalLight" StartPoint="0.5,0" EndPoint="0.5,1"><GradientStop Color="#CCFFE6F1" Offset="0"/><GradientStop Color="#00FFE6F1" Offset="1"/></LinearGradientBrush>
+  <LinearGradientBrush x:Key="BsGoldRim" StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FBE6D6" Offset="0"/><GradientStop Color="#EBB89C" Offset="0.55"/><GradientStop Color="#C98468" Offset="1"/></LinearGradientBrush>
+  <RadialGradientBrush x:Key="BsGoldCore" Center="0.5,0.35" GradientOrigin="0.5,0.3" RadiusX="0.7" RadiusY="0.7"><GradientStop Color="#FFF3E6" Offset="0"/><GradientStop Color="#F0C3A6" Offset="0.5"/><GradientStop Color="#C98468" Offset="1"/></RadialGradientBrush>
+  <LinearGradientBrush x:Key="BsWordGold" StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FBE6D6" Offset="0"/><GradientStop Color="#EEC1A8" Offset="0.55"/><GradientStop Color="#D4927A" Offset="1"/></LinearGradientBrush>
+ </UserControl.Resources>
+
+ <Grid x:Name="Root" Background="#0B0710" PreviewKeyDown="OnKeyDown">
+  <local:CosmosBackground x:Name="Cosmos"/>
+  <local:ArtStage x:Name="Stage"/>
+  <!-- Legibility: the left side (text) and the bottom (shelf, hints) sit on a soft night, never on a flat panel -->
+  <Rectangle x:Name="SideVeil" IsHitTestVisible="False">
+   <Rectangle.Fill>
+    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+     <GradientStop Color="#E60B0710" Offset="0"/><GradientStop Color="#990B0710" Offset="0.32"/><GradientStop Color="#000B0710" Offset="0.62"/>
+    </LinearGradientBrush>
+   </Rectangle.Fill>
+  </Rectangle>
+  <Rectangle x:Name="BottomVeil" IsHitTestVisible="False">
+   <Rectangle.Fill>
+    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+     <GradientStop Color="#000B0710" Offset="0.45"/><GradientStop Color="#B30B0710" Offset="0.78"/><GradientStop Color="#F20B0710" Offset="1"/>
+    </LinearGradientBrush>
+   </Rectangle.Fill>
+  </Rectangle>
+  <Rectangle IsHitTestVisible="False" Height="160" VerticalAlignment="Top">
+   <Rectangle.Fill>
+    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#990B0710" Offset="0"/><GradientStop Color="#000B0710" Offset="1"/></LinearGradientBrush>
+   </Rectangle.Fill>
+  </Rectangle>
+
+  <Grid x:Name="Shell" Padding="72,34,72,30">
+   <Grid.RenderTransform><TranslateTransform x:Name="ShellMove"/></Grid.RenderTransform>
+   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+
+   <!-- Top bar: brand, tabs between the bumpers, then controller, player and clock -->
+   <Grid Margin="0,0,0,28" ColumnSpacing="48">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+    <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+     <Viewbox x:Name="LogoSlot" Width="34" Height="34" RenderTransformOrigin="0.5,0.5">
+      <Viewbox.RenderTransform><ScaleTransform x:Name="LogoPop"/></Viewbox.RenderTransform>
+      <Canvas Width="64" Height="64">
+       <Path Fill="{StaticResource BsPetalBack}" Stroke="{StaticResource BsGoldRim}" StrokeThickness="2.2" StrokeLineJoin="Round" Data="M31,50 C18,50 7,43 2,31 C14,30 25,37 31,50 Z M33,50 C46,50 57,43 62,31 C50,30 39,37 33,50 Z"/>
+       <Path Fill="{StaticResource BsPetalMid}" Stroke="{StaticResource BsGoldRim}" StrokeThickness="2.2" StrokeLineJoin="Round" Data="M30,48 C19,42 13,30 16,17 C25,23 30,34 30,48 Z M34,48 C45,42 51,30 48,17 C39,23 34,34 34,48 Z"/>
+       <Path Fill="{StaticResource BsPetalFront}" Stroke="{StaticResource BsGoldRim}" StrokeThickness="2.2" StrokeLineJoin="Round" Data="M32,7 C41,17 44,32 32,48 C20,32 23,17 32,7 Z"/>
+       <Path Fill="{StaticResource BsPetalLight}" Data="M32,11.5 C36.5,17.5 38,24 35.5,31 C34,26 33,20 32,11.5 Z"/>
+       <Path Fill="{StaticResource BsGoldCore}" Data="M32,19 C35.6,24.5 36.2,31 32,37.5 C27.8,31 28.4,24.5 32,19 Z"/>
+       <Path Fill="{StaticResource BsGoldRim}" Data="M32,0.5 L33.6,3.6 L32,6 L30.4,3.6 Z M32,51 L34,55 L32,62.5 L30,55 Z M9,14 L10.4,16.5 L9,19 L7.6,16.5 Z M55,14 L56.4,16.5 L55,19 L53.6,16.5 Z"/>
+      </Canvas>
+     </Viewbox>
+     <TextBlock x:Name="Brand" Text="Lotus" FontFamily="Georgia" FontSize="24" FontWeight="SemiBold" CharacterSpacing="60" VerticalAlignment="Center" Foreground="{StaticResource BsWordGold}"/>
+    </StackPanel>
+    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+     <Border x:Name="BumperLeft" Height="26" Padding="10,0" CornerRadius="13,5,5,13" BorderBrush="#59FFFFFF" BorderThickness="1.5" VerticalAlignment="Center">
+      <TextBlock Text="LB" FontSize="11.5" FontWeight="Bold" Foreground="#E6FFFFFF" VerticalAlignment="Center" CharacterSpacing="40"/>
+     </Border>
+     <Grid x:Name="TabStrip" VerticalAlignment="Center">
+      <Border x:Name="TabPill" HorizontalAlignment="Left" Height="44" CornerRadius="22" Background="#F6EAF0" Opacity="0">
+       <Border.Shadow><ThemeShadow/></Border.Shadow>
+      </Border>
+      <StackPanel x:Name="Tabs" Orientation="Horizontal"/>
+     </Grid>
+     <Border x:Name="BumperRight" Height="26" Padding="10,0" CornerRadius="5,13,13,5" BorderBrush="#59FFFFFF" BorderThickness="1.5" VerticalAlignment="Center">
+      <TextBlock Text="RB" FontSize="11.5" FontWeight="Bold" Foreground="#E6FFFFFF" VerticalAlignment="Center" CharacterSpacing="40"/>
+     </Border>
+    </StackPanel>
+    <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="22" VerticalAlignment="Center">
+     <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+      <Grid Width="26" Height="26">
+       <FontIcon Glyph="&#xE7FC;" FontSize="20" Foreground="#E6D6DE"/>
+       <Ellipse x:Name="PadDot" Width="9" Height="9" HorizontalAlignment="Right" VerticalAlignment="Top" Fill="#6B5C66" Stroke="#0B0710" StrokeThickness="1.5"/>
+      </Grid>
+      <TextBlock x:Name="PadStatus" FontSize="16" Foreground="#E6D6DE" VerticalAlignment="Center"/>
+     </StackPanel>
+     <Rectangle Width="1" Height="22" Fill="#33FFFFFF"/>
+     <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+      <Grid Width="34" Height="34">
+       <Ellipse>
+        <Ellipse.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#F27BA8" Offset="0"/><GradientStop Color="#8E2A5C" Offset="1"/></LinearGradientBrush></Ellipse.Fill>
+       </Ellipse>
+       <TextBlock x:Name="ProfileInitial" FontSize="15" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+       <Ellipse x:Name="ProfilePicture" Visibility="Collapsed"><Ellipse.Fill><ImageBrush x:Name="ProfileBrush" Stretch="UniformToFill"/></Ellipse.Fill></Ellipse>
+       <Ellipse Stroke="#80F6D2BC" StrokeThickness="1.5"/>
+      </Grid>
+      <TextBlock x:Name="ProfileName" FontSize="16" FontWeight="SemiBold" Foreground="#F6EAF0" VerticalAlignment="Center" MaxWidth="200" TextTrimming="CharacterEllipsis"/>
+     </StackPanel>
+     <Rectangle Width="1" Height="22" Fill="#33FFFFFF"/>
+     <TextBlock x:Name="Clock" FontSize="20" FontWeight="SemiBold" Foreground="#F6EAF0" VerticalAlignment="Center"/>
+    </StackPanel>
+   </Grid>
+
+   <!-- Pages (built in code, one visible at a time) -->
+   <Grid x:Name="Pages" Grid.Row="1">
+    <Grid x:Name="HomePage"/>
+    <Grid x:Name="LibraryPage" Visibility="Collapsed"/>
+    <Grid x:Name="DiscoverPage" Visibility="Collapsed"/>
+    <Grid x:Name="GamePage" Visibility="Collapsed"/>
+    <Grid x:Name="StorePage" Visibility="Collapsed"/>
+    <Grid x:Name="DiaryPage" Visibility="Collapsed"/>
+    <Grid x:Name="EntryPage" Visibility="Collapsed"/>
+   </Grid>
+
+   <!-- Footer: what is focused (left), what the buttons do (right) -->
+   <Grid Grid.Row="2" Margin="0,22,0,0" ColumnSpacing="32" MinHeight="56">
+    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+    <StackPanel x:Name="Caption" VerticalAlignment="Bottom" Spacing="2">
+     <TextBlock x:Name="CaptionTitle" FontSize="22" FontWeight="SemiBold" Foreground="#F6EAF0" TextTrimming="CharacterEllipsis"/>
+     <TextBlock x:Name="CaptionMeta" FontSize="15" Foreground="#CDB6C3" TextTrimming="CharacterEllipsis"/>
+    </StackPanel>
+    <Border Grid.Column="1" VerticalAlignment="Bottom" CornerRadius="28" Padding="22,10" Background="#590B0710" BorderBrush="#1FFFFFFF" BorderThickness="1">
+     <StackPanel x:Name="Hints" Orientation="Horizontal" Spacing="26"/>
+    </Border>
+   </Grid>
+  </Grid>
+
+  <!-- A floating tip (the two middle buttons): comes in, stays a few seconds and leaves on its own -->
+  <Border x:Name="TipToast" Visibility="Collapsed" IsHitTestVisible="False" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,72,124" CornerRadius="22" Padding="22,16" BorderBrush="#33FFFFFF" BorderThickness="1">
+   <Border.Background><AcrylicBrush TintColor="#1E101C" TintOpacity="0.7" TintLuminosityOpacity="0.85" FallbackColor="#F01E101C"/></Border.Background>
+  </Border>
+
+  <!-- Sheets: confirmations, the in-game menu and the on-screen keyboard (modal, controller first) -->
+  <Grid x:Name="SheetLayer" Visibility="Collapsed">
+   <Rectangle x:Name="SheetDim" Fill="#B8050308"/>
+   <Border x:Name="Sheet" CornerRadius="28" Padding="44,40" BorderBrush="#2EFFFFFF" BorderThickness="1" Width="720" HorizontalAlignment="Center" VerticalAlignment="Center">
+    <Border.Background>
+     <AcrylicBrush TintColor="#1E101C" TintOpacity="0.72" TintLuminosityOpacity="0.85" FallbackColor="#F01E101C"/>
+    </Border.Background>
+    <StackPanel x:Name="SheetContent" Spacing="14"/>
+   </Border>
+  </Grid>
+
+  <!-- Opening: the lotus unfolds petal by petal, a rosé ring blooms, then the flower flies to the top bar logo -->
+  <Grid x:Name="Opening" Visibility="Collapsed" IsHitTestVisible="False">
+   <Rectangle x:Name="OpeningBack" Fill="#0B0710"/>
+   <Ellipse x:Name="Glow" Width="460" Height="460" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5" Opacity="0" Margin="0,0,0,40">
+    <Ellipse.Fill>
+     <RadialGradientBrush><GradientStop Color="#B3F27BA8" Offset="0"/><GradientStop Color="#40D6306F" Offset="0.45"/><GradientStop Color="#00D6306F" Offset="1"/></RadialGradientBrush>
+    </Ellipse.Fill>
+    <Ellipse.RenderTransform><ScaleTransform x:Name="GlowScale"/></Ellipse.RenderTransform>
+   </Ellipse>
+   <Ellipse x:Name="Ring" Width="240" Height="240" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5" Opacity="0" Stroke="#F5A3C2" StrokeThickness="1.2" Margin="0,0,0,40">
+    <Ellipse.RenderTransform><ScaleTransform x:Name="RingScale"/></Ellipse.RenderTransform>
+   </Ellipse>
+   <Viewbox x:Name="OpeningFlower" Width="200" Height="200" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,40" RenderTransformOrigin="0.5,0.5">
+    <Viewbox.RenderTransform><CompositeTransform x:Name="Fly"/></Viewbox.RenderTransform>
+    <Canvas Width="64" Height="64">
+     <Path x:Name="PetalOuterLeft" Fill="{StaticResource BsPetalBack}" Stroke="{StaticResource BsGoldRim}" StrokeThickness="1.3" StrokeLineJoin="Round" Opacity="0" Data="M31,50 C18,50 7,43 2,31 C14,30 25,37 31,50 Z">
+      <Path.RenderTransform><CompositeTransform x:Name="OuterLeftT" CenterX="31" CenterY="50"/></Path.RenderTransform>
+     </Path>
+     <Path x:Name="PetalOuterRight" Fill="{StaticResource BsPetalBack}" Stroke="{StaticResource BsGoldRim}" StrokeThickness="1.3" StrokeLineJoin="Round" Opacity="0" Data="M33,50 C46,50 57,43 62,31 C50,30 39,37 33,50 Z">
+      <Path.RenderTransform><CompositeTransform x:Name="OuterRightT" CenterX="33" CenterY="50"/></Path.RenderTransform>
+     </Path>
+     <Path x:Name="PetalInnerLeft" Fill="{StaticResource BsPetalMid}" Stroke="{StaticResource BsGoldRim}" StrokeThickness="1.3" StrokeLineJoin="Round" Opacity="0" Data="M30,48 C19,42 13,30 16,17 C25,23 30,34 30,48 Z">
+      <Path.RenderTransform><CompositeTransform x:Name="InnerLeftT" CenterX="30" CenterY="48"/></Path.RenderTransform>
+     </Path>
+     <Path x:Name="PetalInnerRight" Fill="{StaticResource BsPetalMid}" Stroke="{StaticResource BsGoldRim}" StrokeThickness="1.3" StrokeLineJoin="Round" Opacity="0" Data="M34,48 C45,42 51,30 48,17 C39,23 34,34 34,48 Z">
+      <Path.RenderTransform><CompositeTransform x:Name="InnerRightT" CenterX="34" CenterY="48"/></Path.RenderTransform>
+     </Path>
+     <Path x:Name="PetalCenter" Fill="{StaticResource BsPetalFront}" Stroke="{StaticResource BsGoldRim}" StrokeThickness="1.3" StrokeLineJoin="Round" Opacity="0" Data="M32,7 C41,17 44,32 32,48 C20,32 23,17 32,7 Z">
+      <Path.RenderTransform><CompositeTransform x:Name="CenterT" CenterX="32" CenterY="48"/></Path.RenderTransform>
+     </Path>
+     <Path x:Name="PetalLight" Fill="{StaticResource BsPetalLight}" Opacity="0" Data="M32,11.5 C36.5,17.5 38,24 35.5,31 C34,26 33,20 32,11.5 Z"/>
+     <Path x:Name="PetalCore" Fill="{StaticResource BsGoldCore}" Opacity="0" Data="M32,19 C35.6,24.5 36.2,31 32,37.5 C27.8,31 28.4,24.5 32,19 Z"/>
+     <Path x:Name="Sparks" Fill="{StaticResource BsGoldRim}" Opacity="0" Data="M32,0.5 L33.6,3.6 L32,6 L30.4,3.6 Z M32,51 L34,55 L32,62.5 L30,55 Z M9,14 L10.4,16.5 L9,19 L7.6,16.5 Z M55,14 L56.4,16.5 L55,19 L53.6,16.5 Z"/>
+     <!-- A light that runs once along the rim -->
+     <Path x:Name="Sheen" StrokeThickness="1.6" StrokeLineJoin="Round" Opacity="0" Data="M31,50 C18,50 7,43 2,31 C14,30 25,37 31,50 Z M33,50 C46,50 57,43 62,31 C50,30 39,37 33,50 Z M30,48 C19,42 13,30 16,17 C25,23 30,34 30,48 Z M34,48 C45,42 51,30 48,17 C39,23 34,34 34,48 Z M32,7 C41,17 44,32 32,48 C20,32 23,17 32,7 Z">
+      <Path.Stroke>
+       <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#00FFFFFF" Offset="0"/><GradientStop x:Name="SheenA" Color="#00FFFFFF" Offset="0"/><GradientStop x:Name="SheenB" Color="#FFFFFFFF" Offset="0.06"/><GradientStop x:Name="SheenC" Color="#00FFFFFF" Offset="0.12"/><GradientStop Color="#00FFFFFF" Offset="1"/>
+       </LinearGradientBrush>
+      </Path.Stroke>
+     </Path>
+    </Canvas>
+   </Viewbox>
+   <StackPanel x:Name="OpeningWords" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,290,0,0" Spacing="10" Opacity="0">
+    <StackPanel.RenderTransform><TranslateTransform x:Name="WordsMove" Y="14"/></StackPanel.RenderTransform>
+    <TextBlock Text="Lotus" FontFamily="Georgia" FontSize="46" FontWeight="SemiBold" CharacterSpacing="140" HorizontalAlignment="Center">
+     <TextBlock.Foreground>
+      <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+       <GradientStop Color="#F8DDCB" Offset="0"/><GradientStop x:Name="ShineA" Color="#EEC1A8" Offset="0"/><GradientStop x:Name="ShineB" Color="#FFF6EE" Offset="0.05"/><GradientStop x:Name="ShineC" Color="#E7AE93" Offset="0.1"/><GradientStop Color="#D4927A" Offset="1"/>
+      </LinearGradientBrush>
+     </TextBlock.Foreground>
+    </TextBlock>
+    <TextBlock x:Name="OpeningSub" FontSize="13" FontWeight="SemiBold" CharacterSpacing="420" Foreground="#E9A9C6" HorizontalAlignment="Center"/>
+   </StackPanel>
+  </Grid>
+  <!-- Black for the way into and out of the game (fades over everything) -->
+  <Rectangle x:Name="FadeCover" Fill="Black" Opacity="0" IsHitTestVisible="False"/>
+ </Grid>
+</UserControl>

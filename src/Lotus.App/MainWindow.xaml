@@ -2,7 +2,7 @@
 
  <Grid x:Name="ShellRoot" Background="{ThemeResource WindowBrush}" SizeChanged="OnShellSizeChanged">
   <Grid.RowDefinitions><RowDefinition Height="48"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-  <Grid x:Name="DragRegion" Background="Transparent" Padding="18,0,0,0" Margin="0,0,140,0">
+  <Grid x:Name="DragRegion" Background="Transparent" Padding="18,0,0,0" Margin="0,0,300,0">
    <!-- Playing now: shows only while a library game runs (Lotus is then in light mode) -->
    <Border x:Name="PlayingPill" Visibility="Collapsed" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,14,0" Padding="12,4,14,4" CornerRadius="12" Background="{ThemeResource AccentSoftBrush}" BorderBrush="{ThemeResource CardBorderBrush}" BorderThickness="1" AutomationProperties.AutomationId="title-playing">
     <StackPanel Orientation="Horizontal" Spacing="8"><Ellipse x:Name="PlayingDot" Width="7" Height="7" Fill="{ThemeResource SuccessBrush}" VerticalAlignment="Center"/><TextBlock x:Name="PlayingText" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" MaxWidth="320" TextTrimming="CharacterEllipsis"/></StackPanel>
@@ -12,6 +12,46 @@
     <TextBlock x:Name="TitleLogo" Text="Lotus" Foreground="{ThemeResource MutedBrush}" FontFamily="Georgia" FontSize="13" FontWeight="SemiBold" CharacterSpacing="80" VerticalAlignment="Center" Opacity="0.85"/>
     
    </StackPanel>
+  </Grid>
+  <!-- Modo Lotus: top right, next to the window buttons (F11 does the same). A brand pill (rose gold to crimson, gold
+       rim) that keeps its own colors in every theme; on hover a rosé glow and one light passing over it. -->
+  <Grid HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,152,0">
+   <!-- The glow sits outside the button: a button clips its content to its rounded shape -->
+   <Border x:Name="ModeGlow" CornerRadius="24" Margin="-10,-9,-10,-9" Opacity="0" IsHitTestVisible="False">
+    <Border.Background>
+     <RadialGradientBrush><GradientStop Color="#F2F58BB7" Offset="0.45"/><GradientStop Color="#80F27BA8" Offset="0.72"/><GradientStop Color="#00F27BA8" Offset="1"/></RadialGradientBrush>
+     </Border.Background>
+    </Border>
+  <Button x:Name="BigScreenButton" Height="30" Padding="0" CornerRadius="15" Background="Transparent" BorderThickness="0" AutomationProperties.AutomationId="title-big-screen">
+   <Button.Resources>
+    <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="Transparent"/>
+    <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="Transparent"/>
+    <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="Transparent"/>
+    <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="Transparent"/>
+   </Button.Resources>
+   <Grid>
+    <Border x:Name="ModePill" Height="30" CornerRadius="15" BorderThickness="1">
+     <Border.Background>
+      <LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#E7A88B" Offset="0"/><GradientStop Color="#D9467E" Offset="0.55"/><GradientStop Color="#A3134F" Offset="1"/></LinearGradientBrush>
+     </Border.Background>
+     <Border.BorderBrush>
+      <LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FBE6D6" Offset="0"/><GradientStop Color="#E7AE93" Offset="0.6"/><GradientStop Color="#C98468" Offset="1"/></LinearGradientBrush>
+     </Border.BorderBrush>
+     <Grid x:Name="ModeInner">
+      <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="12,0,15,0">
+       <FontIcon Glyph="&#xE7FC;" FontSize="15" Foreground="#FFF8F3"/>
+       <TextBlock x:Name="ModeText" FontSize="13" FontWeight="SemiBold" CharacterSpacing="20" Foreground="#FFF8F3" VerticalAlignment="Center"/>
+      </StackPanel>
+      <Rectangle x:Name="ModeSheen" Width="34" HorizontalAlignment="Left" IsHitTestVisible="False" Opacity="0">
+       <Rectangle.Fill>
+        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#00FFFFFF" Offset="0"/><GradientStop Color="#99FFFFFF" Offset="0.5"/><GradientStop Color="#00FFFFFF" Offset="1"/></LinearGradientBrush>
+       </Rectangle.Fill>
+       <Rectangle.RenderTransform><CompositeTransform x:Name="ModeSheenMove" SkewX="-22" TranslateX="-50"/></Rectangle.RenderTransform>
+      </Rectangle>
+     </Grid>
+    </Border>
+   </Grid>
+  </Button>
   </Grid>
   <InfoBar x:Name="PreferenceWarning" Grid.Row="1" Severity="Warning" IsOpen="False" IsClosable="True" Margin="12,0,12,8" CornerRadius="12"/>
   <NavigationView Grid.Row="2" x:Name="Navigation" Background="Transparent" IsBackButtonVisible="Collapsed" IsSettingsVisible="False" PaneDisplayMode="Left" OpenPaneLength="232" CompactPaneLength="60" IsPaneToggleButtonVisible="True" SelectionChanged="OnSelectionChanged" ItemInvoked="OnItemInvoked" IsPaneOpen="True" IsTitleBarAutoPaddingEnabled="False" AutomationProperties.Name="{Binding Text[Navigation]}">
@@ -71,6 +111,7 @@
   <controls:GameNotice x:Name="Notice" Grid.Row="1" Grid.RowSpan="2"/>
   <controls:OnboardingView x:Name="Onboarding" Grid.RowSpan="3"/>
   <controls:WelcomeTourView x:Name="Tour" Grid.RowSpan="3"/>
+  <controls:BigScreenView x:Name="BigScreen" Grid.RowSpan="3"/>
   <controls:IntroView x:Name="Intro" x:FieldModifier="internal" Grid.RowSpan="3"/>
  </Grid>
 </Window>

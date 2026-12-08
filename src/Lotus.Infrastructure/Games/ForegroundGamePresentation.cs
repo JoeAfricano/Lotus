@@ -47,6 +47,17 @@ public sealed class ForegroundGamePresentation : IDisposable
         events=new(Queue);
         Queue();
     }
+    // After the PC wakes (a kept game, "Desligar guardando"): the game's rate is checked and asked again only if it was lost.
+    public void Verify()
+    {
+        _=Task.Run(async () =>
+        {
+            await gate.WaitAsync();
+            try { if(!stopped && session.Active && !session.Reassert() && !session.Active) Publish(session.Status); }
+            catch(Exception ex) { log(ex); }
+            finally { gate.Release(); }
+        });
+    }
     public void SetGames(IEnumerable<GamePresentationRegistration> games)
     {
         Volatile.Write(ref registrations,games.ToArray()); Queue();

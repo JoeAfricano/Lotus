@@ -256,6 +256,7 @@ public sealed partial class MainWindow : Window
         ShellRoot.Language = text.Language;
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(DragRegion);
+        SetUpBigScreen(); // needs the XAML fields (BigScreen, BigScreenButton, ShellRoot)
         var icon = Path.Combine(AppContext.BaseDirectory, "Assets", "Lotus.ico");
         if (File.Exists(icon)) AppWindow.SetIcon(icon);
         AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
@@ -817,6 +818,8 @@ public sealed partial class MainWindow : Window
     private async void OnGameSessionEnded(object? sender, Lotus.Core.Games.PlaySessionEnded session)
     {
         if (!session.ProfileApplied || ShellRoot.XamlRoot is null) return;
+        // In Modo Lotus the Jogo profile simply stays (the player plays the next game from there): no question over the big screen.
+        if (BigScreen.IsOpen) { BigScreen.Reveal(); Serilog.Log.Information("Modo Lotus: {Game} closed, Jogo profile kept", session.Game.Name); return; }
         var dialog = new ContentDialog
         {
             XamlRoot = ShellRoot.XamlRoot, RequestedTheme = ThemePalette.Element, DefaultButton = ContentDialogButton.Primary,
@@ -837,6 +840,7 @@ public sealed partial class MainWindow : Window
     }
     public void PrepareForClose()
     {
+        ReleasePausedGame();
         StopLightMode();
         overlayWindow?.Dispose(); overlayWindow = null;
         initialized = false;
