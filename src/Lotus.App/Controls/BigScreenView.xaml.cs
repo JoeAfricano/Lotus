@@ -734,7 +734,7 @@ public sealed partial class BigScreenView : UserControl
         Motion.OnFrames(Backdrop_Key, ms =>
         {
             var p = Math.Min(1, ms / 420);
-            next.Opacity = 0.3 * p; old.Opacity = 0.3 * (1 - p);
+            next.Opacity = 0.14 * p; old.Opacity = 0.14 * (1 - p); // the universe is the main layer; the art only tints it
             if (p >= 1) old.Source = null;
             return p < 1;
         });

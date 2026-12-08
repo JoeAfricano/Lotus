@@ -55,6 +55,7 @@ public sealed class CosmosBackground : FrameworkElement
     {
         if (on == animating) return;
         animating = on;
+        Serilog.Log.Information("Cosmos background {State}", on ? "animating" : "still");
         if (root is null) return;
         if (on) StartAnimations(); else StopAnimations();
     }
@@ -95,9 +96,10 @@ public sealed class CosmosBackground : FrameworkElement
             root.Children.InsertAtTop(nebulaLayer);
             (Color Color, Vector2 Center, Vector2 Size, float Alpha)[] clouds =
             [
-                (Magenta, new(0.78f, 0.18f), new(1.10f, 0.95f), 0.30f), (Violet, new(0.18f, 0.28f), new(0.95f, 0.90f), 0.34f),
-                (Plum, new(0.50f, 0.82f), new(1.40f, 0.80f), 0.55f), (Rose, new(0.88f, 0.70f), new(0.70f, 0.60f), 0.16f),
-                (Deep, new(0.05f, 0.85f), new(0.80f, 0.70f), 0.30f), (Gold, new(0.62f, 0.38f), new(0.45f, 0.35f), 0.07f),
+                (Magenta, new(0.80f, 0.16f), new(1.10f, 0.95f), 0.50f), (Violet, new(0.16f, 0.26f), new(1.00f, 0.95f), 0.55f),
+                (Plum, new(0.50f, 0.84f), new(1.50f, 0.85f), 0.75f), (Rose, new(0.86f, 0.62f), new(0.75f, 0.65f), 0.30f),
+                (Deep, new(0.04f, 0.86f), new(0.85f, 0.75f), 0.50f), (Gold, new(0.64f, 0.36f), new(0.50f, 0.38f), 0.14f),
+                (Rose, new(0.32f, 0.55f), new(0.55f, 0.28f), 0.16f), // a thin band of light across the sky
             ];
             foreach (var (color, center, size, alpha) in clouds)
             {
@@ -113,7 +115,7 @@ public sealed class CosmosBackground : FrameworkElement
 
             // Stars: three depths. Far = many tiny and dim, near = few, bigger, some rosé or gold.
             var white = Dot(c, Colors.White); var pink = Dot(c, Color.FromArgb(255, 0xFF, 0xC6, 0xDC)); var gold = Dot(c, Color.FromArgb(255, 0xFF, 0xE6, 0xC4));
-            int[] counts = [150, 70, 26];
+            int[] counts = [260, 120, 40];
             for (var layer = 0; layer < 3; layer++)
             {
                 var container = starLayers[layer] = c.CreateContainerVisual();
@@ -200,20 +202,21 @@ public sealed class CosmosBackground : FrameworkElement
             v.Offset = new Vector3(center.X * w - v.Size.X / 2, center.Y * h - v.Size.Y / 2, 0);
             v.CenterPoint = new Vector3(v.Size / 2, 0);
         }
-        // Stars spill 80 px past the edges so the parallax never shows an empty border.
+        // Stars cover a square larger than the screen: the parallax and the slow rotation never show an empty corner.
+        var sky = Math.Max(w, h) * 1.5f;
         foreach (var (v, unit, size) in stars)
         {
             v.Size = new Vector2(size);
-            v.Offset = new Vector3(unit.X * (w + 160) - 80, unit.Y * (h + 100) - 50, 0);
+            v.Offset = new Vector3(w / 2 + (unit.X - 0.5f) * sky, h / 2 + (unit.Y - 0.5f) * sky, 0);
         }
         var span = Math.Min(h * 0.62f, w * 0.36f);
         var origin = new Vector2(w * 0.80f - span / 2, h * 0.20f);
-        foreach (var (v, unit) in constellationStars) { v.Size = new Vector2(9); v.Offset = new Vector3(origin + unit * span, 0); }
+        foreach (var (v, unit) in constellationStars) { v.Size = new Vector2(14); v.Offset = new Vector3(origin + unit * span, 0); }
         if (constellationLines is not null && compositor is not null)
         {
             constellationLines.Size = new Vector2(w, h);
             constellationLines.Shapes.Clear();
-            var stroke = compositor.CreateColorBrush(Color.FromArgb(70, 0xF5, 0x8B, 0xB7));
+            var stroke = compositor.CreateColorBrush(Color.FromArgb(120, 0xF5, 0x8B, 0xB7));
             foreach (var (a, b) in LotusLines)
             {
                 var line = compositor.CreateLineGeometry();
@@ -235,9 +238,9 @@ public sealed class CosmosBackground : FrameworkElement
         foreach (var (v, _, _) in nebulae)
         {
             var drift = c.CreateVector3KeyFrameAnimation();
-            var start = v.Offset; var dx = 30 + (float)random.NextDouble() * 50; var dy = 20 + (float)random.NextDouble() * 30;
+            var start = v.Offset; var dx = 60 + (float)random.NextDouble() * 80; var dy = 30 + (float)random.NextDouble() * 40;
             drift.InsertKeyFrame(0, start); drift.InsertKeyFrame(0.33f, start + new Vector3(dx, -dy, 0)); drift.InsertKeyFrame(0.66f, start + new Vector3(-dx * 0.6f, dy, 0)); drift.InsertKeyFrame(1, start);
-            drift.Duration = TimeSpan.FromSeconds(60 + random.Next(30)); drift.IterationBehavior = AnimationIterationBehavior.Forever;
+            drift.Duration = TimeSpan.FromSeconds(34 + random.Next(20)); drift.IterationBehavior = AnimationIterationBehavior.Forever;
             Start(v, "Offset", drift);
             var breathe = c.CreateVector3KeyFrameAnimation();
             breathe.InsertKeyFrame(0, Vector3.One); breathe.InsertKeyFrame(0.5f, new Vector3(1.12f, 1.08f, 1)); breathe.InsertKeyFrame(1, Vector3.One);
@@ -249,10 +252,20 @@ public sealed class CosmosBackground : FrameworkElement
         {
             var v = stars[i].Visual; var o = v.Opacity;
             var twinkle = c.CreateScalarKeyFrameAnimation();
-            twinkle.InsertKeyFrame(0, o); twinkle.InsertKeyFrame(0.5f, o * 0.25f); twinkle.InsertKeyFrame(1, o);
-            twinkle.Duration = TimeSpan.FromMilliseconds(2200 + random.Next(4200)); twinkle.DelayTime = TimeSpan.FromMilliseconds(random.Next(4000));
+            twinkle.InsertKeyFrame(0, o); twinkle.InsertKeyFrame(0.5f, o * 0.08f); twinkle.InsertKeyFrame(1, o);
+            twinkle.Duration = TimeSpan.FromMilliseconds(1600 + random.Next(3200)); twinkle.DelayTime = TimeSpan.FromMilliseconds(random.Next(4000));
             twinkle.IterationBehavior = AnimationIterationBehavior.Forever;
             Start(v, "Opacity", twinkle);
+        }
+        // The whole sky turns very slowly around the screen's center (far stars slower than near ones).
+        for (var i = 0; i < starLayers.Length; i++)
+        {
+            if (starLayers[i] is not { } layer) continue;
+            layer.CenterPoint = new Vector3(w / 2, h / 2, 0);
+            var turn = c.CreateScalarKeyFrameAnimation();
+            turn.InsertKeyFrame(0, 0); turn.InsertKeyFrame(1, 360, c.CreateLinearEasingFunction());
+            turn.Duration = TimeSpan.FromSeconds(900 - i * 220); turn.IterationBehavior = AnimationIterationBehavior.Forever;
+            Start(layer, "RotationAngleInDegrees", turn);
         }
         // The constellation breathes, one star after the other.
         for (var i = 0; i < constellationStars.Count; i++)
