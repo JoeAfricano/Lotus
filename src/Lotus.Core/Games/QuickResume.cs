@@ -16,7 +16,11 @@ public enum FreezeResult { Ok, NotRunning, AccessDenied, Failed }
 
 // A process is identified by id and start time, so a recycled id is never resumed or closed by mistake.
 public sealed record FrozenProcess(int Pid, long StartTime);
-public sealed record PausedGame(string GameKey, string Name, DateTimeOffset Since, IReadOnlyList<FrozenProcess> Processes, long? MemoryBytes);
+// MainPid: the game itself (the process with the most memory when it was paused). A launcher or helper left alone does not
+// keep the pause alive: RDR2, 08/12/2026, RDR2.exe ended while paused and the frozen PlayRDR2.exe kept the game "running".
+// Windows: the game windows hidden while it is kept ("Guardar jogo"); FreedBytes: RAM handed to the page file, measured.
+public sealed record PausedGame(string GameKey, string Name, DateTimeOffset Since, IReadOnlyList<FrozenProcess> Processes, long? MemoryBytes, int MainPid = 0,
+    IReadOnlyList<long>? Windows = null, long? FreedBytes = null);
 
 public sealed class QuickResumeData
 {
@@ -36,6 +40,9 @@ public interface IGameFreezer
     long? MemoryBytes(IReadOnlyList<FrozenProcess> processes);    // private memory of the processes, measured
     bool Focus(IReadOnlyList<FrozenProcess> processes);           // brings the game's window to the front
     void Terminate(IReadOnlyList<FrozenProcess> processes);
+    IReadOnlyList<long> HideWindows(IReadOnlyList<FrozenProcess> processes); // the game's visible windows, hidden (handles kept to show them again)
+    void ShowWindows(IReadOnlyList<long> windows);
+    long? TrimMemory(IReadOnlyList<FrozenProcess> processes);     // RAM handed to the page file, measured (working set before − after)
 }
 
 public static class AntiCheatScan
@@ -121,28 +128,46 @@ public sealed class QuickResume
     {
         if (!Check(game).CanPause) return FreezeResult.Failed;
         if (IsPaused(game)) return FreezeResult.Ok;
-        var processes = freezer.GameProcesses(game);
+        IReadOnlyList<FrozenProcess> processes = [.. freezer.GameProcesses(game)]; // a copy: the record keeps what was frozen
         if (processes.Count == 0) return FreezeResult.NotRunning;
+        // "Guardar jogo": the windows go away first (a frozen window cannot hide itself), then the game freezes.
+        IReadOnlyList<long> windows = [];
+        try { windows = freezer.HideWindows(processes); } catch (Exception ex) { log?.Invoke(ex); }
         var result = freezer.Suspend(processes);
-        if (result != FreezeResult.Ok) return result;
-        long? memory = null;
-        try { memory = freezer.MemoryBytes(processes); } catch (Exception ex) { log?.Invoke(ex); }
-        Data.Paused = new(game.Key, game.Name, now, processes, memory);
+        if (result != FreezeResult.Ok)
+        {
+            try { freezer.ShowWindows(windows); } catch (Exception ex) { log?.Invoke(ex); }
+            return result;
+        }
+        long? freed = null;
+        try { freed = freezer.TrimMemory(processes); } catch (Exception ex) { log?.Invoke(ex); }
+        long? memory = null; var main = 0;
+        try
+        {
+            memory = freezer.MemoryBytes(processes);
+            long most = -1;
+            foreach (var p in processes)
+                if (freezer.MemoryBytes([p]) is { } bytes && bytes > most) { most = bytes; main = p.Pid; }
+        }
+        catch (Exception ex) { log?.Invoke(ex); }
+        Data.Paused = new(game.Key, game.Name, now, processes, memory, main, windows, freed);
         Save();
         return FreezeResult.Ok;
     }
 
-    // Lets the paused game run again and brings it to the front. False when it is gone (PC restarted, closed outside).
+    // Lets the paused game run again, shows its windows and brings it to the front. False when it is gone (PC restarted,
+    // closed outside) or Windows refused to let it run: then nothing is lost, the game stays kept and the screen says so.
     public bool Continue(bool focus = true)
     {
         if (Paused is not { } p) return false;
         var alive = p.Processes.Where(freezer.Alive).ToList();
+        if (alive.Count == 0 || !GameAlive(p)) { Data.Paused = null; Save(); if (alive.Count > 0) freezer.Resume(alive); return false; }
+        if (!freezer.Resume(alive)) return false;
         Data.Paused = null;
         Save();
-        if (alive.Count == 0) return false;
-        var ok = freezer.Resume(alive);
-        if (ok && focus) freezer.Focus(alive);
-        return ok;
+        try { freezer.ShowWindows(p.Windows ?? []); } catch (Exception ex) { log?.Invoke(ex); }
+        if (focus) freezer.Focus(alive);
+        return true;
     }
 
     // Closes the paused game. Anything not saved in the game is lost (the screen says so before).
@@ -155,10 +180,26 @@ public sealed class QuickResume
         if (alive.Count > 0) freezer.Terminate(alive);
     }
 
-    // Lotus started again: keep the pause only when the frozen game is still there.
+    // While a kept game is alive, a shutdown or restart would lose its scene: Lotus asks Windows to wait and says why.
+    public bool BlocksShutdown => Paused is { } p && GameAlive(p);
+
+    // Is the game itself still there? A frozen process cannot close on its own, so without a known main process (older
+    // data) any one of them gone means the game was closed from outside.
+    public bool GameAlive(PausedGame p) => p.MainPid > 0 && p.Processes.Any(x => x.Pid == p.MainPid)
+        ? p.Processes.Where(x => x.Pid == p.MainPid).Any(freezer.Alive)
+        : p.Processes.All(freezer.Alive);
+
+    // Checked at start and with each game check: keep the pause only while the game itself is still there. When it is
+    // gone, the helpers left frozen (launcher, crash handler) run again so they can close on their own.
     public PausedGame? Recover()
     {
-        if (Paused is { } p && !p.Processes.Any(freezer.Alive)) { Data.Paused = null; Save(); }
+        if (Paused is { } p && !GameAlive(p))
+        {
+            var left = p.Processes.Where(freezer.Alive).ToList();
+            Data.Paused = null; Save();
+            if (left.Count > 0)
+                try { freezer.Resume(left); } catch (Exception ex) { log?.Invoke(ex); }
+        }
         return Paused;
     }
 

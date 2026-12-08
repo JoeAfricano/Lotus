@@ -32,6 +32,17 @@ public sealed class GamePresentationTests
         public void Save(DisplayRecovery? value) {if(Fail)throw new IOException("disk full");Value=value;}
     }
     [Fact] public void DefaultIsOff()=>Assert.False(new GamePlayPrefs().Presentation.Enabled);
+    // A kept game ("Guardar jogo") and "Desligar guardando": the screen stays in the game's mode the whole time; after the
+    // PC wakes, the rate is asked again only when it was lost; only the game closing puts the desktop rate back.
+    [Fact] public void KeptGameKeepsItsModeAndWakeReappliesOnlyWhenLost()
+    {
+        var d=new Display();var session=new FocusDisplaySession(d,new Store());
+        Assert.True(session.Update("game",Prefs()));Assert.Equal(new[]{60},d.Writes);
+        Assert.True(session.Reassert());Assert.Equal(new[]{60},d.Writes);   // woke at 60 Hz: nothing written
+        d.Mode=Original;                                                       // woke at the desktop rate
+        Assert.True(session.Reassert());Assert.Equal(new[]{60,60},d.Writes);Assert.Equal(60,d.Mode!.Hz);
+        Assert.True(session.Update(null,null,"the game closed"));Assert.Equal(new[]{60,60,75},d.Writes);Assert.Equal(75,d.Mode!.Hz);
+    }
     [Fact] public async Task TransientLossOfFocusDoesNotFlipHzBackAndForth()
     {
         var wait=new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);

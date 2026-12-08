@@ -38,6 +38,8 @@ public sealed class BigScreenHost
     public required Func<bool> QuickResumeOn { get; init; }            // "Pausa rápida" on (preference)
     public required Action<bool> SetQuickResume { get; init; }
     public required Func<GameEntry, Task<BigScreenModes?>> Modes { get; init; } // Modo PC / Modo Console of a game
+    public Func<bool> CanHibernate { get; init; } = () => false;       // "Desligar guardando" offered on this PC
+    public Func<bool> Hibernate { get; init; } = () => false;          // the PC hibernates with the kept game
 }
 
 public sealed partial class BigScreenView : UserControl

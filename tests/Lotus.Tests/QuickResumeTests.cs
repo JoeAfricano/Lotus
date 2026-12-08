@@ -18,10 +18,17 @@ public sealed class QuickResumeTests
         public IReadOnlyList<string> GameFiles(GameEntry game) { FileScans++; return Files; }
         public bool Alive(FrozenProcess p) => Running.Contains(p);
         public FreezeResult Suspend(IReadOnlyList<FrozenProcess> list) { if (Next == FreezeResult.Ok) foreach (var p in list) Frozen.Add(p.Pid); return Next; }
-        public bool Resume(IReadOnlyList<FrozenProcess> list) { foreach (var p in list) Frozen.Remove(p.Pid); return true; }
-        public long? MemoryBytes(IReadOnlyList<FrozenProcess> list) => 6L * 1024 * 1024 * 1024;
         public bool Focus(IReadOnlyList<FrozenProcess> list) { Focused++; return true; }
         public void Terminate(IReadOnlyList<FrozenProcess> list) { Terminated++; Running.RemoveAll(list.Contains); }
+        public Dictionary<int, long> Memory = [];
+        public List<long> Shown = [];
+        public bool ResumeFails;
+        public IReadOnlyList<long> HideWindows(IReadOnlyList<FrozenProcess> list) => [100, 101];
+        public void ShowWindows(IReadOnlyList<long> windows) => Shown.AddRange(windows);
+        public long? TrimMemory(IReadOnlyList<FrozenProcess> list) => 5L * 1024 * 1024 * 1024;
+        public long? MemoryBytes(IReadOnlyList<FrozenProcess> list) =>
+            list.Count == 1 && Memory.TryGetValue(list[0].Pid, out var m) ? m : 6L * 1024 * 1024 * 1024;
+        public bool Resume(IReadOnlyList<FrozenProcess> list) { if (ResumeFails) return false; foreach (var p in list) Frozen.Remove(p.Pid); return true; }
     }
     private sealed class MemoryStore : IQuickResumeStore
     {
@@ -203,6 +210,72 @@ public sealed class QuickResumeTests
         Assert.Equal(new[] { PadCommand.Right }, nav.Step(new(true, PadButtons.None, 30000, 0), t + TimeSpan.FromMilliseconds(500)));
         Assert.Equal(new[] { PadCommand.Down }, nav.Step(new(true, PadButtons.None, 0, -30000), t + TimeSpan.FromMilliseconds(520)));
         Assert.Empty(nav.Step(new(true, PadButtons.None, 3000, 3000), t + TimeSpan.FromMilliseconds(540))); // inside the dead zone
+    }
+
+    [Fact]
+    public void KeepHidesWindowsFreesMemoryAndRemembersTheGameItself()
+    {
+        var freezer = new FakeFreezer(); freezer.Memory[10] = 50L << 20; freezer.Memory[11] = 9L << 30; // launcher, game
+        var qr = new QuickResume(freezer, new MemoryStore());
+        Assert.Equal(FreezeResult.Ok, qr.Pause(Game, Now));
+        Assert.Equal(11, qr.Paused!.MainPid);
+        Assert.Equal(new long[] { 100, 101 }, qr.Paused.Windows);
+        Assert.Equal(5L << 30, qr.Paused.FreedBytes);
+        Assert.True(qr.BlocksShutdown);
+        Assert.True(qr.Continue());
+        Assert.Equal(new long[] { 100, 101 }, freezer.Shown); // windows back on screen
+        Assert.False(qr.BlocksShutdown);
+    }
+
+    [Fact]
+    public void GameGoneWhileKeptReleasesTheFrozenLauncher()
+    {
+        // RDR2, 08/12/2026: RDR2.exe ended while kept; PlayRDR2.exe stayed frozen and the game looked open forever.
+        var freezer = new FakeFreezer(); freezer.Memory[10] = 50L << 20; freezer.Memory[11] = 9L << 30;
+        var qr = new QuickResume(freezer, new MemoryStore());
+        qr.Pause(Game, Now);
+        freezer.Running.RemoveAll(p => p.Pid == 11);
+        Assert.Null(qr.Recover());
+        Assert.DoesNotContain(10, freezer.Frozen); // the launcher runs again and can close on its own
+        Assert.False(qr.BlocksShutdown);
+    }
+
+    [Fact]
+    public void OlderPauseWithoutMainProcessEndsWhenAnyFrozenProcessIsGone()
+    {
+        var freezer = new FakeFreezer();
+        var store = new MemoryStore { Data = new QuickResumeData { Paused = new("Steam:1174180", "Red Dead Redemption 2", Now, [new(10, 111), new(11, 222)], 1) } };
+        freezer.Frozen.UnionWith([10, 11]);
+        freezer.Running.RemoveAll(p => p.Pid == 11);
+        var qr = new QuickResume(freezer, store);
+        Assert.Null(qr.Recover());
+        Assert.DoesNotContain(10, freezer.Frozen); // what is left runs again
+    }
+
+    [Fact]
+    public void ContinueThatWindowsRefusesKeepsTheGameKept()
+    {
+        var freezer = new FakeFreezer();
+        var qr = new QuickResume(freezer, new MemoryStore());
+        qr.Pause(Game, Now);
+        freezer.ResumeFails = true;
+        Assert.False(qr.Continue());
+        Assert.True(qr.IsPaused(Game)); // never lost: the screen says so and the player tries again
+        Assert.Empty(freezer.Shown);
+        freezer.ResumeFails = false;
+        Assert.True(qr.Continue());
+    }
+
+    [Fact]
+    public void KeptGameSurvivesAWakeAndStaysKeptUntilContinued()
+    {
+        // Hibernation keeps every process: after waking, Recover finds the same frozen game.
+        var freezer = new FakeFreezer(); var store = new MemoryStore();
+        new QuickResume(freezer, store).Pause(Game, Now);
+        var afterWake = new QuickResume(freezer, store);
+        Assert.NotNull(afterWake.Recover());
+        Assert.True(afterWake.BlocksShutdown);
+        Assert.True(afterWake.Continue());
     }
 
     [Fact]

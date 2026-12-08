@@ -16,6 +16,7 @@ namespace Lotus.App;
 public sealed partial class MainWindow
 {
     private QuickResume? quickResume;
+    private WindowsSessionGuard? sessionGuard;
     private readonly WindowsGameFreezer freezer = new();
     private readonly XInputPad navPad = new(), comboPad = new();
     private readonly PadNavigator padNavigator = new();
@@ -60,7 +61,19 @@ public sealed partial class MainWindow
                 Serilog.Log.Information("Quick resume {State}", on ? "on" : "off");
             },
             Modes = BigScreenModesAsync,
+            CanHibernate = () => WindowsSessionGuard.HibernateAvailable,
+            Hibernate = HibernateKeepingGame,
         });
+        try
+        {
+            sessionGuard = new WindowsSessionGuard(WinRT.Interop.WindowNative.GetWindowHandle(this),
+                () => quickResume?.BlocksShutdown == true && quickResume.Paused is { } kept ? text.Format("BsShutdownReason", kept.Name) : null);
+            sessionGuard.Woke += (_, _) => DispatcherQueue.TryEnqueueSafe(OnWoke);
+            quickResume.Changed += (_, _) => DispatcherQueue.TryEnqueueSafe(() => sessionGuard?.Update());
+            sessionGuard.Update();
+            Closed += (_, _) => sessionGuard?.Dispose();
+        }
+        catch (Exception ex) { Serilog.Log.Warning(ex, "Kept game: shutdown guard unavailable"); }
         BigScreenButton.Click += (_, _) => EnterBigScreen();
         ToolTipService.SetToolTip(BigScreenButton, text["BsOpenHint"]);
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(BigScreenButton, text["BsOpen"]);
@@ -135,7 +148,13 @@ public sealed partial class MainWindow
     {
         var changed = !string.Equals(bigRunning?.Key, running?.Key, StringComparison.OrdinalIgnoreCase);
         bigRunning = running;
-        if (quickResume?.Paused is not null && quickResume.Recover() is null) Serilog.Log.Information("Quick resume: the paused game is gone");
+        if (quickResume?.Paused is { } paused && quickResume.Recover() is null)
+        {
+            // The game itself closed while paused: its helpers run again (and close), the session ends at the next check.
+            sessions.Resume(DateTimeOffset.Now);
+            Serilog.Log.Information("Quick resume: {Game} is gone; helpers released", paused.Name);
+            if (changed is false) DispatcherQueue.TryEnqueueSafe(() => _ = CheckGameAsync());
+        }
         if (changed && BigScreen.IsOpen && !BigScreen.SheetOpen) BigScreen.Refresh(); // redraw only when a game opened or closed
         if (running is null) { comboTimer?.Dispose(); comboTimer = null; return; }
         comboTimer ??= new System.Threading.Timer(_ =>
@@ -179,15 +198,41 @@ public sealed partial class MainWindow
     {
         if (!preferences.Current.QuickResume) return FreezeResult.Failed; // switched off by the player
         var result = quickResume!.Pause(game, DateTimeOffset.Now);
-        Serilog.Log.Information("Quick resume: pause {Game} → {Result}", game.Name, result);
+        Serilog.Log.Information("Quick resume: keep {Game} → {Result}, {Windows} windows hidden, {Freed} MB moved out of RAM", game.Name, result,
+            quickResume.Paused?.Windows?.Count ?? 0, (quickResume.Paused?.FreedBytes ?? 0) >> 20);
         if (result == FreezeResult.Ok) sessions.Pause(DateTimeOffset.Now);
         return result;
+    }
+
+    // "Desligar guardando": Windows hibernates (everything open goes to the disk), the kept game included. Lotus comes
+    // back with the PC and opens the big screen on it (OnWoke). False when Windows did not hibernate.
+    private bool HibernateKeepingGame()
+    {
+        Serilog.Log.Information("Kept game: hibernating with {Game} kept", quickResume?.Paused?.Name);
+        var ok = WindowsSessionGuard.Hibernate();
+        if (!ok) Serilog.Log.Warning("Kept game: hibernation refused ({Error})", System.Runtime.InteropServices.Marshal.GetLastWin32Error());
+        return ok;
+    }
+
+    // The PC woke up (hibernation or sleep). The game's screen mode is checked and asked again only if it was lost; a kept
+    // game brings the big screen back on it, with Continuar first.
+    private void OnWoke()
+    {
+        presentation?.Verify();
+        if (quickResume?.Recover() is not { } kept) return;
+        Serilog.Log.Information("Kept game: PC woke with {Game} still kept", kept.Name);
+        if (!BigScreen.IsOpen) EnterBigScreen(animate: false);
+        else BigScreen.Refresh();
+        ShowFromTray();
+        try { WindowsGameFreezer.Bring(WinRT.Interop.WindowNative.GetWindowHandle(this)); }
+        catch (Exception ex) { Serilog.Log.Debug(ex, "Kept game: bring to front"); }
     }
 
     private bool ContinueGame()
     {
         var paused = quickResume!.Paused;
         var ok = quickResume.Continue(focus: true);
+        if (!ok && quickResume.Paused is not null) { Serilog.Log.Warning("Quick resume: {Game} could not run again; still kept", paused?.Name); return false; }
         sessions.Resume(DateTimeOffset.Now);
         Serilog.Log.Information("Quick resume: continue {Game} → {Ok}", paused?.Name, ok);
         if (ok && paused is not null) verdictPending = games.InstalledGames().FirstOrDefault(g => string.Equals(g.Key, paused.GameKey, StringComparison.OrdinalIgnoreCase));

@@ -125,6 +125,51 @@ public sealed class WindowsGameFreezer : IGameFreezer
         }
     }
 
+    // "Guardar jogo": the game's visible top-level windows are hidden (taskbar too) before it freezes. A window answers
+    // on its own thread, so the hide is asked without waiting and checked for up to ~0.6 s.
+    public IReadOnlyList<long> HideWindows(IReadOnlyList<FrozenProcess> processes)
+    {
+        var pids = processes.Select(p => p.Pid).ToHashSet();
+        var list = new List<IntPtr>();
+        EnumWindows((hwnd, _) =>
+        {
+            GetWindowThreadProcessId(hwnd, out var pid);
+            if (pids.Contains((int)pid) && IsWindowVisible(hwnd) && GetWindow(hwnd, GwOwner) == IntPtr.Zero) list.Add(hwnd);
+            return true;
+        }, IntPtr.Zero);
+        foreach (var w in list) ShowWindowAsync(w, SwHide);
+        for (var i = 0; i < 12 && list.Any(IsWindowVisible); i++) Thread.Sleep(50);
+        return [.. list.Select(w => (long)w)];
+    }
+
+    public void ShowWindows(IReadOnlyList<long> windows)
+    {
+        foreach (var w in windows.Select(w => (IntPtr)w).Where(IsWindow)) ShowWindowAsync(w, SwShow);
+        for (var i = 0; i < 12 && windows.Select(w => (IntPtr)w).Where(IsWindow).Any(w => !IsWindowVisible(w)); i++) Thread.Sleep(50);
+    }
+
+    // Each process's working set goes to the page file (EmptyWorkingSet), measured before and after.
+    public long? TrimMemory(IReadOnlyList<FrozenProcess> processes)
+    {
+        long freed = 0; var any = false;
+        foreach (var p in processes)
+        {
+            var handle = OpenProcess(QueryInformation | QueryLimited | SetQuota, false, p.Pid);
+            if (handle == IntPtr.Zero) continue;
+            try
+            {
+                if (StartTime(handle) != p.StartTime) continue;
+                var before = new MemoryCounters { Size = (uint)Marshal.SizeOf<MemoryCounters>() };
+                if (!GetProcessMemoryInfo(handle, ref before, before.Size) || !EmptyWorkingSet(handle)) continue;
+                var after = new MemoryCounters { Size = (uint)Marshal.SizeOf<MemoryCounters>() };
+                if (!GetProcessMemoryInfo(handle, ref after, after.Size)) continue;
+                freed += Math.Max(0, (long)before.WorkingSetSize - (long)after.WorkingSetSize); any = true;
+            }
+            finally { CloseHandle(handle); }
+        }
+        return any ? freed : null;
+    }
+
     // Largest visible top-level window of the processes, restored and brought to the front.
     public static bool FocusWindowOf(IReadOnlyCollection<int> pids)
     {
@@ -163,8 +208,11 @@ public sealed class WindowsGameFreezer : IGameFreezer
 
     private static long? StartTime(IntPtr handle) => GetProcessTimes(handle, out var created, out _, out _, out _) ? created : null;
 
-    private const uint QueryLimited = 0x1000, SuspendResume = 0x0800, Terminate_ = 0x0001, StillActive = 259;
-    private const int AccessDeniedError = 5, SwRestore = 9;
+    private const uint QueryLimited = 0x1000, QueryInformation = 0x0400, SetQuota = 0x0100, SuspendResume = 0x0800, Terminate_ = 0x0001, StillActive = 259;
+    private const int AccessDeniedError = 5, SwRestore = 9, SwHide = 0, SwShow = 5;
+    [DllImport("user32.dll")] private static extern bool ShowWindowAsync(IntPtr hwnd, int command);
+    [DllImport("user32.dll")] private static extern bool IsWindow(IntPtr hwnd);
+    [DllImport("kernel32.dll", EntryPoint = "K32EmptyWorkingSet")] private static extern bool EmptyWorkingSet(IntPtr process);
     private const uint GwOwner = 4;
     [StructLayout(LayoutKind.Sequential)]
     private struct MemoryCounters

@@ -116,7 +116,33 @@ public sealed partial class BigScreenView
     private void ContinuePaused()
     {
         if (H.Continue()) return;
+        if (H.Resume.Paused is not null) { ShowSheet(T["BsContinueFailedTitle"], T["BsContinueFailed"], null, [("A", T["BsOk"], true, () => { })]); return; }
         ShowSheet(T["BsGoneTitle"], T["BsGone"], null, [("A", T["BsOk"], true, () => { })]);
+    }
+
+    // A kept game is closed: the kept scene is lost, so "Desligar guardando" comes first (José, 08/12/2026).
+    private void ConfirmCloseKept(PausedGame kept)
+    {
+        var actions = new List<(string, string, bool, Action)>();
+        var decor = new Dictionary<string, (string?, string?)>();
+        if (H.CanHibernate()) { actions.Add(("A", T["BsShutdownKeep"], true, () => ConfirmShutdownKeep(kept))); decor["A"] = (T["BsShutdownKeepDetail"], ""); }
+        actions.Add(("X", T["BsCloseAnyway"], !H.CanHibernate(), () => { H.Resume.Close(); Refresh(); })); decor["X"] = (T["BsCloseDetail"], "");
+        actions.Add(("B", T["BsGoBack"], false, () => { }));
+        ShowSheet(T["BsCloseKeptTitle"], T["BsCloseKeptBody"], null, actions, eyebrow: kept.Name, decor: decor);
+    }
+
+    // "Desligar guardando": the PC hibernates and the kept game comes back at the same scene when it starts.
+    private void ConfirmShutdownKeep(PausedGame kept)
+    {
+        if (!H.CanHibernate()) { ShowSheet(T["BsShutdownKeep"], T["BsNoHibernate"], null, [("A", T["BsOk"], true, () => { })]); return; }
+        ShowSheet(T.Format("BsShutdownKeepTitle", kept.Name), T.Format("BsShutdownKeepBody", kept.Name), null,
+        [
+            ("A", T["BsShutdownKeepGo"], true, () =>
+            {
+                if (!H.Hibernate()) ShowSheet(T["BsShutdownKeep"], T["BsHibernateFailed"], null, [("A", T["BsOk"], true, () => { })]);
+            }),
+            ("B", T["BsGoBack"], false, () => { }),
+        ], eyebrow: T["BsQuickResume"], decor: new Dictionary<string, (string?, string?)> { ["A"] = (T["BsShutdownKeepDetail"], "") });
     }
 
     private void ConfirmClose(string name, Action close) =>
@@ -126,17 +152,21 @@ public sealed partial class BigScreenView
             ("B", T["BsCancel"], false, () => { }),
         ], decor: new Dictionary<string, (string?, string?)> { ["A"] = (T["BsCloseDetail"], "") });
 
-    private void ConfirmExit() =>
-        ShowSheet(T["BsExitTitle"], T["BsExitBody"], OptionsExtra(),
-        [
-            ("A", T["BsExit"], false, () => H.Exit()),
-            ("B", T["BsStay"], false, () => { }),
-        ], eyebrow: "Lotus", decor: new Dictionary<string, (string?, string?)> { ["A"] = (null, "") });
+    private void ConfirmExit()
+    {
+        var actions = new List<(string, string, bool, Action)> { ("A", T["BsExit"], false, () => H.Exit()) };
+        var decor = new Dictionary<string, (string?, string?)> { ["A"] = (null, "") };
+        if (H.Resume.Paused is { } kept && H.CanHibernate()) { actions.Add(("Y", T["BsShutdownKeep"], false, () => ConfirmShutdownKeep(kept))); decor["Y"] = (T["BsShutdownKeepDetail"], ""); }
+        actions.Add(("B", T["BsStay"], false, () => { }));
+        ShowSheet(T["BsExitTitle"], T["BsExitBody"], OptionsExtra(), actions, eyebrow: "Lotus", decor: decor);
+    }
 
-    // The options inside the exit sheet: the quick pause switch (for every game), one press away.
+    // The options inside the exit sheet: the quick pause switch (for every game), one press away; with a kept game, what
+    // turning the PC off does to it.
     private StackPanel OptionsExtra()
     {
         var s = new StackPanel { Spacing = 10 };
+        if (H.Resume.Paused is { } kept) s.Children.Add(Warning(T.Format("BsShutdownKeepTitle", kept.Name), H.CanHibernate() ? T["BsBeforePauseBody"] : T["BsNoHibernate"]));
         s.Children.Add(Toggle(T["BsQuickSwitch"], QuickOn, () => { H.SetQuickResume(!QuickOn); Sound(ElementSoundKind.Invoke); ConfirmExit(); }, "quick-switch"));
         s.Children.Add(Body(QuickOn ? T["BsQuickOnNote"] : T["BsQuickOffBody"], 14, muted: true));
         return s;

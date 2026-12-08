@@ -112,7 +112,8 @@ public sealed partial class BigScreenView
         else text.Children.Add(Eyebrow(Library().FirstOrDefault() is { } first && Same(first.Key, game.Key) && game.LastPlayed is not null ? T["BsLastEyebrow"] : game.Store));
         text.Children.Add(TitleArt(game.Name, () => Lotus.Infrastructure.Games.StoreArt.LogoAsync(game.Key, null)));
         var meta = new List<string?> { game.Store, game.LastPlayed is { } last ? T.Format("BsLastPlayed", When(last)) : null, PlayedText(game) };
-        if (paused?.MemoryBytes is { } bytes) meta.Add(T.Format("BsMemoryUsed", QuickResume.Gigabytes(bytes, Culture)));
+        if (paused?.FreedBytes is > 0 and { } freed) meta.Add(T.Format("BsKeptFreed", QuickResume.Gigabytes(freed, Culture)));
+        else if (paused?.MemoryBytes is { } bytes) meta.Add(T.Format("BsMemoryUsed", QuickResume.Gigabytes(bytes, Culture)));
         if (running && H.RunningSince() is { } since) meta.Add(T.Format("BsSession", Duration(DateTimeOffset.Now - since)));
         text.Children.Add(MetaLine(meta));
         var check = H.Resume.Check(game);
@@ -122,7 +123,8 @@ public sealed partial class BigScreenView
         if (paused is not null)
         {
             actions.Children.Add(Pill("A", T["BsContinue"], true, ContinuePaused, ""));
-            actions.Children.Add(Pill("Y", T["BsCloseGame"], false, () => ConfirmClose(paused.Name, () => H.Resume.Close())));
+            if (H.CanHibernate()) actions.Children.Add(Pill("X", T["BsShutdownKeep"], false, () => ConfirmShutdownKeep(paused)));
+            actions.Children.Add(Pill("Y", T["BsCloseGame"], false, () => ConfirmCloseKept(paused)));
         }
         else if (running)
         {
@@ -289,6 +291,11 @@ public sealed partial class BigScreenView
         {
             actions.Children.Add(Pill("A", T[H.Games.CanPrepare ? "BsPrepare" : "BsPlay"], true, () => StartGame(game), ""));
             if (H.Games.CanPrepare) actions.Children.Add(Pill("X", T["BsOpenOnly"], false, () => StartGame(game, prepare: false)));
+        }
+        if (paused && H.Resume.Paused is { } kept)
+        {
+            if (H.CanHibernate()) actions.Children.Add(Pill("X", T["BsShutdownKeep"], false, () => ConfirmShutdownKeep(kept)));
+            actions.Children.Add(Pill("Y", T["BsCloseGame"], false, () => ConfirmCloseKept(kept)));
         }
         info.Children.Add(actions);
         Grid.SetColumn(info, 1);
