@@ -33,6 +33,29 @@ public static class StoreArt
         return list;
     }
 
+    // The game's logo (transparent PNG) for big titles: Steam keeps one in its library cache; the store CDN has it too.
+    // Null when the game is not from Steam (the caller writes the name instead).
+    [SupportedOSPlatform("windows")]
+    public static async Task<string?> LogoAsync(string key, string? appId, CancellationToken cancel = default)
+    {
+        var sep = key.IndexOf(':');
+        var store = sep > 0 ? key[..sep] : ""; var id = sep > 0 ? key[(sep + 1)..] : "";
+        var steamId = appId ?? (store.Equals("steam", StringComparison.OrdinalIgnoreCase) ? id : null);
+        if (steamId is not { Length: > 0 }) return null;
+        var local = await Task.Run(() => WindowsGameLibrary.DefaultSteamPath() is { } steam ? LocalSteamFile(steam, steamId, "logo") : null, cancel).ConfigureAwait(false);
+        return local ?? CatalogText.Logo(steamId);
+    }
+
+    private static string? LocalSteamFile(string steam, string appId, string name)
+    {
+        var cache = Path.Combine(steam, "appcache", "librarycache");
+        var flat = Path.Combine(cache, $"{appId}_{name}.png");
+        if (File.Exists(flat)) return flat;
+        var folder = Path.Combine(cache, appId);
+        try { return Directory.Exists(folder) ? Directory.EnumerateFiles(folder, name + "*.png", SearchOption.AllDirectories).FirstOrDefault() : null; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
+    }
+
     private static string? LocalSteamHero(string steam, string appId)
     {
         var cache = Path.Combine(steam, "appcache", "librarycache");

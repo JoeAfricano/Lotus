@@ -1,0 +1,191 @@
+using System.Numerics;
+using Microsoft.UI.Composition;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Hosting;
+using Microsoft.UI.Xaml.Media;
+using Windows.UI;
+
+namespace Lotus.App.Controls;
+
+// The big screen's key art: the focused game's art fills the screen behind the page and dissolves into the universe
+// (a real alpha fade through a radial mask, so the stars show through the edges instead of a flat plum veil).
+// Two layers cross-fade when the art changes, and the art drifts very slowly (a 30 s "Ken Burns" zoom) while motion is
+// allowed. Everything runs on the compositor: no frame timer, no UI-thread work after the image is decoded.
+public sealed class ArtStage : FrameworkElement
+{
+    private Compositor? compositor;
+    private ContainerVisual? root;
+    private readonly Layer[] layers = new Layer[2];
+    private int front;
+    private string? shown;
+    private float strength = 1;
+    private bool drifting;
+    private int token;
+
+    private sealed class Layer
+    {
+        public required SpriteVisual Visual { get; init; }
+        public required CompositionSurfaceBrush Art { get; init; }
+        public LoadedImageSurface? Surface { get; set; }
+    }
+
+    public ArtStage()
+    {
+        IsHitTestVisible = false;
+        Loaded += (_, _) => Build();
+        Unloaded += (_, _) => Release();
+        SizeChanged += (_, _) => Layout();
+    }
+
+    // How much of the art shows (0..1): full on Home and on a game page, a faint tint on lists.
+    public void SetStrength(float value, bool animate)
+    {
+        strength = Math.Clamp(value, 0, 1);
+        if (root is null) return;
+        var target = layers[front]?.Visual;
+        if (target is null) return;
+        Fade(target, shown is null ? 0 : strength, animate ? 420 : 0);
+    }
+
+    // Shows a picture (local file or https), or the fallback when it cannot be loaded. Null hides the art.
+    // The same picture twice does nothing.
+    public async void Show(string? path, bool animate, string? fallback = null)
+    {
+        if (root is null || compositor is null) return;
+        if (string.Equals(shown, path, StringComparison.OrdinalIgnoreCase)) return;
+        shown = path;
+        var mine = ++token;
+        var next = layers[1 - front]; var old = layers[front];
+        if (path is null) { Fade(old.Visual, 0, animate ? 360 : 0); return; }
+        LoadedImageSurface? surface = null;
+        try
+        {
+            if (path.StartsWith("https://", StringComparison.OrdinalIgnoreCase)) surface = LoadedImageSurface.StartLoadFromUri(new Uri(path), new Windows.Foundation.Size(1920, 1080));
+            else if (File.Exists(path))
+            {
+                var bytes = await File.ReadAllBytesAsync(path);
+                if (mine != token) return;
+                var stream = new Windows.Storage.Streams.InMemoryRandomAccessStream(); // stays open: the surface decodes it after this returns
+                using (var writer = new Windows.Storage.Streams.DataWriter(stream.GetOutputStreamAt(0))) { writer.WriteBytes(bytes); await writer.StoreAsync(); await writer.FlushAsync(); writer.DetachStream(); }
+                surface = LoadedImageSurface.StartLoadFromStream(stream, new Windows.Foundation.Size(1920, 1080));
+            }
+        }
+        catch (Exception ex) { Serilog.Log.Debug(ex, "Art stage: load"); }
+        if (surface is null || mine != token || root is null)
+        {
+            surface?.Dispose();
+            if (surface is null && mine == token && fallback is not null && root is not null) { shown = null; Show(fallback, animate); }
+            return;
+        }
+        surface.LoadCompleted += (s, e) =>
+        {
+            if (mine != token || root is null) { s.Dispose(); return; }
+            if (e.Status != LoadedImageSourceLoadStatus.Success)
+            {
+                s.Dispose();
+                if (fallback is not null && !string.Equals(fallback, path, StringComparison.OrdinalIgnoreCase)) { shown = null; Show(fallback, animate); }
+                return;
+            }
+            next.Surface?.Dispose();
+            next.Surface = s;
+            next.Art.Surface = s;
+            next.Visual.Opacity = 0;
+            root.Children.Remove(next.Visual); root.Children.InsertAtTop(next.Visual); // the new art comes in over the old
+            Fade(next.Visual, strength, animate ? 520 : 0);
+            Fade(old.Visual, 0, animate ? 520 : 0);
+            front = 1 - front;
+            if (drifting) Drift(next.Visual);
+        };
+    }
+
+    public void SetDrifting(bool on)
+    {
+        if (drifting == on) return;
+        drifting = on;
+        foreach (var l in layers.Where(l => l is not null))
+        {
+            if (on) Drift(l.Visual);
+            else { l.Visual.StopAnimation("Scale"); l.Visual.Scale = Vector3.One; }
+        }
+    }
+
+    public void Release()
+    {
+        token++;
+        foreach (var l in layers.Where(l => l is not null)) { l.Surface?.Dispose(); l.Surface = null; l.Art.Surface = null; }
+        ElementCompositionPreview.SetElementChildVisual(this, null);
+        root?.Dispose(); root = null;
+        layers[0] = null!; layers[1] = null!;
+        shown = null;
+    }
+
+    private void Build()
+    {
+        if (root is not null) return;
+        try
+        {
+            compositor = ElementCompositionPreview.GetElementVisual(this).Compositor;
+            var c = compositor;
+            root = c.CreateContainerVisual();
+            for (var i = 0; i < 2; i++)
+            {
+                var art = c.CreateSurfaceBrush();
+                art.Stretch = CompositionStretch.UniformToFill;
+                art.HorizontalAlignmentRatio = 0.5f; art.VerticalAlignmentRatio = 0.25f; // faces and logos sit high in key art
+                var mask = c.CreateMaskBrush();
+                mask.Source = art;
+                mask.Mask = Dissolve(c);
+                var v = c.CreateSpriteVisual();
+                v.Brush = mask;
+                v.Opacity = 0;
+                root.Children.InsertAtTop(v);
+                layers[i] = new Layer { Visual = v, Art = art };
+            }
+            ElementCompositionPreview.SetElementChildVisual(this, root);
+            Layout();
+        }
+        catch (Exception ex) { Serilog.Log.Warning(ex, "Art stage"); root = null; }
+    }
+
+    // Opaque around the upper right (where key art keeps the character), gone toward the left (text) and the bottom (shelf).
+    private static CompositionRadialGradientBrush Dissolve(Compositor c)
+    {
+        var g = c.CreateRadialGradientBrush();
+        g.MappingMode = CompositionMappingMode.Relative;
+        g.EllipseCenter = new Vector2(0.70f, 0.26f);
+        g.EllipseRadius = new Vector2(0.70f, 0.80f);
+        void Stop(float at, byte alpha) => g.ColorStops.Add(c.CreateColorGradientStop(at, Color.FromArgb(alpha, 255, 255, 255)));
+        Stop(0f, 255); Stop(0.42f, 245); Stop(0.62f, 170); Stop(0.80f, 70); Stop(1f, 0);
+        return g;
+    }
+
+    private void Layout()
+    {
+        if (root is null) return;
+        var size = new Vector2((float)ActualWidth, (float)ActualHeight);
+        foreach (var l in layers.Where(l => l is not null)) { l.Visual.Size = size; l.Visual.CenterPoint = new Vector3(size.X * 0.7f, size.Y * 0.3f, 0); }
+    }
+
+    private void Fade(Visual target, float to, double ms)
+    {
+        if (compositor is null) return;
+        if (ms <= 0) { target.StopAnimation("Opacity"); target.Opacity = to; return; }
+        var a = compositor.CreateScalarKeyFrameAnimation();
+        a.InsertKeyFrame(1, to, compositor.CreateCubicBezierEasingFunction(new Vector2(0.2f, 0), new Vector2(0, 1)));
+        a.Duration = TimeSpan.FromMilliseconds(ms);
+        target.StartAnimation("Opacity", a);
+    }
+
+    private void Drift(Visual target)
+    {
+        if (compositor is null) return;
+        var ease = compositor.CreateCubicBezierEasingFunction(new Vector2(0.45f, 0), new Vector2(0.55f, 1));
+        var a = compositor.CreateVector3KeyFrameAnimation();
+        a.InsertKeyFrame(0, Vector3.One);
+        a.InsertKeyFrame(0.5f, new Vector3(1.07f, 1.07f, 1), ease);
+        a.InsertKeyFrame(1, Vector3.One, ease);
+        a.Duration = TimeSpan.FromSeconds(60);
+        a.IterationBehavior = AnimationIterationBehavior.Forever;
+        target.StartAnimation("Scale", a);
+    }
+}

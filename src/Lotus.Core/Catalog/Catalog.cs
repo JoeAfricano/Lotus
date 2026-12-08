@@ -45,6 +45,7 @@ public static class CatalogText
     public static string Portrait(string appId) => $"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{appId}/library_600x900.jpg";
     public static string Header(string appId) => $"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{appId}/header.jpg";
     public static string Hero(string appId) => $"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{appId}/library_hero.jpg";
+    public static string Logo(string appId) => $"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{appId}/logo.png";
     public static string Store(string appId) => $"https://store.steampowered.com/app/{appId}/";
 
     // Store text is HTML; keep plain readable text.

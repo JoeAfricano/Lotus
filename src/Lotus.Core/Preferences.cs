@@ -31,6 +31,7 @@ public sealed record InterfacePreferences
     public bool DiaryHeaderCompact { get; init; } = true; // diary profile header: compact band or the full layout
     public bool AutoSessions { get; init; } = true; // record play sessions (time, dates) in the diary while a library game is open
     public bool MinimizeForGames { get; init; } = true; // a game opened: Lotus minimizes; it closed: Lotus comes back
+    public bool QuickResume { get; init; } = true; // big screen: "Pausa rápida" (freeze the game and continue where you left off)
     // The highest PC latency (ms, Reflex) the player accepts; 0 = no ceiling. Lotus never suggests a limiter or preset above it.
     public int LatencyCeilingMs { get; init; }
     // Neon overlay: the "LAT" line with RivaTuner's Reflex latency (off = the layout exactly as shipped).

@@ -46,6 +46,20 @@ public sealed partial class MainWindow
             Memory = PcMemory,
             Animate = () => bigAnimate && BigScreenMotion(),
             Motion = BigScreenMotion,
+            Profile = () => (preferences.Current.DisplayName is { Length: > 0 } n ? n : text["ObDefaultName"], preferences.Current.AvatarPath),
+            Catalog = gameList,
+            Want = WantGame,
+            DiaryEntry = key => diary.Get(key),
+            WantList = () => diary.Entries,
+            OpenUri = uri => _ = Windows.System.Launcher.LaunchUriAsync(uri),
+            QuickResumeOn = () => preferences.Current.QuickResume,
+            SetQuickResume = on =>
+            {
+                if (preferences.Current.QuickResume == on) return;
+                preferences.Update(preferences.Current with { QuickResume = on });
+                Serilog.Log.Information("Quick resume {State}", on ? "on" : "off");
+            },
+            Modes = BigScreenModesAsync,
         });
         BigScreenButton.Click += (_, _) => EnterBigScreen();
         ToolTipService.SetToolTip(BigScreenButton, text["BsOpenHint"]);
@@ -66,6 +80,7 @@ public sealed partial class MainWindow
         try { AppWindow.SetPresenter(AppWindowPresenterKind.FullScreen); }
         catch (Exception ex) { Serilog.Log.Warning(ex, "Big screen: full screen"); }
         BigScreen.SetPad(navPad.Read().Connected);
+        tray?.ClearBalloon(); // no Windows notice left over the big screen
         BigScreen.Open();
         UpdatePadPolling();
         Serilog.Log.Information("Big screen opened");
@@ -118,8 +133,10 @@ public sealed partial class MainWindow
     // Called with each "which game is open" check (every few seconds, already running for light mode).
     private void OnBigScreenGameCheck(GameEntry? running)
     {
+        var changed = !string.Equals(bigRunning?.Key, running?.Key, StringComparison.OrdinalIgnoreCase);
         bigRunning = running;
         if (quickResume?.Paused is not null && quickResume.Recover() is null) Serilog.Log.Information("Quick resume: the paused game is gone");
+        if (changed && BigScreen.IsOpen && !BigScreen.SheetOpen) BigScreen.Refresh(); // redraw only when a game opened or closed
         if (running is null) { comboTimer?.Dispose(); comboTimer = null; return; }
         comboTimer ??= new System.Threading.Timer(_ =>
         {
@@ -130,7 +147,6 @@ public sealed partial class MainWindow
             }
             catch (Exception ex) { Serilog.Log.Debug(ex, "Big screen: combo check"); }
         }, null, TimeSpan.Zero, TimeSpan.FromMilliseconds(100));
-        if (BigScreen.IsOpen && !BigScreen.SheetOpen) BigScreen.Refresh();
     }
 
     // View + Menu while playing: Lotus comes to the front in big-screen mode with the in-game menu.
@@ -145,8 +161,23 @@ public sealed partial class MainWindow
         BigScreen.ShowInGameMenu(game, ask);
     }
 
+    // Modo PC / Modo Console for the big screen's game page: the same plans and actions as "Otimizar este jogo".
+    private async Task<Controls.BigScreenModes?> BigScreenModesAsync(GameEntry game)
+    {
+        var tune = await games.TuneAsync(game);
+        if (tune is null) return null;
+        var (hz, rate) = await games.MaxRateAsync();
+        var prefs = games.PrefsFor(game);
+        var vrr = tune.Settings.Recommendation.AdaptiveSync;
+        var info = tune.LowLatency is { } i ? i with { UsesFrameGen = prefs.UseFrameGen } : null;
+        var nvidia = info?.Nvidia == true;
+        return new(PlayModes.Current(prefs), PlayModes.For(PlayModes.Pc, hz, rate, prefs.UseFrameGen, nvidia, vrr), PlayModes.For(PlayModes.Console, hz, rate, prefs.UseFrameGen, nvidia, vrr), tune.Running,
+            mode => mode == PlayModes.Console ? games.UseConsoleModeAsync(game, info, vrr) : games.UsePcModeAsync(game, info, vrr));
+    }
+
     private FreezeResult PauseGame(GameEntry game)
     {
+        if (!preferences.Current.QuickResume) return FreezeResult.Failed; // switched off by the player
         var result = quickResume!.Pause(game, DateTimeOffset.Now);
         Serilog.Log.Information("Quick resume: pause {Game} → {Result}", game.Name, result);
         if (result == FreezeResult.Ok) sessions.Pause(DateTimeOffset.Now);

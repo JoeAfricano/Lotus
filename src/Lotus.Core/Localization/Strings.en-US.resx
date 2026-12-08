@@ -4242,7 +4242,7 @@ Your games and Windows are not changed.</value></data>
   <data name="BsYourGames" xml:space="preserve"><value>Your games</value></data>
   <data name="BsContinueEyebrow" xml:space="preserve"><value>Pick up where you left off</value></data>
   <data name="BsLastEyebrow" xml:space="preserve"><value>Last played</value></data>
-  <data name="BsPausedFor" xml:space="preserve"><value>⏸ Paused {0} ago</value></data>
+  <data name="BsPausedFor" xml:space="preserve"><value>Paused {0} ago</value></data>
   <data name="BsMemoryUsed" xml:space="preserve"><value>{0} GB of memory in use</value></data>
   <data name="BsPausedBody" xml:space="preserve"><value>The game is frozen at the exact moment you left. It comes back in seconds, as long as the PC is not shut down or restarted.</value></data>
   <data name="BsContinue" xml:space="preserve"><value>Continue</value></data>
@@ -4316,4 +4316,64 @@ Your games and Windows are not changed.</value></data>
   <data name="BsToday" xml:space="preserve"><value>today</value></data>
   <data name="BsYesterday" xml:space="preserve"><value>yesterday</value></data>
   <data name="BsDaysAgo" xml:space="preserve"><value>{0} days ago</value></data>
+  <data name="BsAddedOn" xml:space="preserve"><value>On your list since {0}</value></data>
+  <data name="BsClearSearch" xml:space="preserve"><value>Clear search</value></data>
+  <data name="BsCloseDetail" xml:space="preserve"><value>Anything not saved in the game will be lost.</value></data>
+  <data name="BsComboHintOff" xml:space="preserve"><value>While playing, hold View + Menu on the controller to come back to Lotus.</value></data>
+  <data name="BsDifficulty" xml:space="preserve"><value>Difficulty</value></data>
+  <data name="BsDifficultyNote" xml:space="preserve"><value>Estimated from the tags Steam players use.</value></data>
+  <data name="BsDiscover" xml:space="preserve"><value>Discover</value></data>
+  <data name="BsDiscoverHint" xml:space="preserve"><value>Steam games</value></data>
+  <data name="BsDiscoverSub" xml:space="preserve"><value>Browse, search and keep games to download later</value></data>
+  <data name="BsExit" xml:space="preserve"><value>Leave big screen</value></data>
+  <data name="BsExitBody" xml:space="preserve"><value>Lotus goes back to its normal window. Nothing changes in your games.</value></data>
+  <data name="BsExitTitle" xml:space="preserve"><value>Options</value></data>
+  <data name="BsGamesCount" xml:space="preserve"><value>{0} games</value></data>
+  <data name="BsHintClose" xml:space="preserve"><value>Close</value></data>
+  <data name="BsHintMenu" xml:space="preserve"><value>Options</value></data>
+  <data name="BsHintOpen" xml:space="preserve"><value>Open</value></data>
+  <data name="BsHintOpenOnly" xml:space="preserve"><value>Just open</value></data>
+  <data name="BsHintSearch" xml:space="preserve"><value>Search</value></data>
+  <data name="BsHintSteam" xml:space="preserve"><value>See on Steam</value></data>
+  <data name="BsHintType" xml:space="preserve"><value>Type</value></data>
+  <data name="BsInstalled" xml:space="preserve"><value>In your library</value></data>
+  <data name="BsKeyClear" xml:space="preserve"><value>Clear</value></data>
+  <data name="BsKeyDelete" xml:space="preserve"><value>Delete</value></data>
+  <data name="BsKeyDone" xml:space="preserve"><value>Done</value></data>
+  <data name="BsKeySpace" xml:space="preserve"><value>Space</value></data>
+  <data name="BsLength" xml:space="preserve"><value>Time to beat</value></data>
+  <data name="BsListed" xml:space="preserve"><value>On your list</value></data>
+  <data name="BsListedAction" xml:space="preserve"><value>On your list</value></data>
+  <data name="BsModeChoose" xml:space="preserve"><value>Choose this mode</value></data>
+  <data name="BsModeCustomNow" xml:space="preserve"><value>This game uses a Custom mode. Choosing PC Mode or Console Mode replaces it.</value></data>
+  <data name="BsModeFailed" xml:space="preserve"><value>The mode could not be changed now. Try it in Optimize this game.</value></data>
+  <data name="BsModeFailedTitle" xml:space="preserve"><value>The mode did not change</value></data>
+  <data name="BsModeInUse" xml:space="preserve"><value>In use</value></data>
+  <data name="BsModeLine" xml:space="preserve"><value>{0} Hz  •  {1} FPS cap</value></data>
+  <data name="BsModesHint" xml:space="preserve"><value>Applies when the game is opened from Lotus. When the game closes, the screen goes back to normal.</value></data>
+  <data name="BsModesRunning" xml:space="preserve"><value>Close the game to change the mode.</value></data>
+  <data name="BsModesRunningTitle" xml:space="preserve"><value>The game is open</value></data>
+  <data name="BsModesUnavailable" xml:space="preserve"><value>Modes are not available for this game right now.</value></data>
+  <data name="BsMyList" xml:space="preserve"><value>My list · {0}</value></data>
+  <data name="BsMyListEmpty" xml:space="preserve"><value>Your list is empty</value></data>
+  <data name="BsMyListEmptyBody" xml:space="preserve"><value>Open a game in Discover and choose Want to play. It is kept here and in your diary to download later.</value></data>
+  <data name="BsNoData" xml:space="preserve"><value>No data for this game.</value></data>
+  <data name="BsOff" xml:space="preserve"><value>Off</value></data>
+  <data name="BsOn" xml:space="preserve"><value>On</value></data>
+  <data name="BsOpenSteam" xml:space="preserve"><value>See on Steam</value></data>
+  <data name="BsOpeningSub" xml:space="preserve"><value>Big screen mode</value></data>
+  <data name="BsPauseAndBackDetail" xml:space="preserve"><value>The game stays frozen at the exact spot until you continue.</value></data>
+  <data name="BsPlayMode" xml:space="preserve"><value>Play mode</value></data>
+  <data name="BsPlayedTime" xml:space="preserve"><value>{0} played</value></data>
+  <data name="BsQuickOffBody" xml:space="preserve"><value>Quick pause is off: Lotus does not freeze any game.</value></data>
+  <data name="BsQuickOnNote" xml:space="preserve"><value>Hold View + Menu while playing to pause where you are.</value></data>
+  <data name="BsQuickSwitch" xml:space="preserve"><value>Quick pause (continue where you left off)</value></data>
+  <data name="BsReviews" xml:space="preserve"><value>Reviews</value></data>
+  <data name="BsSearch" xml:space="preserve"><value>Search</value></data>
+  <data name="BsSearchHint" xml:space="preserve"><value>Type the name of a Steam game</value></data>
+  <data name="BsSearchPlaceholder" xml:space="preserve"><value>Search games</value></data>
+  <data name="BsSeeLibrary" xml:space="preserve"><value>Library</value></data>
+  <data name="BsShowMore" xml:space="preserve"><value>Show more</value></data>
+  <data name="BsStay" xml:space="preserve"><value>Stay</value></data>
+  <data name="BsWant" xml:space="preserve"><value>Want to play</value></data>
 </root>

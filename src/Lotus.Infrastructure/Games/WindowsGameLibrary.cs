@@ -27,6 +27,7 @@ public sealed class WindowsGameLibrary(string? steamPath = null, string? epicMan
     }
 
     // --- Steam ---
+    public static bool SteamInstalled() => DefaultSteamPath() is not null;
     internal static string? DefaultSteamPath()
     {
         var p = Registry.CurrentUser.OpenSubKey(@"Software\Valve\Steam")?.GetValue("SteamPath") as string
