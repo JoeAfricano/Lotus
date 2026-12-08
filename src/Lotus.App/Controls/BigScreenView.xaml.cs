@@ -244,8 +244,9 @@ public sealed partial class BigScreenView : UserControl
         var card = new Border { CornerRadius = new CornerRadius(26), BorderBrush = GlassEdge, BorderThickness = new Thickness(1), MinHeight = 330 };
         if (height is { } h) card.Height = h;
         var grid = new Grid();
-        if (game is not null) grid.Children.Add(ArtImage(game, wide: true));
-        grid.Children.Add(new Border { Background = Fade(0xEB, 0x8C, 0x00) });
+        // The art fades out to the left into the universe (no solid panel): the text sits on the night sky.
+        if (game is not null) { var art = ArtImage(game, wide: true); art.Opacity = 0.9; grid.Children.Add(art); }
+        grid.Children.Add(new Border { Background = Fade(0xC8, 0x70, 0x00) });
         var text = new StackPanel { Spacing = 14, Padding = new Thickness(46, 40, 46, 40), MaxWidth = 760, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center };
         text.Children.Add(Label(eyebrow));
         text.Children.Add(new TextBlock { Text = title, FontSize = 48, FontWeight = FontWeights.Bold, Foreground = Ink, TextWrapping = TextWrapping.Wrap, MaxLines = 2, TextTrimming = TextTrimming.CharacterEllipsis });
