@@ -30,7 +30,8 @@ public sealed class BigScreenHost
     public required Action<GameEntry> BackToGame { get; init; }
     public required Action<GameEntry> CloseGame { get; init; }
     public required Func<(double Used, double Total)?> Memory { get; init; }
-    public required Func<bool> Animate { get; init; }
+    public required Func<bool> Animate { get; init; }   // the opening animation (not when opened from a game)
+    public required Func<bool> Motion { get; init; }    // background motion allowed (Reduce motion off, Windows or the player allow it)
 }
 
 public sealed partial class BigScreenView : UserControl
@@ -72,6 +73,7 @@ public sealed partial class BigScreenView : UserControl
         clockTimer ??= CreateClock();
         clockTimer.Start(); UpdateClock();
         page = Page.Home; Refresh();
+        active = true; UpdateCosmos();
         if (H.Animate()) PlayOpening(); else { Opening.Visibility = Visibility.Collapsed; Shell.Opacity = 1; ShellMove.Y = 0; FocusFirst(); }
     }
 
@@ -79,6 +81,7 @@ public sealed partial class BigScreenView : UserControl
     {
         clockTimer?.Stop();
         Motion.StopFrames(this);
+        Cosmos.SetAnimating(false);
         CloseSheet();
         Visibility = Visibility.Collapsed;
         BackdropA.Source = null; BackdropB.Source = null; backdropKey = null; // images go back to Windows
@@ -93,6 +96,11 @@ public sealed partial class BigScreenView : UserControl
         return t;
     }
     private void UpdateClock() => Clock.Text = DateTime.Now.ToString("HH:mm", CultureInfo.CurrentCulture);
+    // Lotus in front or not: the universe only moves while the player can see it.
+    private bool active;
+    public void SetActive(bool value) { active = value; UpdateCosmos(); }
+    private void UpdateCosmos() => Cosmos.SetAnimating(IsOpen && active && host is not null && H.Motion());
+
     public void SetPad(bool connected) => PadStatus.Text = T[connected ? "BsPadOn" : "BsPadOff"];
 
     // The flower opens in the middle of the screen, a rosé glow blooms out of it and the big screen rises behind.
@@ -139,6 +147,7 @@ public sealed partial class BigScreenView : UserControl
     private void Go(Page next, GameEntry? game = null)
     {
         if (next == Page.Game) { beforeGame = page == Page.Game ? beforeGame : page; shownGame = game; }
+        if (next != page) Cosmos.Nudge(next == Page.Home ? -2.5f : 2.5f, next == Page.Game ? 1.5f : 0);
         page = next;
         Refresh();
         FocusSoon();
@@ -592,7 +601,10 @@ public sealed partial class BigScreenView : UserControl
                 var score = (overlap ? 0 : 100000) + Math.Max(0, along) + Math.Abs(across) * (horizontal ? 2 : 0.5);
                 if (score < bestScore) { bestScore = score; best = b; }
             }
-            best?.Focus(FocusState.Keyboard);
+            if (best is null) return;
+            best.Focus(FocusState.Keyboard);
+            var d = direction switch { FocusNavigationDirection.Left => (-1f, 0f), FocusNavigationDirection.Right => (1f, 0f), FocusNavigationDirection.Up => (0f, -1f), _ => (0f, 1f) };
+            Cosmos.Nudge(d.Item1, d.Item2);
         }
         catch (Exception ex) { Serilog.Log.Debug(ex, "Big screen focus move"); }
     }
@@ -722,7 +734,7 @@ public sealed partial class BigScreenView : UserControl
         Motion.OnFrames(Backdrop_Key, ms =>
         {
             var p = Math.Min(1, ms / 420);
-            next.Opacity = 0.42 * p; old.Opacity = 0.42 * (1 - p);
+            next.Opacity = 0.3 * p; old.Opacity = 0.3 * (1 - p);
             if (p >= 1) old.Source = null;
             return p < 1;
         });

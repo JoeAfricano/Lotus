@@ -44,7 +44,8 @@ public sealed partial class MainWindow
             BackToGame = BackToGame,
             CloseGame = CloseGame,
             Memory = PcMemory,
-            Animate = () => bigAnimate && !preferences.Current.ReduceMotion && (Motion.Active || preferences.Current.AnimateDespiteWindows),
+            Animate = () => bigAnimate && BigScreenMotion(),
+            Motion = BigScreenMotion,
         });
         BigScreenButton.Click += (_, _) => EnterBigScreen();
         ToolTipService.SetToolTip(BigScreenButton, text["BsOpenHint"]);
@@ -85,8 +86,11 @@ public sealed partial class MainWindow
     }
 
     // Controller navigation: ~60 reads a second, only while the big screen is open and Lotus is the active window.
+    private bool BigScreenMotion() => !preferences.Current.ReduceMotion && (Motion.Active || preferences.Current.AnimateDespiteWindows);
+
     private void UpdatePadPolling()
     {
+        BigScreen.SetActive(windowActive);
         var want = BigScreen.IsOpen && windowActive;
         if (!want) { padTimer?.Stop(); return; }
         if (padTimer is null)
