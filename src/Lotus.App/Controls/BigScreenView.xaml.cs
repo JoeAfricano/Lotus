@@ -75,7 +75,7 @@ public sealed partial class BigScreenView : UserControl
         page = Page.Home; Refresh();
         active = true; UpdateCosmos();
         // Take the focus at once: the title-bar icon's focus ring must not stay drawn over the opening animation.
-        IsTabStop = true; Focus(FocusState.Programmatic); IsTabStop = false;
+        IsTabStop = true; UseSystemFocusVisuals = false; Focus(FocusState.Programmatic);
         if (H.Animate()) PlayOpening(); else { Opening.Visibility = Visibility.Collapsed; Shell.Opacity = 1; ShellMove.Y = 0; FocusFirst(); }
     }
 
