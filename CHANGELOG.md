@@ -2,6 +2,26 @@
 
 Todas as versões estão em [Releases](../../releases). Para atualizar, rode o instalador novo por cima do atual: seus jogos, diário, conquistas e configurações continuam como estão.
 
+## 2.1.0-beta "Lotus 2.0 Beta" (08/12/2026)
+
+> **Modo Lotus está em desenvolvimento.** Ele é novo e pode ter erros. Se algo estranho acontecer, saia do Modo Lotus com B e conte pra gente em [Reportar um problema](../../issues/new/choose).
+
+### Novo
+- **Modo Lotus: o Lotus no jeito de console, para jogar com o controle.** Abra pelo botão "Modo Lotus" na barra de título. Tem abertura animada, fundo de universo e navegação toda pelo controle (LB/RB trocam de aba, A abre, B volta).
+  - **Início:** o jogo da vez em destaque, com o fundo passando as imagens do próprio jogo, seus jogos e a Linha do tempo com os jogos que você jogou por último.
+  - **Biblioteca:** todos os seus jogos, com filtro por loja.
+  - **Descobrir:** a Game list no controle. Veja os mais vendidos, em alta, lançamentos e mais, pesquise com o teclado na tela e marque "Quero jogar" para baixar depois.
+  - **Diário:** o seu Meu diário para ver no sofá: anotações, notas, conquistas e sessões de cada jogo. A edição continua no Lotus normal.
+  - **Página do jogo:** imagens do jogo, cartão do diário e a escolha entre **Modo PC** e **Modo Console** com um botão.
+- **Guardar jogo (em desenvolvimento).** Durante o jogo, segure os dois botões do meio do controle e escolha "Guardar jogo": o jogo congela, sai da tela e a memória que ele usava fica livre para o resto do PC. Em "Continuar", ele volta na mesma cena, com a tela escurecendo e o som voltando aos poucos.
+  - **Desligar guardando:** o PC hiberna e, ao ligar de novo, o Modo Lotus abre no jogo pronto para continuar.
+  - Antes de fechar um jogo guardado, ou de desligar sem hibernar, o Lotus avisa que o jogo vai voltar pelo último save dele, não pela cena exata.
+  - Dá para desligar o "Guardar jogo" nas opções do Modo Lotus. Jogos online ou com antitrapaça não são guardados.
+- **A tela fica no modo que você escolheu.** Abrir o Modo Lotus não muda os Hz. A taxa só muda no Modo Console e volta ao normal quando o jogo fecha de verdade.
+
+### Corrigido
+- O Lotus percebe quando o jogo fecha mesmo que o programa que o abriu continue aberto, e volta a tela e o perfil ao normal.
+
 ## 2.0.15-beta "Lotus 1.0.15 Beta" (06/12/2026)
 
 ### Corrigido

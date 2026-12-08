@@ -2,6 +2,26 @@
 
 Release notes in English, shown on the What's new page when Lotus is in English. The full history (in Portuguese) is in [CHANGELOG.md](CHANGELOG.md).
 
+## 2.1.0-beta "Lotus 2.0 Beta" (12/08/2026)
+
+> **Lotus Mode is in development.** It is new and may have bugs. If something odd happens, leave Lotus Mode with B and tell us in [Report a problem](../../issues/new/choose).
+
+### New
+- **Lotus Mode: Lotus the console way, for playing with a controller.** Open it with the "Lotus Mode" button in the title bar. It has an animated opening, a universe background and full controller navigation (LB/RB switch tabs, A opens, B goes back).
+  - **Home:** your current game up front, with the background cycling through the game's own pictures, your games, and the Timeline with the games you played last.
+  - **Library:** all your games, filtered by store.
+  - **Discover:** the Game list on the controller. Browse top sellers, trending, new releases and more, search with the on-screen keyboard and mark "Want to play" to download later.
+  - **Diary:** your My diary to read from the couch: notes, ratings, achievements and sessions for each game. Editing stays in regular Lotus.
+  - **Game page:** game pictures, a diary card and a one-button choice between **PC Mode** and **Console Mode**.
+- **Keep game (in development).** While playing, hold the two middle buttons of the controller and choose "Keep game": the game freezes, leaves the screen and the memory it used is free for the rest of the PC. With "Continue" it comes back to the same scene, fading in from black with the sound rising gently.
+  - **Shut down and keep:** the PC hibernates and, when it starts again, Lotus Mode opens on the game ready to continue.
+  - Before closing a kept game, or shutting down without hibernating, Lotus warns that the game will come back from its last save, not the exact scene.
+  - "Keep game" can be turned off in Lotus Mode options. Online games and games with anti-cheat are never kept.
+- **The screen stays in the mode you chose.** Opening Lotus Mode doesn't change the refresh rate. It only changes in Console Mode and goes back to normal when the game really closes.
+
+### Fixed
+- Lotus notices when a game closes even if the program that launched it stays open, and puts the screen and profile back to normal.
+
 ## 2.0.15-beta "Lotus 1.0.15 Beta" (12/06/2026)
 
 ### Fixed
