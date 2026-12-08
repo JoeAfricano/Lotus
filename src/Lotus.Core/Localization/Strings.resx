@@ -4408,4 +4408,6 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="BsDiaryReview" xml:space="preserve"><value>Sua anotação</value></data>
   <data name="BsScreenshots" xml:space="preserve"><value>Imagens do jogo</value></data>
   <data name="BsScreenshotHint" xml:space="preserve"><value>A para ver em tela cheia</value></data>
+  <data name="BsShotNext" xml:space="preserve"><value>Próxima imagem</value></data>
+  <data name="BsShotOf" xml:space="preserve"><value>{0} de {1}</value></data>
 </root>

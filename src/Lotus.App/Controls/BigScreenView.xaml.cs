@@ -40,6 +40,8 @@ public sealed class BigScreenHost
     public required Func<GameEntry, Task<BigScreenModes?>> Modes { get; init; } // Modo PC / Modo Console of a game
     public Func<bool> CanHibernate { get; init; } = () => false;       // "Desligar guardando" offered on this PC
     public Func<bool> Hibernate { get; init; } = () => false;          // the PC hibernates with the kept game
+    public Func<string, Task<SteamAssets?>> Assets { get; init; } = _ => Task.FromResult<SteamAssets?>(null);   // exact Steam art (hashed paths)
+    public Func<string, Task<GameInfo?>> Details { get; init; } = _ => Task.FromResult<GameInfo?>(null);       // Steam store facts (screenshots), cached
 }
 
 public sealed partial class BigScreenView : UserControl

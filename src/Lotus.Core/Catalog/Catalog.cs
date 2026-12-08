@@ -13,6 +13,9 @@ public sealed record GameInfo(
 public sealed record CatalogItem(string AppId, string Name, string Cover, string Wide, int? PositivePercent = null, long? Reviews = null, long? Players = null, string? Note = null, int? Metacritic = null, bool? Free = null, DateTime? Released = null);
 public sealed record CatalogChart(string Id, IReadOnlyList<CatalogItem> Items, DateTimeOffset FetchedAt);
 
+// Exact Steam store art (hashed paths included): portrait 600x900, wide capsule (616x353 or header), hero (sharpest first, then the 1x one).
+public sealed record SteamAssets(string? Portrait, string? Wide, string? Hero, string? HeroSmall);
+
 public sealed record GamePrice(string AppId, int Discount, string Final, string Initial);
 
 public interface IGameCatalog
@@ -30,6 +33,8 @@ public interface IGameCatalog
     Task<string?> ArtAsync(string appId, CancellationToken token);
     // The exact portrait (600x900) art when the guessed path fails (newer games keep it under a hashed path).
     Task<string?> PortraitAsync(string appId, CancellationToken token) => Task.FromResult<string?>(null);
+    // All exact store art of a Steam game (null when unknown or offline).
+    Task<SteamAssets?> AssetsAsync(string appId, CancellationToken token) => Task.FromResult<SteamAssets?>(null);
     // Steam app ids of a kind of game: "genre:Action" (Steam genre) or "tag:Horror" (community tag). Empty when unknown.
     Task<IReadOnlySet<string>> TypeIdsAsync(string type, CancellationToken token) => Task.FromResult<IReadOnlySet<string>>(new HashSet<string>());
     // The same kind as games (players now in Players, reviews), to fill a filtered list beyond the chart. Empty when unknown.

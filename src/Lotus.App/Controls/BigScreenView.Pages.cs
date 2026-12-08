@@ -15,7 +15,6 @@ public sealed partial class BigScreenView
     private GameEntry? homeSelected;
     private Grid? heroHost;
     private string libraryFilter = "";
-    private readonly Dictionary<string, string?> art = new(StringComparer.OrdinalIgnoreCase);
     private Microsoft.UI.Dispatching.DispatcherQueueTimer? heroTimer;
 
     private IReadOnlyList<GameEntry> Library() => [.. H.Games.InstalledGames().Where(g => g.CanLaunch)
@@ -59,11 +58,23 @@ public sealed partial class BigScreenView
             head.Children.Add(Eyebrow(T["BsYourGames"]));
             head.Children.Add(new TextBlock { Text = T.Format("BsGamesCount", games.Count), FontSize = 14, Foreground = Faint, VerticalAlignment = VerticalAlignment.Center });
             shelf.Children.Add(head);
-            var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 24, Padding = new Thickness(16, 18, 16, 18) };
+            var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 28, Padding = new Thickness(34, 30, 34, 30) };
             foreach (var g in games.Take(12)) row.Children.Add(WideTile(g));
             row.Children.Add(MoreTile("", T["BsSeeLibrary"], T.Format("BsGamesCount", games.Count), () => Go(Page.Library), "more:library"));
             if (H.Catalog is not null) row.Children.Add(MoreTile("", T["BsDiscover"], T["BsDiscoverHint"], () => Go(Page.Discover), "more:discover"));
-            shelf.Children.Add(new ScrollViewer { Content = row, HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled, HorizontalScrollMode = ScrollMode.Enabled, VerticalScrollMode = ScrollMode.Disabled, Margin = new Thickness(-16, -18, -16, -18) });
+            shelf.Children.Add(new ScrollViewer { Content = row, HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled, HorizontalScrollMode = ScrollMode.Enabled, VerticalScrollMode = ScrollMode.Disabled, Margin = new Thickness(-34, -30, -34, -30) });
+            // The diary's latest sessions, under the games (compact, so the art above keeps its room).
+            if (RecentSessions(5) is { Count: > 0 } recent)
+            {
+                var diaryHead = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 14, Margin = new Thickness(0, 4, 0, 0) };
+                diaryHead.Children.Add(Eyebrow(T["BsDiaryRecent"]));
+                diaryHead.Children.Add(new TextBlock { Text = T["BsDiaryRecentHint"], FontSize = 14, Foreground = Faint, VerticalAlignment = VerticalAlignment.Center });
+                shelf.Children.Add(diaryHead);
+                var sessionsRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 22, Padding = new Thickness(34, 24, 34, 24) };
+                foreach (var (entry, session) in recent) sessionsRow.Children.Add(SessionTile(entry, session, games));
+                shelf.Children.Add(new ScrollViewer { Content = sessionsRow, HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled, HorizontalScrollMode = ScrollMode.Enabled, VerticalScrollMode = ScrollMode.Disabled, Margin = new Thickness(-34, -24, -34, -24) });
+                Cascade(sessionsRow.Children, step: 34, start: 260);
+            }
             Grid.SetRow(shelf, 1);
             root.Children.Add(shelf);
             Cascade(row.Children, step: 34, start: 120);
@@ -150,7 +161,6 @@ public sealed partial class BigScreenView
         var grid = new Grid();
         grid.Children.Add(new TextBlock { Text = game.Name, FontFamily = Display, FontSize = 24, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Foreground = Ink, TextWrapping = TextWrapping.Wrap, MaxLines = 2, Margin = new Thickness(20), VerticalAlignment = VerticalAlignment.Bottom });
         var image = new Image { Stretch = Stretch.UniformToFill, IsHitTestVisible = false };
-        image.ImageFailed += (_, _) => image.Visibility = Visibility.Collapsed;
         _ = SetWideAsync(image, game);
         grid.Children.Add(image);
         if (H.Resume.IsPaused(game)) grid.Children.Add(Corner(SmallBadge("", T["BsPausedChip"], rose: true), HorizontalAlignment.Left, VerticalAlignment.Top));
@@ -171,37 +181,6 @@ public sealed partial class BigScreenView
         var b = Focusable(body, body.CornerRadius, 1.06, run, tag, () => (title, detail));
         AutomationProperties.SetName(b, title);
         return b;
-    }
-
-    private async Task SetWideAsync(Image image, GameEntry game)
-    {
-        var path = await WideArtAsync(game);
-        image.Source = Source(path ?? game.CoverPath, 760);
-    }
-
-    private async Task<string?> WideArtAsync(GameEntry game)
-    {
-        if (art.TryGetValue(game.Key, out var known)) return known;
-        string? found = null;
-        try
-        {
-            var steamId = game.Store == GameStores.Steam ? game.Id : null;
-            var list = await Lotus.Infrastructure.Games.StoreArt.BannerAsync(game.Key, steamId);
-            found = list.FirstOrDefault();
-        }
-        catch (Exception ex) { Serilog.Log.Debug(ex, "Big screen art"); }
-        art[game.Key] = found;
-        return found;
-    }
-
-    // The key art behind the page follows the game in focus.
-    private int artToken;
-    private async void ShowArt(GameEntry game)
-    {
-        var token = ++artToken;
-        var path = await WideArtAsync(game);
-        if (token != artToken || !IsOpen) return;
-        Stage.Show(path ?? game.CoverPath, Moving);
     }
 
     // ================= Library =================
@@ -232,9 +211,9 @@ public sealed partial class BigScreenView
         root.Children.Add(filters);
 
         IReadOnlyList<GameEntry> shown = libraryFilter switch { "" => all, "paused" => [.. all.Where(H.Resume.IsPaused)], var s => [.. all.Where(g => g.Store == s)] };
-        var wrap = new VariableSizedWrapGrid { Orientation = Orientation.Horizontal, ItemWidth = 232, ItemHeight = 344, Margin = new Thickness(0, 6, 0, 0) };
+        var wrap = new VariableSizedWrapGrid { Orientation = Orientation.Horizontal, ItemWidth = 244, ItemHeight = 356, Margin = new Thickness(0, 6, 0, 0) };
         foreach (var g in shown) wrap.Children.Add(CoverTile(g));
-        var scroll = new ScrollViewer { Content = wrap, VerticalScrollBarVisibility = ScrollBarVisibility.Hidden, Padding = new Thickness(16, 16, 16, 40), Margin = new Thickness(-16, -16, -16, 0) };
+        var scroll = new ScrollViewer { Content = wrap, VerticalScrollBarVisibility = ScrollBarVisibility.Hidden, Padding = new Thickness(34, 30, 34, 40), Margin = new Thickness(-34, -30, -34, 0) };
         Grid.SetRow(scroll, 2);
         root.Children.Add(scroll);
         LibraryPage.Children.Add(root);
@@ -246,7 +225,7 @@ public sealed partial class BigScreenView
 
     private Button CoverTile(GameEntry game)
     {
-        var body = CoverBody(game.Name, game.CoverPath, 204, 306);
+        var body = CoverBody(game.Name, game.CoverPath, 204, 306, SteamIdOf(game));
         if (body.Child is Grid grid)
         {
             if (H.Resume.IsPaused(game)) grid.Children.Add(Corner(SmallBadge("", T["BsPausedChip"], rose: true), HorizontalAlignment.Left, VerticalAlignment.Top));
@@ -272,7 +251,7 @@ public sealed partial class BigScreenView
         var top = new Grid { ColumnSpacing = 52, VerticalAlignment = VerticalAlignment.Center };
         top.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         top.ColumnDefinitions.Add(new ColumnDefinition());
-        var cover = CoverBody(game.Name, game.CoverPath, 260, 390);
+        var cover = CoverBody(game.Name, game.CoverPath, 260, 390, SteamIdOf(game));
         cover.Shadow = shadow; cover.Translation = new System.Numerics.Vector3(0, 0, 48);
         landing = cover;
         top.Children.Add(cover);
@@ -316,7 +295,9 @@ public sealed partial class BigScreenView
             _ = FillPlanAsync(game, plan);
         }
         cards.Children.Add(InfoCard("", T["BsQuickResume"], QuickResumeCard(game), 440));
-        var cardScroll = new ScrollViewer { Content = cards, HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled, HorizontalScrollMode = ScrollMode.Enabled, VerticalScrollMode = ScrollMode.Disabled, Padding = new Thickness(16), Margin = new Thickness(-16) };
+        cards.Children.Add(DiaryCard(game));
+        if (SteamIdOf(game) is { } steamId) cards.Children.Add(PicturesCard(async () => (await H.Details(steamId))?.Screenshots ?? [], steamId));
+        var cardScroll = new ScrollViewer { Content = cards, HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled, HorizontalScrollMode = ScrollMode.Enabled, VerticalScrollMode = ScrollMode.Disabled, Padding = new Thickness(30), Margin = new Thickness(-30) };
         Grid.SetRow(cardScroll, 1);
         root.Children.Add(cardScroll);
         GamePage.Children.Add(root);
@@ -339,6 +320,13 @@ public sealed partial class BigScreenView
     {
         var stack = new StackPanel { Spacing = 14 };
         stack.Children.Add(Body(QuickOn ? PauseExplain(H.Resume.Check(game)) : T["BsQuickOffBody"], 15));
+        if (QuickOn)
+        {
+            var tip = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 14 };
+            tip.Children.Add(MiddleButtonsArt(96));
+            tip.Children.Add(new TextBlock { Text = T["BsMiddleButtonsShort"], FontSize = 15, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Foreground = Ink, TextWrapping = TextWrapping.Wrap, MaxWidth = 260, VerticalAlignment = VerticalAlignment.Center });
+            stack.Children.Add(tip);
+        }
         stack.Children.Add(Toggle(T["BsQuickSwitch"], QuickOn, () => SetQuick(!QuickOn), "quick-switch"));
         return stack;
     }

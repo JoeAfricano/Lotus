@@ -194,37 +194,55 @@ public sealed class SteamCatalog : IGameCatalog
     private static readonly TimeSpan PriceAge = TimeSpan.FromHours(6);
     public async Task<string?> ArtAsync(string appId, CancellationToken token) => (await SteamDetailsAsync(appId, token))?.HeaderImage;
 
-    // Exact portrait art (600x900) from the store API: newer games keep it under a hashed path the guessed URL misses.
-    // Covers that fail together are asked in one request (up to 50); answers are kept on disk ("" = no portrait art).
+    // Exact store art from the store API (portrait 600x900, wide capsule, hero): newer games keep it under a hashed path the
+    // guessed URL misses. Art asked at the same moment goes in one request (up to 50); answers are kept on disk ("" = none).
     private readonly Dictionary<string, string> portraits = [];
-    private readonly Dictionary<string, TaskCompletionSource<string?>> portraitWaiting = [];
-    private bool portraitsLoaded, portraitBatchQueued;
+    private readonly Dictionary<string, SteamAssets> assets = [];
+    private readonly Dictionary<string, TaskCompletionSource<SteamAssets?>> assetWaiting = [];
+    private bool portraitsLoaded, assetBatchQueued;
     private readonly object portraitLock = new();
     private string PortraitFile => Path.Combine(cache, "portraits.json");
+    private string AssetFile => Path.Combine(cache, "store-art.json");
 
-    public Task<string?> PortraitAsync(string appId, CancellationToken token)
+    public async Task<string?> PortraitAsync(string appId, CancellationToken token)
     {
         lock (portraitLock)
         {
-            if (!portraitsLoaded)
-            {
-                portraitsLoaded = true;
-                try { if (File.Exists(PortraitFile) && JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(PortraitFile)) is { } saved) foreach (var kv in saved) portraits[kv.Key] = kv.Value; }
-                catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException) { }
-            }
-            if (portraits.TryGetValue(appId, out var known)) return Task.FromResult<string?>(known.Length > 0 ? known : null);
-            if (!portraitWaiting.TryGetValue(appId, out var waiting)) portraitWaiting[appId] = waiting = new(TaskCreationOptions.RunContinuationsAsynchronously);
-            if (!portraitBatchQueued) { portraitBatchQueued = true; _ = PortraitBatchAsync(); }
+            LoadArt();
+            if (portraits.TryGetValue(appId, out var known)) return known.Length > 0 ? known : null;
+        }
+        return (await AssetsAsync(appId, token))?.Portrait;
+    }
+
+    public Task<SteamAssets?> AssetsAsync(string appId, CancellationToken token)
+    {
+        if (appId.Length == 0 || !appId.All(char.IsAsciiDigit)) return Task.FromResult<SteamAssets?>(null);
+        lock (portraitLock)
+        {
+            LoadArt();
+            if (assets.TryGetValue(appId, out var known)) return Task.FromResult<SteamAssets?>(known);
+            if (!assetWaiting.TryGetValue(appId, out var waiting)) assetWaiting[appId] = waiting = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            if (!assetBatchQueued) { assetBatchQueued = true; _ = AssetBatchAsync(); }
             return waiting.Task;
         }
     }
 
-    private async Task PortraitBatchAsync()
+    private void LoadArt()
     {
-        await Task.Delay(150); // let the covers failing at the same moment join this request
-        List<KeyValuePair<string, TaskCompletionSource<string?>>> batch;
-        lock (portraitLock) { batch = [.. portraitWaiting.Take(50)]; foreach (var kv in batch) portraitWaiting.Remove(kv.Key); portraitBatchQueued = false; if (portraitWaiting.Count > 0) { portraitBatchQueued = true; _ = PortraitBatchAsync(); } }
-        var found = new Dictionary<string, string>();
+        if (portraitsLoaded) return;
+        portraitsLoaded = true;
+        try { if (File.Exists(PortraitFile) && JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(PortraitFile)) is { } saved) foreach (var kv in saved) portraits[kv.Key] = kv.Value; }
+        catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException) { }
+        try { if (File.Exists(AssetFile) && JsonSerializer.Deserialize<Dictionary<string, SteamAssets>>(File.ReadAllText(AssetFile)) is { } saved) foreach (var kv in saved) assets[kv.Key] = kv.Value; }
+        catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException or NotSupportedException) { }
+    }
+
+    private async Task AssetBatchAsync()
+    {
+        await Task.Delay(150); // let the art asked at the same moment join this request
+        List<KeyValuePair<string, TaskCompletionSource<SteamAssets?>>> batch;
+        lock (portraitLock) { batch = [.. assetWaiting.Take(50)]; foreach (var kv in batch) assetWaiting.Remove(kv.Key); assetBatchQueued = false; if (assetWaiting.Count > 0) { assetBatchQueued = true; _ = AssetBatchAsync(); } }
+        var found = new Dictionary<string, SteamAssets>();
         try
         {
             var ids = string.Join(",", batch.Select(kv => $"{{\"appid\":{kv.Key}}}"));
@@ -232,26 +250,39 @@ public sealed class SteamCatalog : IGameCatalog
             var text = await http.GetStringAsync("https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?input_json=" + Uri.EscapeDataString(input));
             if (JsonNode.Parse(text)?["response"]?["store_items"] is JsonArray items)
                 foreach (var item in items.OfType<JsonObject>())
-                {
-                    var id = Long(item["appid"] ?? item["id"]).ToString();
-                    var assets = item["assets"];
-                    var file = assets?["library_capsule_2x"]?.GetValue<string>() ?? assets?["library_capsule"]?.GetValue<string>();
-                    var format = assets?["asset_url_format"]?.GetValue<string>();
-                    found[id] = file is { Length: > 0 } && format is { Length: > 0 } ? "https://shared.akamai.steamstatic.com/store_item_assets/" + format.Replace("${FILENAME}", file) : "";
-                }
+                    found[Long(item["appid"] ?? item["id"]).ToString()] = ParseAssets(item["assets"]);
         }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException or InvalidOperationException) { Serilog.Log.Warning(ex, "Portrait art lookup"); }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException or InvalidOperationException) { Serilog.Log.Warning(ex, "Store art lookup"); }
         lock (portraitLock)
         {
             foreach (var (id, waiting) in batch)
             {
-                var url = found.GetValueOrDefault(id);
-                if (url is not null) portraits[id] = url; // unanswered (offline) ids are asked again next time
-                waiting.TrySetResult(url is { Length: > 0 } ? url : null);
+                var art = found.GetValueOrDefault(id);
+                if (art is not null) { assets[id] = art; portraits[id] = art.Portrait ?? ""; } // unanswered (offline) ids are asked again next time
+                waiting.TrySetResult(art);
             }
-            try { Directory.CreateDirectory(cache); File.WriteAllText(PortraitFile, JsonSerializer.Serialize(portraits)); }
+            try
+            {
+                Directory.CreateDirectory(cache);
+                File.WriteAllText(PortraitFile, JsonSerializer.Serialize(portraits));
+                File.WriteAllText(AssetFile, JsonSerializer.Serialize(assets));
+            }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         }
+    }
+
+    // The store's asset list: file names relative to asset_url_format; the sharper "_2x" files first.
+    public static SteamAssets ParseAssets(JsonNode? node)
+    {
+        var format = node?["asset_url_format"]?.GetValue<string>();
+        string? Url(params string[] keys)
+        {
+            if (format is not { Length: > 0 }) return null;
+            foreach (var k in keys)
+                if (node?[k]?.GetValue<string>() is { Length: > 0 } file) return "https://shared.akamai.steamstatic.com/store_item_assets/" + format.Replace("${FILENAME}", file);
+            return null;
+        }
+        return new SteamAssets(Url("library_capsule_2x", "library_capsule"), Url("main_capsule_2x", "main_capsule", "header_2x", "header"), Url("library_hero_2x", "library_hero"), Url("library_hero"));
     }
 
     // Store search page (infinite mode): results_html carries data-ds-appid and the title of each game.

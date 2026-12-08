@@ -56,13 +56,20 @@ public static class StoreArt
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
     }
 
-    private static string? LocalSteamHero(string steam, string appId)
+    // Art Steam already keeps on this PC (no download): "library_hero", "header"... Null when missing or not a Steam game.
+    [SupportedOSPlatform("windows")]
+    public static string? LocalSteamArt(string appId, string name) =>
+        appId.Length > 0 && appId.All(char.IsAsciiDigit) && WindowsGameLibrary.DefaultSteamPath() is { } steam ? LocalSteamJpg(steam, appId, name) : null;
+
+    private static string? LocalSteamHero(string steam, string appId) => LocalSteamJpg(steam, appId, "library_hero");
+
+    private static string? LocalSteamJpg(string steam, string appId, string name)
     {
         var cache = Path.Combine(steam, "appcache", "librarycache");
-        var flat = Path.Combine(cache, appId + "_library_hero.jpg");
+        var flat = Path.Combine(cache, appId + "_" + name + ".jpg");
         if (File.Exists(flat)) return flat;
         var folder = Path.Combine(cache, appId);
-        try { return Directory.Exists(folder) ? Directory.EnumerateFiles(folder, "library_hero*.jpg", SearchOption.AllDirectories).FirstOrDefault() : null; }
+        try { return Directory.Exists(folder) ? Directory.EnumerateFiles(folder, name + "*.jpg", SearchOption.AllDirectories).FirstOrDefault() : null; }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
     }
 

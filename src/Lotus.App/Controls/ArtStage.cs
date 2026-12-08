@@ -27,6 +27,8 @@ public sealed class ArtStage : FrameworkElement
         public required SpriteVisual Visual { get; init; }
         public required CompositionSurfaceBrush Art { get; init; }
         public LoadedImageSurface? Surface { get; set; }
+        public required CompositionRadialGradientBrush Mask { get; init; }
+        public float Ratio { get; set; } // width / height of the picture shown (0 = unknown)
     }
 
     public ArtStage()
@@ -47,34 +49,42 @@ public sealed class ArtStage : FrameworkElement
         Fade(target, shown is null ? 0 : strength, animate ? 420 : 0);
     }
 
-    // Shows a picture (local file or https), or the fallback when it cannot be loaded. Null hides the art.
+    // Shows a picture (local file or https), or the next fallback when it cannot be loaded. Null hides the art.
     // The same picture twice does nothing.
-    public async void Show(string? path, bool animate, string? fallback = null)
+    public void Show(string? path, bool animate, params string?[] fallbacks) =>
+        Show(path, animate, fallbacks.OfType<string>().Where(f => !string.Equals(f, path, StringComparison.OrdinalIgnoreCase)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray(), 0);
+
+    private async void Show(string? path, bool animate, string[] fallbacks, int depth)
     {
         if (root is null || compositor is null) return;
+        string? fallback = fallbacks.Length > 0 ? fallbacks[0] : null;
+        string[] rest = fallbacks.Length > 1 ? fallbacks[1..] : [];
         if (string.Equals(shown, path, StringComparison.OrdinalIgnoreCase)) return;
         shown = path;
         var mine = ++token;
         var next = layers[1 - front]; var old = layers[front];
         if (path is null) { Fade(old.Visual, 0, animate ? 360 : 0); return; }
         LoadedImageSurface? surface = null;
+        // Decoded at the screen's real width (never more): a wide picture keeps its sharpness and nothing is decoded too big.
+        var px = Math.Max(1280, Math.Min(3840, ActualWidth * (XamlRoot?.RasterizationScale ?? 1)));
+        var decode = new Windows.Foundation.Size(px, px);
         try
         {
-            if (path.StartsWith("https://", StringComparison.OrdinalIgnoreCase)) surface = LoadedImageSurface.StartLoadFromUri(new Uri(path), new Windows.Foundation.Size(1920, 1080));
+            if (path.StartsWith("https://", StringComparison.OrdinalIgnoreCase)) surface = LoadedImageSurface.StartLoadFromUri(new Uri(path), decode);
             else if (File.Exists(path))
             {
                 var bytes = await File.ReadAllBytesAsync(path);
                 if (mine != token) return;
                 var stream = new Windows.Storage.Streams.InMemoryRandomAccessStream(); // stays open: the surface decodes it after this returns
                 using (var writer = new Windows.Storage.Streams.DataWriter(stream.GetOutputStreamAt(0))) { writer.WriteBytes(bytes); await writer.StoreAsync(); await writer.FlushAsync(); writer.DetachStream(); }
-                surface = LoadedImageSurface.StartLoadFromStream(stream, new Windows.Foundation.Size(1920, 1080));
+                surface = LoadedImageSurface.StartLoadFromStream(stream, decode);
             }
         }
         catch (Exception ex) { Serilog.Log.Debug(ex, "Art stage: load"); }
         if (surface is null || mine != token || root is null)
         {
             surface?.Dispose();
-            if (surface is null && mine == token && fallback is not null && root is not null) { shown = null; Show(fallback, animate); }
+            if (surface is null && mine == token && fallback is not null && root is not null) { shown = null; Show(fallback, animate, rest, depth + 1); }
             return;
         }
         surface.LoadCompleted += (s, e) =>
@@ -83,12 +93,14 @@ public sealed class ArtStage : FrameworkElement
             if (e.Status != LoadedImageSourceLoadStatus.Success)
             {
                 s.Dispose();
-                if (fallback is not null && !string.Equals(fallback, path, StringComparison.OrdinalIgnoreCase)) { shown = null; Show(fallback, animate); }
+                if (fallback is not null) { shown = null; Show(fallback, animate, rest, depth + 1); }
                 return;
             }
             next.Surface?.Dispose();
             next.Surface = s;
             next.Art.Surface = s;
+            next.Ratio = s.DecodedSize.Height > 0 ? (float)(s.DecodedSize.Width / s.DecodedSize.Height) : 0;
+            Place(next);
             next.Visual.Opacity = 0;
             root.Children.Remove(next.Visual); root.Children.InsertAtTop(next.Visual); // the new art comes in over the old
             Fade(next.Visual, strength, animate ? 520 : 0);
@@ -134,12 +146,13 @@ public sealed class ArtStage : FrameworkElement
                 art.HorizontalAlignmentRatio = 0.5f; art.VerticalAlignmentRatio = 0.25f; // faces and logos sit high in key art
                 var mask = c.CreateMaskBrush();
                 mask.Source = art;
-                mask.Mask = Dissolve(c);
+                var dissolve = Dissolve(c);
+                mask.Mask = dissolve;
                 var v = c.CreateSpriteVisual();
                 v.Brush = mask;
                 v.Opacity = 0;
                 root.Children.InsertAtTop(v);
-                layers[i] = new Layer { Visual = v, Art = art };
+                layers[i] = new Layer { Visual = v, Art = art, Mask = dissolve };
             }
             ElementCompositionPreview.SetElementChildVisual(this, root);
             Layout();
@@ -162,8 +175,22 @@ public sealed class ArtStage : FrameworkElement
     private void Layout()
     {
         if (root is null) return;
-        var size = new Vector2((float)ActualWidth, (float)ActualHeight);
-        foreach (var l in layers.Where(l => l is not null)) { l.Visual.Size = size; l.Visual.CenterPoint = new Vector3(size.X * 0.7f, size.Y * 0.3f, 0); }
+        foreach (var l in layers.Where(l => l is not null)) Place(l);
+    }
+
+    // Wide key art (Steam's hero is about 3:1) is drawn as a band across the top at its own proportions, never stretched
+    // to the screen's height: no upscaling, so it stays sharp; its lower edge dissolves into the universe. Pictures closer
+    // to the screen's shape still fill it.
+    private void Place(Layer l)
+    {
+        var w = (float)ActualWidth; var h = (float)ActualHeight;
+        if (w <= 0 || h <= 0) return;
+        var band = l.Ratio > 0 && l.Ratio > w / h * 1.15f;
+        var size = band ? new Vector2(w, Math.Min(h, w / l.Ratio)) : new Vector2(w, h);
+        l.Visual.Size = size;
+        l.Visual.CenterPoint = new Vector3(size.X * 0.7f, size.Y * 0.3f, 0);
+        l.Mask.EllipseCenter = band ? new Vector2(0.64f, 0.30f) : new Vector2(0.70f, 0.26f);
+        l.Mask.EllipseRadius = band ? new Vector2(0.78f, 0.72f) : new Vector2(0.70f, 0.80f);
     }
 
     private void Fade(Visual target, float to, double ms)
@@ -182,7 +209,7 @@ public sealed class ArtStage : FrameworkElement
         var ease = compositor.CreateCubicBezierEasingFunction(new Vector2(0.45f, 0), new Vector2(0.55f, 1));
         var a = compositor.CreateVector3KeyFrameAnimation();
         a.InsertKeyFrame(0, Vector3.One);
-        a.InsertKeyFrame(0.5f, new Vector3(1.07f, 1.07f, 1), ease);
+        a.InsertKeyFrame(0.5f, new Vector3(1.04f, 1.04f, 1), ease); // small enough to stay sharp
         a.InsertKeyFrame(1, Vector3.One, ease);
         a.Duration = TimeSpan.FromSeconds(60);
         a.IterationBehavior = AnimationIterationBehavior.Forever;

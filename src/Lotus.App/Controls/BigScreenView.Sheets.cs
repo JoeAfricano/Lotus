@@ -103,6 +103,7 @@ public sealed partial class BigScreenView
     {
         var vm = H.Games;
         UiSound.Play(UiSound.Cue.Open);
+        ShowLaunching(game);
         try
         {
             if (!prepare || !vm.CanPrepare) { vm.Play(game); return; }

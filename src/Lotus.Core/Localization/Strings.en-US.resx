@@ -4408,4 +4408,6 @@ Your games and Windows are not changed.</value></data>
   <data name="BsDiaryReview" xml:space="preserve"><value>Your note</value></data>
   <data name="BsScreenshots" xml:space="preserve"><value>Game pictures</value></data>
   <data name="BsScreenshotHint" xml:space="preserve"><value>A to see full screen</value></data>
+  <data name="BsShotNext" xml:space="preserve"><value>Next picture</value></data>
+  <data name="BsShotOf" xml:space="preserve"><value>{0} of {1}</value></data>
 </root>

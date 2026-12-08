@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.Numerics;
 using Lotus.Core.Games;
 using Microsoft.UI;
@@ -47,6 +47,7 @@ public sealed partial class BigScreenView
         b.GotFocus += (_, _) =>
         {
             FocusTransitions(holder, ring, halo, body);
+            holder.CenterPoint = new Vector3((float)holder.ActualWidth / 2, (float)holder.ActualHeight / 2, 0); // grows from its middle
             holder.Scale = new Vector3((float)scale, (float)scale, 1);
             body.Translation = new Vector3(0, 0, 36);
             ring.Opacity = 1; halo.Opacity = 1;
@@ -269,7 +270,7 @@ public sealed partial class BigScreenView
 
     // ---------------- Art ----------------
     // A portrait cover (2:3). Without art (or when it fails) a drawn card with the initials and the name.
-    private Border CoverBody(string name, string? path, double width, double height)
+    private Border CoverBody(string name, string? path, double width, double height, string? steamId = null)
     {
         var grid = new Grid();
         var placeholder = new Grid { Background = CoverGradient() };
@@ -279,8 +280,19 @@ public sealed partial class BigScreenView
         if (Source(path, (int)(width * 2)) is { } source)
         {
             var image = new Image { Source = source, Stretch = Stretch.UniformToFill, IsHitTestVisible = false };
-            image.ImageFailed += (_, _) => image.Visibility = Visibility.Collapsed;
+            var retried = false; // a Steam cover whose guessed path fails asks the store for the exact one, once
+            image.ImageFailed += (_, _) =>
+            {
+                image.Visibility = Visibility.Collapsed;
+                if (steamId is { Length: > 0 } && !retried) { retried = true; ExactCover(image, steamId, path, (int)(width * 2)); }
+            };
             grid.Children.Add(image);
+        }
+        else if (steamId is { Length: > 0 })
+        {
+            var image = new Image { Stretch = Stretch.UniformToFill, IsHitTestVisible = false, Visibility = Visibility.Collapsed };
+            grid.Children.Add(image);
+            ExactCover(image, steamId, null, (int)(width * 2));
         }
         return new Border { Width = width, Height = height, CornerRadius = new CornerRadius(14), BorderBrush = Solid(0x1F, 0xFF, 0xFF, 0xFF), BorderThickness = new Thickness(1), Child = grid, Background = Dark };
     }

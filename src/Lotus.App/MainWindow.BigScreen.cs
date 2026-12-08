@@ -62,6 +62,8 @@ public sealed partial class MainWindow
             },
             Modes = BigScreenModesAsync,
             CanHibernate = () => WindowsSessionGuard.HibernateAvailable,
+            Assets = id => catalog.AssetsAsync(id, CancellationToken.None),
+            Details = id => catalog.SteamDetailsAsync(id, CancellationToken.None),
             Hibernate = HibernateKeepingGame,
         });
         try

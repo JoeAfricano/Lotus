@@ -72,8 +72,8 @@ public sealed partial class BigScreenView
         Grid.SetRow(controlScroll, 1);
         root.Children.Add(controlScroll);
 
-        var wrap = new VariableSizedWrapGrid { Orientation = Orientation.Horizontal, ItemWidth = 232, ItemHeight = 344, Margin = new Thickness(0, 6, 0, 0) };
-        UIElement content = new ScrollViewer { Content = wrap, VerticalScrollBarVisibility = ScrollBarVisibility.Hidden, Padding = new Thickness(16, 16, 16, 40), Margin = new Thickness(-16, -16, -16, 0) };
+        var wrap = new VariableSizedWrapGrid { Orientation = Orientation.Horizontal, ItemWidth = 244, ItemHeight = 356, Margin = new Thickness(0, 6, 0, 0) };
+        UIElement content = new ScrollViewer { Content = wrap, VerticalScrollBarVisibility = ScrollBarVisibility.Hidden, Padding = new Thickness(34, 30, 34, 40), Margin = new Thickness(-34, -30, -34, 0) };
         if (discoverMode == "mine")
         {
             foreach (var e in wanted) wrap.Children.Add(WantTile(e));
@@ -86,7 +86,7 @@ public sealed partial class BigScreenView
             if (c.CanShowMore) wrap.Children.Add(ShowMoreTile());
             if (c.Items.Count == 0) content = c.Loading ? LoadingState(c.Status) : EmptyState("", c.Status, "");
             defaultFocus = c.Items.Count > 0 ? "cat:" + c.Items[0].Item.AppId : searching ? "search" : "chart:" + c.Chart;
-            if (c.Items.FirstOrDefault() is { } top) Stage.Show(CatalogText.Hero(top.Item.AppId), Moving, top.Item.Wide);
+            if (c.Items.FirstOrDefault() is { } top) ShowCatalogArt(top.Item.AppId, top.Item.Wide);
         }
         Grid.SetRow((FrameworkElement)content, 2);
         root.Children.Add(content);
@@ -112,7 +112,7 @@ public sealed partial class BigScreenView
     private Button CatalogTile(CatalogCard card)
     {
         var item = card.Item;
-        var body = CoverBody(item.Name, item.Cover, 204, 306);
+        var body = CoverBody(item.Name, item.Cover, 204, 306, item.AppId);
         if (body.Child is Grid grid)
         {
             if (card.Rank.Length > 0) grid.Children.Add(Corner(SmallBadge("", "#" + card.Rank, rose: false), HorizontalAlignment.Left, VerticalAlignment.Top));
@@ -122,7 +122,7 @@ public sealed partial class BigScreenView
         var tag = "cat:" + item.AppId;
         var b = Focusable(body, body.CornerRadius, 1.08, () => { lastOpenedTag = tag; Go(Page.Store, item: item, from: body); }, tag,
             () => (item.Name, string.Join("  •  ", new[] { card.Rank.Length > 0 ? "#" + card.Rank : null, card.Meta, card.Installed ? T["BsInstalled"] : Listed(item.AppId) ? T["BsListed"] : null }.Where(x => !string.IsNullOrEmpty(x)))),
-            () => Stage.Show(CatalogText.Hero(item.AppId), Moving, item.Wide));
+            () => ShowCatalogArt(item.AppId, item.Wide));
         b.HorizontalAlignment = HorizontalAlignment.Left; b.VerticalAlignment = VerticalAlignment.Top;
         AutomationProperties.SetName(b, item.Name);
         return b;
@@ -131,7 +131,7 @@ public sealed partial class BigScreenView
     private Button WantTile(Lotus.Core.Diary.DiaryEntry entry)
     {
         var cover = entry.Cover ?? (entry.AppId is { } id ? CatalogText.Portrait(id) : null);
-        var body = CoverBody(entry.Name, cover, 204, 306);
+        var body = CoverBody(entry.Name, cover, 204, 306, entry.AppId);
         var tag = "want:" + entry.Key;
         var b = Focusable(body, body.CornerRadius, 1.08, () =>
         {
@@ -139,7 +139,7 @@ public sealed partial class BigScreenView
             lastOpenedTag = tag;
             Go(Page.Store, item: new CatalogItem(appId, entry.Name, cover ?? CatalogText.Portrait(appId), entry.Wide ?? CatalogText.Header(appId)), from: body);
         }, tag, () => (entry.Name, T.Format("BsAddedOn", entry.Added.LocalDateTime.ToString("d", Culture))),
-        () => { if (entry.AppId is { } id) Stage.Show(CatalogText.Hero(id), Moving, entry.Wide); });
+        () => { if (entry.AppId is { } id) ShowCatalogArt(id, entry.Wide); });
         b.HorizontalAlignment = HorizontalAlignment.Left; b.VerticalAlignment = VerticalAlignment.Top;
         AutomationProperties.SetName(b, entry.Name);
         return b;
@@ -197,7 +197,7 @@ public sealed partial class BigScreenView
         var top = new Grid { ColumnSpacing = 52, VerticalAlignment = VerticalAlignment.Center };
         top.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         top.ColumnDefinitions.Add(new ColumnDefinition());
-        var cover = CoverBody(item.Name, item.Cover, 260, 390);
+        var cover = CoverBody(item.Name, item.Cover, 260, 390, item.AppId);
         cover.Shadow = shadow; cover.Translation = new System.Numerics.Vector3(0, 0, 48);
         top.Children.Add(cover);
         var info = new StackPanel { Spacing = 18, VerticalAlignment = VerticalAlignment.Center, MaxWidth = 980, HorizontalAlignment = HorizontalAlignment.Left };
@@ -230,12 +230,14 @@ public sealed partial class BigScreenView
         cards.Children.Add(InfoCard("", T["BsReviews"], reviews, 400));
         cards.Children.Add(InfoCard("", T["BsLength"], length, 400));
         cards.Children.Add(InfoCard("", T["BsDifficulty"], difficulty, 400));
-        Grid.SetRow(cards, 1);
-        root.Children.Add(cards);
+        cards.Children.Add(PicturesCard(async () => (await H.Details(item.AppId))?.Screenshots ?? [], item.AppId));
+        var cardScroll = new ScrollViewer { Content = cards, HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled, HorizontalScrollMode = ScrollMode.Enabled, VerticalScrollMode = ScrollMode.Disabled, Padding = new Thickness(30), Margin = new Thickness(-30) };
+        Grid.SetRow(cardScroll, 1);
+        root.Children.Add(cardScroll);
         StorePage.Children.Add(root);
         Cascade(cards.Children, step: 60, start: 160);
         storeParts = (synopsis, meta, reviews, length, difficulty);
-        Stage.Show(CatalogText.Hero(item.AppId), Moving, item.Wide);
+        ShowCatalogArt(item.AppId, item.Wide);
         Land(cover);
         defaultFocus = "badge:A";
         SetHints([("A", "BsHintSelect"), (installed is null ? "X" : "Y", "BsHintSteam"), ("B", "BsHintBack")]);
