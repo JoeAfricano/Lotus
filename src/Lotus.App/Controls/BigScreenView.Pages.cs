@@ -323,7 +323,7 @@ public sealed partial class BigScreenView
         if (QuickOn)
         {
             var tip = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 14 };
-            tip.Children.Add(MiddleButtonsArt(96));
+            tip.Children.Add(MiddleButtonsArt(120));
             tip.Children.Add(new TextBlock { Text = T["BsMiddleButtonsShort"], FontSize = 15, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Foreground = Ink, TextWrapping = TextWrapping.Wrap, MaxWidth = 260, VerticalAlignment = VerticalAlignment.Center });
             stack.Children.Add(tip);
         }

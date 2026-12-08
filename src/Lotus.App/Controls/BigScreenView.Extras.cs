@@ -19,6 +19,7 @@ public sealed partial class BigScreenView
     private DiaryEntry? DiaryOf(GameEntry g) => H.DiaryEntry(g.Store == GameStores.Steam ? DiaryEntry.SteamKey(g.Id) : g.Key) ?? H.DiaryEntry(g.Key);
     private string StatusText(DiaryStatus s) => T["DyStatus" + s];
     private string Played(int minutes) => DiaryText.Hours(minutes);
+    private string At(DateTime start) => When(new DateTimeOffset(start)) + ", " + start.ToString("t", Culture); // "hoje, 14:08"
     private string SessionLine(PlaySession s) => T.Format("BsDiaryLast", When(new DateTimeOffset(s.Start)), Played(s.Minutes));
 
     // ---------------- Diary card (game page) ----------------
@@ -77,7 +78,7 @@ public sealed partial class BigScreenView
                 var line = new Grid { ColumnSpacing = 14 };
                 line.ColumnDefinitions.Add(new ColumnDefinition());
                 line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-                line.Children.Add(new TextBlock { Text = When(new DateTimeOffset(s.Start)), FontSize = 16, Foreground = Ink });
+                line.Children.Add(new TextBlock { Text = At(s.Start), FontSize = 16, Foreground = Ink });
                 var len = new TextBlock { Text = Played(s.Minutes), FontSize = 16, FontWeight = FontWeights.SemiBold, Foreground = Muted };
                 Grid.SetColumn(len, 1); line.Children.Add(len);
                 list.Children.Add(new Border { Padding = new Thickness(16, 10, 16, 10), CornerRadius = new CornerRadius(12), Background = Glass, Child = line });
@@ -108,7 +109,7 @@ public sealed partial class BigScreenView
         grid.Children.Add(cover);
         var text = new StackPanel { Spacing = 4, VerticalAlignment = VerticalAlignment.Center };
         text.Children.Add(new TextBlock { Text = entry.Name, FontSize = 16, FontWeight = FontWeights.SemiBold, Foreground = Ink, TextTrimming = TextTrimming.CharacterEllipsis, MaxLines = 1 });
-        text.Children.Add(new TextBlock { Text = When(new DateTimeOffset(session.Start)), FontSize = 14, Foreground = Muted, TextTrimming = TextTrimming.CharacterEllipsis });
+        text.Children.Add(new TextBlock { Text = At(session.Start), FontSize = 14, Foreground = Muted, TextTrimming = TextTrimming.CharacterEllipsis });
         text.Children.Add(new TextBlock { Text = Played(session.Minutes), FontSize = 14, FontWeight = FontWeights.SemiBold, Foreground = RoseInk });
         Grid.SetColumn(text, 1);
         grid.Children.Add(text);
@@ -187,24 +188,30 @@ public sealed partial class BigScreenView
 
     // ---------------- The controller's two middle buttons ----------------
     // A drawn controller with the two small middle buttons lit, so "os dois botões do meio" is clear at a glance.
-    private static Grid MiddleButtonsArt(double width = 170)
+    // Vector art in a Viewbox: sharp at any size.
+    private const string ControllerXaml = """
+        <Canvas xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Width="200" Height="130">
+          <Path Fill="#2EFFFFFF" Stroke="#99F6EAF0" StrokeThickness="2.5" StrokeLineJoin="Round"
+                Data="M52,20 C80,26 120,26 148,20 C170,20 182,34 188,60 C196,92 194,118 174,122 C160,125 150,110 138,96 L62,96 C50,110 40,125 26,122 C6,118 4,92 12,60 C18,34 30,20 52,20 Z"/>
+          <Ellipse Canvas.Left="38" Canvas.Top="38" Width="28" Height="28" Fill="#33F6EAF0" Stroke="#80F6EAF0" StrokeThickness="1.5"/>
+          <Ellipse Canvas.Left="113" Canvas.Top="67" Width="22" Height="22" Fill="#33F6EAF0" Stroke="#80F6EAF0" StrokeThickness="1.5"/>
+          <Path Fill="#80F6EAF0" Data="M72,70 h8 v6 h6 v8 h-6 v6 h-8 v-6 h-6 v-8 h6 Z"/>
+          <Ellipse Canvas.Left="145" Canvas.Top="33" Width="10" Height="10" Fill="#99F6EAF0"/>
+          <Ellipse Canvas.Left="157" Canvas.Top="45" Width="10" Height="10" Fill="#99F6EAF0"/>
+          <Ellipse Canvas.Left="133" Canvas.Top="45" Width="10" Height="10" Fill="#99F6EAF0"/>
+          <Ellipse Canvas.Left="145" Canvas.Top="57" Width="10" Height="10" Fill="#99F6EAF0"/>
+          <Ellipse Canvas.Left="94" Canvas.Top="60" Width="12" Height="12" Fill="#4DF6EAF0"/>
+          <Ellipse Canvas.Left="73" Canvas.Top="32" Width="30" Height="26" Fill="#66F27BA8"/>
+          <Ellipse Canvas.Left="97" Canvas.Top="32" Width="30" Height="26" Fill="#66F27BA8"/>
+          <Rectangle Canvas.Left="80" Canvas.Top="41" Width="16" Height="9" RadiusX="4.5" RadiusY="4.5" Fill="#FFF27BA8" Stroke="#FFFFFFFF" StrokeThickness="1"/>
+          <Rectangle Canvas.Left="104" Canvas.Top="41" Width="16" Height="9" RadiusX="4.5" RadiusY="4.5" Fill="#FFF27BA8" Stroke="#FFFFFFFF" StrokeThickness="1"/>
+        </Canvas>
+        """;
+
+    private static FrameworkElement MiddleButtonsArt(double width = 170)
     {
-        var s = width / 170;
-        var grid = new Grid { Width = width, Height = 104 * s };
-        grid.Children.Add(new Border { CornerRadius = new CornerRadius(46 * s), Background = Solid(0x2E, 0xFF, 0xFF, 0xFF), BorderBrush = Solid(0x80, 0xF6, 0xEA, 0xF0), BorderThickness = new Thickness(2 * s), Margin = new Thickness(0, 6 * s, 0, 0) });
-        var canvas = new Canvas { Width = width, Height = 104 * s };
-        void Dot(double x, double y, double d, Brush fill) { var e = new Ellipse { Width = d * s, Height = d * s, Fill = fill }; Canvas.SetLeft(e, x * s - d * s / 2); Canvas.SetTop(e, y * s - d * s / 2); canvas.Children.Add(e); }
-        var dim = Solid(0x66, 0xF6, 0xEA, 0xF0);
-        Dot(42, 46, 26, Solid(0x40, 0xF6, 0xEA, 0xF0)); Dot(42, 46, 14, dim);   // left stick
-        Dot(128, 34, 10, dim); Dot(140, 46, 10, dim); Dot(116, 46, 10, dim); Dot(128, 58, 10, dim); // A B X Y
-        foreach (var x in new[] { 72.0, 98.0 })
-        {
-            Dot(x, 44, 22, Solid(0x55, 0xF2, 0x7B, 0xA8)); // glow
-            var b = new Border { Width = 15 * s, Height = 9 * s, CornerRadius = new CornerRadius(4.5 * s), Background = RoseGradient() };
-            Canvas.SetLeft(b, (x - 7.5) * s); Canvas.SetTop(b, 39.5 * s); canvas.Children.Add(b);
-        }
-        grid.Children.Add(canvas);
-        return grid;
+        try { return new Viewbox { Width = width, Height = width * 130 / 200, Child = (UIElement)Microsoft.UI.Xaml.Markup.XamlReader.Load(ControllerXaml) }; }
+        catch (Exception ex) { Serilog.Log.Debug(ex, "Controller art"); return new FontIcon { Glyph = GameGlyph, FontSize = width / 3, Foreground = RoseInk }; }
     }
 
     private StackPanel MiddleButtonsTip(double width = 150)
