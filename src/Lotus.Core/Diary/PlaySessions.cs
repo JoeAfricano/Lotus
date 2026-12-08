@@ -32,6 +32,7 @@ public sealed class PlaySessionTracker
         if (pausedAt is not { } at) return;
         if (now > at) pausedTotal += now - at;
         pausedAt = null;
+        if (game is not null && now > seen) seen = now; // it is there right now: a late next check is not a gap
     }
     public DateTimeOffset? StartedAt => game is null ? null : start;
 

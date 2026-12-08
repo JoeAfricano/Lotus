@@ -183,6 +183,9 @@ public sealed class QuickResumeTests
         t.Pause(start.AddMinutes(30));
         t.Update(Game, start.AddMinutes(90));  // frozen for an hour: still the same session
         t.Resume(start.AddMinutes(90));
+        t.Update(Game, start.AddMinutes(92));
+        t.Update(Game, start.AddMinutes(95));
+        t.Update(Game, start.AddMinutes(98));
         t.Update(Game, start.AddMinutes(100));
         var done = t.Update(null, start.AddMinutes(101));
         Assert.NotNull(done);
