@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Numerics;
 using Lotus.Core.Games;
 using Microsoft.UI;
@@ -8,6 +8,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Hosting;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Media.Imaging;
@@ -45,7 +46,7 @@ public sealed partial class BigScreenView
         b.Click += (_, _) => run();
         b.GotFocus += (_, _) =>
         {
-            Transitions(holder, ring, halo, body);
+            FocusTransitions(holder, ring, halo, body);
             holder.Scale = new Vector3((float)scale, (float)scale, 1);
             body.Translation = new Vector3(0, 0, 36);
             ring.Opacity = 1; halo.Opacity = 1;
@@ -55,15 +56,15 @@ public sealed partial class BigScreenView
         };
         b.LostFocus += (_, _) =>
         {
-            Transitions(holder, ring, halo, body);
+            FocusTransitions(holder, ring, halo, body);
             holder.Scale = Vector3.One; body.Translation = Vector3.Zero;
             ring.Opacity = 0; halo.Opacity = 0;
         };
-        b.PointerEntered += (_, _) => { if (FocusManager.GetFocusedElement(XamlRoot) != b) b.Focus(FocusState.Pointer); };
+        b.PointerEntered += (_, _) => { if (!ReferenceEquals(FocusManager.GetFocusedElement(XamlRoot), b)) b.Focus(FocusState.Pointer); };
         return b;
     }
 
-    private void Transitions(UIElement holder, UIElement ring, UIElement halo, UIElement body)
+    private void FocusTransitions(UIElement holder, UIElement ring, UIElement halo, UIElement body)
     {
         holder.ScaleTransition = new Vector3Transition { Duration = Ms(240) };
         body.TranslationTransition = new Vector3Transition { Duration = Ms(240) };
