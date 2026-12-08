@@ -24,6 +24,7 @@ public sealed partial class MainWindow
     private Microsoft.UI.Dispatching.DispatcherQueueTimer? padTimer;
     private System.Threading.Timer? comboTimer;
     private bool padConnected, bigAnimate;
+    private Windows.Graphics.RectInt32? windowBeforeBig; // the window comes back exactly where it was
     private GameEntry? bigRunning, verdictPending;
 
     private void SetUpBigScreen()
@@ -60,6 +61,7 @@ public sealed partial class MainWindow
         if (quickResume is null) return;
         if (BigScreen.IsOpen) { BigScreen.FocusFirst(); return; }
         bigAnimate = animate;
+        windowBeforeBig = AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Restored } ? new(AppWindow.Position.X, AppWindow.Position.Y, AppWindow.Size.Width, AppWindow.Size.Height) : null;
         try { AppWindow.SetPresenter(AppWindowPresenterKind.FullScreen); }
         catch (Exception ex) { Serilog.Log.Warning(ex, "Big screen: full screen"); }
         BigScreen.SetPad(navPad.Read().Connected);
@@ -72,7 +74,11 @@ public sealed partial class MainWindow
     {
         if (!BigScreen.IsOpen) return;
         BigScreen.Close();
-        try { AppWindow.SetPresenter(AppWindowPresenterKind.Overlapped); }
+        try
+        {
+            AppWindow.SetPresenter(AppWindowPresenterKind.Overlapped);
+            if (windowBeforeBig is { } r) AppWindow.MoveAndResize(r);
+        }
         catch (Exception ex) { Serilog.Log.Warning(ex, "Big screen: leave full screen"); }
         UpdatePadPolling();
         Serilog.Log.Information("Big screen closed");

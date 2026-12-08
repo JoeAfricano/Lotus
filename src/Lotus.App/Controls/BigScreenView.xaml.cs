@@ -141,7 +141,7 @@ public sealed partial class BigScreenView : UserControl
         if (next == Page.Game) { beforeGame = page == Page.Game ? beforeGame : page; shownGame = game; }
         page = next;
         Refresh();
-        FocusFirst();
+        FocusSoon();
     }
 
     private void BuildTabs()
@@ -312,7 +312,7 @@ public sealed partial class BigScreenView : UserControl
             actions.Add(Cta("A", T[H.Games.CanPrepare ? "BsPrepare" : "BsPlay"], true, () => StartGame(game)));
             if (H.Games.CanPrepare) actions.Add(Cta("X", T["BsOpenOnly"], false, () => StartGame(game, prepare: false)));
         }
-        var hero = Hero(game, game.Store, game.Name, chips, "", actions, height: 500);
+        var hero = Hero(game, game.Store, game.Name, chips, "", actions, height: 540);
         var grid = new Grid { RowSpacing = 22 };
         grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
@@ -612,6 +612,9 @@ public sealed partial class BigScreenView : UserControl
         if (target is not null) new ButtonAutomationPeer(target).Invoke();
     }
 
+    // New page elements join the visual tree on the next layout pass: focus after it.
+    private void FocusSoon() => DispatcherQueue.TryEnqueueSafe(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, FocusFirst);
+
     public void FocusFirst()
     {
         if (!IsOpen) return;
@@ -621,7 +624,7 @@ public sealed partial class BigScreenView : UserControl
             var chip = Descendants(Pages).OfType<Button>().FirstOrDefault(b => Equals(b.Tag, "filter:" + libraryFilter));
             var target = keepFilterFocus ? chip : preferredFocus ?? chip;
             keepFilterFocus = false;
-            if (target is not null && IsInside(target, Pages)) { target.Focus(FocusState.Keyboard); return; }
+            if (target is not null) { target.Focus(FocusState.Keyboard); return; }
         }
         var first = Descendants(SearchRoot).OfType<Button>().FirstOrDefault(b => b.IsTabStop && b.Visibility == Visibility.Visible && b.IsEnabled);
         first?.Focus(FocusState.Keyboard);
