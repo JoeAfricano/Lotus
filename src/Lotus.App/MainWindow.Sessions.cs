@@ -29,7 +29,7 @@ public sealed partial class MainWindow
     private readonly TrayStatus trayStatus = new();
     private NoticeQueue? notices;
     private NoticeQueue Notices => notices ??= new((t, b) => tray?.Notify(t, b));
-    private void TrayNotify(string title, string body) => DispatcherQueue.TryEnqueueSafe(() => Notices.Notify(title, body));
+    private void TrayNotify(string title, string body) => DispatcherQueue.TryEnqueueSafe(() => { if (!BigScreen.IsOpen) Notices.Notify(title, body); }); // nothing over the big screen
     private string? crashReported;
 
     private async Task OnGameCheckAsync(GameEntry? running)

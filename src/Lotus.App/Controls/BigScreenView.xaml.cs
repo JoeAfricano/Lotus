@@ -41,6 +41,8 @@ public sealed partial class BigScreenView : UserControl
     private GameEntry? shownGame;
     private string libraryFilter = "";
     private Action? sheetCancel;
+    private bool keepFilterFocus;
+    private Button? preferredFocus; // where focus lands when a page opens (the library starts on its first game)
     private readonly Dictionary<string, string?> art = new(StringComparer.OrdinalIgnoreCase);
     private string? backdropKey;
     private bool backdropOnA;
@@ -259,6 +261,7 @@ public sealed partial class BigScreenView : UserControl
     private void BuildLibrary()
     {
         LibraryPage.Children.Clear();
+        preferredFocus = null;
         var all = Library();
         var root = new Grid { RowSpacing = 22 };
         root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -274,7 +277,8 @@ public sealed partial class BigScreenView : UserControl
             var chip = new Border { Padding = new Thickness(18, 9, 18, 9), CornerRadius = new CornerRadius(999), Background = on ? Ink : Glass, BorderBrush = GlassEdge, BorderThickness = new Thickness(1),
                 Child = new TextBlock { Text = label, FontSize = 15, FontWeight = on ? FontWeights.SemiBold : FontWeights.Normal, Foreground = on ? Dark : Ink } };
             var target = id;
-            var b = Bare(chip, () => { libraryFilter = target; Refresh(); FocusFirst(); });
+            var b = Bare(chip, () => { libraryFilter = target; keepFilterFocus = true; Refresh(); FocusFirst(); });
+            b.Tag = "filter:" + target;
             Focusable(b, chip, 1.04);
             filters.Children.Add(b);
         }
@@ -282,6 +286,7 @@ public sealed partial class BigScreenView : UserControl
         IReadOnlyList<GameEntry> shown = libraryFilter switch { "" => all, "paused" => [.. all.Where(H.Resume.IsPaused)], var s => [.. all.Where(g => g.Store == s)] };
         var wrap = new VariableSizedWrapGrid { Orientation = Orientation.Horizontal, ItemWidth = 196, ItemHeight = 272 };
         foreach (var g in shown) wrap.Children.Add(Tile(g, 176, 252, wide: false));
+        preferredFocus = wrap.Children.OfType<Button>().FirstOrDefault();
         var scroll = new ScrollViewer { Content = wrap, VerticalScrollBarVisibility = ScrollBarVisibility.Hidden, Padding = new Thickness(6), Margin = new Thickness(-6) };
         Grid.SetRow(scroll, 1);
         root.Children.Add(scroll);
@@ -307,7 +312,7 @@ public sealed partial class BigScreenView : UserControl
             actions.Add(Cta("A", T[H.Games.CanPrepare ? "BsPrepare" : "BsPlay"], true, () => StartGame(game)));
             if (H.Games.CanPrepare) actions.Add(Cta("X", T["BsOpenOnly"], false, () => StartGame(game, prepare: false)));
         }
-        var hero = Hero(game, game.Store, game.Name, chips, "", actions, height: 380);
+        var hero = Hero(game, game.Store, game.Name, chips, "", actions, height: 500);
         var grid = new Grid { RowSpacing = 22 };
         grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
@@ -610,6 +615,14 @@ public sealed partial class BigScreenView : UserControl
     public void FocusFirst()
     {
         if (!IsOpen) return;
+        if (!SheetOpen && page == Page.Library)
+        {
+            // After a filter change the chip keeps the focus; otherwise the first game.
+            var chip = Descendants(Pages).OfType<Button>().FirstOrDefault(b => Equals(b.Tag, "filter:" + libraryFilter));
+            var target = keepFilterFocus ? chip : preferredFocus ?? chip;
+            keepFilterFocus = false;
+            if (target is not null && IsInside(target, Pages)) { target.Focus(FocusState.Keyboard); return; }
+        }
         var first = Descendants(SearchRoot).OfType<Button>().FirstOrDefault(b => b.IsTabStop && b.Visibility == Visibility.Visible && b.IsEnabled);
         first?.Focus(FocusState.Keyboard);
     }
@@ -641,7 +654,7 @@ public sealed partial class BigScreenView : UserControl
         var grid = new Grid();
         grid.Children.Add(new TextBlock { Text = GamesViewModel.Initials(game.Name), FontFamily = new FontFamily("Georgia"), FontSize = 40, Foreground = Muted, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center });
         grid.Children.Add(ArtImage(game, wide));
-        grid.Children.Add(new Border { Background = Fade(0x00, 0x00, 0xD0, vertical: true) });
+        grid.Children.Add(new Border { Background = Fade(0x00, 0x66, 0xF5, vertical: true) }); // the name stays readable over logos in the art
         grid.Children.Add(new TextBlock { Text = game.Name, FontSize = 15, FontWeight = FontWeights.SemiBold, Foreground = Ink, TextWrapping = TextWrapping.Wrap, MaxLines = 2, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(14, 0, 14, 12), VerticalAlignment = VerticalAlignment.Bottom });
         if (H.Resume.IsPaused(game)) grid.Children.Add(new Border { Margin = new Thickness(10), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Child = Chip("⏸ " + T["BsPausedChip"], true, small: true) });
         frame.Child = grid;
