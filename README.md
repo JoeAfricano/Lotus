@@ -21,7 +21,9 @@ Seus jogos de todas as lojas num lugar só, o Windows pronto para a partida e o 
 
 <br/>
 
-<img src="docs/images/inicio.jpg" width="900" alt="Início do Lotus"/>
+<img src="docs/images/modo-lotus-inicio.jpg" width="900" alt="Modo Lotus"/>
+
+<sub><b>Modo Lotus</b>: o Lotus com cara de console, feito para o controle.</sub>
 
 </div>
 
@@ -78,36 +80,36 @@ A **Game list** traz as listas da Steam (em alta, mais vendidos, lançamentos) c
 
 12 temas prontos com fundo animado, ou crie o seu no Estúdio de temas. O Lotus confere o contraste para o texto continuar fácil de ler.
 
-<details>
-<summary><b>📸 Ver mais telas</b></summary>
-<br/>
+Quer saber em detalhe como cada parte funciona? Veja o **[Guia das funções](docs/FUNCOES.md)**.
+
+## 📸 Telas
 
 <table>
 <tr>
+<td width="50%"><img src="docs/images/inicio.jpg" alt="Início"/><br/><sub><b>Início</b></sub></td>
 <td width="50%"><img src="docs/images/meus-jogos.jpg" alt="Meus Jogos"/><br/><sub><b>Meus Jogos</b></sub></td>
-<td width="50%"><img src="docs/images/otimizar-este-jogo.jpg" alt="Otimizar este jogo"/><br/><sub><b>Otimizar este jogo</b></sub></td>
 </tr>
 <tr>
+<td><img src="docs/images/otimizar-este-jogo.jpg" alt="Otimizar este jogo"/><br/><sub><b>Otimizar este jogo</b>: Modo PC, Console e Personalizado</sub></td>
 <td><img src="docs/images/lotus-score.jpg" alt="Lotus Score"/><br/><sub><b>Lotus Score</b></sub></td>
+</tr>
+<tr>
 <td><img src="docs/images/ferramentas.jpg" alt="Ferramentas"/><br/><sub><b>Ferramentas</b></sub></td>
-</tr>
-<tr>
 <td><img src="docs/images/diario.jpg" alt="Meu diário"/><br/><sub><b>Meu diário</b></sub></td>
-<td><img src="docs/images/game-list.jpg" alt="Game list"/><br/><sub><b>Game list</b></sub></td>
 </tr>
 <tr>
+<td><img src="docs/images/game-list.jpg" alt="Game list"/><br/><sub><b>Game list</b></sub></td>
 <td><img src="docs/images/overlay.jpg" alt="Overlay"/><br/><sub><b>Overlay de FPS</b></sub></td>
+</tr>
+<tr>
 <td><img src="docs/images/temas.jpg" alt="Temas"/><br/><sub><b>Temas</b></sub></td>
+<td><img src="docs/images/configuracoes.jpg" alt="Configurações"/><br/><sub><b>Configurações</b></sub></td>
 </tr>
 </table>
 
-</details>
-
-Quer saber em detalhe como cada parte funciona? Veja o **[Guia das funções](docs/FUNCOES.md)**.
+<sub>Telas da versão 2.0 Beta.</sub>
 
 ## ✨ Novo na 2.0 Beta: Modo Lotus
-
-<img src="docs/images/modo-lotus-inicio.jpg" width="100%" alt="Modo Lotus"/>
 
 O Lotus com cara de console, para jogar do sofá. Clique em **Modo Lotus** na barra de título (ou aperte F11) e use só o controle: LB e RB trocam de aba, A abre e B volta.
 
@@ -116,6 +118,17 @@ O Lotus com cara de console, para jogar do sofá. Clique em **Modo Lotus** na ba
 - **Modo PC ou Console** em um botão, na página de cada jogo.
 
 > O Modo Lotus é novo e ainda pode ter erros. Se algo estranho acontecer, aperte B para sair e [conte pra gente](../../issues/new/choose).
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/modo-lotus-descobrir.jpg" alt="Descobrir"/><br/><sub><b>Descobrir</b>: listas da Steam, busca e "Quero jogar"</sub></td>
+<td width="50%"><img src="docs/images/modo-lotus-jogo.jpg" alt="Página do jogo"/><br/><sub><b>Página do jogo</b>: imagens, diário e Modo PC/Console</sub></td>
+</tr>
+<tr>
+<td><img src="docs/images/modo-lotus-diario.jpg" alt="Diário"/><br/><sub><b>Diário</b>: suas anotações e conquistas, do sofá</sub></td>
+<td><img src="docs/images/modo-lotus-loja.jpg" alt="Loja"/><br/><sub><b>Página da loja</b>: avaliações, tempo para zerar e dificuldade</sub></td>
+</tr>
+</table>
 
 ## ⬇️ Instalar
 
