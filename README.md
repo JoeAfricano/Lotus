@@ -6,7 +6,7 @@
 
 ### O companheiro do jogador de PC no Windows
 
-Seus jogos de todas as lojas num lugar só, otimização que sempre pode ser desfeita, diário, proteção de saves e agora o **Modo Lotus**, para jogar no sofá com o controle. Leve, bonito e honesto: nada de números inventados.
+O Lotus junta os jogos de todas as suas lojas num lugar só e deixa o PC pronto para jogar, sem mexer em nada sem você saber e sempre com um jeito de voltar atrás. Ele também guarda seus saves, anota suas sessões num diário e agora tem o **Modo Lotus**, para jogar do sofá com o controle. É gratuito, leve e honesto: se algo não foi medido, ele diz que não foi.
 
 [![Release](https://img.shields.io/github/v/release/JoeAfricano/Lotus?include_prereleases&label=vers%C3%A3o&color=c2185b)](../../releases)
 [![Downloads](https://img.shields.io/github/downloads/JoeAfricano/Lotus/total?color=8e2f5a)](../../releases)
@@ -22,46 +22,48 @@ Seus jogos de todas as lojas num lugar só, otimização que sempre pode ser des
 
 <img src="docs/images/modo-lotus-inicio.jpg" width="900" alt="Modo Lotus"/>
 
-<sub><b>Modo Lotus</b>: o Lotus no jeito de console, feito para o controle.</sub>
+<sub><b>Modo Lotus</b>: o Lotus com cara de console, feito para o controle.</sub>
 
 </div>
 
 ## ✨ Novo na 2.0 Beta: Modo Lotus
 
+O Modo Lotus transforma o app numa tela de console. Você abre pelo botão "Modo Lotus" na barra de título e, dali em diante, faz tudo pelo controle.
+
 | | |
 |---|---|
-| 🕹️ **Tudo no controle** | Início, Biblioteca, Descobrir e Diário em abas, com LB/RB, A e B. Abertura animada e fundo de universo. |
-| 🛒 **Descobrir** | A Game list no sofá: listas da Steam, pesquisa com teclado na tela e "Quero jogar" para baixar depois. |
-| ⏸️ **Guardar jogo** | Segure os dois botões do meio: o jogo congela, libera a memória e volta na mesma cena. Com **Desligar guardando**, o PC hiberna e o jogo volta igual. |
-| 🎚️ **Modo PC ou Console** | Escolha na página do jogo com um botão. A tela só muda de Hz no Modo Console e volta quando o jogo fecha. |
+| 🕹️ **Tudo no controle** | Início, Biblioteca, Descobrir e Diário ficam em abas. LB e RB trocam de aba, A abre e B volta. |
+| 🛒 **Descobrir** | A Game list pensada para o sofá: listas da Steam, busca com teclado na tela e o botão "Quero jogar" para guardar o jogo e baixar depois. |
+| ⏸️ **Guardar jogo** | Segurando os dois botões do meio do controle, o jogo congela, libera a memória do PC e depois volta exatamente na mesma cena. Com **Desligar guardando**, o PC hiberna e o jogo continua de onde parou quando você ligar de novo. |
+| 🎚️ **Modo PC ou Console** | Na página de cada jogo, um botão escolhe o jeito de jogar. Só o Modo Console muda os Hz da tela, e ela volta ao normal quando o jogo fecha. |
 
-> **Em desenvolvimento.** O Modo Lotus é novo e pode ter erros. Se algo estranho acontecer, saia com B e conte pra gente em [Reportar um problema](../../issues/new/choose).
+> **Ainda em desenvolvimento.** O Modo Lotus é novo e pode ter erros. Se algo estranho acontecer, aperte B para sair e conte pra gente em [Reportar um problema](../../issues/new/choose).
 
 <table>
 <tr>
-<td width="50%"><img src="docs/images/modo-lotus-descobrir.jpg" alt="Descobrir"/><br/><sub><b>Descobrir</b>: listas da Steam, pesquisa e "Quero jogar"</sub></td>
+<td width="50%"><img src="docs/images/modo-lotus-descobrir.jpg" alt="Descobrir"/><br/><sub><b>Descobrir</b>: listas da Steam, busca e "Quero jogar"</sub></td>
 <td width="50%"><img src="docs/images/modo-lotus-jogo.jpg" alt="Página do jogo"/><br/><sub><b>Página do jogo</b>: imagens, diário e Modo PC/Console</sub></td>
 </tr>
 <tr>
-<td><img src="docs/images/modo-lotus-diario.jpg" alt="Diário"/><br/><sub><b>Diário</b>: suas anotações e conquistas no sofá</sub></td>
+<td><img src="docs/images/modo-lotus-diario.jpg" alt="Diário"/><br/><sub><b>Diário</b>: suas anotações e conquistas, do sofá</sub></td>
 <td><img src="docs/images/modo-lotus-loja.jpg" alt="Loja"/><br/><sub><b>Página da loja</b>: avaliações, tempo para zerar e dificuldade</sub></td>
 </tr>
 </table>
 
-## 🌸 Destaques do Lotus
+## 🌸 O que o Lotus faz
 
 | | |
 |---|---|
-| 🎮 **Meus Jogos** | Steam, Epic, GOG, EA, Ubisoft, Xbox e jogos manuais num só lugar, com "Preparar e jogar" e "Onde eu parei?". |
-| ⚡ **Otimizar sem medo** | Perfil Jogo só durante o jogo, liberar memória ao abrir um jogo e fechar programas pesados. Cada mudança aparece antes e pode ser desfeita. |
-| 🎯 **Fluidez por jogo** | Modo PC, Modo Console e Personalizado, com Hz e RivaTuner por jogo, sempre voltando ao que era antes. |
-| 📈 **Por que está travando?** | Análise em jogo de 30 s com FPS, 1% low, latência e a causa provável de cada travada. |
-| 📊 **Lotus Score** | Teste de CPU e GPU e FPS estimado por jogo, com fontes. O que não foi medido aparece como estimativa. |
-| 📔 **Meu diário** | Sessões automáticas, notas, conquistas, "O que jogar agora?" e retrospectiva do ano. |
-| 💾 **Saves protegidos** | Cópias conferidas (SHA-256) depois de cada sessão e backup no Google Drive, se quiser. |
-| 🧰 **Ferramentas** | Check-up do PC, Limpeza Inteligente, memória, inicialização, "Por que meu jogo fechou?" e o Estúdio visual do monitor. |
-| 🎨 **Temas** | 12 temas prontos, estúdio de temas e fundos animados com leitura garantida. |
-| 🪶 **Leve** | Modo eficiência com jogo aberto, animações só enquanto aparecem. |
+| 🎮 **Meus Jogos** | Seus jogos da Steam, Epic, GOG, EA, Ubisoft, Xbox e os que você adicionar à mão, todos numa biblioteca só. Antes de abrir, o "Preparar e jogar" confere se está tudo certo, e o "Onde eu parei?" lembra o que você estava fazendo. |
+| ⚡ **Otimizar sem medo** | O perfil Jogo deixa o PC focado no jogo só enquanto ele está aberto: libera memória e fecha programas pesados. Você vê cada mudança antes de aceitar, e tudo pode ser desfeito. |
+| 🎯 **Fluidez por jogo** | Cada jogo pode ter o seu jeito: Modo PC, Modo Console ou Personalizado, com taxa da tela e limite de FPS próprios. Quando o jogo fecha, tudo volta a ser como era. |
+| 📈 **Por que está travando?** | Uma análise de 30 segundos durante o jogo mostra o FPS, o 1% low, a latência e o que provavelmente causou cada travada. |
+| 📊 **Lotus Score** | Um teste de processador e placa de vídeo que dá uma nota ao seu PC e estima o FPS em cada jogo, sempre mostrando de onde veio cada número. |
+| 📔 **Meu diário** | O Lotus anota sozinho quanto tempo você joga. Você acrescenta notas, conquistas e impressões, pede uma sugestão de "O que jogar agora?" e, no fim do ano, ganha uma retrospectiva. |
+| 💾 **Saves protegidos** | Depois de cada sessão, o Lotus faz uma cópia conferida dos seus saves. Se quiser, também guarda no Google Drive. |
+| 🧰 **Ferramentas** | Check-up do PC, limpeza, memória, programas que abrem com o Windows, "Por que meu jogo fechou?" e um estúdio para ajustar as cores do monitor. |
+| 🎨 **Temas** | 12 temas prontos, um estúdio para criar o seu e fundos animados, sempre com texto legível. |
+| 🪶 **Leve** | Com um jogo aberto, o Lotus gasta o mínimo possível e as animações só rodam quando estão na tela. |
 
 ## 📸 Telas
 
@@ -88,170 +90,207 @@ Seus jogos de todas as lojas num lugar só, otimização que sempre pode ser des
 </tr>
 </table>
 
-<sub>Capturas da versão 2.0 Beta.</sub>
+<sub>Telas da versão 2.0 Beta.</sub>
+
 
 ## ⬇️ Instalar
 
-1. Baixe `Lotus-Setup-<versão>.exe` em [Releases](../../releases/latest).
-2. Execute. A instalação é por usuário e **não pede administrador**. O Lotus fica em `%LOCALAPPDATA%\Programs\Lotus`.
-3. Pronto. Daqui pra frente o próprio Lotus avisa e instala as versões novas (Configurações › Atualizações).
+1. Baixe o `Lotus-Setup-<versão>.exe` em [Releases](../../releases/latest).
+2. Abra o instalador. Ele instala só para o seu usuário, em `%LOCALAPPDATA%\Programs\Lotus`, e **não pede administrador**.
+3. Pronto. Daqui pra frente, o próprio Lotus avisa quando sai uma versão nova e instala para você (em Configurações › Atualizações).
 
-- Para atualizar manualmente, rode o instalador novo por cima, sem desinstalar. Seus jogos, diário e configurações continuam.
-- Seus dados ficam em `%LOCALAPPDATA%\Lotus` e nunca são apagados pelo instalador.
-- Requer Windows 10 2004 (19041) ou mais novo, x64.
+Algumas coisas úteis de saber:
 
-> O Lotus está em **beta**: as funções estão prontas para o dia a dia, e o Modo Lotus ainda está em desenvolvimento. Sugestões e problemas são bem-vindos em [Issues](../../issues).
+- Para atualizar à mão, basta rodar o instalador novo por cima do antigo, sem desinstalar. Seus jogos, o diário e as configurações continuam lá.
+- Seus dados ficam em `%LOCALAPPDATA%\Lotus`, e o instalador nunca apaga essa pasta.
+- O Lotus precisa do Windows 10 versão 2004 (19041) ou mais novo, de 64 bits.
 
-## 📖 Funções em detalhe
+> O Lotus está em **beta**. As funções principais já servem para o dia a dia, mas o Modo Lotus ainda está em desenvolvimento. Ideias e problemas são bem-vindos em [Issues](../../issues).
 
-Clique para abrir cada parte.
+## 📖 Como cada parte funciona
+
+Clique em uma parte para ver os detalhes.
 
 <details open>
 <summary><b>🕹️ Modo Lotus (novo na 2.0, em desenvolvimento)</b></summary>
 
-- **Abra pelo botão "Modo Lotus"** na barra de título (ou F11). Abertura animada, fundo de universo e tudo no controle: **LB/RB** trocam de aba, **A** abre, **B** volta.
-- **Início:** o jogo da vez em destaque, com o fundo passando as imagens do próprio jogo; seus jogos e a **Linha do tempo** com os jogos que você jogou por último.
+Para entrar, clique no botão **"Modo Lotus"** na barra de título ou aperte **F11**. Depois de uma abertura animada, tudo funciona pelo controle: **LB/RB** trocam de aba, **A** abre e **B** volta.
+
+- **Início:** o jogo da vez aparece em destaque, com o fundo passando imagens dele. Logo abaixo ficam seus jogos e a **Linha do tempo**, com o que você jogou por último.
 - **Biblioteca:** todos os seus jogos, com filtro por loja.
-- **Descobrir:** a Game list no controle: mais vendidos, em alta, lançamentos, em breve e mais, 100 jogos por vez, pesquisa com teclado na tela e **"Quero jogar"** para baixar depois. A página de cada jogo traz imagens, avaliações, tempo para zerar e dificuldade.
-- **Diário:** o seu Meu diário para ver no sofá: anotações, notas, conquistas e sessões. A edição continua no Lotus normal.
-- **Página do jogo:** imagens, cartão do diário e **Modo PC** ou **Modo Console** com um botão.
-- **Guardar jogo:** durante o jogo, segure os **dois botões do meio** do controle e escolha "Guardar jogo". O jogo congela, sai da tela e a memória que ele usava fica livre. Em **Continuar**, ele volta na mesma cena, com a tela saindo do preto e o som voltando aos poucos.
-  - **Desligar guardando:** o PC hiberna e, ao ligar, o Modo Lotus abre no jogo pronto para continuar.
-  - Fechar um jogo guardado, ou desligar sem hibernar, mostra antes um aviso: o jogo volta pelo último save dele, não pela cena exata.
-  - Pode ser desligado nas opções do Modo Lotus. Jogos online e com antitrapaça nunca são guardados.
-- **A tela fica no modo que você escolheu:** abrir o Modo Lotus não muda os Hz. A taxa só muda no Modo Console e volta ao normal quando o jogo fecha.
+- **Descobrir:** a Game list adaptada para o controle. Você navega pelos mais vendidos, em alta, lançamentos, em breve e outras listas (100 jogos por vez), busca com o teclado na tela e marca **"Quero jogar"** para baixar depois. A página de cada jogo mostra imagens, avaliações, tempo para zerar e dificuldade.
+- **Diário:** o seu Meu diário, para consultar do sofá. Para editar, use o Lotus normal.
+- **Página do jogo:** imagens, o cartão do diário e um botão para escolher entre **Modo PC** e **Modo Console**.
+- **Guardar jogo:** durante a partida, segure os **dois botões do meio** do controle e escolha "Guardar jogo". O jogo congela, sai da tela e libera a memória que estava usando. Quando você escolhe **Continuar**, ele volta na mesma cena, com a imagem clareando e o som voltando aos poucos.
+  - Com **Desligar guardando**, o PC hiberna. Ao ligar de novo, o Modo Lotus abre direto no jogo, pronto para continuar.
+  - Se você fechar um jogo guardado ou desligar o PC sem hibernar, o Lotus avisa antes: nesse caso, o jogo volta pelo último save dele, e não pela cena exata.
+  - Dá para desligar essa função nas opções do Modo Lotus. Jogos online e com antitrapaça nunca são guardados.
+- **A tela não muda à toa:** abrir o Modo Lotus não mexe nos Hz. A taxa só muda quando você escolhe o Modo Console, e volta ao normal quando o jogo fecha.
 
 </details>
 
 <details>
 <summary><b>⚡ Otimizar o PC</b></summary>
 
-Abas **Perfis · Desempenho · Ajuste da placa · Restaurar**.
-- **Perfis Jogo e Diário.** Antes de aplicar, mostra cada mudança. O **perfil Jogo vale só enquanto um jogo está aberto** (plano Alto desempenho, gravação em segundo plano desligada e, se quiser, notificações em silêncio) e desfaz tudo quando o jogo fecha; os programas pesados ficam com prioridade menor. **Liberar memória ao abrir um jogo** (ligado por padrão): uma vez, quando o jogo abre, a RAM dos programas parados volta para o Windows, o Wallpaper Engine pausa e só os programas da sua lista "Fechar antes de jogar" fecham normalmente; tudo volta quando o jogo fecha, e o Lotus mostra quanto liberou. Programas marcados com o escudo "Nunca encolher" ficam de fora. Em PCs com 16 GB de RAM ou menos, "Otimizar este jogo" traz uma dica de memória. Na bandeja, o próprio Lotus devolve a memória que não está usando. A linha do tempo "O que acontece quando você joga" mostra cada passo ao vivo.
-- **Tudo pode ser desfeito.** Nada muda no Windows sem confirmação, e cada mudança fica registrada (aba Restaurar).
-- **Ajuste da placa (NVIDIA, com MSI Afterburner):** explica undervolt e overclock (para que serve, o que muda, para quem é, o custo) e tem o **ajuste automático**: o Lotus testa a placa como você deixou, o padrão, undervolts, memória e núcleo (3 minutos de carga por passo, para sozinho acima de 83 °C ou se o driver reiniciar), sempre volta a placa ao estado anterior no fim e mostra o resultado de cada passo. Você escolhe o que manter; o Lotus aplica esse ajuste **só enquanto um jogo está aberto** e volta ao padrão quando ele fecha. Também grava os perfis 1 (padrão) e 2 (ajuste) do Afterburner, com cópia e botão para voltar aos perfis de antes. Resultados reais em `docs/LOTUS_GPU_TUNING.md`.
-- **Inicialização.** Lista os programas que abrem com o Windows e permite desligar cada um, com confirmação.
+Essa parte tem quatro abas: **Perfis**, **Desempenho**, **Ajuste da placa** e **Restaurar**.
+
+- **Perfis Jogo e Diário.** Antes de aplicar um perfil, o Lotus mostra cada mudança que vai fazer. O **perfil Jogo só vale enquanto um jogo está aberto**: ele ativa o plano Alto desempenho, desliga a gravação em segundo plano e, se você quiser, silencia as notificações. Os programas pesados passam a ter prioridade menor. Quando o jogo fecha, tudo é desfeito.
+- **Liberar memória ao abrir um jogo** (vem ligado). No momento em que o jogo abre, o Lotus devolve ao Windows a memória dos programas que estão parados, pausa o Wallpaper Engine e fecha normalmente só os programas da sua lista "Fechar antes de jogar". No fim, ele mostra quanto liberou, e tudo volta quando o jogo fecha. Programas marcados com o escudo "Nunca encolher" ficam de fora.
+  - Em PCs com 16 GB de RAM ou menos, o "Otimizar este jogo" também traz uma dica de memória.
+  - Minimizado na bandeja, o próprio Lotus devolve a memória que não está usando.
+  - A linha do tempo "O que acontece quando você joga" mostra cada um desses passos ao vivo.
+- **Tudo pode ser desfeito.** Nada muda no Windows sem você confirmar, e cada mudança fica registrada na aba Restaurar.
+- **Ajuste da placa** (placas NVIDIA, com o MSI Afterburner instalado). Primeiro, o Lotus explica em palavras simples o que são undervolt e overclock, para que servem e para quem valem a pena. Depois, o **ajuste automático** testa a placa em vários passos: do jeito que você deixou, no padrão, com undervolts e com ajustes de memória e núcleo. Cada passo roda 3 minutos sob carga e o teste para sozinho se a placa passar de 83 °C ou se o driver reiniciar. No fim, a placa sempre volta ao estado anterior e você vê o resultado de cada passo.
+  - Você escolhe o ajuste que quer manter, e o Lotus só o aplica **enquanto um jogo está aberto**, voltando ao padrão quando ele fecha.
+  - Ele também grava os perfis 1 (padrão) e 2 (seu ajuste) no Afterburner, guardando uma cópia dos perfis antigos e um botão para voltar a eles. Resultados reais estão em `docs/LOTUS_GPU_TUNING.md`.
+- **Inicialização.** Mostra os programas que abrem junto com o Windows e deixa você desligar cada um, sempre com confirmação.
 
 </details>
 
 <details>
 <summary><b>🎮 Meus Jogos</b></summary>
 
-- **Biblioteca** de Steam, Epic, GOG e outras lojas, com Jogar direto da capa e perfil por jogo. **Adicione qualquer jogo** procurando na loja (nome e capa automáticos) ou do seu jeito, com `.exe` opcional; **edite nome e capa** ou remova pelo menu "…" de cada jogo.
-- **Preparar e Jogar:** antes de abrir o jogo, confere em silêncio se ele ainda está instalado, a memória, o espaço em disco e o controle. Só pergunta algo quando há um problema de verdade. Opcionalmente aplica o perfil Jogo, autorizado por jogo, e desfaz depois.
-- **Saves de milhares de jogos:** o Lotus conhece a pasta de saves de cerca de 19 mil jogos pelo catálogo aberto Ludusavi (PCGamingWiki), atualizado toda semana. Steam e GOG pelo código da loja; outras lojas pelo nome exato, pedindo para você conferir a pasta.
-- **Proteção de progresso** (aba **Backup de saves**, com seus jogos em capas, filtros e totais): encontra a pasta de saves com segurança (catálogo de jogos, Steam Cloud ou pasta escolhida) e guarda cópias conferidas depois de cada sessão. Restaura mostrando o que muda, com cópia do estado atual antes e volta automática se algo falhar. As cópias ficam só no PC. Jogos do Xbox / Game Pass não são suportados.
-- **Bateria do controle:** o Preparar e Jogar avisa quando o controle sem fio está com 20% ou menos (controles que informam a bateria ao Windows).
-- **Onde eu parei?** Uma anotação por jogo, vista no Início ("Continuar jogando"), no diário e no painel do jogador. O Lotus pergunta ao fechar o jogo, se você quiser.
-- **Otimizar este jogo:** janela grande no centro da tela, em duas colunas quando cabe (configurações e dicas de um lado; fluidez, última análise e ferramentas do outro).
-  - **O que o jogo tem**, lido dos arquivos dele: DLSS, Geração de quadros, FSR, XeSS e o motor (Unreal, Unity…).
-  - **Configurações para o seu PC:** qualidade, texturas, upscaling e limite de FPS.
-  - **FPS esperado,** a partir do seu Lotus Score.
-  - **Ajustes dentro do jogo:** em ordem de impacto, com o nome exato das opções nos menus.
-  - **Última análise em jogo,** aplicar ou restaurar configurações (quando o Lotus sabe editar o arquivo do jogo) e pré-carregar shaders.
-- **Taxa de atualização (Hz) por jogo (opcional, desligada por padrão):** em Otimizar este jogo, escolha uma taxa suportada pelo monitor (por exemplo 60 Hz num monitor de 75 Hz). O Lotus mantém a resolução e a profundidade de cor, troca só com o jogo em primeiro plano e **volta à taxa anterior ao dar Alt+Tab ou fechar o jogo**. Salvar apenas prepara; nada muda na área de trabalho. Não é garantia de ganho: depende do jogo e do PC.
-- **Fluidez e resposta**, pelo limitador do RivaTuner, num perfil só daquele jogo:
-  - **Fluidez (estilo console):** ritmo de quadros cravado (front edge sync) e linha do framepacer reta. Funciona em qualquer placa.
-  - **Resposta:** NVIDIA Reflex, com menos atraso, mesmo em jogos sem Reflex no menu.
-  - **Modo automático ou manual:** o automático usa Front Edge Sync e, em placas NVIDIA compatíveis, Reflex externo (principalmente com geração de quadros). Back Edge e Async ficam disponíveis manualmente. O Reflex do RivaTuner não equivale ao Reflex nativo do jogo, e o V-Sync não é ligado por você.
-  - **Rodapé:** restaurar originais, preparar shaders (com confirmação própria) e iniciar o jogo.
-  - **Desativar e restaurar** devolve o perfil exatamente como era.
+**Sua biblioteca**
+
+- Reúne os jogos da Steam, Epic, GOG e outras lojas. Dá para jogar direto pela capa e ter um perfil diferente para cada jogo.
+- **Adicione qualquer jogo** procurando pelo nome na loja (o Lotus traz nome e capa sozinho) ou do seu jeito, apontando o `.exe` se quiser. Pelo menu "…" de cada jogo, você **edita nome e capa** ou remove o jogo.
+- **Preparar e jogar:** antes de abrir o jogo, o Lotus confere em silêncio se ele ainda está instalado, se há memória e espaço em disco e se o controle está pronto. Ele só pergunta algo quando encontra um problema de verdade. Se você autorizar para aquele jogo, também aplica o perfil Jogo e desfaz tudo depois.
+- **Bateria do controle:** o Preparar e jogar avisa quando o controle sem fio está com 20% ou menos. Isso funciona com controles que informam a bateria ao Windows.
+- **Onde eu parei?** Uma anotação curta por jogo, que aparece no Início ("Continuar jogando"), no diário e no painel do jogador. Se você quiser, o Lotus pergunta quando o jogo fecha.
+
+**Seus saves**
+
+- **Saves de milhares de jogos:** o Lotus sabe onde ficam os saves de cerca de 19 mil jogos, graças ao catálogo aberto Ludusavi (feito a partir do PCGamingWiki), que é atualizado toda semana. Nos jogos da Steam e da GOG, ele reconhece o jogo pelo código da loja. Nas outras lojas, usa o nome exato e pede para você conferir a pasta.
+- **Proteção de progresso** (aba **Backup de saves**, com seus jogos em capas, filtros e totais): o Lotus encontra a pasta de saves com segurança, pelo catálogo, pela Steam Cloud ou pela pasta que você escolher, e guarda uma cópia conferida depois de cada sessão. Na hora de restaurar, ele mostra o que vai mudar, faz antes uma cópia do estado atual e volta atrás sozinho se algo der errado. Essas cópias ficam só no seu PC. Jogos do Xbox / Game Pass ainda não são suportados.
+
+**Otimizar este jogo**
+
+É uma janela grande, no centro da tela, que reúne tudo o que dá para ajustar num jogo. Quando cabe, ela se divide em duas colunas: de um lado as configurações e dicas, do outro a fluidez, a última análise e as ferramentas.
+
+- **O que o jogo tem:** lendo os arquivos do jogo, o Lotus descobre se ele traz DLSS, geração de quadros, FSR ou XeSS, e qual motor usa (Unreal, Unity…).
+- **Configurações para o seu PC:** qualidade, texturas, upscaling e limite de FPS recomendados.
+- **FPS esperado,** calculado a partir do seu Lotus Score.
+- **Ajustes dentro do jogo,** do que mais pesa para o que menos pesa, com o nome exato das opções nos menus do jogo.
+- **Última análise em jogo,** um botão para aplicar ou restaurar as configurações (quando o Lotus sabe editar o arquivo daquele jogo) e outro para pré-carregar shaders.
+
+**Escolha seu jeito de jogar**
+
+Logo abaixo das recomendações, um painel grande mostra o modo em foco: a taxa da tela, o limite e a sincronia do RivaTuner e uma prévia ilustrativa do ritmo dos quadros (marcada como prévia). A troca rápida no topo só mostra cada modo, sem aplicar nada. Embaixo ficam três cartões:
+
+- **Modo PC:** usa a taxa mais alta da tela, com o limite do RivaTuner logo abaixo dela.
+- **Modo Console:** 60 Hz com limite de 59,99 e gráficos pensados para 60 FPS firmes. Se o monitor não tem FreeSync/G-Sync, ele vai para 60 Hz só enquanto o jogo está na frente e volta quando o jogo fecha.
+- **Personalizado:** você escolhe a taxa, o limitador, se prefere "linha reta" ou "menor latência" e a latência máxima que aceita.
+
+A opção "Desejo usar FrameGen neste jogo" adapta os cartões para quem usa geração de quadros. Tudo pede confirmação e se desfaz quando você escolhe outro modo.
+
+**Taxa da tela e limite de FPS**
+
+- **Hz por jogo** (opcional, vem desligado): você pode escolher uma taxa que o monitor suporta, como 60 Hz num monitor de 75 Hz. O Lotus mantém a resolução e a cor, troca a taxa só com o jogo na frente e **volta à taxa anterior no Alt+Tab ou quando o jogo fecha**. Salvar só deixa preparado, nada muda na área de trabalho. Não é garantia de ganho: depende do jogo e do PC.
 - **Limite de FPS pelo seu monitor:**
-  - **Com FreeSync/G-Sync:** 3 FPS abaixo da taxa do monitor.
-  - **Sem:** logo abaixo da taxa **real** do monitor, que o Lotus lê do Windows (por exemplo 74,97 num monitor de 74,973 Hz), ou uma fração exata dela, com V-Sync no jogo e o limite do próprio jogo acima disso (ou desligado), para o RivaTuner mandar. Assim os quadros não fazem fila: a linha fica reta e o atraso cai.
-  - **"Por que está travando?"** avisa quando o limite está acima da taxa real do monitor.
-  - **Um limitador só:** quando o RivaTuner cuida de um jogo Unreal, aplicar as configurações deixa o limite do próprio jogo em Ilimitado.
-  - **Escolha seu tipo de jogo (cartões):** em Otimizar este jogo (uma janela grande, quase a tela toda), abaixo das recomendações gráficas, um painel grande mostra o modo em foco (taxa da tela, limite e sincronia do RivaTuner e uma prévia ilustrativa do ritmo dos quadros, marcada como prévia) com uma troca rápida no topo que só mostra, sem aplicar. Embaixo, três cartões compactos com arte própria nas cores do seu tema: **Modo PC** (a taxa mais alta da tela, RivaTuner logo abaixo dela), **Modo Console** (60 Hz com 59,99, gráficos para 60 FPS firmes; sem FreeSync/G-Sync o monitor vai para 60 Hz só enquanto o jogo está na frente e volta quando ele fecha) e **Personalizado** (taxa, limitador, "linha reta" ou "menor latência" e a latência máxima que você aceita). "Desejo usar FrameGen neste jogo" ajusta os cartões para o gerador de quadros. Tudo pede confirmação e se desfaz escolhendo outro modo.
-  - **Limitador do RivaTuner:** borda da frente por padrão nos Modos PC e Console, em qualquer placa (com gerador de quadros na NVIDIA, Reflex, o único que funciona junto). Em placas NVIDIA, o Reflex fica como sugestão em Personalizado. O Lotus mede o limitador em uso uma vez durante a partida (sem pedir administrador) e, numa placa NVIDIA, oferece uma única vez testar o Reflex na próxima partida; "Agora não" encerra o aviso para aquele jogo.
-  - **Modo Console confiável:** cada troca de taxa fica no registro, a taxa é conferida por 10 s e pedida de novo até 3 vezes, e o ícone perto do relógio avisa quando o modo deveria estar ativo e não está.
-- **FreeSync/G-Sync.** O Lotus pergunta uma vez. Numa placa NVIDIA, o driver responde sozinho. Na AMD e na Intel, a identificação do monitor (EDID) indica se ele suporta e recomenda ativar.
-- **Overlay de FPS** pelo RivaTuner, em estilos com prévia: **Equilíbrio** (topo), **Neon** (canto direito) e **Pulse** (canto esquerdo) nativos do RivaTuner, mais **Lateral** e a **Janela Lotus**. Todos os estilos podem mostrar a latência ("LAT 46 ms", a PC Latency contada como no NVIDIA App; "LAT --" sem Reflex), opção em Meus Jogos › Overlay, desligada por padrão. Na Janela Lotus ela aparece ao lado do frametime (a janela é experimental, uma janela própria do Lotus sem injetar nada no jogo; atalhos Ctrl+Alt+O e Ctrl+Alt+tecla). Os estilos antigos continuam disponíveis: **Barra no topo**, **Cartão Neon**, **Lateral** e **Pulse** (gerado nas cores do seu tema, com 1% e 0,1% low em destaque e o gráfico de frametime com a linha do seu limite de FPS). Trocar de estilo reabre o RivaTuner sozinho, sem mexer nos seus limites e perfis; com um jogo aberto, a troca espera ele fechar. O Lotus abre o RivaTuner antes do jogo quando precisa dele.
-- **Geração de quadros:** na NVIDIA, Reflex como opção principal. Na AMD e na Intel, o Lotus indica o limite do jogo ou do driver.
+  - Com FreeSync/G-Sync, o limite fica 3 FPS abaixo da taxa do monitor.
+  - Sem eles, o limite fica logo abaixo da taxa **real** do monitor, que o Lotus lê do Windows (por exemplo, 74,97 num monitor de 74,973 Hz), ou numa fração exata dela. O V-Sync fica ligado no jogo, e o limite do próprio jogo fica acima disso ou desligado, para que o RivaTuner comande. Assim os quadros não fazem fila: a linha do gráfico fica reta e o atraso cai.
+  - Quando o RivaTuner cuida de um jogo Unreal, aplicar as configurações deixa o limite interno do jogo em Ilimitado, para não haver dois limitadores brigando.
+  - O "Por que está travando?" avisa quando o limite está acima da taxa real do monitor.
+- **Qual limitador o RivaTuner usa:** nos Modos PC e Console, o padrão é a sincronia pela borda da frente (front edge sync), que deixa o ritmo dos quadros mais regular e funciona em qualquer placa. Com geração de quadros numa placa NVIDIA, o Lotus usa o Reflex, que é o único que funciona junto com ela. Nas placas NVIDIA, o Reflex também aparece como sugestão no Personalizado, para quem prefere menos atraso. Back Edge e Async continuam disponíveis manualmente. Vale saber que o Reflex do RivaTuner não é igual ao Reflex do próprio jogo.
+  - Durante a partida, o Lotus confere uma vez qual limitador está em uso (sem pedir administrador). Numa placa NVIDIA, ele oferece uma única vez testar o Reflex na próxima partida, e "Agora não" encerra o aviso para aquele jogo.
+  - Todas essas mudanças ficam num perfil do RivaTuner só daquele jogo. "Desativar e restaurar" devolve o perfil exatamente como era.
+- **Modo Console confiável:** cada troca de taxa fica registrada. O Lotus confere a taxa por 10 segundos, pede de novo até 3 vezes se ela não pegar, e o ícone perto do relógio avisa quando o modo deveria estar ativo e não está.
+- **FreeSync/G-Sync:** o Lotus pergunta só uma vez. Numa placa NVIDIA, o próprio driver responde. Na AMD e na Intel, o Lotus lê a identificação do monitor (EDID) para saber se ele suporta e recomenda ativar.
+- **Geração de quadros:** na NVIDIA, o Reflex é a opção principal. Na AMD e na Intel, o Lotus indica usar o limite do jogo ou do driver.
+
+**Overlay de FPS**
+
+O overlay usa o RivaTuner e tem vários estilos, todos com prévia: **Equilíbrio** (no topo), **Neon** (canto direito) e **Pulse** (canto esquerdo), feitos direto no RivaTuner, além de **Lateral** e da **Janela Lotus**. Os estilos antigos (**Barra no topo**, **Cartão Neon**, **Lateral** e **Pulse**) continuam disponíveis e são gerados nas cores do seu tema, com 1% e 0,1% low em destaque e o gráfico de frametime com a linha do seu limite de FPS.
+
+- Todos os estilos podem mostrar a latência, como "LAT 46 ms". É a PC Latency, contada do mesmo jeito que no NVIDIA App, e aparece "LAT --" quando o jogo não tem Reflex. A opção fica em Meus Jogos › Overlay e vem desligada.
+- A Janela Lotus é experimental: é uma janela do próprio Lotus, que não injeta nada no jogo. Ela mostra a latência ao lado do frametime e tem atalhos (Ctrl+Alt+O e Ctrl+Alt+tecla).
+- Ao trocar de estilo, o Lotus reabre o RivaTuner sozinho, sem mexer nos seus limites e perfis. Se houver um jogo aberto, a troca espera ele fechar. Quando o RivaTuner é necessário, o Lotus o abre antes do jogo.
 
 </details>
 
 <details>
 <summary><b>📈 Análise em jogo (Ctrl + Shift + L)</b></summary>
 
-- Mede o jogo por 30 segundos, com uma barra de progresso no próprio jogo.
-- Mostra o resultado na tela: FPS médio, 1% low, travadas, a causa mais provável e uma dica. Em jogos com Reflex, também a latência (mediana e p95); a causa de cada travada (processador, placa, memória ou disco) e o aviso de limite do jogo abaixo da taxa da tela.
-- Os detalhes ficam em Meus Jogos › Otimizar.
-- **Processador no limite:** reconhece quando o processador reduz a velocidade por calor ou limite de energia (sem administrador) e avisa uma vez durante o jogo se isso durar alguns minutos.
+- Com o atalho, o Lotus mede o jogo por 30 segundos, mostrando uma barra de progresso na própria tela do jogo.
+- No fim, o resultado aparece ali mesmo: FPS médio, 1% low, número de travadas, a causa mais provável e uma dica. Em jogos com Reflex, mostra também a latência (mediana e p95). Para cada travada, indica se a culpa foi do processador, da placa, da memória ou do disco, e avisa se o limite do jogo está abaixo da taxa da tela.
+- Os detalhes ficam guardados em Meus Jogos › Otimizar.
+- **Processador no limite:** o Lotus percebe quando o processador reduz a velocidade por calor ou por limite de energia (sem precisar de administrador) e, se isso durar alguns minutos, avisa uma vez durante o jogo.
 
 </details>
 
 <details>
 <summary><b>📊 Lotus Score</b></summary>
 
-- **Teste de CPU e GPU** com notas separadas, estabilidade entre passadas e sensores durante o teste.
-- **FPS estimado** por jogo, resolução e predefinição, num painel com busca e cartões com capa. Base própria de 138 jogos com fontes conferidas (TechSpot, GamersNexus e outras), atualizada toda semana pelo GitHub oficial; qualquer outro jogo pelos requisitos da Steam. Sempre mostra as fontes e a confiança.
-- **Medido no seu PC:** quando você mede um jogo, o FPS medido aparece no lugar da estimativa e calibra as outras.
-- **Gargalo** em cada resolução.
+- **Teste de processador e placa de vídeo,** com notas separadas para cada um. Ele também mostra se o resultado foi estável entre as rodadas e o que os sensores marcaram durante o teste.
+- **FPS estimado** por jogo, resolução e predefinição gráfica, num painel com busca e cartões com capa. A base tem 138 jogos com fontes conferidas (TechSpot, GamersNexus e outras) e é atualizada toda semana pelo GitHub oficial. Para qualquer outro jogo, o Lotus usa os requisitos da Steam. As fontes e o grau de confiança aparecem sempre.
+- **Medido no seu PC:** quando você mede um jogo de verdade, o FPS medido substitui a estimativa e ajuda a calibrar as outras.
+- **Gargalo:** mostra o que limita o desempenho em cada resolução.
 
 </details>
 
 <details>
-<summary><b>🧪 Ajuste da placa (Otimizar, NVIDIA + MSI Afterburner) — experimental</b></summary>
+<summary><b>🧪 Ajuste da placa em etapas (NVIDIA + MSI Afterburner, experimental)</b></summary>
 
-- Fluxo em etapas: **testar** (padrão, undervolt e overclock) → **comparar** os cartões com valores medidos → **aplicar** pelo Afterburner → **usar nos jogos**. Selecionar um cartão não escreve na placa.
-- Profundidade do teste: **Rápido** (cerca de 6 a 8 min, triagem), **Equilibrado** (15 a 20 min) e **Completo** (45 a 60+ min). Teste curto não é garantia de estabilidade prolongada.
-- Confere todos os pontos da curva, restaura sozinho se algo falhar e nunca inicia o teste com um jogo da biblioteca aberto. **Por sua conta e risco:** se não se sente confiante, não use.
+- O ajuste segue quatro etapas: **testar** (padrão, undervolt e overclock), **comparar** os resultados medidos em cartões, **aplicar** pelo Afterburner e **usar nos jogos**. Só selecionar um cartão não muda nada na placa.
+- Você escolhe a profundidade do teste: **Rápido** (cerca de 6 a 8 minutos, uma triagem), **Equilibrado** (15 a 20 minutos) ou **Completo** (45 a 60 minutos ou mais). Um teste curto não garante estabilidade em sessões longas.
+- O Lotus confere todos os pontos da curva, restaura sozinho se algo falhar e nunca começa o teste com um jogo da biblioteca aberto. **É por sua conta e risco:** se você não se sente seguro, não use.
 
 </details>
 
 <details>
 <summary><b>⏱️ Desempenho (dentro de Otimizar)</b></summary>
 
-- CPU, RAM, GPU e VRAM ao vivo.
-- **Comparar:** mede o FPS real com PresentMon e compara sessões. Também mostra como os quadros chegaram à tela (**apresentação direta** ou **composta pelo Windows**, cerca de +1 quadro) e se a sua tela tem plano de vídeo extra (MPO).
+- Mostra o uso de processador, RAM, placa de vídeo e memória de vídeo ao vivo.
+- **Comparar:** mede o FPS real com o PresentMon e compara uma sessão com outra. Também mostra como os quadros chegaram à tela: direto (**apresentação direta**) ou passando pelo Windows (**composta**, o que costuma somar cerca de um quadro de atraso). E diz se a sua tela usa um plano de vídeo extra (MPO).
 
 </details>
 
 <details>
 <summary><b>🛒 Game list</b></summary>
 
-- Listas da Steam (em alta, mais bem avaliados, mais vendidos, lançamentos, em breve) em abas com contagem, com um jogo em destaque no topo, até 250 jogos e rolagem contínua. Filtro de período (semana, mês, ano, sempre) e o Lotus abre na última lista usada.
-- **Tipo de jogo:** uma janela com os tipos mais escolhidos e, em "Avançado", mais de 100 gêneros e temas em grupos (ação, RPG, estratégia, simulação, temas, visual, jogar com amigos…). Escolha vários e veja jogos com qualquer um ou com todos eles.
-- **Preço:** todos, só gratuitos ou sem gratuitos. Também ordenar, nota mínima e esconder os que você já tem.
-- Os filtros valem para todas as listas (inclusive **Mais vendidos**: os mais vendidos de cada tipo) e completam a lista com até 300 jogos populares do tipo escolhido.
-- Busca na loja inteira e sorteio "Não sei o que jogar", que usa os mesmos filtros e a dificuldade escolhida.
+- As listas da Steam (em alta, mais bem avaliados, mais vendidos, lançamentos e em breve) ficam em abas, com um jogo em destaque no topo e até 250 jogos numa rolagem contínua. Dá para filtrar por período (semana, mês, ano ou sempre), e o Lotus abre na última lista que você usou.
+- **Tipo de jogo:** uma janela mostra os tipos mais procurados. Em "Avançado", aparecem mais de 100 gêneros e temas, organizados em grupos (ação, RPG, estratégia, simulação, visual, jogar com amigos…). Você pode escolher vários e ver jogos que tenham qualquer um deles ou todos ao mesmo tempo.
+- **Preço:** todos, só gratuitos ou sem os gratuitos. Também dá para ordenar, definir uma nota mínima e esconder os jogos que você já tem.
+- Os filtros valem para todas as listas, inclusive **Mais vendidos** (que passa a mostrar os mais vendidos daquele tipo), e a lista é completada com até 300 jogos populares do tipo escolhido.
+- Você também pode buscar na loja inteira ou usar o sorteio "Não sei o que jogar", que respeita os mesmos filtros e a dificuldade escolhida.
 
 </details>
 
 <details>
 <summary><b>📔 Meu diário</b></summary>
 
-- **Três jeitos de ver:** grade de capas, lista detalhada ou tabela com colunas ordenáveis (o Lotus lembra a escolha).
-- **Filtros** por gênero, plataforma, loja, faixa de nota e ano, montados a partir dos seus jogos, e **filtros salvos** com nome.
-- **Meu Top 4:** seus favoritos em destaque. **Capas especiais** para platina, nota 10 e jogos abandonados.
-- Topo do perfil **compacto ou completo**, como preferir.
-- **Editor premium:** banner com a arte oficial da loja do jogo (Steam, Epic ou GOG), nota em anel colorido com rótulo (de Ruim a Obra-prima), status ilustrados, notas por categoria, sensações, dificuldade e **outras zeradas** com datas e horas.
-- **Sessões automáticas:** com um jogo da biblioteca aberto, o Lotus anota o tempo e as datas no diário (pode desligar em Configurações).
-- **Tempo para zerar:** história, com extras e 100% (HowLongToBeat) na página de cada jogo (Game list e Meus Jogos) e no editor do diário.
-- **O que jogar agora?** Sugestão da sua própria lista pelo tempo que você tem, pelo clima que quer e pelas notas que você dá, sempre dizendo o porquê.
-- **Promoções da sua lista:** jogos de "Quero jogar" em promoção na Steam aparecem no diário, com aviso discreto perto do relógio.
-- **Estatísticas:** horas por mês (com as sessões reais), distribuição das notas, gêneros, plataformas, médias por categoria, sensações e dificuldade.
+- **Três jeitos de ver seus jogos:** grade de capas, lista detalhada ou tabela com colunas que você ordena. O Lotus lembra qual você prefere.
+- **Filtros** por gênero, plataforma, loja, faixa de nota e ano, montados a partir dos seus próprios jogos. Você pode salvar combinações de filtros com um nome.
+- **Meu Top 4** deixa seus favoritos em destaque, e os jogos platinados, com nota 10 ou abandonados ganham **capas especiais**.
+- O topo do perfil pode ser **compacto ou completo**, como você preferir.
+- **Editor:** cada jogo ganha um banner com a arte oficial da loja (Steam, Epic ou GOG), a nota num anel colorido (de Ruim a Obra-prima), status ilustrados, notas por categoria, sensações, dificuldade e o registro de **outras zeradas**, com datas e horas.
+- **Sessões automáticas:** enquanto um jogo da biblioteca está aberto, o Lotus anota o tempo e as datas no diário. Dá para desligar em Configurações.
+- **Tempo para zerar:** quanto leva a história, a história com extras e o 100%, segundo o HowLongToBeat. Aparece na página de cada jogo (Game list e Meus Jogos) e no editor do diário.
+- **O que jogar agora?** O Lotus sugere um jogo da sua própria lista a partir do tempo que você tem, do clima que você quer e das notas que você costuma dar, e sempre explica o porquê.
+- **Promoções da sua lista:** quando um jogo do seu "Quero jogar" entra em promoção na Steam, ele aparece no diário, com um aviso discreto perto do relógio.
+- **Estatísticas:** horas por mês (com base nas sessões reais), distribuição das notas, gêneros, plataformas, médias por categoria, sensações e dificuldade.
 - **Retrospectiva do ano:** telas no estilo stories e um cartão-resumo que vira imagem para compartilhar.
-- 14 medalhas com critério e progresso, mais 54 conquistas do Lotus. Conquistas da Steam lidas do próprio PC, sem login.
+- **Medalhas e conquistas:** 14 medalhas com critério e progresso, mais 54 conquistas do Lotus. As conquistas da Steam são lidas do próprio PC, sem precisar de login.
 
 </details>
 
 <details>
 <summary><b>🧰 Ferramentas</b></summary>
 
-Tudo na aba Ferramentas, em cartões. Abrir ou analisar nunca muda nada; cada ação pede confirmação e mostra o risco (baixo, revisão ou avançado).
-- **Check-up do PC:** um clique roda todas as análises (só leitura) e mostra o que pede atenção, as dicas e o que está em ordem, com atalho para a ferramenta certa.
-- **Limpeza Inteligente:** temporários, caches de navegadores (Chrome, Edge, Brave, Opera, Opera GX, Firefox), Discord, Steam, Epic, registros antigos e relatórios de erro. Mostra o tamanho real antes e o que saiu de fato depois. Nunca toca em saves, mods, cookies, senhas, sessões ou caches de shader; pula caches de programas abertos e arquivos em uso.
-- **Memória e Processos:** RAM e CPU reais por programa, fechar do jeito normal (ou forçar, com aviso), lista "fechar antes de jogar". Windows, antitrapaças, jogos e o Lotus ficam protegidos.
-- **Arquivos e Armazenamento:** arquivos grandes, pastas que mais ocupam, duplicados pelo conteúdo (SHA-256) e downloads antigos; tudo só para a Lixeira, sempre deixando uma cópia.
-- **Inicialização do Windows:** editor, assinatura digital, caminho e mecanismo de cada item; desligar e religar com desfazer.
-- **Monitor na taxa certa** e **Recursos do Windows para jogos:** taxa atual × máxima do monitor, Modo de Jogo, gravação em segundo plano, otimizações em janela e agendamento de GPU, com ajuste reversível.
-- **Por que meu jogo fechou?:** cruza as falhas de jogos registradas pelo Windows com o que aconteceu no mesmo minuto (driver de vídeo, memória, disco, hardware) e explica a causa provável.
-- **Driver de vídeo novo:** uma vez por semana confere no site da NVIDIA (AMD e Intel: driver com mais de seis meses) e avisa uma vez por versão. Nunca baixa nem instala drivers.
-- **Windows em dia:** reinício pendente, tempo ligado e ponto de restauração do Windows.
-- **Saúde do Disco, Drivers e Sistema:** dados do próprio Windows (o que não estiver disponível aparece assim), dispositivos com problema, erros recentes, chkdsk /scan, SFC e DISM com confirmação.
-- **Estúdio visual do monitor (experimental, em Bônus):** escolha o uso (Dia a dia, Jogos, Edição ou Filmes) e o ambiente; o Lotus sugere um ponto de partida e abre uma **prévia local** (imagens de cenas medievais) com linha **Antes/Depois**. Há etapas de Sombras, Luzes, Cores e Comparar. Arrastar **não envia nada ao monitor**. Só em **Testar no monitor inteiro**, com confirmação, backup e reversão automática em até 2 minutos. Saturação global só em NVIDIA com controle compatível; HDR bloqueado. Não substitui calibração com instrumento.
-- **Desinstalar programas** (busca e ordenação), **Internet e DNS** (com histórico) e **Overlays e travadas** (com RAM/CPU de cada item; RTSS, Afterburner e PresentMon aparecem como compatíveis).
+Tudo fica na aba Ferramentas, em cartões. Abrir uma ferramenta ou rodar uma análise nunca muda nada. Quando há uma ação de verdade, o Lotus pede confirmação e mostra o nível de risco: baixo, para revisar ou avançado.
+
+- **Check-up do PC:** com um clique, roda todas as análises (só leitura) e separa o que pede atenção, as dicas e o que já está em ordem, com atalho para a ferramenta certa.
+- **Limpeza Inteligente:** apaga temporários, caches de navegadores (Chrome, Edge, Brave, Opera, Opera GX e Firefox), do Discord, da Steam e da Epic, registros antigos e relatórios de erro. Mostra o tamanho real antes e o que saiu de fato depois. Nunca toca em saves, mods, cookies, senhas, sessões ou caches de shader, e pula os caches de programas abertos e os arquivos em uso.
+- **Memória e Processos:** mostra quanta RAM e CPU cada programa usa de verdade. Você pode fechar um programa do jeito normal (ou forçar, com aviso) e montar a lista "Fechar antes de jogar". O Windows, os antitrapaças, os jogos e o próprio Lotus ficam protegidos.
+- **Arquivos e Armazenamento:** encontra arquivos grandes, as pastas que mais ocupam, arquivos duplicados (comparando o conteúdo) e downloads antigos. Tudo vai só para a Lixeira, e sempre fica uma cópia.
+- **Inicialização do Windows:** mostra quem fez cada programa, se ele tem assinatura digital, onde está e de que forma abre com o Windows. Você desliga ou religa cada item, com opção de desfazer.
+- **Monitor na taxa certa** e **Recursos do Windows para jogos:** compara a taxa atual do monitor com a máxima que ele aceita e mostra o Modo de Jogo, a gravação em segundo plano, as otimizações em janela e o agendamento de GPU, com ajustes que podem ser desfeitos.
+- **Por que meu jogo fechou?** Cruza as falhas de jogos registradas pelo Windows com o que aconteceu no mesmo minuto (driver de vídeo, memória, disco, hardware) e explica a causa mais provável.
+- **Driver de vídeo novo:** uma vez por semana, o Lotus confere no site da NVIDIA se saiu um driver novo e avisa uma vez por versão. Na AMD e na Intel, avisa quando o driver tem mais de seis meses. Ele nunca baixa nem instala drivers.
+- **Windows em dia:** mostra se há um reinício pendente, há quanto tempo o PC está ligado e o ponto de restauração do Windows.
+- **Saúde do Disco, Drivers e Sistema:** usa os dados do próprio Windows (o que não estiver disponível aparece como indisponível), lista dispositivos com problema e erros recentes, e roda chkdsk /scan, SFC e DISM, sempre com confirmação.
+- **Estúdio visual do monitor** (experimental, em Bônus): você escolhe para que usa o monitor (Dia a dia, Jogos, Edição ou Filmes) e como é o ambiente, e o Lotus sugere um ponto de partida. Os ajustes de Sombras, Luzes e Cores aparecem numa **prévia local**, com cenas medievais e uma linha de **Antes/Depois**. Enquanto você arrasta os controles, **nada é enviado ao monitor**. Isso só acontece em **Testar no monitor inteiro**, com confirmação, backup e volta automática em até 2 minutos. A saturação geral só funciona em placas NVIDIA compatíveis, e o HDR fica bloqueado. Não substitui uma calibração com instrumento.
+- E ainda: **Desinstalar programas** (com busca e ordenação), **Internet e DNS** (com histórico) e **Overlays e travadas**, que mostra a RAM e a CPU de cada overlay e marca RTSS, Afterburner e PresentMon como compatíveis.
 
 </details>
 
@@ -259,11 +298,11 @@ Tudo na aba Ferramentas, em cartões. Abrir ou analisar nunca muda nada; cada a�
 <summary><b>🎨 Temas</b></summary>
 
 - **Modos** Escuro, Claro (porcelana rosé), Sistema e Grafite, com 7 cores de destaque.
-- **Galeria com 12 temas prontos** (Lotus Rosé, Sakura, Synthwave, Cyberpunk, Aurora, Oceano, Floresta, Ouro Real, Monocromático, Vampiro, Gelo e Porcelana), cada um com cores e fundo animado próprios.
-- **Estúdio de temas:** cinco cores (fundo, superfície, texto, destaque e detalhe), base escura ou clara, "começar de uma cor" e transparência dos cartões, com o app inteiro como prévia ao vivo.
-- **Leitura garantida:** o Lotus confere o contraste (padrão WCAG) e ajusta sozinho o que ficaria ilegível, avisando o que mudou.
-- **Fundos animados:** degradê de 2 a 5 cores, pétalas, aurora, partículas, ondas neon ou a flor de lótus, com velocidade, intensidade e granulado. Pausam com a janela inativa e respeitam "Reduzir animações".
-- **Compartilhar:** cada tema vira um código para copiar e colar numa conversa; os seus ficam em "Meus temas".
+- **Galeria com 12 temas prontos:** Lotus Rosé, Sakura, Synthwave, Cyberpunk, Aurora, Oceano, Floresta, Ouro Real, Monocromático, Vampiro, Gelo e Porcelana. Cada um tem cores e fundo animado próprios.
+- **Estúdio de temas:** você define cinco cores (fundo, superfície, texto, destaque e detalhe), escolhe base escura ou clara, pode começar a partir de uma única cor e ajustar a transparência dos cartões. O app inteiro serve de prévia ao vivo.
+- **Texto sempre legível:** o Lotus confere o contraste (pelo padrão WCAG), corrige sozinho o que ficaria difícil de ler e avisa o que mudou.
+- **Fundos animados:** degradê de 2 a 5 cores, pétalas, aurora, partículas, ondas neon ou a flor de lótus, com controle de velocidade, intensidade e granulado. Eles pausam quando a janela não está em uso e respeitam a opção "Reduzir animações".
+- **Compartilhar:** cada tema vira um código que você copia e cola numa conversa. Os temas que você cria ficam em "Meus temas".
 - O logo do Lotus mantém as cores da marca em qualquer tema.
 
 </details>
@@ -271,32 +310,32 @@ Tudo na aba Ferramentas, em cartões. Abrir ou analisar nunca muda nada; cada a�
 <details>
 <summary><b>⚙️ Configurações e conta</b></summary>
 
-- Português e inglês.
-- **Backup** em arquivo `.lotusbackup`, com o último save de cada jogo protegido, e cópia no **Google Drive** (pasta `Lotus/Backups`): conecte sua conta e envie quando quiser, toda semana ou todo mês; carregue ou exclua backups do Drive. O Lotus só acessa os arquivos que ele mesmo cria. Veja a [Política de Privacidade](PRIVACY.md).
-- **Atualizações:** procura a versão mais nova nas releases do GitHub, mostra as novidades, baixa com animação, confere o SHA-256 e reinstala sozinho. Opcional: atualizar automaticamente (nunca com um jogo aberto).
-- **Restaurar o Lotus:** volta ao início sem apagar nada. Faz uma cópia antes e guarda os dados antigos.
-- **Primeira abertura:** abertura animada e o guia "Conheça o Lotus" (idioma, conta Steam ou nome e foto, tema e cor, Google Drive e uma página para cada parte do app). Depois de cada atualização, a página **Novidades** mostra o que mudou.
+- O Lotus está em português e inglês.
+- **Backup:** gera um arquivo `.lotusbackup` com seus dados e o último save protegido de cada jogo. Se você conectar sua conta do **Google Drive**, ele também guarda uma cópia na pasta `Lotus/Backups`, quando você quiser, toda semana ou todo mês. Dali dá para carregar ou excluir backups. O Lotus só enxerga os arquivos que ele mesmo criou. Veja a [Política de Privacidade](PRIVACY.md).
+- **Atualizações:** o Lotus procura a versão mais nova nas releases do GitHub, mostra as novidades, baixa, confere o SHA-256 e reinstala sozinho. Se quiser, ele atualiza automaticamente, mas nunca com um jogo aberto.
+- **Restaurar o Lotus:** volta o app ao estado inicial sem apagar nada. Antes, ele faz uma cópia e guarda os dados antigos.
+- **Primeira abertura:** depois de uma abertura animada, o guia "Conheça o Lotus" ajuda a escolher idioma, conta Steam (ou nome e foto), tema e cor, conectar o Google Drive e conhecer cada parte do app. Depois de cada atualização, a página **Novidades** mostra o que mudou.
 
 </details>
 
 <details>
 <summary><b>🪶 Leve enquanto você joga</b></summary>
 
-- Com um jogo aberto, ou com o Lotus minimizado, ele entra no **modo eficiência** do Windows, baixa a própria prioridade e devolve a memória que não está usando (cerca de 20 MB minimizado).
-- Ao voltar para a janela, recarrega tudo.
-- Nunca reduz nada durante uma medição.
-- **Sai da frente:** quando um jogo abre, o Lotus vai para a bandeja (some da barra de tarefas) e volta sozinho quando o jogo fecha (pode desligar em Configurações).
-- **Prioridade ao jogo** (opcional, em Configurações): o jogo fica acima do normal e navegadores, launchers e apps de sincronização abaixo. Tudo volta como estava quando o jogo fecha; o Discord não é alterado.
+- Com um jogo aberto, ou com o Lotus minimizado, ele entra no **modo eficiência** do Windows, baixa a própria prioridade e devolve a memória que não está usando (minimizado, fica em cerca de 20 MB).
+- Quando você volta para a janela, tudo é recarregado.
+- Durante uma medição, ele nunca reduz nada, para não atrapalhar o resultado.
+- **Sai da frente:** quando um jogo abre, o Lotus vai para a bandeja (some da barra de tarefas) e volta sozinho quando o jogo fecha. Dá para desligar em Configurações.
+- **Prioridade ao jogo** (opcional, em Configurações): o jogo ganha prioridade acima do normal, e navegadores, launchers e apps de sincronização ficam abaixo. Tudo volta ao que era quando o jogo fecha. O Discord não é alterado.
 
 </details>
 
 ## Privacidade e segurança
 
-- **Nada muda no Windows sem a sua confirmação.** Cada mudança fica registrada e pode ser desfeita.
-- **Sem administrador** (`asInvoker`) e **sem telemetria**: o Lotus não tem servidores e não envia seus dados ao desenvolvedor.
-- **Google Drive opcional**, só com a permissão `drive.file`: o Lotus acessa apenas os arquivos que ele mesmo cria, na pasta `Lotus/Backups`. O login é feito no seu navegador (PKCE) e "Desconectar" revoga o acesso.
-- **Atualizações conferidas:** cada instalador baixado é comparado com o SHA-256 publicado na release antes de ser usado.
-- Detalhes na [Política de Privacidade](PRIVACY.md). Para relatar uma falha de segurança, veja [SECURITY.md](SECURITY.md).
+- **Nada muda no Windows sem você confirmar.** Cada mudança fica registrada e pode ser desfeita.
+- **Sem administrador e sem telemetria.** O Lotus roda com as permissões normais do seu usuário (`asInvoker`). Ele não tem servidores e não envia seus dados para ninguém.
+- **Google Drive só se você quiser,** e só com a permissão `drive.file`: o Lotus acessa apenas os arquivos que ele mesmo cria, na pasta `Lotus/Backups`. O login acontece no seu navegador (com PKCE), e o botão "Desconectar" revoga o acesso.
+- **Atualizações conferidas:** antes de usar um instalador baixado, o Lotus compara o arquivo com o SHA-256 publicado na release.
+- Os detalhes estão na [Política de Privacidade](PRIVACY.md). Para relatar uma falha de segurança, veja o [SECURITY.md](SECURITY.md).
 
 ## Compilar
 
@@ -333,17 +372,18 @@ O resultado fica em `artifacts\dist\`. O Google Drive só fica ativo quando exis
 | `tools/` | Instalador e utilitários. |
 | `docs/` | Decisões técnicas e relatórios: [arquitetura](docs/LOTUS_ARCHITECTURE.md), [otimizador](docs/LOTUS_OPTIMIZER.md), [jogos](docs/LOTUS_GAMES.md), [backup](docs/LOTUS_BACKUP.md), [saves e jogadores casuais](docs/LOTUS_CASUAL_FEATURES.md), [Google Drive](docs/LOTUS_GOOGLE_DRIVE.md). |
 
+
 ## Princípios
 
-- Nenhuma alteração no Windows sem confirmação explícita; tudo pode ser desfeito.
-- Sem permissões de administrador.
-- Sem números inventados: estimativas aparecem como estimativas, com as fontes.
-- Leve enquanto você joga.
+- Nada muda no Windows sem você confirmar, e tudo pode ser desfeito.
+- O Lotus não pede permissão de administrador para funcionar.
+- Nenhum número inventado: o que é estimativa aparece como estimativa, com a fonte.
+- Enquanto você joga, o Lotus fica leve e fora do caminho.
 
 ## Contribuir
 
-Ideias, problemas e melhorias são bem-vindos. Veja [CONTRIBUTING.md](CONTRIBUTING.md) e use os modelos em [Issues](../../issues/new/choose).
+Ideias, problemas e melhorias são bem-vindos. Veja o [CONTRIBUTING.md](CONTRIBUTING.md) e use os modelos em [Issues](../../issues/new/choose).
 
 ## Licença
 
-MIT, veja [LICENSE](LICENSE). Créditos e licenças de terceiros em [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+MIT. Veja o [LICENSE](LICENSE). Os créditos e as licenças de terceiros estão em [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
