@@ -6,7 +6,7 @@
 
 ### Seu PC, afinado para jogar.
 
-O Lotus cuida da parte chata do PC para você só apertar Jogar.<br/>
+Lotus<br/>
 Seus jogos de todas as lojas num lugar só, o Windows pronto para a partida e o seu progresso guardado.
 
 [![Release](https://img.shields.io/github/v/release/JoeAfricano/Lotus?include_prereleases&label=vers%C3%A3o&color=c2185b)](../../releases)
