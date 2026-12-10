@@ -60,6 +60,8 @@ public sealed partial class BigScreenView : UserControl
     {
         InitializeComponent();
         LotusMark.Fill(LogoSlot); // the same mark as the sidebar, the icon and the opening
+        foreach (var (petal, (data, fill, vertical)) in new[] { PetalOuterLeft, PetalOuterRight, PetalInnerLeft, PetalInnerRight, PetalCenter }.Zip(LotusMark.Petals)) LotusMark.AddPetal(petal, data, fill, vertical, 1.3);
+        PetalCore.Children.Add(LotusMark.Layer(LotusMark.Core, "LotusMarkCore")); PetalCore.Children.Add(LotusMark.CoreGlint());
         TabPill.Translation = new System.Numerics.Vector3(0, 0, 18);
     }
     public bool IsOpen => Visibility == Visibility.Visible;

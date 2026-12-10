@@ -1,12 +1,15 @@
 # The Lotus mark: one master drawing for every raster copy (app icon, tray, installer, README), the same geometry,
 # layers and colors as src/Lotus.App/Controls/LotusMark.cs (and docs/brand/lotus-mark.svg). Dot-source it, then call
 # New-LotusMarkBitmap. Rendered 4x larger and reduced with a high-quality filter, so edges stay smooth at any size;
-# at 24 px and below the detail is simplified (no sparks or inner light, a bolder rim) so the flower stays legible.
+# at 24 px and below the detail is simplified (no sparks, shadows or inner light, a bolder rim) so the flower stays legible.
+# Depth: one light from the top left; each petal folds along its middle, casts a shadow behind, the core has a glint.
 Add-Type -AssemblyName System.Drawing
 
 $script:LotusGeometry = @{
-    Back  = 'M31,50 C18,50 7,43 2,31 C14,30 25,37 31,50 Z M33,50 C46,50 57,43 62,31 C50,30 39,37 33,50 Z'
-    Mid   = 'M30,48 C19,42 13,30 16,17 C25,23 30,34 30,48 Z M34,48 C45,42 51,30 48,17 C39,23 34,34 34,48 Z'
+    BackLeft  = 'M31,50 C18,50 7,43 2,31 C14,30 25,37 31,50 Z'; BackRight = 'M33,50 C46,50 57,43 62,31 C50,30 39,37 33,50 Z'
+    MidLeft   = 'M30,48 C19,42 13,30 16,17 C25,23 30,34 30,48 Z'; MidRight  = 'M34,48 C45,42 51,30 48,17 C39,23 34,34 34,48 Z'
+    Glint = 'M30.9,21.8 C31.8,22.6 32,25 31.1,27 C30.2,25.5 30.2,23.2 30.9,21.8 Z'
+    Ground = 'M14,52 C22,48.5 42,48.5 50,52 C42,55.5 22,55.5 14,52 Z'
     Front = 'M32,7 C41,17 44,32 32,48 C20,32 23,17 32,7 Z'
     Light = 'M32,11.5 C36.5,17.5 38,24 35.5,31 C34,26 33,20 32,11.5 Z'
     Core  = 'M32,19 C35.6,24.5 36.2,31 32,37.5 C27.8,31 28.4,24.5 32,19 Z'
@@ -36,6 +39,17 @@ function New-LotusGradient([float]$y0, [float]$y1, [object[]]$stops) {
     $blend = New-Object System.Drawing.Drawing2D.ColorBlend $stops.Count
     $blend.Positions = [float[]]($stops | ForEach-Object { $_[0] })
     $blend.Colors = [System.Drawing.Color[]]($stops | ForEach-Object { [System.Drawing.Color]::FromArgb([Convert]::ToInt32($_[1], 16)) })
+    $br.InterpolationColors = $blend; $br.WrapMode = 'TileFlipXY'; $br
+}
+
+# A fold across a petal's bounds: lit half, a crease in the middle, shaded half (same stops as LotusMarkFold in App.xaml).
+function New-LotusFold([System.Drawing.RectangleF]$b, [bool]$down) {
+    $p0 = if ($down) { New-Object System.Drawing.PointF(($b.X + 0.3 * $b.Width), $b.Y) } else { New-Object System.Drawing.PointF($b.X, ($b.Y + 0.3 * $b.Height)) }
+    $p1 = if ($down) { New-Object System.Drawing.PointF(($b.X + 0.7 * $b.Width), ($b.Bottom + 0.01)) } else { New-Object System.Drawing.PointF(($b.Right + 0.01), ($b.Y + 0.7 * $b.Height)) }
+    $br = New-Object System.Drawing.Drawing2D.LinearGradientBrush($p0, $p1, [System.Drawing.Color]::Black, [System.Drawing.Color]::Black)
+    $blend = New-Object System.Drawing.Drawing2D.ColorBlend 4
+    $blend.Positions = [float[]]@(0, $(if ($down) { 0.45 } else { 0.47 }), 0.5, 1)
+    $blend.Colors = [System.Drawing.Color[]]@(([System.Drawing.Color]::FromArgb($(if ($down) { 0x30 } else { 0x48 }), 255, 140, 196)), ([System.Drawing.Color]::FromArgb(6, 255, 255, 255)), ([System.Drawing.Color]::FromArgb(0x38, 32, 0, 16)), ([System.Drawing.Color]::FromArgb($(if ($down) { 0x60 } else { 0x5C }), 32, 0, 16)))
     $br.InterpolationColors = $blend; $br.WrapMode = 'TileFlipXY'; $br
 }
 
@@ -69,19 +83,29 @@ function New-LotusMarkBitmap([int]$Size, [switch]$Tile, [double]$Fill = 0.78) {
     $s = $big * $fill / 64; $o = ($big - 64 * $s) / 2; $oy = $o + ($(if ($Tile) { 0.5 } else { 0 })) * $s
     function L($name) { ConvertTo-LotusPath $script:LotusGeometry[$name] $s $o $oy }
     $y = { param($u) $oy + $u * $s }
-    $rim = New-LotusGradient (& $y 0) (& $y 64) @(@(0, 'FFFBE6D6'), @(0.55, 'FFEBB89C'), @(1, 'FFC98468'))
+    $rim = New-LotusGradient (& $y 0) (& $y 64) @(@(0, 'FFFFF8EF'), @(0.25, 'FFF4D2B8'), @(0.5, 'FFD49276'), @(0.72, 'FFF6D8C2'), @(1, 'FFA9684F'))
     $back = New-LotusGradient (& $y 30) (& $y 50) @(@(0, 'FFB8185A'), @(0.6, 'FF7E0E3E'), @(1, 'FF4A0824'))
     $mid = New-LotusGradient (& $y 17) (& $y 48) @(@(0, 'FFE0408C'), @(0.6, 'FFA8155A'), @(1, 'FF650B33'))
     $front = New-LotusGradient (& $y 7) (& $y 48) @(@(0, 'FFFF7DB7'), @(0.3, 'FFF0479A'), @(0.72, 'FFC2185B'), @(1, 'FF7A0E3B'))
     $light = New-LotusGradient (& $y 11.5) (& $y 31) @(@(0, 'CCFFE6F1'), @(1, '00FFE6F1'))
     $width = [float]($(if ($simple) { 3.0 } elseif ($Size -le 48) { 2.4 } else { 2.0 }) * $s)
     $pen = New-Object System.Drawing.Pen($rim, $width); $pen.LineJoin = 'Round'
-    foreach ($layer in @(@('Back', $back), @('Mid', $mid), @('Front', $front))) { $p = L $layer[0]; $gr.FillPath($layer[1], $p); $gr.DrawPath($pen, $p) }
+    if (-not $simple) {
+        $gp = L 'Ground'; $gb = $gp.GetBounds(); $gg = New-Object System.Drawing.Drawing2D.PathGradientBrush $gp
+        $gg.CenterColor = [System.Drawing.Color]::FromArgb(0x99, 0, 0, 0); $gg.SurroundColors = @([System.Drawing.Color]::FromArgb(0, 0, 0, 0)); $gr.FillPath($gg, $gp)
+    }
+    $shadow = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(128, 42, 4, 18))
+    foreach ($layer in @(@('BackLeft', $back, $true), @('BackRight', $back, $true), @('MidLeft', $mid, $false), @('MidRight', $mid, $false), @('Front', $front, $false))) {
+        $p = L $layer[0]
+        if (-not $simple) { $c = $p.Clone(); $m = New-Object System.Drawing.Drawing2D.Matrix; $m.Translate([float](0.8 * $s), [float](1.4 * $s)); $c.Transform($m); $gr.FillPath($shadow, $c) }
+        $gr.FillPath($layer[1], $p); $gr.FillPath((New-LotusFold $p.GetBounds() $layer[2]), $p); $gr.DrawPath($pen, $p)
+    }
     if (-not $simple) { $gr.FillPath($light, (L 'Light')) }
     $core = L 'Core'; $cb = $core.GetBounds()
     $cg = New-Object System.Drawing.Drawing2D.PathGradientBrush $core; $cg.CenterPoint = New-Object System.Drawing.PointF(($cb.X + $cb.Width / 2), ($cb.Y + $cb.Height * 0.35))
     $cg.CenterColor = [System.Drawing.Color]::FromArgb(255, 255, 243, 230); $cg.SurroundColors = @([System.Drawing.Color]::FromArgb(255, 214, 150, 118))
     $gr.FillPath($cg, $core)
+    if (-not $simple) { $gr.FillPath((New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(180, 255, 255, 255))), (L 'Glint')) }
     if ($Size -ge 32) { $gr.FillPath($rim, (L 'Spark')) }
     $gr.Dispose()
     # Reduce 4x with a high-quality filter.

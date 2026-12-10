@@ -156,23 +156,23 @@
    <Viewbox x:Name="OpeningFlower" Width="200" Height="200" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,40" RenderTransformOrigin="0.5,0.5">
     <Viewbox.RenderTransform><CompositeTransform x:Name="Fly"/></Viewbox.RenderTransform>
     <Canvas Width="64" Height="64">
-     <Path x:Name="PetalOuterLeft" Fill="{StaticResource LotusMarkBack}" Stroke="{StaticResource LotusMarkRim}" StrokeThickness="1.3" StrokeLineJoin="Round" Opacity="0" Data="M31,50 C18,50 7,43 2,31 C14,30 25,37 31,50 Z">
-      <Path.RenderTransform><CompositeTransform x:Name="OuterLeftT" CenterX="31" CenterY="50"/></Path.RenderTransform>
-     </Path>
-     <Path x:Name="PetalOuterRight" Fill="{StaticResource LotusMarkBack}" Stroke="{StaticResource LotusMarkRim}" StrokeThickness="1.3" StrokeLineJoin="Round" Opacity="0" Data="M33,50 C46,50 57,43 62,31 C50,30 39,37 33,50 Z">
-      <Path.RenderTransform><CompositeTransform x:Name="OuterRightT" CenterX="33" CenterY="50"/></Path.RenderTransform>
-     </Path>
-     <Path x:Name="PetalInnerLeft" Fill="{StaticResource LotusMarkMid}" Stroke="{StaticResource LotusMarkRim}" StrokeThickness="1.3" StrokeLineJoin="Round" Opacity="0" Data="M30,48 C19,42 13,30 16,17 C25,23 30,34 30,48 Z">
-      <Path.RenderTransform><CompositeTransform x:Name="InnerLeftT" CenterX="30" CenterY="48"/></Path.RenderTransform>
-     </Path>
-     <Path x:Name="PetalInnerRight" Fill="{StaticResource LotusMarkMid}" Stroke="{StaticResource LotusMarkRim}" StrokeThickness="1.3" StrokeLineJoin="Round" Opacity="0" Data="M34,48 C45,42 51,30 48,17 C39,23 34,34 34,48 Z">
-      <Path.RenderTransform><CompositeTransform x:Name="InnerRightT" CenterX="34" CenterY="48"/></Path.RenderTransform>
-     </Path>
-     <Path x:Name="PetalCenter" Fill="{StaticResource LotusMarkFront}" Stroke="{StaticResource LotusMarkRim}" StrokeThickness="1.3" StrokeLineJoin="Round" Opacity="0" Data="M32,7 C41,17 44,32 32,48 C20,32 23,17 32,7 Z">
-      <Path.RenderTransform><CompositeTransform x:Name="CenterT" CenterX="32" CenterY="48"/></Path.RenderTransform>
-     </Path>
+     <Canvas x:Name="PetalOuterLeft" Width="64" Height="64" Opacity="0">
+      <Canvas.RenderTransform><CompositeTransform x:Name="OuterLeftT" CenterX="31" CenterY="50"/></Canvas.RenderTransform>
+     </Canvas>
+     <Canvas x:Name="PetalOuterRight" Width="64" Height="64" Opacity="0">
+      <Canvas.RenderTransform><CompositeTransform x:Name="OuterRightT" CenterX="33" CenterY="50"/></Canvas.RenderTransform>
+     </Canvas>
+     <Canvas x:Name="PetalInnerLeft" Width="64" Height="64" Opacity="0">
+      <Canvas.RenderTransform><CompositeTransform x:Name="InnerLeftT" CenterX="30" CenterY="48"/></Canvas.RenderTransform>
+     </Canvas>
+     <Canvas x:Name="PetalInnerRight" Width="64" Height="64" Opacity="0">
+      <Canvas.RenderTransform><CompositeTransform x:Name="InnerRightT" CenterX="34" CenterY="48"/></Canvas.RenderTransform>
+     </Canvas>
+     <Canvas x:Name="PetalCenter" Width="64" Height="64" Opacity="0">
+      <Canvas.RenderTransform><CompositeTransform x:Name="CenterT" CenterX="32" CenterY="48"/></Canvas.RenderTransform>
+     </Canvas>
      <Path x:Name="PetalLight" Fill="{StaticResource LotusMarkLight}" Opacity="0" Data="M32,11.5 C36.5,17.5 38,24 35.5,31 C34,26 33,20 32,11.5 Z"/>
-     <Path x:Name="PetalCore" Fill="{StaticResource LotusMarkCore}" Opacity="0" Data="M32,19 C35.6,24.5 36.2,31 32,37.5 C27.8,31 28.4,24.5 32,19 Z"/>
+     <Canvas x:Name="PetalCore" Width="64" Height="64" Opacity="0"/>
      <Path x:Name="Sparks" Fill="{StaticResource LotusMarkRim}" Opacity="0" Data="M32,0.5 L33.6,3.6 L32,6 L30.4,3.6 Z M32,51 L34,55 L32,62.5 L30,55 Z M9,14 L10.4,16.5 L9,19 L7.6,16.5 Z M55,14 L56.4,16.5 L55,19 L53.6,16.5 Z"/>
      <!-- A light that runs once along the rim -->
      <Path x:Name="Sheen" StrokeThickness="1.6" StrokeLineJoin="Round" Opacity="0" Data="M31,50 C18,50 7,43 2,31 C14,30 25,37 31,50 Z M33,50 C46,50 57,43 62,31 C50,30 39,37 33,50 Z M30,48 C19,42 13,30 16,17 C25,23 30,34 30,48 Z M34,48 C45,42 51,30 48,17 C39,23 34,34 34,48 Z M32,7 C41,17 44,32 32,48 C20,32 23,17 32,7 Z">

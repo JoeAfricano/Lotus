@@ -61,23 +61,25 @@ public sealed partial class IntroView : UserControl
     {
         const double size = 260;
         var canvas = new Canvas { Width = 64, Height = 64 };
-        Microsoft.UI.Xaml.Shapes.Path Layer(string data, string fill, bool rim, double cx = 32, double cy = 48)
+        T Add<T>(T element, double cx = 32, double cy = 48) where T : UIElement
         {
-            var p = LotusMark.Layer(data, fill, rim ? "LotusMarkRim" : null, rim ? 1.3 : 0);
-            p.Opacity = 0; p.RenderTransform = new CompositeTransform { CenterX = cx, CenterY = cy };
-            canvas.Children.Add(p); return p;
+            element.Opacity = 0; element.RenderTransform = new CompositeTransform { CenterX = cx, CenterY = cy };
+            canvas.Children.Add(element); return element;
         }
+        var ground = Add(LotusMark.Layer(LotusMark.Ground, "LotusMarkGround"));
         var petals = new[]
         {
-            (Path: Layer(LotusMark.BackLeft, "LotusMarkBack", true, 31, 50), Angle: 46.0, At: 0.25),
-            (Path: Layer(LotusMark.BackRight, "LotusMarkBack", true, 33, 50), Angle: -46.0, At: 0.25),
-            (Path: Layer(LotusMark.MidLeft, "LotusMarkMid", true, 30, 48), Angle: 28.0, At: 0.55),
-            (Path: Layer(LotusMark.MidRight, "LotusMarkMid", true, 34, 48), Angle: -28.0, At: 0.55),
+            (Path: Add(LotusMark.Petal(LotusMark.BackLeft, "LotusMarkBack", true, 1.3), 31, 50), Angle: 46.0, At: 0.25),
+            (Path: Add(LotusMark.Petal(LotusMark.BackRight, "LotusMarkBack", true, 1.3), 33, 50), Angle: -46.0, At: 0.25),
+            (Path: Add(LotusMark.Petal(LotusMark.MidLeft, "LotusMarkMid", false, 1.3), 30, 48), Angle: 28.0, At: 0.55),
+            (Path: Add(LotusMark.Petal(LotusMark.MidRight, "LotusMarkMid", false, 1.3), 34, 48), Angle: -28.0, At: 0.55),
         };
-        var front = Layer(LotusMark.Front, "LotusMarkFront", true);
-        var light = Layer(LotusMark.Light, "LotusMarkLight", false);
-        var core = Layer(LotusMark.Core, "LotusMarkCore", false);
-        var sparks = Layer(LotusMark.Sparks, "LotusMarkRim", false);
+        var front = Add(LotusMark.Petal(LotusMark.Front, "LotusMarkFront", false, 1.3));
+        var light = Add(LotusMark.Layer(LotusMark.Light, "LotusMarkLight"));
+        var core = Add(LotusMark.Layer(LotusMark.Core, "LotusMarkCore"));
+        var glint = Add(LotusMark.CoreGlint());
+        var sparks = Add(LotusMark.Layer(LotusMark.Sparks, "LotusMarkRim"));
+        Anim(sb, ground, "Opacity", 0, 1, 0.25, 0.8);
         foreach (var (path, angle, at) in petals)
         {
             var tf = (CompositeTransform)path.RenderTransform;
@@ -90,6 +92,7 @@ public sealed partial class IntroView : UserControl
         Anim(sb, ft, "ScaleY", 0.15, 1, 0.85, 1.0, Spring()); Anim(sb, ft, "ScaleX", 0.55, 1, 0.85, 1.0, Spring());
         Anim(sb, light, "Opacity", 0, 1, 1.3, 0.45);
         Anim(sb, core, "Opacity", 0, 1, 1.25, 0.45);
+        Anim(sb, glint, "Opacity", 0, 0.7, 1.5, 0.4);
         Anim(sb, sparks, "Opacity", 0, 1, 1.45, 0.45);
         var mark = new Viewbox { Width = size, Height = size, Child = canvas };
         Place(mark, size); Flower.Children.Add(mark);
