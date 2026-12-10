@@ -58,10 +58,10 @@ public sealed partial class BigScreenView
             head.Children.Add(Eyebrow(T["BsYourGames"]));
             head.Children.Add(new TextBlock { Text = T.Format("BsGamesCount", games.Count), FontSize = 14, Foreground = Faint, VerticalAlignment = VerticalAlignment.Center });
             shelf.Children.Add(head);
-            var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 28, Padding = new Thickness(34, 30, 34, 30) };
+            var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 28 };
             foreach (var g in games.Take(12)) row.Children.Add(WideTile(g));
             row.Children.Add(RoundLibraryButton(games.Count)); // the tabs above already lead to the library and Descobrir: a small round shortcut is enough
-            shelf.Children.Add(new ScrollViewer { Content = row, HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled, HorizontalScrollMode = ScrollMode.Enabled, VerticalScrollMode = ScrollMode.Disabled, Margin = new Thickness(-34, -30, -34, -30) });
+            shelf.Children.Add(Shelf(row, 34, 30));
             // The diary as a timeline: one card per game, the latest played first.
             if (Timeline(8) is { Count: > 0 } played)
             {
@@ -69,9 +69,9 @@ public sealed partial class BigScreenView
                 diaryHead.Children.Add(Eyebrow(T["BsTimeline"]));
                 diaryHead.Children.Add(new TextBlock { Text = T["BsTimelineHint"], FontSize = 14, Foreground = Faint, VerticalAlignment = VerticalAlignment.Center });
                 shelf.Children.Add(diaryHead);
-                var timeline = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 22, Padding = new Thickness(34, 24, 34, 24) };
+                var timeline = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 22 };
                 foreach (var entry in played) timeline.Children.Add(TimelineTile(entry, games));
-                shelf.Children.Add(new ScrollViewer { Content = timeline, HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled, HorizontalScrollMode = ScrollMode.Enabled, VerticalScrollMode = ScrollMode.Disabled, Margin = new Thickness(-34, -24, -34, -24) });
+                shelf.Children.Add(Shelf(timeline, 34, 24));
                 Cascade(timeline.Children, step: 34, start: 260);
             }
             Grid.SetRow(shelf, 1);
@@ -196,7 +196,7 @@ public sealed partial class BigScreenView
         head.Children.Add(new TextBlock { Text = T.Format("BsGamesCount", all.Count), FontSize = 20, Foreground = Muted, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, 9) });
         root.Children.Add(head);
 
-        var filters = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12, Padding = new Thickness(8, 6, 8, 6), Margin = new Thickness(-8, -6, -8, -6) };
+        var filters = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
         var options = new List<(string Id, string Label, string? Glyph)> { ("", T.Format("BsAll", all.Count), "") };
         foreach (var s in all.Select(g => g.Store).Distinct().OrderBy(s => Array.IndexOf(GameStores.All, s))) options.Add((s, s, null));
         if (H.Resume.Paused is not null) options.Add(("paused", T["BsPausedFilter"], ""));
@@ -206,8 +206,9 @@ public sealed partial class BigScreenView
             var target = id;
             filters.Children.Add(Chip(label, id == libraryFilter, () => { libraryFilter = target; focusTag = "filter:" + target; Sound(Microsoft.UI.Xaml.ElementSoundKind.Invoke); Refresh(keepFocus: false); }, "filter:" + target, glyph));
         }
-        Grid.SetRow(filters, 1);
-        root.Children.Add(filters);
+        var filterRow = Shelf(filters, 24, 18);
+        Grid.SetRow(filterRow, 1);
+        root.Children.Add(filterRow);
 
         IReadOnlyList<GameEntry> shown = libraryFilter switch { "" => all, "paused" => [.. all.Where(H.Resume.IsPaused)], var s => [.. all.Where(g => g.Store == s)] };
         var wrap = new VariableSizedWrapGrid { Orientation = Orientation.Horizontal, ItemWidth = 244, ItemHeight = 356, Margin = new Thickness(34, 36, 34, 40) }; // room for the focus ring: a ScrollViewer clips inside its own padding
@@ -281,7 +282,7 @@ public sealed partial class BigScreenView
         root.Children.Add(top);
 
         // Cards: the play mode (Modo PC / Modo Console), what Lotus will do, the quick pause.
-        var cards = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 22, Margin = new Thickness(30) }; // room for the focus ring (not the scroller's padding, which clips)
+        var cards = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 22 };
         var modeContent = new StackPanel { Spacing = 12 };
         modeContent.Children.Add(Body(T["BsChecking"], 15, muted: true));
         cards.Children.Add(InfoCard("", T["BsPlayMode"], modeContent, 520));
@@ -296,7 +297,7 @@ public sealed partial class BigScreenView
         cards.Children.Add(InfoCard("", T["BsQuickResume"], QuickResumeCard(game), 440));
         cards.Children.Add(DiaryCard(game));
         if (SteamIdOf(game) is { } steamId) cards.Children.Add(PicturesCard(async () => (await H.Details(steamId))?.Screenshots ?? [], steamId));
-        var cardScroll = new ScrollViewer { Content = cards, HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled, HorizontalScrollMode = ScrollMode.Enabled, VerticalScrollMode = ScrollMode.Disabled, Margin = new Thickness(-30) };
+        var cardScroll = Shelf(cards, 30, 30);
         Grid.SetRow(cardScroll, 1);
         root.Children.Add(cardScroll);
         GamePage.Children.Add(root);

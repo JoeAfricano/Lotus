@@ -85,7 +85,7 @@ public sealed partial class BigScreenView
         Next();
     }
 
-    private async Task SetWideAsync(Image image, GameEntry game) => Chain(image, (await ArtOf(game)).Wide, 760);
+    private async Task SetWideAsync(Image image, GameEntry game) => Chain(image, (await ArtOf(game)).Wide, Px(368));
 
     // The exact portrait from the store, when it differs from the path already tried and (if asked) only while that one
     // has not loaded.

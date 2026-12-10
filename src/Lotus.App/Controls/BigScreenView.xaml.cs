@@ -161,6 +161,8 @@ public sealed partial class BigScreenView : UserControl
         HomePage.Visibility = Show(page == Page.Home); LibraryPage.Visibility = Show(page == Page.Library); DiscoverPage.Visibility = Show(page == Page.Discover);
         GamePage.Visibility = Show(page == Page.Game); StorePage.Visibility = Show(page == Page.Store);
         DiaryPage.Visibility = Show(page == Page.Diary); EntryPage.Visibility = Show(page == Page.Entry);
+        // Every page is built again when it is shown: the hidden ones give their pictures back now, not when the mode closes.
+        foreach (var other in new[] { HomePage, LibraryPage, DiscoverPage, GamePage, StorePage, DiaryPage, EntryPage }) if (other.Visibility == Visibility.Collapsed && other.Children.Count > 0) other.Children.Clear();
         switch (page)
         {
             case Page.Home: BuildHome(); break;
@@ -223,9 +225,15 @@ public sealed partial class BigScreenView : UserControl
             var on = target == current;
             var label = new TextBlock { Text = T[target switch { Page.Home => "BsHome", Page.Library => "BsLibrary", Page.Diary => "BsDiaryTab", _ => "BsDiscover" }], FontSize = 17, FontWeight = on ? Microsoft.UI.Text.FontWeights.SemiBold : Microsoft.UI.Text.FontWeights.Normal,
                 Foreground = on ? Dark : Ink, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Opacity = on ? 1 : 0.78 };
-            var cell = new Grid { Width = TabWidth, Height = 44, Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent), Children = { label } };
+            var cell = new HandGrid { Width = TabWidth, Height = 44, Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent), Children = { label } };
+            if (!on)
+            {
+                label.OpacityTransition = new ScalarTransition { Duration = TimeSpan.FromMilliseconds(140) };
+                cell.PointerEntered += (_, _) => label.Opacity = 1;
+                cell.PointerExited += (_, _) => label.Opacity = 0.78;
+            }
             var t = target;
-            cell.Tapped += (_, _) => Go(t);
+            cell.Tapped += (_, _) => { ProbeNote("tab:" + t); Go(t); };
             Tabs.Children.Add(cell);
             if (on) MovePill(index);
             index++;
@@ -247,6 +255,8 @@ public sealed partial class BigScreenView : UserControl
     public void HandlePad(PadCommand command)
     {
         if (!IsOpen || Opening.Visibility == Visibility.Visible) return;
+        // The controller after the mouse: the first direction only brings the focus to what the mouse pointed at.
+        if (ExitPointerMode() && command is PadCommand.Up or PadCommand.Down or PadCommand.Left or PadCommand.Right) { Sound(ElementSoundKind.Focus); return; }
         if (sheetKind == SheetKind.Keyboard && HandleKeyboardPad(command)) return;
         switch (command)
         {
@@ -264,6 +274,20 @@ public sealed partial class BigScreenView : UserControl
         }
     }
 
+    // A hint clicked with the mouse: the same command, without leaving pointer mode.
+    private void RunHint(PadCommand command)
+    {
+        if (!IsOpen || Opening.Visibility == Visibility.Visible) return;
+        switch (command)
+        {
+            case PadCommand.Back: Back(); break;
+            case PadCommand.Option: InvokeBadge("Y"); break;
+            case PadCommand.Secondary: InvokeBadge("X"); break;
+            case PadCommand.TabRight: if (!SheetOpen) { var tabs = TabPages; Go(tabs[(tabs.ToList().IndexOf(TabOf(page)) + 1) % tabs.Count]); } break;
+            case PadCommand.Menu: if (!SheetOpen) ConfirmExit(); break;
+        }
+    }
+
     private void Tab(int step)
     {
         var tabs = TabPages;
@@ -275,6 +299,7 @@ public sealed partial class BigScreenView : UserControl
 
     private void OnKeyDown(object sender, KeyRoutedEventArgs e)
     {
+        if (e.Key == VirtualKey.F9 && ToggleProbe()) { e.Handled = true; return; }
         if (sheetKind == SheetKind.Keyboard && TypeKey(e.Key)) { e.Handled = true; return; }
         PadCommand? c = e.Key switch
         {

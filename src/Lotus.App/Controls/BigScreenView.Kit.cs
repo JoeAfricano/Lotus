@@ -42,26 +42,37 @@ public sealed partial class BigScreenView
         var holder = new Grid { Children = { body, halo, ring } };
         holder.SizeChanged += (_, e) => holder.CenterPoint = new Vector3((float)e.NewSize.Width / 2, (float)e.NewSize.Height / 2, 0);
         body.Shadow = shadow;
-        var b = new Button { Content = holder, Style = (Style)Resources["BsBare"], Tag = tag };
-        b.Click += (_, _) => run();
-        b.GotFocus += (_, _) =>
+        // A click does not take the focus (the mouse only points, see BigScreenView.Pointer): nothing moves under the cursor.
+        var b = new HandButton { Content = holder, Style = (Style)Resources["BsBare"], Tag = tag, AllowFocusOnInteraction = false };
+        var lit = false;
+        void Light(bool on)
         {
+            if (on == lit) return;
+            lit = on;
             FocusTransitions(holder, ring, halo, body);
-            holder.CenterPoint = new Vector3((float)holder.ActualWidth / 2, (float)holder.ActualHeight / 2, 0); // grows from its middle
-            holder.Scale = new Vector3((float)scale, (float)scale, 1);
-            body.Translation = new Vector3(0, 0, 36);
-            ring.Opacity = 1; halo.Opacity = 1;
-            b.StartBringIntoView(new BringIntoViewOptions { AnimationDesired = Moving, VerticalAlignmentRatio = 0.5, HorizontalAlignmentRatio = 0.5 });
+            if (on) holder.CenterPoint = new Vector3((float)holder.ActualWidth / 2, (float)holder.ActualHeight / 2, 0); // grows from its middle
+            holder.Scale = on ? new Vector3((float)scale, (float)scale, 1) : Vector3.One;
+            body.Translation = on ? new Vector3(0, 0, 36) : Vector3.Zero;
+            ring.Opacity = on ? 1 : 0; halo.Opacity = on ? 1 : 0;
+        }
+        void Settle()
+        {
             if (caption is not null) { var (t, m) = caption(); SetCaption(t, m); } else SetCaption(null, null);
             onFocus?.Invoke();
-        };
-        b.LostFocus += (_, _) =>
+        }
+        looks.AddOrUpdate(b, new Look(Light, Settle));
+        b.Click += (_, _) => { ProbeNote(tag); run(); };
+        b.GotFocus += (_, _) =>
         {
-            FocusTransitions(holder, ring, halo, body);
-            holder.Scale = Vector3.One; body.Translation = Vector3.Zero;
-            ring.Opacity = 0; halo.Opacity = 0;
+            if (pointerMode) return; // the mouse is pointing: the light stays with what it points at
+            Light(true);
+            b.StartBringIntoView(new BringIntoViewOptions { AnimationDesired = Moving, VerticalAlignmentRatio = 0.5, HorizontalAlignmentRatio = 0.5 });
+            Settle();
         };
-        b.PointerEntered += (_, _) => { if (!ReferenceEquals(FocusManager.GetFocusedElement(XamlRoot), b)) b.Focus(FocusState.Pointer); };
+        b.LostFocus += (_, _) => { if (!(pointerMode && ReferenceEquals(hovered, b))) Light(false); };
+        b.PointerEntered += (_, e) => Hover(b, e);
+        b.PointerExited += (_, _) => Unhover(b);
+        b.PointerCanceled += (_, _) => Unhover(b);
         return b;
     }
 
@@ -172,7 +183,16 @@ public sealed partial class BigScreenView
             var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10 };
             row.Children.Add(Badge(badge));
             row.Children.Add(new TextBlock { Text = T[key], FontSize = 16, Foreground = Ink, VerticalAlignment = VerticalAlignment.Center });
-            Hints.Children.Add(row);
+            // With the mouse the hints are buttons too (B goes back, LB/RB change tab, X/Y run their action). "A" only
+            // names what a click already does.
+            PadCommand? command = badge switch { "B" => PadCommand.Back, "X" => PadCommand.Secondary, "Y" => PadCommand.Option, "LB" => PadCommand.TabRight, "≡" => PadCommand.Menu, _ => null };
+            if (command is not { } c) { Hints.Children.Add(row); continue; }
+            var cell = new HandGrid { Background = new SolidColorBrush(Colors.Transparent), Padding = new Thickness(6, 4, 6, 4), Margin = new Thickness(-6, -4, -6, -4), CornerRadius = new CornerRadius(14), Children = { row } };
+            cell.PointerEntered += (_, _) => cell.Background = Solid(0x1F, 0xFF, 0xFF, 0xFF);
+            cell.PointerExited += (_, _) => cell.Background = new SolidColorBrush(Colors.Transparent);
+            cell.Tapped += (_, e) => { e.Handled = true; ProbeNote("hint:" + badge); RunHint(c); };
+            AutomationProperties.SetName(cell, T[key]);
+            Hints.Children.Add(cell);
         }
     }
 
@@ -277,7 +297,7 @@ public sealed partial class BigScreenView
         placeholder.Children.Add(new TextBlock { Text = GamesViewModel.Initials(name), FontFamily = new FontFamily("Georgia"), FontSize = width * 0.24, Foreground = Solid(0xCC, 0xF6, 0xD2, 0xBC), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 0, height * 0.12) });
         placeholder.Children.Add(new TextBlock { Text = name, FontSize = 14, FontWeight = FontWeights.SemiBold, Foreground = Ink, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, MaxLines = 3, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(14, 0, 14, 18) });
         grid.Children.Add(placeholder);
-        if (Source(path, (int)(width * 2)) is { } source)
+        if (Source(path, Px(width)) is { } source)
         {
             var image = new Image { Source = source, Stretch = Stretch.UniformToFill, IsHitTestVisible = false };
             // A Steam cover asks the store for its exact path at once (batched and cached): whichever comes first is shown,
@@ -286,16 +306,20 @@ public sealed partial class BigScreenView
             image.ImageOpened += (_, _) => opened = true;
             image.ImageFailed += (_, _) => image.Visibility = Visibility.Collapsed;
             grid.Children.Add(image);
-            if (steamId is { Length: > 0 }) ExactCover(image, steamId, path, (int)(width * 2), () => !opened);
+            if (steamId is { Length: > 0 }) ExactCover(image, steamId, path, Px(width), () => !opened);
         }
         else if (steamId is { Length: > 0 })
         {
             var image = new Image { Stretch = Stretch.UniformToFill, IsHitTestVisible = false, Visibility = Visibility.Collapsed };
             grid.Children.Add(image);
-            ExactCover(image, steamId, null, (int)(width * 2));
+            ExactCover(image, steamId, null, Px(width));
         }
         return new Border { Width = width, Height = height, CornerRadius = new CornerRadius(14), BorderBrush = Solid(0x1F, 0xFF, 0xFF, 0xFF), BorderThickness = new Thickness(1), Child = grid, Background = Dark };
     }
+
+    // Pictures are decoded at the size they are drawn on this screen (plus the focus lift), not at twice it: a page of
+    // 100 covers then holds about a third of the pixels.
+    private int Px(double width) => (int)Math.Ceiling(width * (XamlRoot?.RasterizationScale ?? 1) * 1.1);
 
     private static LinearGradientBrush CoverGradient()
     {

@@ -62,7 +62,7 @@ public sealed partial class BigScreenView
         root.Children.Add(head);
 
         // Search field, the charts and the player's list, in one row.
-        var controls = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12, Padding = new Thickness(8, 6, 8, 6), Margin = new Thickness(-8, -6, -8, -6) };
+        var controls = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
         controls.Children.Add(SearchField());
         var searching = c.Searching && discoverMode == "chart";
         if (searching) controls.Children.Add(Chip(T["BsClearSearch"], false, () => { c.Query = ""; searchedHere = false; focusTag = "search"; Refresh(keepFocus: false); }, "clear", ""));
@@ -81,7 +81,7 @@ public sealed partial class BigScreenView
         }
         var wanted = Wanted();
         controls.Children.Add(Chip(T.Format("BsMyList", wanted.Count), discoverMode == "mine", () => { discoverMode = "mine"; focusTag = "mine"; Sound(ElementSoundKind.Invoke); Refresh(keepFocus: false); }, "mine", ""));
-        var controlScroll = new ScrollViewer { Content = controls, HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled, HorizontalScrollMode = ScrollMode.Enabled, VerticalScrollMode = ScrollMode.Disabled };
+        var controlScroll = Shelf(controls, 24, 18);
         Grid.SetRow(controlScroll, 1);
         root.Children.Add(controlScroll);
 
@@ -242,12 +242,12 @@ public sealed partial class BigScreenView
         var reviews = new StackPanel { Spacing = 6 }; reviews.Children.Add(Body(T["BsChecking"], 15, muted: true));
         var length = new StackPanel { Spacing = 6 }; length.Children.Add(Body(T["BsChecking"], 15, muted: true));
         var difficulty = new StackPanel { Spacing = 6 }; difficulty.Children.Add(Body(T["BsChecking"], 15, muted: true));
-        var cards = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 22, Margin = new Thickness(30) }; // room for the focus ring (not the scroller's padding, which clips)
+        var cards = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 22 };
         cards.Children.Add(InfoCard("", T["BsReviews"], reviews, 400));
         cards.Children.Add(InfoCard("", T["BsLength"], length, 400));
         cards.Children.Add(InfoCard("", T["BsDifficulty"], difficulty, 400));
         cards.Children.Add(PicturesCard(async () => (await H.Details(item.AppId))?.Screenshots ?? [], item.AppId));
-        var cardScroll = new ScrollViewer { Content = cards, HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled, HorizontalScrollMode = ScrollMode.Enabled, VerticalScrollMode = ScrollMode.Disabled, Margin = new Thickness(-30) };
+        var cardScroll = Shelf(cards, 30, 30);
         Grid.SetRow(cardScroll, 1);
         root.Children.Add(cardScroll);
         StorePage.Children.Add(root);

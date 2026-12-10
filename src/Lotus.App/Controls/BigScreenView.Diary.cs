@@ -105,7 +105,7 @@ public sealed partial class BigScreenView
             return;
         }
 
-        var filters = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12, Padding = new Thickness(8, 6, 8, 6), Margin = new Thickness(-8, -6, -8, -6) };
+        var filters = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
         var options = new List<(string Id, string Label)> { ("", T.Format("BsAll", all.Count)) };
         foreach (var s in Enum.GetValues<DiaryStatus>())
             if (all.Count(e => e.Status == s) is > 0 and var n) options.Add((s.ToString(), StatusText(s) + " · " + n));
@@ -115,8 +115,9 @@ public sealed partial class BigScreenView
             var target = id;
             filters.Children.Add(Chip(label, id == diaryFilter, () => { diaryFilter = target; focusTag = "dfilter:" + target; Sound(ElementSoundKind.Invoke); Refresh(keepFocus: false); }, "dfilter:" + target));
         }
-        Grid.SetRow(filters, 1);
-        root.Children.Add(filters);
+        var filterRow = Shelf(filters, 24, 18);
+        Grid.SetRow(filterRow, 1);
+        root.Children.Add(filterRow);
 
         var shown = all.Where(e => diaryFilter.Length == 0 || e.Status.ToString() == diaryFilter)
             .OrderByDescending(e => e.Sessions.Count > 0 ? e.Sessions.Max(s => s.Start) : e.Updated.LocalDateTime).ToList();
@@ -188,7 +189,7 @@ public sealed partial class BigScreenView
         root.Children.Add(top);
 
         // What the player wrote and marked, card by card (the row scrolls sideways).
-        var cards = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 22, Margin = new Thickness(30) };
+        var cards = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 22 };
         cards.Children.Add(ReviewCard(entry));
         if (entry.Categories.Count > 0)
         {
@@ -225,7 +226,7 @@ public sealed partial class BigScreenView
             }
             cards.Children.Add(InfoCard("", T["BsDiaryRecentHint"], list, 380));
         }
-        var cardScroll = new ScrollViewer { Content = cards, HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled, HorizontalScrollMode = ScrollMode.Enabled, VerticalScrollMode = ScrollMode.Disabled, Margin = new Thickness(-30) };
+        var cardScroll = Shelf(cards, 30, 30);
         Grid.SetRow(cardScroll, 1);
         root.Children.Add(cardScroll);
         EntryPage.Children.Add(root);

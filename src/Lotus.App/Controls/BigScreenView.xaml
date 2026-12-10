@@ -33,7 +33,7 @@
   <LinearGradientBrush x:Key="BsWordGold" StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FBE6D6" Offset="0"/><GradientStop Color="#EEC1A8" Offset="0.55"/><GradientStop Color="#D4927A" Offset="1"/></LinearGradientBrush>
  </UserControl.Resources>
 
- <Grid x:Name="Root" Background="#0B0710" PreviewKeyDown="OnKeyDown">
+ <Grid x:Name="Root" Background="#0B0710" PreviewKeyDown="OnKeyDown" PointerMoved="OnPointerMoved" PointerPressed="OnPointerPressed">
   <local:CosmosBackground x:Name="Cosmos"/>
   <local:ArtStage x:Name="Stage"/>
   <!-- Legibility: the left side (text) and the bottom (shelf, hints) sit on a soft night, never on a flat panel -->
