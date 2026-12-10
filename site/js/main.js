@@ -3,7 +3,10 @@
   'use strict';
   const REPO = 'JoeAfricano/Lotus';
   const RELEASES = `https://github.com/${REPO}/releases`;
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Quem desligou as animações no Windows (ou no celular) vê uma versão suave:
+  // pétalas mais lentas, só esmaecer e subir um pouco, sem rolagem macia nem galeria presa.
+  const gentle = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (gentle) document.documentElement.classList.add('gentle');
 
   /* ---------- Botão Baixar: aponta direto para o instalador da versão mais nova ---------- */
   async function wireDownload() {
@@ -46,10 +49,10 @@
   /* ---------- Pétalas caindo (canvas leve, pausa fora da tela/aba) ---------- */
   function petals() {
     const cv = document.getElementById('petals');
-    if (!cv || reduce) return;
+    if (!cv) return;
     const ctx = cv.getContext('2d');
     let w, h, dpr, list = [], running = true;
-    const count = () => (window.innerWidth < 700 ? 10 : 18);
+    const count = () => (window.innerWidth < 700 ? 10 : 18) * (gentle ? 0.6 : 1) | 0;
     const resize = () => {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       w = cv.width = innerWidth * dpr; h = cv.height = innerHeight * dpr;
@@ -57,7 +60,7 @@
     const make = (y) => ({
       x: Math.random() * w, y: y ?? -20 * dpr,
       s: (6 + Math.random() * 9) * dpr,
-      vy: (0.25 + Math.random() * 0.45) * dpr, vx: (Math.random() - 0.5) * 0.3 * dpr,
+      vy: (0.25 + Math.random() * 0.45) * dpr * (gentle ? 0.6 : 1), vx: (Math.random() - 0.5) * 0.3 * dpr,
       r: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.012,
       sway: Math.random() * 6.28, a: 0.25 + Math.random() * 0.45,
       hue: Math.random() < 0.7 ? 'rose' : 'gold'
@@ -98,12 +101,13 @@
 
   /* ---------- GSAP ---------- */
   function animate() {
-    if (!window.gsap || reduce) return;
+    if (!window.gsap) return;
     const { gsap } = window;
+    const m = gentle ? 0.3 : 1; // tamanho dos movimentos
     gsap.registerPlugin(ScrollTrigger, SplitText);
 
     // Rolagem suave (só em telas com mouse; no celular a rolagem nativa é melhor)
-    if (window.Lenis && matchMedia('(pointer: fine)').matches) {
+    if (!gentle && window.Lenis && matchMedia('(pointer: fine)').matches) {
       const lenis = new Lenis({ duration: 1.15, smoothWheel: true, anchors: { offset: -70 } });
       lenis.on('scroll', ScrollTrigger.update);
       gsap.ticker.add(t => lenis.raf(t * 1000));
@@ -126,46 +130,46 @@
       h1.classList.add('splitting');
       const title = new SplitText('.hero-title .split', { type: 'words,chars', charsClass: 'char', wordsClass: 'word' });
       tl.from(title.chars, {
-        yPercent: 110, opacity: 0, rotateX: -60, stagger: 0.025, duration: 1.1,
+        yPercent: 110 * m, opacity: 0, rotateX: -60 * m, stagger: 0.025, duration: 1.1,
         onComplete: () => { title.revert(); h1.classList.remove('splitting'); }
       }, 0.35);
-      tl.from('.hero .reveal', { y: 26, opacity: 0, stagger: 0.12, duration: 1 }, 0.9);
-      tl.from('.hero-shot', { y: 80, opacity: 0, duration: 1.6 }, 1.1);
+      tl.from('.hero .reveal', { y: 26 * m, opacity: 0, stagger: 0.12, duration: 1 }, 0.9);
+      tl.from('.hero-shot', { y: 80 * m, opacity: 0, duration: 1.6 }, 1.1);
 
       // Títulos das seções surgem palavra por palavra
       gsap.utils.toArray('.split-lines').forEach(el => {
         const s = new SplitText(el, { type: 'words', wordsClass: 'word' });
-        gsap.from(s.words, { y: 40, opacity: 0, stagger: 0.06, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 85%' } });
+        gsap.from(s.words, { y: 40 * m, opacity: 0, stagger: 0.06, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 85%' } });
       });
       ScrollTrigger.refresh();
     });
 
     // Print da abertura: começa inclinado e endireita conforme rola
-    gsap.fromTo('.frame', { rotateX: 22, scale: 0.92 }, {
+    gsap.fromTo('.frame', { rotateX: 22 * m, scale: 1 - 0.08 * m }, {
       rotateX: 0, scale: 1, ease: 'none',
       scrollTrigger: { trigger: '.hero-shot', start: 'top 95%', end: 'top 25%', scrub: true }
     });
 
     // Textos e cartões
     gsap.utils.toArray('section:not(.hero) .reveal').forEach(el => {
-      gsap.from(el, { y: 30, opacity: 0, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 88%' } });
+      gsap.from(el, { y: 30 * m, opacity: 0, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 88%' } });
     });
     ScrollTrigger.batch('.card-in', {
       start: 'top 90%',
-      onEnter: els => gsap.from(els, { y: 50, opacity: 0, scale: 0.96, stagger: 0.09, duration: 1, ease: 'expo.out', overwrite: true })
+      onEnter: els => gsap.from(els, { y: 50 * m, opacity: 0, scale: 1 - 0.04 * m, stagger: 0.09, duration: 1, ease: 'expo.out', overwrite: true })
     });
 
     // Recursos: texto entra de lado, print com leve paralaxe
     gsap.utils.toArray('.feature').forEach(f => {
       const rev = f.classList.contains('reverse');
-      gsap.from(f.querySelector('.feature-text'), { x: rev ? 60 : -60, opacity: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: f, start: 'top 78%' } });
-      gsap.from(f.querySelector('.feature-shot'), { x: rev ? -80 : 80, opacity: 0, rotateY: rev ? 8 : -8, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: f, start: 'top 78%' } });
-      gsap.to(f.querySelector('.feature-shot img'), { yPercent: -4, scale: 1.06, ease: 'none', scrollTrigger: { trigger: f, start: 'top bottom', end: 'bottom top', scrub: true } });
+      gsap.from(f.querySelector('.feature-text'), { x: (rev ? 60 : -60) * m, opacity: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: f, start: 'top 78%' } });
+      gsap.from(f.querySelector('.feature-shot'), { x: (rev ? -80 : 80) * m, opacity: 0, rotateY: (rev ? 8 : -8) * m, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: f, start: 'top 78%' } });
+      gsap.to(f.querySelector('.feature-shot img'), { yPercent: -4 * m, scale: 1 + 0.06 * m, ease: 'none', scrollTrigger: { trigger: f, start: 'top bottom', end: 'bottom top', scrub: true } });
     });
 
     // Modo Lotus: no PC a galeria anda para o lado enquanto a página rola
     const mm = gsap.matchMedia();
-    mm.add('(min-width: 901px)', () => {
+    mm.add('(min-width: 901px) and (prefers-reduced-motion: no-preference)', () => {
       const rail = document.querySelector('.rail');
       const dist = () => rail.scrollWidth - window.innerWidth;
       gsap.to(rail, {
@@ -175,7 +179,7 @@
     });
 
     // Chamada final: flor gira suave ao entrar
-    gsap.from('.final-flower', { scale: 0.4, rotate: -90, opacity: 0, duration: 1.6, ease: 'expo.out', scrollTrigger: { trigger: '.final', start: 'top 80%' } });
+    gsap.from('.final-flower', { scale: 1 - 0.6 * m, rotate: -90 * m, opacity: 0, duration: 1.6, ease: 'expo.out', scrollTrigger: { trigger: '.final', start: 'top 80%' } });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', animate);

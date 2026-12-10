@@ -263,8 +263,10 @@ details p { margin: 0; padding: 0 24px 22px; color: var(--muted); }
   .btn-big { padding: 17px 24px; font-size: 17px; }
 }
 
-/* Antes do JS: tudo visível. Com JS, o main.js esconde e anima. */
+/* Animações desligadas no Windows/celular: versão suave (main.js põe .gentle) */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
-  .glow { display: none; }
+  html { scroll-behavior: auto; }
+  .glow-a, .glow-b { animation-duration: 60s; }
+  .rail-wrap { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; padding-bottom: 10px; }
+  .slide { scroll-snap-align: center; }
 }
