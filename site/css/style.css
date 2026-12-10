@@ -235,12 +235,6 @@ details p { margin: 0; padding: 0 24px 22px; color: var(--muted); }
 .footer nav a:hover { opacity: 1; color: var(--rose-soft); }
 .footer p { max-width: 640px; margin: 0 auto; opacity: .7; font-size: 13px; }
 
-/* Celular */
-.phone-note { display: none; margin: 16px auto 0; max-width: 360px; font-size: 14.5px; color: var(--gold); background: rgba(244,210,184,.08); border: 1px solid rgba(244,210,184,.25); border-radius: 14px; padding: 10px 14px; }
-.is-phone .phone-note { display: block; }
-.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translate(-50%, 30px); opacity: 0; z-index: 90; background: #fbeef4; color: #2a1026; font-weight: 650; font-size: 15px; padding: 12px 20px; border-radius: 999px; box-shadow: 0 12px 30px rgba(0,0,0,.5); transition: opacity .35s var(--ease), transform .35s var(--ease); pointer-events: none; max-width: 90vw; text-align: center; }
-.toast.show { opacity: 1; transform: translate(-50%, 0); }
-
 /* Responsive */
 @media (min-width: 901px) and (min-height: 700px) { .scroll-hint { display: block; } }
 @media (max-width: 1000px) {
