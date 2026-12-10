@@ -51,13 +51,23 @@ internal static class LotusMark
         if (shadow)
         {
             var cast = Layer(data, "LotusMarkShadow", opacity: 0.5);
-            cast.RenderTransform = new TranslateTransform { X = 0.8, Y = 1.4 };
+            var (cx, cy, turn) = ShadowPivot(data);
+            cast.RenderTransform = new RotateTransform { CenterX = cx, CenterY = cy, Angle = turn };
             canvas.Children.Add(cast);
         }
         canvas.Children.Add(Layer(data, fill));
         canvas.Children.Add(Layer(data, vertical ? "LotusMarkFoldDown" : "LotusMarkFold"));
         canvas.Children.Add(Layer(data, null, "LotusMarkRim", rim));
     }
+
+    // The shadow turns a little around the petal's base, so it falls to the lower right of the tip and edges while the
+    // base stays where the petals meet (a plain offset showed as a dark tick between the bases).
+    public static (double X, double Y, double Angle) ShadowPivot(string data) => data switch
+    {
+        BackLeft => (31, 50, -2.5), BackRight => (33, 50, 2.5),
+        MidLeft => (30, 48, 2.5), MidRight => (34, 48, 2.5),
+        _ => (32, 48, 2.5),
+    };
 
     // The same petal as its own 64-unit canvas, so an opening can move it as one piece.
     public static Canvas Petal(string data, string fill, bool vertical, double rim)

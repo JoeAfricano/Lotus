@@ -17,11 +17,11 @@
   </defs>
   <path fill="url(#ground)" d="M14,52 C22,48.5 42,48.5 50,52 C42,55.5 22,55.5 14,52 Z"/>
   <g stroke-linejoin="round">
-    <use href="#bl" fill="#2A0412" opacity="0.5" transform="translate(0.8 1.4)"/><use href="#bl" fill="url(#back)"/><use href="#bl" fill="url(#foldDown)"/><use href="#bl" fill="none" stroke="url(#rim)" stroke-width="2.2"/>
-    <use href="#br" fill="#2A0412" opacity="0.5" transform="translate(0.8 1.4)"/><use href="#br" fill="url(#back)"/><use href="#br" fill="url(#foldDown)"/><use href="#br" fill="none" stroke="url(#rim)" stroke-width="2.2"/>
-    <use href="#ml" fill="#2A0412" opacity="0.5" transform="translate(0.8 1.4)"/><use href="#ml" fill="url(#mid)"/><use href="#ml" fill="url(#fold)"/><use href="#ml" fill="none" stroke="url(#rim)" stroke-width="2.2"/>
-    <use href="#mr" fill="#2A0412" opacity="0.5" transform="translate(0.8 1.4)"/><use href="#mr" fill="url(#mid)"/><use href="#mr" fill="url(#fold)"/><use href="#mr" fill="none" stroke="url(#rim)" stroke-width="2.2"/>
-    <use href="#f" fill="#2A0412" opacity="0.5" transform="translate(0.8 1.4)"/><use href="#f" fill="url(#front)"/><use href="#f" fill="url(#fold)"/><use href="#f" fill="none" stroke="url(#rim)" stroke-width="2.2"/>
+    <use href="#bl" fill="#2A0412" opacity="0.5" transform="rotate(-2.5 31 50)"/><use href="#bl" fill="url(#back)"/><use href="#bl" fill="url(#foldDown)"/><use href="#bl" fill="none" stroke="url(#rim)" stroke-width="2.2"/>
+    <use href="#br" fill="#2A0412" opacity="0.5" transform="rotate(2.5 33 50)"/><use href="#br" fill="url(#back)"/><use href="#br" fill="url(#foldDown)"/><use href="#br" fill="none" stroke="url(#rim)" stroke-width="2.2"/>
+    <use href="#ml" fill="#2A0412" opacity="0.5" transform="rotate(2.5 30 48)"/><use href="#ml" fill="url(#mid)"/><use href="#ml" fill="url(#fold)"/><use href="#ml" fill="none" stroke="url(#rim)" stroke-width="2.2"/>
+    <use href="#mr" fill="#2A0412" opacity="0.5" transform="rotate(2.5 34 48)"/><use href="#mr" fill="url(#mid)"/><use href="#mr" fill="url(#fold)"/><use href="#mr" fill="none" stroke="url(#rim)" stroke-width="2.2"/>
+    <use href="#f" fill="#2A0412" opacity="0.5" transform="rotate(2.5 32 48)"/><use href="#f" fill="url(#front)"/><use href="#f" fill="url(#fold)"/><use href="#f" fill="none" stroke="url(#rim)" stroke-width="2.2"/>
   </g>
   <path fill="url(#light)" d="M32,11.5 C36.5,17.5 38,24 35.5,31 C34,26 33,20 32,11.5 Z"/>
   <path fill="url(#core)" d="M32,19 C35.6,24.5 36.2,31 32,37.5 C27.8,31 28.4,24.5 32,19 Z"/>

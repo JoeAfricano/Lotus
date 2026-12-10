@@ -16,6 +16,9 @@ $script:LotusGeometry = @{
     Spark = 'M32,0.5 L33.6,3.6 L32,6 L30.4,3.6 Z M32,51 L34,55 L32,62.5 L30,55 Z M9,14 L10.4,16.5 L9,19 L7.6,16.5 Z M55,14 L56.4,16.5 L55,19 L53.6,16.5 Z'
 }
 
+# The shadow turns around each petal's base (x, y, degrees), as LotusMark.ShadowPivot in the app.
+$script:LotusShadowPivot = @{ BackLeft = @(31, 50, -2.5); BackRight = @(33, 50, 2.5); MidLeft = @(30, 48, 2.5); MidRight = @(34, 48, 2.5); Front = @(32, 48, 2.5) }
+
 function ConvertTo-LotusPath([string]$data, [float]$s, [float]$ox, [float]$oy) {
     $g = New-Object System.Drawing.Drawing2D.GraphicsPath
     $tokens = [regex]::Matches($data, '[MCLZ]|-?\d+(\.\d+)?') | ForEach-Object { $_.Value }
@@ -97,7 +100,7 @@ function New-LotusMarkBitmap([int]$Size, [switch]$Tile, [double]$Fill = 0.78) {
     $shadow = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(128, 42, 4, 18))
     foreach ($layer in @(@('BackLeft', $back, $true), @('BackRight', $back, $true), @('MidLeft', $mid, $false), @('MidRight', $mid, $false), @('Front', $front, $false))) {
         $p = L $layer[0]
-        if (-not $simple) { $c = $p.Clone(); $m = New-Object System.Drawing.Drawing2D.Matrix; $m.Translate([float](0.8 * $s), [float](1.4 * $s)); $c.Transform($m); $gr.FillPath($shadow, $c) }
+        if (-not $simple) { $c = $p.Clone(); $pv = $script:LotusShadowPivot[$layer[0]]; $m = New-Object System.Drawing.Drawing2D.Matrix; $m.RotateAt([float]$pv[2], (New-Object System.Drawing.PointF(($o + $pv[0] * $s), ($oy + $pv[1] * $s)))); $c.Transform($m); $gr.FillPath($shadow, $c) }
         $gr.FillPath($layer[1], $p); $gr.FillPath((New-LotusFold $p.GetBounds() $layer[2]), $p); $gr.DrawPath($pen, $p)
     }
     if (-not $simple) { $gr.FillPath($light, (L 'Light')) }
