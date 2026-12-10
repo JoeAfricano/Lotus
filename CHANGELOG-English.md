@@ -2,6 +2,12 @@
 
 Release notes in English, shown on the What's new page when Lotus is in English. The full history (in Portuguese) is in [CHANGELOG.md](CHANGELOG.md).
 
+## 2.1.2-beta "Lotus 2.0.2 Beta" (12/09/2026)
+
+### Improved
+- **The same Lotus flower everywhere, with a 3D finish.** The Lotus opening now shows the same flower as the icon, opening petal by petal. Before, it showed a different flower. The side menu, the Lotus Mode bar and opening, the program icon, the installer and the GitHub page all use the same design in higher quality: petals with volume and soft shadows, a polished rose-gold edge and a shining center.
+- **Sharper icon.** The program icon was redrawn in 10 sizes, so it also looks clean on the taskbar and in the tray.
+
 ## 2.1.1-beta "Lotus 2.0.1 Beta" (12/09/2026)
 
 ### Improved

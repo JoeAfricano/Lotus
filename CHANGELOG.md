@@ -2,6 +2,12 @@
 
 Todas as versões estão em [Releases](../../releases). Para atualizar, rode o instalador novo por cima do atual: seus jogos, diário, conquistas e configurações continuam como estão.
 
+## 2.1.2-beta "Lotus 2.0.2 Beta" (09/12/2026)
+
+### Melhorado
+- **A mesma flor do Lotus em todo lugar, com acabamento 3D.** A abertura do Lotus agora mostra a mesma flor do ícone, abrindo pétala por pétala. Antes ela mostrava uma flor diferente. O menu lateral, a barra e a abertura do Modo Lotus, o ícone do programa, o instalador e a página do GitHub usam o mesmo desenho, com mais qualidade: pétalas com volume e sombra suave, borda em ouro rosé polido e miolo brilhante.
+- **Ícone mais nítido.** O ícone do programa foi redesenhado em 10 tamanhos, então fica limpo também na barra de tarefas e na bandeja.
+
 ## 2.1.1-beta "Lotus 2.0.1 Beta" (09/12/2026)
 
 ### Melhorado
