@@ -17,7 +17,7 @@ Seus jogos de todas as lojas num lugar só, o Windows pronto para a partida e o 
 
 <a href="../../releases/latest"><img src="https://img.shields.io/badge/%E2%AC%87%20Baixar%20o%20Lotus%202.0%20Beta-c2185b?style=for-the-badge" alt="Baixar o Lotus"/></a>
 
-[Novidades](CHANGELOG.md) · [Guia das funções](docs/FUNCOES.md) · [Privacidade](PRIVACY.md) · [Reportar um problema](../../issues/new/choose) · [English notes](CHANGELOG-English.md)
+[🌐 Site do Lotus](https://joeafricano.github.io/Lotus/) · [Novidades](CHANGELOG.md) · [Guia das funções](docs/FUNCOES.md) · [Privacidade](PRIVACY.md) · [Reportar um problema](../../issues/new/choose) · [English notes](CHANGELOG-English.md)
 
 <br/>
 

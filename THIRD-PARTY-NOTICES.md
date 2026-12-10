@@ -61,3 +61,10 @@ SOFTWARE.
 - **HowLongToBeat** (howlongtobeat.com): tempos para zerar consultados no site (só o título do jogo é enviado), do mesmo jeito que o plugin de código aberto **playnite-howlongtobeat-plugin**, por Lacro59, licença MIT: https://github.com/Lacro59/playnite-howlongtobeat-plugin (referência, sem código copiado).
 - Dados públicos da **Steam**, **SteamSpy**, **GOG** e **mygamelist.club** para listas, requisitos e notas.
 - Estimativas de FPS inspiradas em **pc-builds.com**, **How Many FPS** e **3DMark**, citados como fontes no app.
+
+## Site do Lotus (pasta `site/`)
+
+- **GSAP** (com ScrollTrigger e SplitText), por GreenSock/Webflow, licença "Standard No Charge": https://gsap.com/standard-license
+  Animações do site. Os arquivos ficam em `site/vendor/`.
+- **Lenis**, por darkroom.engineering, licença MIT: https://github.com/darkroomengineering/lenis
+  Rolagem suave do site. Os arquivos ficam em `site/vendor/`.
