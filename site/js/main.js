@@ -31,6 +31,31 @@
   }
   wireDownload();
 
+  /* ---------- No celular: o botão manda o link para o PC ---------- */
+  const isPhone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.userAgentData && navigator.userAgentData.mobile);
+  if (isPhone) {
+    document.documentElement.classList.add('is-phone');
+    const pageUrl = 'https://joeafricano.github.io/Lotus/';
+    const toast = document.createElement('div');
+    toast.className = 'toast'; toast.setAttribute('role', 'status');
+    document.body.appendChild(toast);
+    const show = msg => { toast.textContent = msg; toast.classList.add('show'); clearTimeout(show.t); show.t = setTimeout(() => toast.classList.remove('show'), 2600); };
+    document.querySelectorAll('.js-download').forEach(a => {
+      const span = a.querySelector('span');
+      if (span) span.textContent = 'Enviar o link para o meu PC';
+      const ic = a.querySelector('svg path');
+      if (ic) ic.setAttribute('d', 'M12 15V3m0 0L7 8m5-5 5 5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7');
+      else a.textContent = a.classList.contains('btn-small') ? 'Enviar' : 'Enviar para o PC';
+      a.addEventListener('click', async e => {
+        e.preventDefault();
+        const data = { title: 'Lotus', text: 'Lotus: seu PC afinado para jogar. Baixe no computador:', url: pageUrl };
+        if (navigator.share) { try { await navigator.share(data); return; } catch (err) { if (err && err.name === 'AbortError') return; } }
+        try { await navigator.clipboard.writeText(pageUrl); show('Link copiado! Abra no seu PC para baixar.'); }
+        catch { show(pageUrl); }
+      });
+    });
+  }
+
   /* ---------- Barra do topo fica sólida depois do início ---------- */
   const nav = document.querySelector('.nav');
   const onScroll = () => nav.classList.toggle('solid', window.scrollY > 40);
