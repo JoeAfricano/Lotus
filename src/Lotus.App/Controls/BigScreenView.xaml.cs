@@ -59,6 +59,7 @@ public sealed partial class BigScreenView : UserControl
     public BigScreenView()
     {
         InitializeComponent();
+        LotusMark.Fill(LogoSlot); // the same mark as the sidebar, the icon and the opening
         TabPill.Translation = new System.Numerics.Vector3(0, 0, 18);
     }
     public bool IsOpen => Visibility == Visibility.Visible;

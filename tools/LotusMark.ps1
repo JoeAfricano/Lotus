@@ -1,0 +1,94 @@
+# The Lotus mark: one master drawing for every raster copy (app icon, tray, installer, README), the same geometry,
+# layers and colors as src/Lotus.App/Controls/LotusMark.cs (and docs/brand/lotus-mark.svg). Dot-source it, then call
+# New-LotusMarkBitmap. Rendered 4x larger and reduced with a high-quality filter, so edges stay smooth at any size;
+# at 24 px and below the detail is simplified (no sparks or inner light, a bolder rim) so the flower stays legible.
+Add-Type -AssemblyName System.Drawing
+
+$script:LotusGeometry = @{
+    Back  = 'M31,50 C18,50 7,43 2,31 C14,30 25,37 31,50 Z M33,50 C46,50 57,43 62,31 C50,30 39,37 33,50 Z'
+    Mid   = 'M30,48 C19,42 13,30 16,17 C25,23 30,34 30,48 Z M34,48 C45,42 51,30 48,17 C39,23 34,34 34,48 Z'
+    Front = 'M32,7 C41,17 44,32 32,48 C20,32 23,17 32,7 Z'
+    Light = 'M32,11.5 C36.5,17.5 38,24 35.5,31 C34,26 33,20 32,11.5 Z'
+    Core  = 'M32,19 C35.6,24.5 36.2,31 32,37.5 C27.8,31 28.4,24.5 32,19 Z'
+    Spark = 'M32,0.5 L33.6,3.6 L32,6 L30.4,3.6 Z M32,51 L34,55 L32,62.5 L30,55 Z M9,14 L10.4,16.5 L9,19 L7.6,16.5 Z M55,14 L56.4,16.5 L55,19 L53.6,16.5 Z'
+}
+
+function ConvertTo-LotusPath([string]$data, [float]$s, [float]$ox, [float]$oy) {
+    $g = New-Object System.Drawing.Drawing2D.GraphicsPath
+    $tokens = [regex]::Matches($data, '[MCLZ]|-?\d+(\.\d+)?') | ForEach-Object { $_.Value }
+    $i = 0; $cur = $null; $start = $null
+    function P($x, $y) { New-Object System.Drawing.PointF(($ox + [float]$x * $s), ($oy + [float]$y * $s)) }
+    while ($i -lt $tokens.Count) {
+        switch ($tokens[$i]) {
+            'M' { $g.StartFigure(); $cur = P $tokens[$i + 1] $tokens[$i + 2]; $start = $cur; $i += 3 }
+            'L' { $n = P $tokens[$i + 1] $tokens[$i + 2]; $g.AddLine($cur, $n); $cur = $n; $i += 3 }
+            'C' { $a = P $tokens[$i + 1] $tokens[$i + 2]; $b = P $tokens[$i + 3] $tokens[$i + 4]; $n = P $tokens[$i + 5] $tokens[$i + 6]; $g.AddBezier($cur, $a, $b, $n); $cur = $n; $i += 7 }
+            'Z' { $g.CloseFigure(); $cur = $start; $i += 1 }
+            default { $i += 1 }
+        }
+    }
+    $g
+}
+
+function New-LotusGradient([float]$y0, [float]$y1, [object[]]$stops) {
+    # stops: @(@(offset, 'AARRGGBB'), ...) top to bottom
+    $br = New-Object System.Drawing.Drawing2D.LinearGradientBrush((New-Object System.Drawing.PointF 0, $y0), (New-Object System.Drawing.PointF 0, ($y1 + 0.01)), [System.Drawing.Color]::Black, [System.Drawing.Color]::Black)
+    $blend = New-Object System.Drawing.Drawing2D.ColorBlend $stops.Count
+    $blend.Positions = [float[]]($stops | ForEach-Object { $_[0] })
+    $blend.Colors = [System.Drawing.Color[]]($stops | ForEach-Object { [System.Drawing.Color]::FromArgb([Convert]::ToInt32($_[1], 16)) })
+    $br.InterpolationColors = $blend; $br.WrapMode = 'TileFlipXY'; $br
+}
+
+function New-LotusRounded([float]$x, [float]$y, [float]$w, [float]$r) {
+    $g = New-Object System.Drawing.Drawing2D.GraphicsPath; $d = 2 * $r
+    $g.AddArc($x, $y, $d, $d, 180, 90); $g.AddArc($x + $w - $d, $y, $d, $d, 270, 90)
+    $g.AddArc($x + $w - $d, $y + $w - $d, $d, $d, 0, 90); $g.AddArc($x, $y + $w - $d, $d, $d, 90, 90); $g.CloseFigure(); $g
+}
+
+# Draws the mark into a size x size bitmap. -Tile adds the app's plum rounded tile (icon); -Fill is the share of the
+# side the 64-unit flower takes.
+function New-LotusMarkBitmap([int]$Size, [switch]$Tile, [double]$Fill = 0.78) {
+    $k = 4; $big = $Size * $k
+    $bmp = New-Object System.Drawing.Bitmap $big, $big, ([System.Drawing.Imaging.PixelFormat]::Format32bppPArgb)
+    $gr = [System.Drawing.Graphics]::FromImage($bmp)
+    $gr.SmoothingMode = 'AntiAlias'; $gr.PixelOffsetMode = 'HighQuality'; $gr.CompositingQuality = 'HighQuality'; $gr.Clear([System.Drawing.Color]::Transparent)
+    $simple = $Size -le 24
+    if ($Tile) {
+        $inset = [Math]::Max(0.5, $Size / 128.0) * $k
+        $t = New-LotusRounded $inset $inset ($big - 2 * $inset) ($big * 0.225)
+        $bg = New-Object System.Drawing.Drawing2D.LinearGradientBrush((New-Object System.Drawing.PointF 0, 0), (New-Object System.Drawing.PointF $big, $big), [System.Drawing.Color]::FromArgb(255, 50, 17, 37), [System.Drawing.Color]::FromArgb(255, 15, 7, 13))
+        $gr.FillPath($bg, $t)
+        # A faint rose glow behind the flower and a fine rose-gold edge.
+        $glow = New-Object System.Drawing.Drawing2D.GraphicsPath; $glow.AddEllipse([float]($big * 0.12), [float]($big * 0.14), [float]($big * 0.76), [float]($big * 0.72))
+        $pg = New-Object System.Drawing.Drawing2D.PathGradientBrush $glow; $pg.CenterColor = [System.Drawing.Color]::FromArgb($(if ($simple) { 40 } else { 70 }), 214, 48, 111); $pg.SurroundColors = @([System.Drawing.Color]::FromArgb(0, 214, 48, 111))
+        $gr.SetClip($t); $gr.FillPath($pg, $glow); $gr.ResetClip()
+        $edge = New-Object System.Drawing.Pen ([System.Drawing.Color]::FromArgb(90, 238, 193, 168)), ([float]([Math]::Max(1, $Size / 96.0) * $k))
+        $gr.DrawPath($edge, $t)
+    }
+    $fill = if ($Tile -and $simple) { [Math]::Min(0.9, $Fill + 0.1) } else { $Fill }
+    $s = $big * $fill / 64; $o = ($big - 64 * $s) / 2; $oy = $o + ($(if ($Tile) { 0.5 } else { 0 })) * $s
+    function L($name) { ConvertTo-LotusPath $script:LotusGeometry[$name] $s $o $oy }
+    $y = { param($u) $oy + $u * $s }
+    $rim = New-LotusGradient (& $y 0) (& $y 64) @(@(0, 'FFFBE6D6'), @(0.55, 'FFEBB89C'), @(1, 'FFC98468'))
+    $back = New-LotusGradient (& $y 30) (& $y 50) @(@(0, 'FFB8185A'), @(0.6, 'FF7E0E3E'), @(1, 'FF4A0824'))
+    $mid = New-LotusGradient (& $y 17) (& $y 48) @(@(0, 'FFE0408C'), @(0.6, 'FFA8155A'), @(1, 'FF650B33'))
+    $front = New-LotusGradient (& $y 7) (& $y 48) @(@(0, 'FFFF7DB7'), @(0.3, 'FFF0479A'), @(0.72, 'FFC2185B'), @(1, 'FF7A0E3B'))
+    $light = New-LotusGradient (& $y 11.5) (& $y 31) @(@(0, 'CCFFE6F1'), @(1, '00FFE6F1'))
+    $width = [float]($(if ($simple) { 3.0 } elseif ($Size -le 48) { 2.4 } else { 2.0 }) * $s)
+    $pen = New-Object System.Drawing.Pen($rim, $width); $pen.LineJoin = 'Round'
+    foreach ($layer in @(@('Back', $back), @('Mid', $mid), @('Front', $front))) { $p = L $layer[0]; $gr.FillPath($layer[1], $p); $gr.DrawPath($pen, $p) }
+    if (-not $simple) { $gr.FillPath($light, (L 'Light')) }
+    $core = L 'Core'; $cb = $core.GetBounds()
+    $cg = New-Object System.Drawing.Drawing2D.PathGradientBrush $core; $cg.CenterPoint = New-Object System.Drawing.PointF(($cb.X + $cb.Width / 2), ($cb.Y + $cb.Height * 0.35))
+    $cg.CenterColor = [System.Drawing.Color]::FromArgb(255, 255, 243, 230); $cg.SurroundColors = @([System.Drawing.Color]::FromArgb(255, 214, 150, 118))
+    $gr.FillPath($cg, $core)
+    if ($Size -ge 32) { $gr.FillPath($rim, (L 'Spark')) }
+    $gr.Dispose()
+    # Reduce 4x with a high-quality filter.
+    $out = New-Object System.Drawing.Bitmap $Size, $Size, ([System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+    $g2 = [System.Drawing.Graphics]::FromImage($out); $g2.InterpolationMode = 'HighQualityBicubic'; $g2.PixelOffsetMode = 'HighQuality'; $g2.CompositingQuality = 'HighQuality'
+    $g2.DrawImage($bmp, (New-Object System.Drawing.Rectangle 0, 0, $Size, $Size), 0, 0, $big, $big, 'Pixel'); $g2.Dispose(); $bmp.Dispose()
+    $out
+}
+
+function ConvertTo-LotusPng([System.Drawing.Bitmap]$bmp) { $ms = New-Object System.IO.MemoryStream; $bmp.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png); , $ms.ToArray() }

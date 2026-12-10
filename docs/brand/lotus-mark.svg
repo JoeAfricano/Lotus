@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 64 64">
+  <!-- The Lotus mark (master). Same geometry and colors as src/Lotus.App/Controls/LotusMark.cs and tools/LotusMark.ps1. -->
+  <defs>
+    <linearGradient id="back" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B8185A"/><stop offset="0.6" stop-color="#7E0E3E"/><stop offset="1" stop-color="#4A0824"/></linearGradient>
+    <linearGradient id="mid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E0408C"/><stop offset="0.6" stop-color="#A8155A"/><stop offset="1" stop-color="#650B33"/></linearGradient>
+    <linearGradient id="front" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF7DB7"/><stop offset="0.3" stop-color="#F0479A"/><stop offset="0.72" stop-color="#C2185B"/><stop offset="1" stop-color="#7A0E3B"/></linearGradient>
+    <linearGradient id="light" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE6F1" stop-opacity="0.8"/><stop offset="1" stop-color="#FFE6F1" stop-opacity="0"/></linearGradient>
+    <linearGradient id="rim" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="64"><stop offset="0" stop-color="#FBE6D6"/><stop offset="0.55" stop-color="#EBB89C"/><stop offset="1" stop-color="#C98468"/></linearGradient>
+    <radialGradient id="core" cx="0.5" cy="0.35" fx="0.5" fy="0.3" r="0.7"><stop offset="0" stop-color="#FFF3E6"/><stop offset="0.5" stop-color="#F0C3A6"/><stop offset="1" stop-color="#C98468"/></radialGradient>
+  </defs>
+  <g stroke="url(#rim)" stroke-width="2.2" stroke-linejoin="round">
+    <path fill="url(#back)" d="M31,50 C18,50 7,43 2,31 C14,30 25,37 31,50 Z M33,50 C46,50 57,43 62,31 C50,30 39,37 33,50 Z"/>
+    <path fill="url(#mid)" d="M30,48 C19,42 13,30 16,17 C25,23 30,34 30,48 Z M34,48 C45,42 51,30 48,17 C39,23 34,34 34,48 Z"/>
+    <path fill="url(#front)" d="M32,7 C41,17 44,32 32,48 C20,32 23,17 32,7 Z"/>
+  </g>
+  <path fill="url(#light)" d="M32,11.5 C36.5,17.5 38,24 35.5,31 C34,26 33,20 32,11.5 Z"/>
+  <path fill="url(#core)" d="M32,19 C35.6,24.5 36.2,31 32,37.5 C27.8,31 28.4,24.5 32,19 Z"/>
+  <path fill="url(#rim)" d="M32,0.5 L33.6,3.6 L32,6 L30.4,3.6 Z M32,51 L34,55 L32,62.5 L30,55 Z M9,14 L10.4,16.5 L9,19 L7.6,16.5 Z M55,14 L56.4,16.5 L55,19 L53.6,16.5 Z"/>
+</svg>
