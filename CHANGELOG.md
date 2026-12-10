@@ -2,6 +2,17 @@
 
 Todas as versões estão em [Releases](../../releases). Para atualizar, rode o instalador novo por cima do atual: seus jogos, diário, conquistas e configurações continuam como estão.
 
+## 2.1.1-beta "Lotus 2.0.1 Beta" (09/12/2026)
+
+### Melhorado
+- **Modo Lotus com o mouse.** Passar o mouse agora só acende o item, sem a tela deslizar, então o clique pega de primeira. O fundo e o nome do jogo mudam quando o cursor para um instante. A rodinha rola as fileiras de lado, o botão lateral de voltar do mouse volta e as dicas de baixo podem ser clicadas. Se você pegar o controle, ele continua de onde o mouse estava.
+- **Contornos sem corte.** O destaque dos filtros do Descobrir e das fileiras do Início, Biblioteca e Diário não fica mais cortado.
+- **Descobrir mais leve.** As capas usam menos memória.
+
+### Corrigido
+- **Fundo de alguns jogos no Modo Lotus.** Jogos sem arte grande, como o GTA V Enhanced, não ficam mais com o fundo do jogo anterior.
+- **"Desfazer perfil" desfaz só o último ajuste.** Antes ele podia voltar a um ajuste antigo, por exemplo trocando o plano de energia para Equilibrado. Agora desfaz apenas o último ajuste aplicado, mostra a data dele e, se esse ajuste não mudou nada, avisa que não há nada para desfazer.
+
 ## 2.1.0-beta "Lotus 2.0 Beta" (08/12/2026)
 
 > **Modo Lotus está em desenvolvimento.** Ele é novo e pode ter erros. Se algo estranho acontecer, saia do Modo Lotus com B e conte pra gente em [Reportar um problema](../../issues/new/choose).
