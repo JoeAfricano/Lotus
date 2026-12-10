@@ -282,10 +282,10 @@ public sealed partial class BigScreenView
         if (d.Info?.SteamAppId is { } id && id != item.AppId) return; // another game's details (an older request)
         parts.Meta.Child = MetaLine(StoreMeta(item, d));
         if (d.HasInfo) parts.Synopsis.Text = d.Synopsis;
-        UIElement[]? none = d.Loading ? null : [Body(T["BsNoData"], 15, muted: true)];
-        Replace(parts.Reviews, d.HasReviews ? new UIElement[] { Big(d.ReviewsLabel), Body(d.ReviewsText, 15, muted: true) } : none);
-        Replace(parts.Length, d.HasLength ? new UIElement[] { Big(d.LengthMain), Body(d.LengthMainLabel + (d.LengthMore.Length > 0 ? "  •  " + d.LengthMore : ""), 15, muted: true) } : none);
-        Replace(parts.Difficulty, d.HasDifficulty ? new UIElement[] { Big(d.DifficultyText), Body(T["BsDifficultyNote"], 14, muted: true) } : none);
+        UIElement[]? None() => d.Loading ? null : [Body(T["BsNoData"], 15, muted: true)]; // a new text per card: one element cannot sit in two panels
+        Replace(parts.Reviews, d.HasReviews ? new UIElement[] { Big(d.ReviewsLabel), Body(d.ReviewsText, 15, muted: true) } : None());
+        Replace(parts.Length, d.HasLength ? new UIElement[] { Big(d.LengthMain), Body(d.LengthMainLabel + (d.LengthMore.Length > 0 ? "  •  " + d.LengthMore : ""), 15, muted: true) } : None());
+        Replace(parts.Difficulty, d.HasDifficulty ? new UIElement[] { Big(d.DifficultyText), Body(T["BsDifficultyNote"], 14, muted: true) } : None());
     }
     private static void Replace(StackPanel target, IReadOnlyList<UIElement>? items)
     {

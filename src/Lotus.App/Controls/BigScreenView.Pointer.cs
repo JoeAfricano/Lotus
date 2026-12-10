@@ -13,16 +13,11 @@ namespace Lotus.App.Controls;
 // the controller or a key brings the focus to what the mouse last pointed at, and the controller goes on from there.
 public sealed partial class BigScreenView
 {
-    // A button with the hand cursor (ProtectedCursor is only reachable from a subclass).
-    private sealed class HandButton : Button
-    {
-        public HandButton() { ProtectedCursor = InputSystemCursor.Create(InputSystemCursorShape.Hand); }
-    }
-
-    private sealed class HandGrid : Grid
-    {
-        public HandGrid() { ProtectedCursor = InputSystemCursor.Create(InputSystemCursorShape.Hand); }
-    }
+    // The hand cursor is set on the big screen itself, which never leaves the window, and switched while the mouse is
+    // over something to click. A cursor set on the buttons crashed Lotus inside WinUI when a page was rebuilt under a
+    // resting cursor (the element that owned the cursor was removed while the pointer was over it).
+    private static readonly InputCursor HandCursor = InputSystemCursor.Create(InputSystemCursorShape.Hand), ArrowCursor = InputSystemCursor.Create(InputSystemCursorShape.Arrow);
+    private void SetHand(bool on) => ProtectedCursor = on ? HandCursor : ArrowCursor;
 
     private sealed record Look(Action<bool> Light, Action Settle);
     private readonly ConditionalWeakTable<Button, Look> looks = new();
@@ -38,7 +33,7 @@ public sealed partial class BigScreenView
     private void OnPointerMoved(object sender, PointerRoutedEventArgs e)
     {
         var p = e.GetCurrentPoint(Root).Position;
-        var moved = lastPointer.X < 0 || Math.Abs(p.X - lastPointer.X) + Math.Abs(p.Y - lastPointer.Y) > 3;
+        var moved = lastPointer.X >= 0 && Math.Abs(p.X - lastPointer.X) + Math.Abs(p.Y - lastPointer.Y) > 3;
         lastPointer = p;
         if (moved && !pointerMode) EnterPointerMode();
     }
@@ -82,17 +77,27 @@ public sealed partial class BigScreenView
         var p = e.GetCurrentPoint(Root).Position;
         if (!pointerMode)
         {
-            var moved = lastPointer.X < 0 || Math.Abs(p.X - lastPointer.X) + Math.Abs(p.Y - lastPointer.Y) > 3;
+            var moved = lastPointer.X >= 0 && Math.Abs(p.X - lastPointer.X) + Math.Abs(p.Y - lastPointer.Y) > 3;
             lastPointer = p;
             if (!moved) return; // the page moved under a still cursor: the controller keeps the focus
             EnterPointerMode();
         }
+        if (b.XamlRoot is null) return;
         if (hovered is { } old && !ReferenceEquals(old, b) && looks.TryGetValue(old, out var oldLook)) oldLook.Light(false);
         hovered = b;
+        SetHand(true);
         if (!looks.TryGetValue(b, out var look)) return;
         look.Light(true);
         restTimer ??= CreateRestTimer();
         restTimer.Stop(); restTimer.Start();
+    }
+
+    // A rebuild removes the old elements: nothing may light or settle them afterwards.
+    private void ForgetHover()
+    {
+        restTimer?.Stop();
+        hovered = null;
+        SetHand(false);
     }
 
     private void Unhover(Button b)
@@ -100,6 +105,7 @@ public sealed partial class BigScreenView
         if (!ReferenceEquals(hovered, b)) return;
         hovered = null;
         restTimer?.Stop();
+        SetHand(false);
         if (pointerMode && looks.TryGetValue(b, out var look)) look.Light(false);
     }
 
@@ -107,7 +113,7 @@ public sealed partial class BigScreenView
     {
         var t = DispatcherQueue.CreateTimer();
         t.Interval = TimeSpan.FromMilliseconds(RestMs); t.IsRepeating = false;
-        t.Tick += (_, _) => { if (pointerMode && hovered is { } h && looks.TryGetValue(h, out var look)) look.Settle(); };
+        t.Tick += (_, _) => { if (pointerMode && hovered is { XamlRoot: not null } h && looks.TryGetValue(h, out var look)) look.Settle(); };
         return t;
     }
 

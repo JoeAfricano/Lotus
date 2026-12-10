@@ -43,12 +43,13 @@ public sealed partial class BigScreenView
         holder.SizeChanged += (_, e) => holder.CenterPoint = new Vector3((float)e.NewSize.Width / 2, (float)e.NewSize.Height / 2, 0);
         body.Shadow = shadow;
         // A click does not take the focus (the mouse only points, see BigScreenView.Pointer): nothing moves under the cursor.
-        var b = new HandButton { Content = holder, Style = (Style)Resources["BsBare"], Tag = tag, AllowFocusOnInteraction = false };
+        var b = new Button { Content = holder, Style = (Style)Resources["BsBare"], Tag = tag, AllowFocusOnInteraction = false };
         var lit = false;
         void Light(bool on)
         {
             if (on == lit) return;
             lit = on;
+            if (holder.XamlRoot is null) return; // left the screen (a page rebuilt): no animation on an element that is gone
             FocusTransitions(holder, ring, halo, body);
             if (on) holder.CenterPoint = new Vector3((float)holder.ActualWidth / 2, (float)holder.ActualHeight / 2, 0); // grows from its middle
             holder.Scale = on ? new Vector3((float)scale, (float)scale, 1) : Vector3.One;
@@ -187,9 +188,9 @@ public sealed partial class BigScreenView
             // names what a click already does.
             PadCommand? command = badge switch { "B" => PadCommand.Back, "X" => PadCommand.Secondary, "Y" => PadCommand.Option, "LB" => PadCommand.TabRight, "≡" => PadCommand.Menu, _ => null };
             if (command is not { } c) { Hints.Children.Add(row); continue; }
-            var cell = new HandGrid { Background = new SolidColorBrush(Colors.Transparent), Padding = new Thickness(6, 4, 6, 4), Margin = new Thickness(-6, -4, -6, -4), CornerRadius = new CornerRadius(14), Children = { row } };
-            cell.PointerEntered += (_, _) => cell.Background = Solid(0x1F, 0xFF, 0xFF, 0xFF);
-            cell.PointerExited += (_, _) => cell.Background = new SolidColorBrush(Colors.Transparent);
+            var cell = new Grid { Background = new SolidColorBrush(Colors.Transparent), Padding = new Thickness(6, 4, 6, 4), Margin = new Thickness(-6, -4, -6, -4), CornerRadius = new CornerRadius(14), Children = { row } };
+            cell.PointerEntered += (_, _) => { cell.Background = Solid(0x1F, 0xFF, 0xFF, 0xFF); SetHand(true); };
+            cell.PointerExited += (_, _) => { cell.Background = new SolidColorBrush(Colors.Transparent); SetHand(false); };
             cell.Tapped += (_, e) => { e.Handled = true; ProbeNote("hint:" + badge); RunHint(c); };
             AutomationProperties.SetName(cell, T[key]);
             Hints.Children.Add(cell);

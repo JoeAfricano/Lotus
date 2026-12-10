@@ -157,12 +157,11 @@ public sealed partial class BigScreenView : UserControl
     {
         if (host is null || !IsOpen) return;
         if (keepFocus && FocusManager.GetFocusedElement(XamlRoot) is Button { Tag: string tag } b && IsInside(b, Pages)) focusTag = tag;
+        ForgetHover(); // the page is built again: what the mouse pointed at is gone
         BuildTabs();
         HomePage.Visibility = Show(page == Page.Home); LibraryPage.Visibility = Show(page == Page.Library); DiscoverPage.Visibility = Show(page == Page.Discover);
         GamePage.Visibility = Show(page == Page.Game); StorePage.Visibility = Show(page == Page.Store);
         DiaryPage.Visibility = Show(page == Page.Diary); EntryPage.Visibility = Show(page == Page.Entry);
-        // Every page is built again when it is shown: the hidden ones give their pictures back now, not when the mode closes.
-        foreach (var other in new[] { HomePage, LibraryPage, DiscoverPage, GamePage, StorePage, DiaryPage, EntryPage }) if (other.Visibility == Visibility.Collapsed && other.Children.Count > 0) other.Children.Clear();
         switch (page)
         {
             case Page.Home: BuildHome(); break;
@@ -225,12 +224,12 @@ public sealed partial class BigScreenView : UserControl
             var on = target == current;
             var label = new TextBlock { Text = T[target switch { Page.Home => "BsHome", Page.Library => "BsLibrary", Page.Diary => "BsDiaryTab", _ => "BsDiscover" }], FontSize = 17, FontWeight = on ? Microsoft.UI.Text.FontWeights.SemiBold : Microsoft.UI.Text.FontWeights.Normal,
                 Foreground = on ? Dark : Ink, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Opacity = on ? 1 : 0.78 };
-            var cell = new HandGrid { Width = TabWidth, Height = 44, Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent), Children = { label } };
+            var cell = new Grid { Width = TabWidth, Height = 44, Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent), Children = { label } };
             if (!on)
             {
                 label.OpacityTransition = new ScalarTransition { Duration = TimeSpan.FromMilliseconds(140) };
-                cell.PointerEntered += (_, _) => label.Opacity = 1;
-                cell.PointerExited += (_, _) => label.Opacity = 0.78;
+                cell.PointerEntered += (_, _) => { label.Opacity = 1; SetHand(true); };
+                cell.PointerExited += (_, _) => { label.Opacity = 0.78; SetHand(false); };
             }
             var t = target;
             cell.Tapped += (_, _) => { ProbeNote("tab:" + t); Go(t); };

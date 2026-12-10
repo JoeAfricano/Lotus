@@ -112,3 +112,10 @@ A fluidez já era boa e continua igual. O único ponto com travadas de ~50 ms é
 - Telas 4K ou com escala acima de 100%, toque e caneta não foram testados.
 - O mouse do teste é simulado (movimentos em linha reta). O José deve confirmar com o mouse dele.
 - A medição de memória é de uma volta só. Com muito uso, a memória ainda pode subir até o Windows pedir de volta.
+
+## Correção de 09/12 (noite): o Lotus fechava sozinho
+
+- **Causa:** o cursor de mãozinha era definido em cada botão (`ProtectedCursor` em `HandButton`/`HandGrid`). Quando uma página era reconstruída com o mouse parado em cima de um botão, o WinUI derrubava o processo (acesso inválido em `Microsoft.UI.Xaml.dll+0x93549D`, igual nos 3 despejos de memória). Acontecia até sem clicar: 1 em 3 aberturas com o cursor parado sobre a fileira.
+- **Correção:** um único cursor no próprio Modo Lotus, trocado entre mão e seta ao entrar/sair de um item; a página reconstruída esquece o item apontado; nada acende elementos que saíram da tela; cada cartão sem dados recebe o seu próprio texto (o mesmo elemento em dois painéis gerava erro na loja). Por precaução, as páginas ocultas voltaram a ser limpas só ao serem reconstruídas (a economia de memória das capas continua pelo tamanho de decodificação).
+- **Prova:** 5 de 5 aberturas sem fechar (antes 1 em 3); teste pesado com 321 cliques do mouse (abas durante a troca, blocos, chips, dicas do rodapé, botão lateral X1, rodinha, página reconstruída sob o cursor), sem nenhum fechamento. O teste agora nunca aperta Jogar/Continuar/Instalar/Sair e para se algum jogo abrir.
+- **Desfazer perfil:** passou a desfazer só a última aplicação de perfil (guardada ao aplicar, mesmo quando nada mudou); nunca volta a uma aplicação antiga; a confirmação mostra a data do ajuste.
