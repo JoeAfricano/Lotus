@@ -251,6 +251,7 @@ public sealed partial class MainWindow : Window
         score.InstalledGames = () => games.InstalledGames().Select(g => (g.Name, g.Store == Lotus.Core.Games.GameStores.Steam ? (string?)g.Id : null));
         score.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(score.Busy)) DispatcherQueue.TryEnqueueSafe(() => { UpdateMonitoringDemand(); UpdateLightMode(); }); };
         InitializeComponent();
+        Controls.LotusMark.Fill(BrandFlower); Controls.LotusMark.Fill(CompactBrandFlower); // one master mark (Controls\LotusMark.cs)
         Shell = this;
         ShellRoot.DataContext = ViewModel;
         ShellRoot.Language = text.Language;
