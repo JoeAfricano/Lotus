@@ -87,7 +87,11 @@ public sealed class ArtStage : FrameworkElement
         if (surface is null || mine != token || root is null)
         {
             surface?.Dispose();
-            if (surface is null && mine == token && fallback is not null && root is not null) { shown = null; Show(fallback, animate, rest, depth + 1); }
+            if (surface is null && mine == token && root is not null)
+            {
+                if (fallback is not null) { shown = null; Show(fallback, animate, rest, depth + 1); }
+                else GiveUp(path, old, animate);
+            }
             return;
         }
         surface.LoadCompleted += (s, e) =>
@@ -96,7 +100,9 @@ public sealed class ArtStage : FrameworkElement
             if (e.Status != LoadedImageSourceLoadStatus.Success)
             {
                 s.Dispose();
+                Serilog.Log.Debug("Art stage: {Path} did not load ({Status})", path, e.Status);
                 if (fallback is not null) { shown = null; Show(fallback, animate, rest, depth + 1); }
+                else GiveUp(path, old, animate);
                 return;
             }
             next.Surface?.Dispose();
@@ -111,6 +117,15 @@ public sealed class ArtStage : FrameworkElement
             front = 1 - front;
             if (drifting) Drift(next.Visual);
         };
+    }
+
+    // No picture of this game loaded: the previous game's art leaves (it must not stay behind another game's page), and
+    // the same request may try again later (a failed path is not remembered as shown).
+    private void GiveUp(string path, Layer old, bool animate)
+    {
+        Serilog.Log.Information("Art stage: no picture loaded for {Path}", path);
+        shown = null;
+        Fade(old.Visual, 0, animate ? 360 : 0);
     }
 
     public void SetDrifting(bool on)

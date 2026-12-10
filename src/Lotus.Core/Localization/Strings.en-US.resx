@@ -706,6 +706,7 @@ Current conditions: {1}</value></data>
   <data name="PfActReverting" xml:space="preserve"><value>Undoing</value></data>
   <data name="PfActReverted" xml:space="preserve"><value>Undone</value></data>
   <data name="PfActConflict" xml:space="preserve"><value>Needs review</value></data>
+  <data name="PfUndoWhen" xml:space="preserve"><value>Undoes the change applied on {0}.</value></data>
   <data name="PfUndoTitle" xml:space="preserve"><value>Undo the profile changes?</value></data>
   <data name="PfUndoBody" xml:space="preserve"><value>Lotus restores the previous state of each item it changed, only if nothing changed it afterwards.</value></data>
   <data name="PfUndone" xml:space="preserve"><value>{0} items restored and verified.</value></data>

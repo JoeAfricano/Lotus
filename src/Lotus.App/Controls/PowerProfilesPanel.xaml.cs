@@ -180,7 +180,8 @@ public sealed partial class PowerProfilesPanel : UserControl
     private static string ProfileTitleKey(Lotus.Core.Optimization.PowerProfilesViewModel vm) => vm.IsGame ? "PfGameTitle" : vm.IsDaily ? "PfDailyTitle" : "PfCustomTitle";
     private async void OnUndoProfile(object sender, RoutedEventArgs e)
     {
-        if (DataContext is Lotus.Core.Optimization.PowerProfilesViewModel vm && await ConfirmAsync(vm.Text["PfUndoTitle"], vm.Text["PfUndoBody"], vm.Text))
+        if (DataContext is Lotus.Core.Optimization.PowerProfilesViewModel vm
+            && await ConfirmAsync(vm.Text["PfUndoTitle"], (vm.UndoBatchDate.Length > 0 ? vm.Text.Format("PfUndoWhen", vm.UndoBatchDate) + " " : "") + vm.Text["PfUndoBody"], vm.Text))
             await vm.UndoProfileAsync();
     }
     // Undo of a specific history entry: the dialog replaces the old confirmation checkbox.

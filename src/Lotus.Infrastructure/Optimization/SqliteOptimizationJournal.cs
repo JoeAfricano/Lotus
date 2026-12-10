@@ -61,7 +61,7 @@ public class SqliteOptimizationJournal(string path) : IOptimizationJournal, IPro
     }
     public void SaveProfile(OptimizationProfile profile)
     {
-        if (profile.Id is not ("game" or "daily" or "custom")) throw new ArgumentException("Unknown profile.");
+        if (profile.Id is not ("game" or "daily" or "custom" or PowerProfilesViewModel.AppliedBatchKey)) throw new ArgumentException("Unknown profile.");
         using var lease = Acquire(); using var db = Open(); using var tx = db.BeginTransaction(); using var cmd = db.CreateCommand(); cmd.Transaction = tx;
         cmd.CommandText = "INSERT INTO profiles VALUES($id,$payload) ON CONFLICT(id) DO UPDATE SET payload=$payload";
         cmd.Parameters.AddWithValue("$id", profile.Id); cmd.Parameters.AddWithValue("$payload", JsonSerializer.Serialize(profile));

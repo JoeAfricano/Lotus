@@ -131,9 +131,9 @@ public sealed class WindowedOptimizationsTests : IDisposable
         await vm.ApplyProfileAsync(changes);
         Assert.Equal(vm.Text.Format("PfApplied", 2), vm.ProfileStatus); Assert.Equal(vm.Text.Format("PfResultApplied", vm.Text["PfGameTitle"]), vm.ResultTitle); Assert.True(vm.ResultOk); Assert.Equal(1, shown);
         Assert.Equal(ProfileSuggestions.HighPerformance, power.Current); Assert.True(WindowedOptimizationsAction.IsEnabled(dx.Value));
-        Assert.True(vm.CanUndoProfile); Assert.False(vm.Features.Single().NeedsAttention);
-        var again = await vm.PreviewProfileAsync(); Assert.All(again, c => Assert.True(c.AlreadyApplied));
-        await vm.ApplyProfileAsync(again); Assert.Equal(vm.Text["PfPreviewNothing"], vm.ProfileStatus);
+        Assert.True(vm.CanUndoProfile); Assert.False(vm.Features.Single().NeedsAttention); Assert.NotEqual("", vm.UndoBatchDate);
+        var preview = await vm.PreviewProfileAsync(); Assert.All(preview, c => Assert.True(c.AlreadyApplied));
+        Assert.True(vm.CanUndoProfile); // a preview that was never applied does not replace the latest application
         await vm.UndoProfileAsync();
         Assert.Equal(vm.Text.Format("PfUndone", 2), vm.ProfileStatus);
         Assert.Equal(ProfileSuggestions.Balanced, power.Current); Assert.Equal("AutoHDREnable=1;", dx.Value); Assert.False(vm.CanUndoProfile);
@@ -154,6 +154,35 @@ public sealed class WindowedOptimizationsTests : IDisposable
         Assert.Equal(vm.Text["PfUndone1"], vm.ProfileStatus);
         Assert.Equal("AutoHDREnable=1;", dx.Value); Assert.Equal(ProfileSuggestions.HighPerformance, power.Current);
         Assert.False(vm.CanUndoProfile);
+    }
+
+    // 09/12/2026 on the real PC: Equilibrado -> Alto desempenho applied on 13/11, then a profile applied today that changed
+    // nothing. Undo must not reach back to 13/11 and put Equilibrado back.
+    [Fact] public async Task UndoAfterANoChangeApplicationNeverReachesAnOlderOne()
+    {
+        var power = new MutablePower(); var dx = new FakeDx("SwapEffectUpgradeEnable=1;"); var vm = ProfileVm(power, dx);
+        await vm.RefreshAsync();
+        var first = await vm.PreviewProfileAsync(); Assert.Contains(first, c => c.From == "Balanced" && c.To == "High performance");
+        await vm.ApplyProfileAsync(first); Assert.Equal(ProfileSuggestions.HighPerformance, power.Current); Assert.True(vm.CanUndoProfile);
+        var today = await vm.PreviewProfileAsync(); Assert.All(today, c => Assert.True(c.AlreadyApplied));
+        await vm.ApplyProfileAsync(today);
+        Assert.False(vm.CanUndoProfile);
+        await vm.UndoProfileAsync();
+        Assert.Equal(vm.Text["PfNothingToUndo"], vm.ProfileStatus);
+        Assert.Equal(ProfileSuggestions.HighPerformance, power.Current);
+        var reopened = ProfileVm(power, dx); await reopened.RefreshAsync(); // the latest application is remembered across restarts
+        Assert.False(reopened.CanUndoProfile); await reopened.UndoProfileAsync(); Assert.Equal(ProfileSuggestions.HighPerformance, power.Current);
+    }
+
+    // Before this fix there was no stored application: an old journal alone never offers an undo.
+    [Fact] public async Task NoStoredApplicationMeansNothingToUndo()
+    {
+        var power = new MutablePower(); var dx = new FakeDx("SwapEffectUpgradeEnable=1;");
+        var old = new OptimizationEngine(Journal, new PowerSchemeAction(power));
+        await old.ApplyAsync((await old.AnalyzeAsync(ProfileSuggestions.HighPerformance.ToString("D"), "game", Guid.NewGuid())).Id, true);
+        var vm = ProfileVm(power, dx); await vm.RefreshAsync();
+        Assert.False(vm.CanUndoProfile); Assert.Equal("", vm.UndoBatchDate);
+        await vm.UndoProfileAsync(); Assert.Equal(ProfileSuggestions.HighPerformance, power.Current);
     }
 
     [Fact] public async Task SwitchingProfileRereadsWindowsFeatures()

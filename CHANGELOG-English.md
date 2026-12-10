@@ -2,6 +2,17 @@
 
 Release notes in English, shown on the What's new page when Lotus is in English. The full history (in Portuguese) is in [CHANGELOG.md](CHANGELOG.md).
 
+## 2.1.1-beta "Lotus 2.0.1 Beta" (12/09/2026)
+
+### Improved
+- **Lotus Mode with the mouse.** Hovering now only lights the item, without the screen sliding, so clicks land the first time. The background and game name change when the cursor rests for a moment. The wheel scrolls rows sideways, the mouse back button goes back and the hints at the bottom can be clicked. If you pick up the controller, it continues from where the mouse was.
+- **Highlights no longer cut off.** The focus outline of Discover filters and of the Home, Library and Diary rows is no longer clipped.
+- **Lighter Discover.** Covers use less memory.
+
+### Fixed
+- **Background of some games in Lotus Mode.** Games without large art, such as GTA V Enhanced, no longer keep the previous game's background.
+- **"Undo profile" only undoes the latest change.** It could go back to an old change, for example switching the power plan to Balanced. Now it only undoes the latest applied change, shows its date and, if that change didn't alter anything, says there is nothing to undo.
+
 ## 2.1.0-beta "Lotus 2.0 Beta" (12/08/2026)
 
 > **Lotus Mode is in development.** It is new and may have bugs. If something odd happens, leave Lotus Mode with B and tell us in [Report a problem](../../issues/new/choose).

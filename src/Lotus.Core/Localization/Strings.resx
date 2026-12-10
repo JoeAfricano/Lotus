@@ -706,6 +706,7 @@ Condições atuais: {1}</value></data>
   <data name="PfActReverting" xml:space="preserve"><value>Desfazendo</value></data>
   <data name="PfActReverted" xml:space="preserve"><value>Desfeito</value></data>
   <data name="PfActConflict" xml:space="preserve"><value>Precisa de revisão</value></data>
+  <data name="PfUndoWhen" xml:space="preserve"><value>Desfaz o ajuste aplicado em {0}.</value></data>
   <data name="PfUndoTitle" xml:space="preserve"><value>Desfazer as alterações do perfil?</value></data>
   <data name="PfUndoBody" xml:space="preserve"><value>O Lotus restaura o estado anterior de cada item que ele alterou, somente se ninguém tiver mudado depois.</value></data>
   <data name="PfUndone" xml:space="preserve"><value>{0} itens restaurados e verificados.</value></data>

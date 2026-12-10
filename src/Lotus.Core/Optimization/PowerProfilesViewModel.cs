@@ -58,16 +58,19 @@ public sealed class PowerProfilesViewModel : ObservableObject
         ResultShown?.Invoke(this, EventArgs.Empty);
     }
     public bool CanUndoProfile => !busy && LastBatch().Count > 0;
-    // The latest profile application still in effect: only its plans are undone, never older or individual changes.
-    private List<(OptimizationEngine Engine, OptimizationPlan Plan)> LastBatch()
-    {
-        var all = Operations.Select(o => (Engine: engine, o.Plan))
-            .Concat(featurePlans.SelectMany(f => f.Value.Select(p => (Engine: featureEngines[f.Key], Plan: p))))
-            .Where(x => x.Plan.Batch is not null && x.Plan.Stage == OperationStage.Applied).ToList();
-        if (all.Count == 0) return [];
-        var batch = all.MaxBy(x => x.Plan.CreatedUtc).Plan.Batch;
-        return all.Where(x => x.Plan.Batch == batch).ToList();
-    }
+    // Undo covers only the latest profile application (its batch is stored when it is applied, also when it changed
+    // nothing). A batch that changed nothing leaves nothing to undo: Undo never reaches back to an older application,
+    // which once put a month-old power plan back. Previews create batches too, so the stored id is the only source.
+    public const string AppliedBatchKey = "applied-batch";
+    private Guid? AppliedBatch => profiles.GetValueOrDefault(AppliedBatchKey)?.PowerSchemeId;
+    private IEnumerable<(OptimizationEngine Engine, OptimizationPlan Plan)> AllPlans() => Operations.Select(o => (Engine: engine, o.Plan))
+        .Concat(featurePlans.SelectMany(f => f.Value.Select(p => (Engine: featureEngines[f.Key], Plan: p))));
+    private List<(OptimizationEngine Engine, OptimizationPlan Plan)> LastBatch() => AppliedBatch is { } batch
+        ? [.. AllPlans().Where(x => x.Plan.Batch == batch && x.Plan.Stage == OperationStage.Applied)]
+        : [];
+    // When the latest application happened, for the undo confirmation ("" when unknown).
+    public string UndoBatchDate => AppliedBatch is { } batch && AllPlans().Where(x => x.Plan.Batch == batch).Select(x => x.Plan.CreatedUtc).DefaultIfEmpty().Max() is { } when && when != default
+        ? when.ToLocalTime().ToString("g", System.Globalization.CultureInfo.GetCultureInfo(Text.Language)) : "";
     public bool CanEdit => !busy;
     // Restore tab: what the profiles really changed on this PC (plans that were only previewed stay out).
     public IEnumerable<ActivityRow> Activity => Operations.Where(o => o.Plan.Stage is not (OperationStage.Planned or OperationStage.NoChange))
@@ -267,6 +270,12 @@ public sealed class PowerProfilesViewModel : ObservableObject
     public Task ApplyProfileAsync(IReadOnlyList<PlannedChange> changes) => Run(async () =>
     {
         int applied = 0, failed = 0;
+        if (changes.Select(c => c.Plan.Batch).FirstOrDefault(b => b is not null) is { } batch)
+        {
+            var marker = new OptimizationProfile(AppliedBatchKey, batch, PowerEnabled: false);
+            profiles[AppliedBatchKey] = marker;
+            try { await Task.Run(() => store.SaveProfile(marker)); } catch (Exception ex) when (ex is IOException or InvalidOperationException or ArgumentException) { log(ex); } // still undoable until Lotus restarts
+        }
         foreach (var c in changes.Where(c => !c.AlreadyApplied))
         {
             // One change that fails (blocked, denied, changed meanwhile) never stops the others nor hides what was done.
