@@ -674,6 +674,7 @@ Condições atuais: {1}</value></data>
   <data name="GamesScanFailed" xml:space="preserve"><value>Não foi possível procurar os jogos. Detalhes no log.</value></data>
   <data name="GamesInvalidExe" xml:space="preserve"><value>Escolha um arquivo .exe existente.</value></data>
   <data name="GamesSaveFailed" xml:space="preserve"><value>Não foi possível salvar a lista de jogos.</value></data>
+  <data name="GamesRecognized" xml:space="preserve"><value>{0} reconhecido: é o mesmo jogo em outra pasta. Diário, preferências e backups de saves continuam com ele.</value></data>
   <data name="GamesAdded" xml:space="preserve"><value>{0} adicionado.</value></data>
   <data name="GamesRemoved" xml:space="preserve"><value>{0} removido da lista (nada foi desinstalado).</value></data>
   <data name="GamesLaunching" xml:space="preserve"><value>Abrindo {0}...</value></data>

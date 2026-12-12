@@ -45,6 +45,7 @@ public sealed partial class MainWindow
         saves = new SaveProtection(new Lotus.Infrastructure.Games.JsonSaveSettingsStore(), new SaveVault(root),
             discovery, ex => Serilog.Log.Warning(ex, "Save protection"));
         LoadSaveManifest(discovery);
+        games.RememberedKeys = () => [.. saves.Keys, .. diary.Entries.Select(e => e.Key)];
         saveLibrary = new SaveLibraryViewModel(saves, games.InstalledGames, text, IsGameRunning) { CoverLookup = id => catalog.PortraitAsync(id, CancellationToken.None) };
         if (games.Preparation is { } preparation) preparation.SaveWarning = game => saves.Warning(game, text);
         sessionHub.Stopped += (_, e) => _ = AutoBackupAsync(e.Game);

@@ -14,7 +14,7 @@ public sealed partial class GameTechScanner : IGameTechScanner
     private static partial Regex NotTheGame();
 
     public GameTech Scan(GameEntry game) => game.InstallDir is { Length: > 3 } dir && Directory.Exists(dir)
-        ? cache.GetOrAdd(game.Key, _ => Read(dir, game.ExePath))
+        ? cache.GetOrAdd(game.Key + "|" + dir, _ => Read(dir, game.ExePath))
         : GameTech.Unknown;
 
     private static GameTech Read(string root, string? knownExe)

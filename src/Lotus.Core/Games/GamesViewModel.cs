@@ -78,7 +78,7 @@ public sealed partial class GamesViewModel : ObservableObject
         busy = true; Notify();
         try
         {
-            var (loadedManual, result) = await Task.Run(() => { var m = manualStore.Load().ToList(); return (m, library.Scan(m)); });
+            var (loadedManual, result) = await Task.Run(() => { var m = KeepFingerprints(manualStore.Load().ToList()); return (m, library.Scan(m)); });
             // Fields change on the UI thread only; hidden is read after the scan so a removal made meanwhile is kept.
             manual = loadedManual;
             hidden = new(manualStore.LoadHidden(), StringComparer.OrdinalIgnoreCase);
@@ -151,12 +151,15 @@ public sealed partial class GamesViewModel : ObservableObject
         var full = exePath is { Length: > 0 } ? Path.GetFullPath(exePath) : null;
         var title = string.IsNullOrWhiteSpace(name) ? Path.GetFileNameWithoutExtension(full!) : name.Trim();
         var launch = full is null && steamAppId is { Length: > 0 } ? $"steam://run/{steamAppId}" : null;
-        var entry = full is not null
-            ? new GameEntry(GameStores.Manual, full.ToLowerInvariant(), title, Path.GetDirectoryName(full), full, launch)
+        var (known, moved) = full is not null ? await IdentifyAsync(full) : (null, false);
+        // A game that came back keeps the name, cover and options it had, unless the player typed something else.
+        var typed = full is null || (!string.IsNullOrWhiteSpace(name) && name.Trim() != Path.GetFileNameWithoutExtension(full));
+        var entry = known is not null
+            ? known with { Name = typed || known.Name.Length == 0 ? title : known.Name }
             : new GameEntry(GameStores.Manual, steamAppId is { Length: > 0 } ? "steam-" + steamAppId : "custom-" + Guid.NewGuid().ToString("N")[..12], title, LaunchUri: launch);
         try
         {
-            string? coverPath = cover;
+            string? coverPath = cover ?? known?.CoverPath;
             if (cover is { Length: > 0 } && !cover.StartsWith("http", StringComparison.OrdinalIgnoreCase)) coverPath = await Task.Run(() => manualStore.ImportCover(entry.Key, cover));
             entry = entry with { CoverPath = coverPath };
             manual.RemoveAll(g => g.Id == entry.Id); manual.Add(entry); hidden.Remove(entry.Key);
@@ -164,7 +167,7 @@ public sealed partial class GamesViewModel : ObservableObject
         }
         catch (Exception ex) { log(ex); status = Text["GamesSaveFailed"]; Notify(); return null; }
         await RefreshAsync();
-        status = Text.Format("GamesAdded", entry.Name); Notify();
+        status = Text.Format(moved ? "GamesRecognized" : "GamesAdded", entry.Name); Notify();
         return entry;
     }
 
@@ -197,13 +200,14 @@ public sealed partial class GamesViewModel : ObservableObject
         if (string.IsNullOrWhiteSpace(exePath) || !exePath.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) || !File.Exists(exePath))
         { status = Text["GamesInvalidExe"]; Notify(); return false; }
         var full = Path.GetFullPath(exePath);
-        // Manual games are identified by their executable path; adding an existing (even removed) one brings it back.
-        var entry = new GameEntry(GameStores.Manual, full.ToLowerInvariant(), Path.GetFileNameWithoutExtension(full), Path.GetDirectoryName(full), full);
+        // Adding an existing (even removed or moved) game brings it back, with everything Lotus knows about it.
+        var (entry, moved) = await IdentifyAsync(full);
+        if (entry.Name.Length == 0) entry = entry with { Name = Path.GetFileNameWithoutExtension(full) };
         manual.RemoveAll(g => g.Id == entry.Id); manual.Add(entry); hidden.Remove(entry.Key);
         try { await Task.Run(() => { manualStore.Save(manual); manualStore.SaveHidden(hidden.ToList()); }); }
         catch (Exception ex) { log(ex); status = Text["GamesSaveFailed"]; Notify(); return false; }
         await RefreshAsync();
-        status = Text.Format("GamesAdded", entry.Name); Notify();
+        status = Text.Format(moved ? "GamesRecognized" : "GamesAdded", entry.Name); Notify();
         return true;
     }
 

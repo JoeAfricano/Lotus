@@ -10,8 +10,9 @@ namespace Lotus.Infrastructure.Backup;
 public sealed class LotusBackupArchive(string? root = null, string appVersion = "") : IBackupArchive
 {
     // resume-notes.json, save-protection.json (settings only, never the save files) and game-prefs.json are new in 0.6;
-    // older backups simply do not have them and still restore.
-    private static readonly string[] Files = ["preferences.json", "player.json", "diary.json", "achievements.json", "games-hidden.json", "score-history.json", "benchmarks.db", "resume-notes.json", "save-protection.json", "game-prefs.json"];
+    // older backups simply do not have them and still restore. games.json and games-custom.json (games added by hand,
+    // names and covers) came later: after formatting, they tell which game each save and diary entry belongs to.
+    private static readonly string[] Files = ["preferences.json", "player.json", "diary.json", "achievements.json", "games-hidden.json", "games.json", "games-custom.json", "score-history.json", "benchmarks.db", "resume-notes.json", "save-protection.json", "game-prefs.json"];
     private static readonly string[] Folders = ["Profiles", "Library", "Overlays", "Profile", "Benchmarks"];
     private const string ManifestName = "manifest.json", AvatarPrefix = "external/avatar";
     // Save protection: the newest valid copy of each game's saves travels in the backup (SaveBackups/<game>/<id>/...).
