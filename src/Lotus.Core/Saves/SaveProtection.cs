@@ -334,14 +334,27 @@ public sealed class SaveProtection
         return await BackupAsync(game, SnapshotManifest.Auto, token);
     }
 
-    public RestorePlan? PlanRestore(GameEntry game, string snapshotId) => Get(game.Key) is { Root.Length: > 0 } s ? Vault.Plan(game.Key, snapshotId, s.Root) : null;
+    // The copy before this one, when the saves became much smaller since then (save lost, new game). Null = all normal.
+    public SnapshotManifest? Shrunk(string key, SnapshotManifest now) =>
+        Vault.List(key).FirstOrDefault(m => m.IsValid && m.Id != now.Id && m.Origin != SnapshotManifest.BeforeRestore && m.Created <= now.Created) is { } before
+        && SaveRetention.LooksRestarted(now, before) ? before : null;
 
-    public async Task<RestoreResult> RestoreAsync(GameEntry game, string snapshotId, Func<bool> gameRunning, CancellationToken token = default)
+    public RestorePlan? PlanRestore(GameEntry game, string snapshotId, SaveIdMove? move = null) =>
+        Get(game.Key) is { Root.Length: > 0 } s ? Vault.Plan(game.Key, snapshotId, move?.NewRoot ?? s.Root, move) : null;
+    // The game now saves under another Steam id than the one in this backup (null = nothing to offer).
+    public SaveIdMove? FindMove(GameEntry game, RestorePlan plan) => Get(game.Key) is { Root.Length: > 0 } s ? SaveIdMove.Find(plan.Snapshot, s.Root) : null;
+
+    public async Task<RestoreResult> RestoreAsync(GameEntry game, string snapshotId, Func<bool> gameRunning, CancellationToken token = default, SaveIdMove? move = null, IReadOnlyCollection<string>? remove = null)
     {
         var s = Get(game.Key);
         if (s.Root.Length == 0) return new(false, SaveFailure.SourceMissing);
         if (!busy.Add(game.Key)) return new(false, SaveFailure.Cancelled, null, "busy");
-        try { return await Vault.RestoreAsync(game.Key, game.Name, snapshotId, s.Root, gameRunning, keepSafety: 3, token); }
+        try
+        {
+            var result = await Vault.RestoreAsync(game.Key, game.Name, snapshotId, move?.NewRoot ?? s.Root, gameRunning, keepSafety: 3, token, move, remove);
+            if (result.Restored && move?.NewRoot is { } now) Put(game.Key, Get(game.Key) with { Root = now }); // the next backups follow the game
+            return result;
+        }
         catch (OperationCanceledException) { return new(false, SaveFailure.Cancelled); }
         catch (Exception ex) { log(ex); return new(false, SaveFailure.Unreadable); }
         finally { busy.Remove(game.Key); Changed?.Invoke(this, game.Key); }

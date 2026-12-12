@@ -2,6 +2,17 @@
 
 Release notes in English, shown on the What's new page when Lotus is in English. The full history (in Portuguese) is in [CHANGELOG.md](CHANGELOG.md).
 
+## 2.1.3-beta "Lotus 2.0.3 Beta" (12/12/2026)
+
+### Improved
+- **The good save copy is no longer deleted.** If a game's save shrinks to less than half, for example because it was lost or you started over, Lotus keeps the last complete copy even if you keep playing. Before, newer copies could push it out. It also keeps the last copy from up to two earlier weeks and warns you when a save shrinks after a session.
+- **Newer saves when restoring.** Lotus shows the saves created after the backup and can take them out of the folder, so the game does not open one of them instead of the restored one. They are kept in the "Before restoring" copy. If any may belong to another world or character, the option starts unselected.
+- **Games you added are recognized by their files.** If the game folder moves, add the game again and Lotus recognizes it, keeping its saves and journal linked.
+- **More complete Lotus backup.** The `.lotusbackup` file now also carries the list of games you added and, if a save shrank, the last complete copy along with the newest one.
+
+### Fixed
+- **Save restored, but the game showed "New game".** Some games keep saves in a folder named after the Steam user number. If that number changed since the backup, Lotus tells you and offers to put the save in the folder the game uses now. Some games may refuse a save from another user.
+
 ## 2.1.2-beta "Lotus 2.0.2 Beta" (12/09/2026)
 
 ### Improved

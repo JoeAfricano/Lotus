@@ -41,10 +41,14 @@ public sealed partial class MainWindow
     private void SetUpSaves()
     {
         var root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Lotus", "SaveBackups");
+        // Development only: another folder for copies and settings, so the restore window can be tried without real saves.
+        string? settingsFile = null;
+        if (Environment.GetCommandLineArgs().Contains("--dev-instance") && Environment.GetEnvironmentVariable("LOTUS_DEV_SAVES") is { Length: > 0 } dev) { root = Path.Combine(dev, "SaveBackups"); settingsFile = Path.Combine(dev, "save-protection.json"); }
         var discovery = new SaveDiscovery(new Lotus.Infrastructure.Games.WindowsKnownFolders());
-        saves = new SaveProtection(new Lotus.Infrastructure.Games.JsonSaveSettingsStore(), new SaveVault(root),
+        saves = new SaveProtection(new Lotus.Infrastructure.Games.JsonSaveSettingsStore(settingsFile), new SaveVault(root),
             discovery, ex => Serilog.Log.Warning(ex, "Save protection"));
         LoadSaveManifest(discovery);
+        games.RememberedKeys = () => [.. saves.Keys, .. diary.Entries.Select(e => e.Key)];
         saveLibrary = new SaveLibraryViewModel(saves, games.InstalledGames, text, IsGameRunning) { CoverLookup = id => catalog.PortraitAsync(id, CancellationToken.None) };
         if (games.Preparation is { } preparation) preparation.SaveWarning = game => saves.Warning(game, text);
         sessionHub.Stopped += (_, e) => _ = AutoBackupAsync(e.Game);
@@ -75,6 +79,14 @@ public sealed partial class MainWindow
             var result = await Task.Run(() => saves.AfterSessionAsync(game, () => IsGameRunning(game), TimeSpan.FromSeconds(20)));
             if (result is null) return;
             Serilog.Log.Information("Save backup {Game}: {Status} {Failure} in {Ms} ms", game.Name, result.Status, result.Failure, (int)(DateTimeOffset.Now - started).TotalMilliseconds - 20000);
+            if (result is { Status: SnapshotStatus.Created, Manifest: { } now } && await Task.Run(() => saves.Shrunk(game.Key, now)) is { } before)
+            {
+                Serilog.Log.Warning("Saves of {Game} shrank: {Now} bytes, {Before} before", game.Name, now.TotalBytes, before.TotalBytes);
+                var when = before.Created.ToLocalTime().ToString("g", System.Globalization.CultureInfo.GetCultureInfo(text.Language));
+                DispatcherQueue.TryEnqueueSafe(() => Notice.Show(new(text["SpTitle"], text.Format("SpShrankTitle", game.Name), text.Format("SpShrankBody", when), "", null,
+                    [new(text["SpShrankOpen"], () => { Notice.Hide(); if (saveLibrary is { } l) l.PendingOpen = game.Key; ViewModel.NavigateCommand.Execute("saves"); }), new(text["GsClose"], () => Notice.Hide())], Seconds: 20)));
+                return;
+            }
             if (result.Status != SnapshotStatus.Failed) return;
             var why = new GameSavesViewModel(saves, game, text, IsGameRunning).FailureText(result.Failure);
             DispatcherQueue.TryEnqueueSafe(() => Notice.Show(new(text["SpTitle"], text.Format("SpAutoFailTitle", game.Name), why, "", null,

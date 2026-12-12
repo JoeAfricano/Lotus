@@ -674,6 +674,7 @@ Condições atuais: {1}</value></data>
   <data name="GamesScanFailed" xml:space="preserve"><value>Não foi possível procurar os jogos. Detalhes no log.</value></data>
   <data name="GamesInvalidExe" xml:space="preserve"><value>Escolha um arquivo .exe existente.</value></data>
   <data name="GamesSaveFailed" xml:space="preserve"><value>Não foi possível salvar a lista de jogos.</value></data>
+  <data name="GamesRecognized" xml:space="preserve"><value>{0} reconhecido: é o mesmo jogo em outra pasta. Diário, preferências e backups de saves continuam com ele.</value></data>
   <data name="GamesAdded" xml:space="preserve"><value>{0} adicionado.</value></data>
   <data name="GamesRemoved" xml:space="preserve"><value>{0} removido da lista (nada foi desinstalado).</value></data>
   <data name="GamesLaunching" xml:space="preserve"><value>Abrindo {0}...</value></data>
@@ -2544,6 +2545,10 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="SpTurnOff" xml:space="preserve"><value>Desativar</value></data>
   <data name="SpAuto" xml:space="preserve"><value>Backup automático depois de jogar</value></data>
   <data name="SpKeep" xml:space="preserve"><value>Guardar</value></data>
+  <data name="SpKeepNote" xml:space="preserve"><value>Além delas, o Lotus guarda a última cópia de até duas semanas anteriores e, se o save encolher muito, a última cópia completa.</value></data>
+  <data name="SpShrankTitle" xml:space="preserve"><value>O save de {0} ficou bem menor</value></data>
+  <data name="SpShrankBody" xml:space="preserve"><value>Se você não começou um jogo novo nem apagou saves, seu progresso pode ter sumido. A cópia de {0} está guardada e pode ser restaurada.</value></data>
+  <data name="SpShrankOpen" xml:space="preserve"><value>Ver cópias</value></data>
   <data name="SpKeepItem" xml:space="preserve"><value>últimas {0} cópias</value></data>
   <data name="SpManage" xml:space="preserve"><value>Backups guardados</value></data>
   <data name="SpNoBackups" xml:space="preserve"><value>Nenhum backup ainda.</value></data>
@@ -2576,11 +2581,21 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="SpEnableBody" xml:space="preserve"><value>O Lotus vai copiar esta pasta para o seu PC e conferir a cópia. Os arquivos originais não são alterados.</value></data>
   <data name="SpRestoreTitle" xml:space="preserve"><value>Restaurar o backup de {0}?</value></data>
   <data name="SpRestoreBody" xml:space="preserve"><value>Antes de trocar qualquer arquivo, o Lotus guarda uma cópia de como seus saves estão agora. Se algo falhar, tudo volta como estava.</value></data>
+  <data name="SpNewerTitle" xml:space="preserve"><value>Há saves mais novos que este backup</value></data>
+  <data name="SpNewerBody" xml:space="preserve"><value>{0} arquivo(s) de save foram criados depois deste backup. Se ficarem na pasta, o jogo pode abrir um deles em vez do progresso restaurado.</value></data>
+  <data name="SpNewerFolders" xml:space="preserve"><value>Alguns estão em pastas novas e podem ser de outro mundo ou personagem. Confira a lista antes de marcar.</value></data>
+  <data name="SpNewerCheck" xml:space="preserve"><value>Retirar da pasta os saves mais novos (ficam guardados na cópia "Antes de restaurar")</value></data>
+  <data name="SpRestoreRemove" xml:space="preserve"><value>Serão retirados da pasta ({0}):</value></data>
   <data name="SpRestoreReplace" xml:space="preserve"><value>Serão substituídos ({0}):</value></data>
   <data name="SpRestoreCreate" xml:space="preserve"><value>Serão recriados ({0}):</value></data>
   <data name="SpRestoreKeep" xml:space="preserve"><value>Ficam como estão ({0}):</value></data>
   <data name="SpRestoreMore" xml:space="preserve"><value>… e mais {0}</value></data>
   <data name="SpRestoreRunning" xml:space="preserve"><value>O jogo parece estar aberto. Feche-o antes de restaurar.</value></data>
+  <data name="SpMoveTitle" xml:space="preserve"><value>O jogo agora usa outra pasta de usuário</value></data>
+  <data name="SpMoveBody" xml:space="preserve"><value>Este backup é do usuário Steam {0}, mas o jogo está salvando na pasta do usuário {1}. Sem colocar o save nela, o jogo pode continuar mostrando "Novo jogo".</value></data>
+  <data name="SpMoveCheck" xml:space="preserve"><value>Colocar o save na pasta que o jogo usa agora</value></data>
+  <data name="SpMoveOther" xml:space="preserve"><value>Marque só se os dois usuários forem você: os saves que já estão nessa pasta podem ser substituídos.</value></data>
+  <data name="SpRestoredMoved" xml:space="preserve"><value>Progresso colocado na pasta que o jogo usa agora. Abra o jogo para conferir: alguns jogos só aceitam o save do usuário que o criou. A cópia de antes também foi guardada.</value></data>
   <data name="SpRestoreConfirm" xml:space="preserve"><value>Restaurar</value></data>
   <data name="SpDeleteTitle" xml:space="preserve"><value>Excluir este backup?</value></data>
   <data name="SpDeleteBody" xml:space="preserve"><value>Esta cópia será apagada do seu PC. Seus saves atuais não são alterados.</value></data>

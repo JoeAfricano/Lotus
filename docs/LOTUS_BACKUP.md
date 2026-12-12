@@ -8,7 +8,7 @@ Configurações › **Backup**.
 - **Restaurar de um arquivo…** mostra o que o backup contém (data, PC, jogador, jogos no diário, conquistas, favoritos, medições), pede confirmação, guarda o arquivo como restauração pendente e reinicia o Lotus. A restauração é aplicada em `App.OnLaunched`, antes de qualquer serviço ler os arquivos, então nada em memória sobrescreve os dados restaurados. Antes de aplicar, uma cópia `before-restore-*.lotusbackup` do estado atual vai para `%LOCALAPPDATA%\Lotus\Backups` (as 5 mais recentes ficam).
 - **Cópia automática semanal**: `auto-*.lotusbackup` em `%LOCALAPPDATA%\Lotus\Backups` (as 4 mais recentes).
 
-**Entra:** `preferences.json`, `player.json`, `diary.json`, `achievements.json`, `games-hidden.json`, `score-history.json`, `benchmarks.db` e as pastas `Profiles`, `Library`, `Overlays`, `Profile`, `Benchmarks`. A foto de perfil fora do Lotus (ex.: cache da Steam) vai junto e volta para `Lotus\Profile` se o original não existir mais.
+**Entra:** `preferences.json`, `player.json`, `diary.json`, `achievements.json`, `games-hidden.json`, `games.json` e `games-custom.json` (jogos adicionados à mão, nomes e capas; backups antigos não têm), `score-history.json`, `benchmarks.db` e as pastas `Profiles`, `Library`, `Overlays`, `Profile`, `Benchmarks`. A foto de perfil fora do Lotus (ex.: cache da Steam) vai junto e volta para `Lotus\Profile` se o original não existir mais.
 
 **Não entra:** caches (`Catalog`, `Icons`), `Logs`, `Tools` e o journal do otimizador (`Optimizer\journal.db`): ele descreve alterações do Windows deste PC e restaurá-lo em outro PC seria perigoso. Arquivos `.bak/.tmp/.lock` ficam de fora. A restauração só grava caminhos da lista acima (entradas com `..` ou fora da lista são ignoradas).
 
