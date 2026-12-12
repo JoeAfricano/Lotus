@@ -113,6 +113,8 @@ Validação final (30/10/2026):
      - Exige o jogo fechado (na dúvida, considera aberto) e mostra o aviso de nuvem.
      - Pede confirmação e faz uma cópia de segurança do estado atual.
      - Troca os arquivos via `.lotus-restore` e verifica. Se falhar, desfaz tudo, inclusive arquivos criados.
+     - **ID Steam diferente** (`SaveIdMove`): se o backup é de uma pasta `7656119…` e o jogo agora salva em outra, o Lotus avisa e oferece colocar o save também nela. A pasta em uso é a que tem o arquivo mais recente, sem contar o `steam_autocloud.vdf`. Se não der para saber, nada é oferecido. A opção só vem marcada quando o backup não tem nada do ID em uso, para não misturar saves de duas pessoas.
+     - Limite: alguns jogos podem recusar um save criado por outro ID.
      - Uma interrupção (Lotus fechado ou queda) é detectada na abertura seguinte, com "Recuperar estado anterior".
    - **Cartão "Proteção de progresso"** na página do jogo instalado:
      - status, pasta, tamanho, arquivos e data;

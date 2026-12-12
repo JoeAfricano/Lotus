@@ -2581,6 +2581,11 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="SpRestoreKeep" xml:space="preserve"><value>Ficam como estão ({0}):</value></data>
   <data name="SpRestoreMore" xml:space="preserve"><value>… e mais {0}</value></data>
   <data name="SpRestoreRunning" xml:space="preserve"><value>O jogo parece estar aberto. Feche-o antes de restaurar.</value></data>
+  <data name="SpMoveTitle" xml:space="preserve"><value>O jogo agora usa outra pasta de usuário</value></data>
+  <data name="SpMoveBody" xml:space="preserve"><value>Este backup é do usuário Steam {0}, mas o jogo está salvando na pasta do usuário {1}. Sem colocar o save nela, o jogo pode continuar mostrando "Novo jogo".</value></data>
+  <data name="SpMoveCheck" xml:space="preserve"><value>Colocar o save na pasta que o jogo usa agora</value></data>
+  <data name="SpMoveOther" xml:space="preserve"><value>Marque só se os dois usuários forem você: os saves que já estão nessa pasta podem ser substituídos.</value></data>
+  <data name="SpRestoredMoved" xml:space="preserve"><value>Progresso colocado na pasta que o jogo usa agora. Abra o jogo para conferir: alguns jogos só aceitam o save do usuário que o criou. A cópia de antes também foi guardada.</value></data>
   <data name="SpRestoreConfirm" xml:space="preserve"><value>Restaurar</value></data>
   <data name="SpDeleteTitle" xml:space="preserve"><value>Excluir este backup?</value></data>
   <data name="SpDeleteBody" xml:space="preserve"><value>Esta cópia será apagada do seu PC. Seus saves atuais não são alterados.</value></data>

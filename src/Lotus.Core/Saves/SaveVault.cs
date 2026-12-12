@@ -24,7 +24,16 @@ public sealed record SnapshotManifest(
 public enum SnapshotStatus { Created, Unchanged, Failed }
 public enum SaveFailure { None, SourceMissing, Empty, NoSpace, Locked, Changing, Unreadable, VerifyFailed, Cancelled, GameRunning, InvalidSnapshot, UnsafePath, RolledBack }
 public sealed record SnapshotResult(SnapshotStatus Status, SnapshotManifest? Manifest, SaveFailure Failure = SaveFailure.None, string? Detail = null);
-public sealed record RestorePlan(SnapshotManifest Snapshot, string Destination, IReadOnlyList<string> Replace, IReadOnlyList<string> Create, IReadOnlyList<string> KeepUntouched);
+public sealed record RestorePlan(SnapshotManifest Snapshot, string Destination, IReadOnlyList<string> Replace, IReadOnlyList<string> Create, IReadOnlyList<string> KeepUntouched, SaveIdMove? Move = null)
+{
+    // Every file to write: the backup's own places and, when the game changed id, the folder it uses now.
+    public IEnumerable<(SaveFile File, string Target, bool Moved)> Writes()
+    {
+        foreach (var f in Snapshot.Files) yield return (f, f.Path, false);
+        if (Move is null) yield break;
+        foreach (var f in Snapshot.Files) if (Move.Map(f.Path) is { } to) yield return (f, to, true);
+    }
+}
 public sealed record RestoreResult(bool Restored, SaveFailure Failure = SaveFailure.None, string? SafetySnapshotId = null, string? Detail = null);
 public sealed record ScanResult(IReadOnlyList<(string Rel, FileInfo File)> Files, long TotalBytes, int SkippedLinks, int SkippedCloudOnly);
 
@@ -252,19 +261,21 @@ public sealed class SaveVault
     }
 
     // ---------- Restore ----------
-    public RestorePlan? Plan(string gameKey, string id, string destination)
+    public RestorePlan? Plan(string gameKey, string id, string destination, SaveIdMove? move = null)
     {
         if (ReadManifest(Path.Combine(GameDir(gameKey), id)) is not { IsValid: true } m) return null;
         var replace = new List<string>(); var create = new List<string>();
-        foreach (var f in m.Files)
+        var plan = new RestorePlan(m, destination, replace, create, [], move);
+        var inSnapshot = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (_, rel, _) in plan.Writes())
         {
-            var target = Inside(destination, f.Path);
+            if (!inSnapshot.Add(rel)) continue; // the backup had both ids: one line per file
+            var target = Inside(destination, rel);
             if (target is null) return null;
-            (File.Exists(target) ? replace : create).Add(f.Path);
+            (File.Exists(target) ? replace : create).Add(rel);
         }
-        var inSnapshot = m.Files.Select(f => f.Path).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var keep = Directory.Exists(destination) ? Scan(destination).Files.Select(f => f.Rel).Where(r => !inSnapshot.Contains(r)).ToList() : [];
-        return new(m, destination, replace, create, keep);
+        return plan with { KeepUntouched = keep };
     }
 
     private string JournalFile(string gameKey) => Path.Combine(GameDir(gameKey), "restore-in-progress.json");
@@ -278,7 +289,7 @@ public sealed class SaveVault
     public bool RecoverInterrupted(string gameKey)
     {
         if (Interrupted(gameKey) is not { } j) return false;
-        if (ReadManifest(Path.Combine(GameDir(gameKey), j.SnapshotId)) is { } m) CleanTemps(j.Destination, m.Files.Select(f => f.Path));
+        if (ReadManifest(Path.Combine(GameDir(gameKey), j.SnapshotId)) is { } m) CleanTemps(j.Destination, m.Files.Select(f => f.Path).Concat(j.Moved ?? []));
         return RollBack(gameKey, j.SafetyId, j.Destination, j.Created);
     }
     private static void CleanTemps(string destination, IEnumerable<string> rels)
@@ -287,10 +298,10 @@ public sealed class SaveVault
     }
 
     // The game must be closed. A copy of the current state is made first; any failure puts it back.
-    public async Task<RestoreResult> RestoreAsync(string gameKey, string gameName, string id, string destination, Func<bool> gameRunning, int keepSafety, CancellationToken token = default)
+    public async Task<RestoreResult> RestoreAsync(string gameKey, string gameName, string id, string destination, Func<bool> gameRunning, int keepSafety, CancellationToken token = default, SaveIdMove? move = null)
     {
         if (!Verify(gameKey, id)) return new(false, SaveFailure.InvalidSnapshot);
-        if (Plan(gameKey, id, destination) is not { } plan) return new(false, SaveFailure.UnsafePath);
+        if (Plan(gameKey, id, destination, move) is not { } plan) return new(false, SaveFailure.UnsafePath);
         if (gameRunning()) return new(false, SaveFailure.GameRunning);
         token.ThrowIfCancellationRequested(); // the last moment to cancel: nothing has been touched yet
 
@@ -303,19 +314,20 @@ public sealed class SaveVault
         }
         return await Task.Run(() =>
         {
-            File.WriteAllText(JournalFile(gameKey), JsonSerializer.Serialize(new RestoreJournal(id, safetyId, DateTimeOffset.Now, destination, plan.Create), VaultJson.Default.RestoreJournal));
+            File.WriteAllText(JournalFile(gameKey), JsonSerializer.Serialize(new RestoreJournal(id, safetyId, DateTimeOffset.Now, destination, plan.Create, [.. plan.Writes().Where(w => w.Moved).Select(w => w.Target)]), VaultJson.Default.RestoreJournal));
             try
             {
                 if (gameRunning()) throw new InvalidOperationException("game started");
-                Apply(gameKey, plan.Snapshot, destination);
-                foreach (var f in plan.Snapshot.Files)
-                    if (HashFile(Inside(destination, f.Path)!) != f.Sha256) throw new InvalidDataException("verify");
+                var writes = FinalWrites(plan);
+                Apply(gameKey, plan.Snapshot.Id, writes, destination);
+                foreach (var (f, rel, _) in writes)
+                    if (HashFile(Inside(destination, rel)!) != f.Sha256) throw new InvalidDataException("verify");
                 File.Delete(JournalFile(gameKey));
                 return new RestoreResult(true, SaveFailure.None, safetyId);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or InvalidOperationException)
             {
-                CleanTemps(destination, plan.Snapshot.Files.Select(f => f.Path));
+                CleanTemps(destination, plan.Writes().Select(w => w.Target));
                 var back = RollBack(gameKey, safetyId, destination, plan.Create);
                 return new RestoreResult(false, back ? SaveFailure.RolledBack : SaveFailure.Unreadable, safetyId, ex.GetType().Name);
             }
@@ -333,7 +345,7 @@ public sealed class SaveVault
             if (safetyId is not null)
             {
                 if (ReadManifest(Path.Combine(GameDir(gameKey), safetyId)) is not { IsValid: true } safety) return false;
-                Apply(gameKey, safety, destination, hook: false);
+                Apply(gameKey, safety.Id, [.. safety.Files.Select(f => (f, f.Path, false))], destination, hook: false);
             }
             File.Delete(JournalFile(gameKey));
             return true;
@@ -341,20 +353,24 @@ public sealed class SaveVault
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException) { return false; }
     }
 
+    // A file moved to the id in use wins over the backup's own file for that same place.
+    private static List<(SaveFile File, string Target, bool Moved)> FinalWrites(RestorePlan plan) =>
+        [.. plan.Writes().GroupBy(w => w.Target, StringComparer.OrdinalIgnoreCase).Select(g => g.Last())];
+
     // Each file goes to "<name>.lotus-restore" first, is checked, then replaces the target in one move.
-    private void Apply(string gameKey, SnapshotManifest m, string destination, bool hook = true)
+    private void Apply(string gameKey, string id, IReadOnlyList<(SaveFile File, string Target, bool Moved)> writes, string destination, bool hook = true)
     {
-        var dir = Path.Combine(GameDir(gameKey), m.Id, "files");
-        foreach (var f in m.Files)
+        var dir = Path.Combine(GameDir(gameKey), id, "files");
+        foreach (var (f, rel, moved) in writes)
         {
             var src = Inside(dir, f.Path) ?? throw new InvalidDataException("unsafe");
-            var dst = Inside(destination, f.Path) ?? throw new InvalidDataException("unsafe");
+            var dst = Inside(destination, rel) ?? throw new InvalidDataException("unsafe");
             Directory.CreateDirectory(Path.GetDirectoryName(dst)!);
             var tmp = dst + ".lotus-restore";
             if (CopyHashing(src, tmp) != f.Sha256) { TryDeleteFile(tmp); throw new InvalidDataException("copy"); }
-            if (hook) BeforeReplaceFile?.Invoke(f.Path);
+            if (hook) BeforeReplaceFile?.Invoke(rel);
             File.Move(tmp, dst, overwrite: true);
-            File.SetLastWriteTimeUtc(dst, f.LastWriteUtc);
+            File.SetLastWriteTimeUtc(dst, moved ? DateTime.UtcNow : f.LastWriteUtc); // the folder in use stays the most recent one
         }
     }
 
@@ -385,7 +401,7 @@ public sealed class SaveVault
     private static void TryDeleteStale(string dir) { try { if (Directory.GetLastWriteTimeUtc(dir) < DateTime.UtcNow.AddHours(-1)) TryDelete(dir); } catch (IOException) { } }
 }
 
-public sealed record RestoreJournal(string SnapshotId, string? SafetyId, DateTimeOffset Started, string Destination, IReadOnlyList<string>? Created = null);
+public sealed record RestoreJournal(string SnapshotId, string? SafetyId, DateTimeOffset Started, string Destination, IReadOnlyList<string>? Created = null, IReadOnlyList<string>? Moved = null);
 
 [JsonSourceGenerationOptions(WriteIndented = true)]
 [JsonSerializable(typeof(SnapshotManifest))]

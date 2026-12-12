@@ -210,6 +210,80 @@ public sealed class SaveProtectionTests : IDisposable
         Assert.Empty(Directory.EnumerateFiles(Src, "*.lotus-restore", SearchOption.AllDirectories));
     }
 
+    // ---------- The game changed to another Steam id ----------
+    private const string OldId = "76561190000000001", NewId = "76561190000000002";
+    private void Age(string rel, int days) => File.SetLastWriteTimeUtc(Path.Combine(Src, rel.Replace('/', '\\')), DateTime.UtcNow.AddDays(-days));
+
+    [Fact] public async Task RestoreReachesTheFolderOfTheIdInUse()
+    {
+        // Same shape as the real case: saves under the old id; the new id only has options; Steam's marker is newer than all.
+        Put($"{OldId}/GameSaveData0.sav", "progress"); Age($"{OldId}/GameSaveData0.sav", 20);
+        Put($"{OldId}/Option.sav", "old options"); Age($"{OldId}/Option.sav", 20);
+        var vault = Vault(); var game = new GameEntry(GameStores.Steam, "413150", "G");
+        var store = new SettingsMemory(); store.Data.Games[Key] = new() { Enabled = true, Root = Src };
+        var protection = new SaveProtection(store, vault, new SaveDiscovery(new Folders(dir)), ex => throw ex);
+        var backup = (await vault.CreateAsync(Key, "G", Src, SnapshotManifest.Manual, 5)).Manifest!;
+        Assert.Null(protection.FindMove(game, protection.PlanRestore(game, backup.Id)!)); // same id: a normal restore
+
+        Put($"{NewId}/Option.sav", "new options"); Age($"{NewId}/Option.sav", 1);
+        Put("76561190000000003/steam_autocloud.vdf", "marker");
+        var move = protection.FindMove(game, protection.PlanRestore(game, backup.Id)!)!;
+        Assert.Equal((OldId, NewId, true), (move.FromId, move.ToId, move.Suggested));
+        var plan = protection.PlanRestore(game, backup.Id, move)!;
+        Assert.Contains($"{NewId}/GameSaveData0.sav", plan.Create); Assert.Contains($"{NewId}/Option.sav", plan.Replace);
+
+        var r = await protection.RestoreAsync(game, backup.Id, () => false, move: move);
+        Assert.True(r.Restored);
+        Assert.Equal("progress", Read($"{NewId}/GameSaveData0.sav")); Assert.Equal("progress", Read($"{OldId}/GameSaveData0.sav"));
+        Assert.False(Directory.EnumerateFiles(Src, "*.lotus-restore", SearchOption.AllDirectories).Any());
+        Assert.NotNull(protection.FindMove(game, plan)); // asking again still finds the folder in use
+        // What was in the new folder can come back.
+        Assert.True((await vault.RestoreAsync(Key, "G", r.SafetySnapshotId!, Src, () => false, 3)).Restored);
+        Assert.Equal("new options", Read($"{NewId}/Option.sav"));
+    }
+
+    [Fact] public async Task FailureWhileMovingToTheNewIdPutsEverythingBack()
+    {
+        Put($"{OldId}/a.sav", "a"); Put($"{OldId}/b.sav", "b"); Age($"{OldId}/a.sav", 9); Age($"{OldId}/b.sav", 9);
+        var vault = Vault(); var backup = (await vault.CreateAsync(Key, "G", Src, SnapshotManifest.Manual, 5)).Manifest!;
+        Put($"{NewId}/a.sav", "mine");
+        var move = SaveIdMove.Find(backup, Src)!;
+        vault.BeforeReplaceFile = rel => { if (rel == $"{NewId}/b.sav") throw new IOException("disk"); };
+        var r = await vault.RestoreAsync(Key, "G", backup.Id, Src, () => false, 3, move: move);
+        Assert.Equal(SaveFailure.RolledBack, r.Failure);
+        Assert.Equal("mine", Read($"{NewId}/a.sav")); Assert.False(File.Exists(Path.Combine(Src, NewId, "b.sav")));
+        Assert.False(Directory.EnumerateFiles(Src, "*.lotus-restore", SearchOption.AllDirectories).Any());
+        Assert.False(vault.RestoreInterrupted(Key));
+    }
+
+    [Fact] public async Task TwoPeopleOnTheSamePcAreNeverMixedByDefault()
+    {
+        Put($"{OldId}/slot0.sav", "A0"); Put($"{OldId}/slot1.sav", "A1"); Put($"{NewId}/slot0.sav", "B0");
+        Age($"{OldId}/slot0.sav", 5); Age($"{OldId}/slot1.sav", 5);
+        var backup = (await Vault().CreateAsync(Key, "G", Src, SnapshotManifest.Manual, 5)).Manifest!;
+        Assert.False(SaveIdMove.Find(backup, Src)!.Suggested);
+        Put($"{NewId}/slot1.sav", "B1"); // the backup has everything of the one playing now: nothing to offer
+        var full = (await Vault().CreateAsync(Key, "G", Src, SnapshotManifest.Manual, 5)).Manifest!;
+        Assert.Null(SaveIdMove.Find(full, Src));
+        Assert.False(SaveIdMove.IsUserId("20261212203829193")); Assert.False(SaveIdMove.IsUserId("slot0"));
+    }
+
+    [Fact] public async Task WhenTheRootIsTheIdFolderTheRestoreAndNextBackupsFollowTheNewOne()
+    {
+        Put($"{OldId}/World/Level.sav", "world"); Age($"{OldId}/World/Level.sav", 9);
+        string old = Path.Combine(Src, OldId), now = Path.Combine(Src, NewId);
+        var game = new GameEntry(GameStores.Steam, "413150", "G"); var vault = Vault();
+        var store = new SettingsMemory(); store.Data.Games[Key] = new() { Enabled = true, Root = old };
+        var protection = new SaveProtection(store, vault, new SaveDiscovery(new Folders(dir)), ex => throw ex);
+        var backup = (await vault.CreateAsync(Key, "G", old, SnapshotManifest.Manual, 5)).Manifest!;
+        Put($"{NewId}/Local.sav", "x");
+        var move = protection.FindMove(game, protection.PlanRestore(game, backup.Id)!)!;
+        Assert.Equal(now, move.NewRoot);
+        Assert.True((await protection.RestoreAsync(game, backup.Id, () => false, move: move)).Restored);
+        Assert.Equal("world", Read($"{NewId}/World/Level.sav")); Assert.Equal("x", Read($"{NewId}/Local.sav"));
+        Assert.Equal(now, protection.Get(Key).Root);
+    }
+
     [Fact] public async Task RestoreRefusedWhileTheGameIsOpenAndCancellableBeforeChanges()
     {
         Put("a.sav", "old");

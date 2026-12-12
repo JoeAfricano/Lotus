@@ -148,15 +148,17 @@ public sealed class GameSavesViewModel(SaveProtection protection, GameEntry game
 
     // Restore: checked and planned first (files listed for the player), then run only after confirmation.
     public Task<RestorePlan?> PlanAsync(string id) => Task.Run(() => protection.Vault.Verify(Game.Key, id) ? protection.PlanRestore(Game, id) : null);
+    // The same backup, also placed in the folder of the Steam id the game uses now. Null when there is nothing to offer.
+    public Task<RestorePlan?> PlanMoveAsync(RestorePlan plan) => Task.Run(() => protection.FindMove(Game, plan) is { } move ? protection.PlanRestore(Game, plan.Snapshot.Id, move) : null);
     public bool GameIsRunning() { try { return gameRunning(Game); } catch (Exception) { return true; } } // unsure = treat as open
 
-    public async Task<RestoreResult> RestoreAsync(string id)
+    public async Task<RestoreResult> RestoreAsync(string id, SaveIdMove? move = null)
     {
         RestoreResult result = new(false, SaveFailure.Cancelled);
         await Run(async () =>
         {
-            result = await Task.Run(() => protection.RestoreAsync(Game, id, GameIsRunning));
-            return result.Restored ? Text["SpRestored"] : FailureText(result.Failure);
+            result = await Task.Run(() => protection.RestoreAsync(Game, id, GameIsRunning, move: move));
+            return result.Restored ? Text[move is null ? "SpRestored" : "SpRestoredMoved"] : FailureText(result.Failure);
         });
         return result;
     }
