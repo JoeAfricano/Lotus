@@ -2,6 +2,12 @@
 
 Release notes in English, shown on the What's new page when Lotus is in English. The full history (in Portuguese) is in [CHANGELOG.md](CHANGELOG.md).
 
+## 2.1.4-beta "Lotus 2.0.4 Beta" (12/12/2026)
+
+### Fixed
+- **The controller moved Lotus Mode while a game was open.** Some games open on top of Lotus Mode without Windows handing the focus to them, so the controller drove both at once. Lotus now obeys the controller and keyboard only while it is visible in front and, if the game is on top, hands the focus to it.
+- **Button held when coming back from the game.** A button you are still holding when you return to Lotus Mode no longer counts as a press.
+
 ## 2.1.3-beta "Lotus 2.0.3 Beta" (12/12/2026)
 
 ### Improved

@@ -223,6 +223,33 @@ public sealed class QuickResumeTests
     }
 
     [Fact]
+    public void ControllerIsIgnoredWhileTheGameIsOnTopAndUntilEverythingIsReleased()
+    {
+        var gate = new PadGate(); PadState idle = new(true, PadButtons.None), a = new(true, PadButtons.A), stick = new(true, PadButtons.None, 0, 30000);
+        Assert.True(gate.Open(WindowPlace.Front, idle)); Assert.True(gate.Open(WindowPlace.Front, a));
+        // The game's window shows up over Lotus, which kept the focus (Final Fantasy Resonance, 12/12/2026).
+        Assert.False(gate.Open(WindowPlace.Covered, a)); Assert.False(gate.Open(WindowPlace.Covered, idle)); Assert.False(gate.Open(WindowPlace.Behind, stick));
+        // Back in Lotus with something still held: nothing until it is released.
+        Assert.False(gate.Open(WindowPlace.Front, a)); Assert.False(gate.Open(WindowPlace.Front, stick));
+        Assert.True(gate.Open(WindowPlace.Front, idle)); Assert.True(gate.Open(WindowPlace.Front, a));
+        gate.Close(); Assert.False(gate.Open(WindowPlace.Front, a));
+    }
+
+    [Fact]
+    public void GameOnTopWithoutTheFocusGetsItAfterAWaitAndAFewTries()
+    {
+        static TimeSpan Ms(int v) => TimeSpan.FromMilliseconds(v);
+        var f = new FocusHandover();
+        Assert.False(f.Step(WindowPlace.Covered, true, Ms(0))); Assert.False(f.Step(WindowPlace.Covered, true, Ms(700)));
+        Assert.True(f.Step(WindowPlace.Covered, true, Ms(800))); Assert.False(f.Step(WindowPlace.Covered, true, Ms(900)));
+        Assert.True(f.Step(WindowPlace.Covered, true, Ms(1600))); Assert.True(f.Step(WindowPlace.Covered, true, Ms(2400)));
+        Assert.False(f.Step(WindowPlace.Covered, true, Ms(9000))); // never insists
+        Assert.False(f.Step(WindowPlace.Front, true, Ms(9100))); Assert.False(f.Step(WindowPlace.Covered, true, Ms(9200)));
+        Assert.True(f.Step(WindowPlace.Covered, true, Ms(10000)));
+        Assert.False(f.Step(WindowPlace.Covered, false, Ms(20000))); Assert.False(f.Step(WindowPlace.Behind, true, Ms(30000))); // no game, or the player is elsewhere
+    }
+
+    [Fact]
     public void KeepHidesWindowsFreesMemoryAndRemembersTheGameItself()
     {
         var freezer = new FakeFreezer(); freezer.Memory[10] = 50L << 20; freezer.Memory[11] = 9L << 30; // launcher, game

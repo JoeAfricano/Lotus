@@ -2,6 +2,12 @@
 
 Todas as versões estão em [Releases](../../releases). Para atualizar, rode o instalador novo por cima do atual: seus jogos, diário, conquistas e configurações continuam como estão.
 
+## 2.1.4-beta "Lotus 2.0.4 Beta" (12/12/2026)
+
+### Corrigido
+- **O controle mexia no Modo Lotus com o jogo aberto.** Alguns jogos abrem por cima do Modo Lotus sem que o Windows passe a vez para eles, e o controle comandava os dois ao mesmo tempo. Agora o Lotus só obedece ao controle e ao teclado quando está visível na frente e, se o jogo estiver por cima, passa a vez para ele.
+- **Botão segurado ao voltar do jogo.** Um botão que você ainda esteja segurando ao voltar para o Modo Lotus não conta mais como clique.
+
 ## 2.1.3-beta "Lotus 2.0.3 Beta" (12/12/2026)
 
 ### Melhorado

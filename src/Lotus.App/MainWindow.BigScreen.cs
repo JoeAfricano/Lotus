@@ -10,7 +10,8 @@ namespace Lotus.App;
 
 // Big-screen mode (controller first) and "Pausa rápida" (continue where you left off).
 // - Opens from the icon at the top right, F11, or by holding View + Menu while a game runs.
-// - Full screen; the controller is read (XInput) only while the big screen is open and Lotus is in front.
+// - Full screen; the controller is read (XInput) only while the big screen is open, and obeyed only while the player sees
+//   Lotus: in front and not covered by the game (PadGate).
 // - While a library game runs, a light 10 Hz check watches only for the View + Menu hold that brings Lotus to the front.
 // - Pausing freezes the game in memory (nothing on disk): it survives while the PC stays on. Lotus closing lets it run again.
 public sealed partial class MainWindow
@@ -20,6 +21,9 @@ public sealed partial class MainWindow
     private readonly WindowsGameFreezer freezer = new();
     private readonly XInputPad navPad = new(), comboPad = new();
     private readonly PadNavigator padNavigator = new();
+    private readonly PadGate padGate = new();
+    private readonly FocusHandover focusHandover = new();
+    private WindowPlace bigPlace = WindowPlace.Behind;
     private readonly ComboHold uiCombo = new(TimeSpan.FromMilliseconds(700)), backgroundCombo = new(TimeSpan.FromMilliseconds(700));
     private readonly System.Diagnostics.Stopwatch padClock = System.Diagnostics.Stopwatch.StartNew();
     private Microsoft.UI.Dispatching.DispatcherQueueTimer? padTimer;
@@ -40,6 +44,7 @@ public sealed partial class MainWindow
             Running = () => bigRunning,
             RunningSince = () => sessions.StartedAt,
             Exit = ExitBigScreen,
+            Seen = () => LotusPlace() != WindowPlace.Covered,
             Pause = PauseGame,
             Continue = ContinueGame,
             BackToGame = BackToGame,
@@ -121,9 +126,10 @@ public sealed partial class MainWindow
 
     private void UpdatePadPolling()
     {
-        BigScreen.SetActive(windowActive);
+        bigPlace = windowActive ? LotusPlace() : WindowPlace.Behind;
+        BigScreen.SetActive(bigPlace == WindowPlace.Front);
         var want = BigScreen.IsOpen && windowActive;
-        if (!want) { padTimer?.Stop(); return; }
+        if (!want) { padTimer?.Stop(); padGate.Close(); return; }
         if (padTimer is null)
         {
             padTimer = DispatcherQueue.CreateTimer();
@@ -133,15 +139,28 @@ public sealed partial class MainWindow
         if (!padTimer.IsRunning) padTimer.Start();
     }
 
+    private WindowPlace LotusPlace() => WindowPlacement.Of(WinRT.Interop.WindowNative.GetWindowHandle(this));
+
     private void PollPad()
     {
         try
         {
+            var place = LotusPlace();
+            if (place != bigPlace)
+            {
+                if (WindowPlace.Covered == place || WindowPlace.Covered == bigPlace) Serilog.Log.Information("Big screen: Lotus {Before} -> {Place}, game {Game}", bigPlace, place, bigRunning?.Name);
+                bigPlace = place;
+                BigScreen.SetActive(place == WindowPlace.Front); // nothing moves behind the game
+            }
+            if (focusHandover.Step(place, bigRunning is not null, padClock.Elapsed) && bigRunning is { } covering) GiveFocus(covering);
             var state = navPad.Read();
             if (state.Connected != padConnected) { padConnected = state.Connected; BigScreen.SetPad(padConnected); }
             var now = padClock.Elapsed;
+            var listening = padGate.Open(place, state);
+            var commands = padNavigator.Step(state, now); // also while not listening: what is held stays known
+            if (place != WindowPlace.Front) return;
             if (uiCombo.Step(state, now) && bigRunning is { } game) { OpenInGameMenu(game); return; }
-            foreach (var command in padNavigator.Step(state, now)) BigScreen.HandlePad(command);
+            if (listening) foreach (var command in commands) BigScreen.HandlePad(command);
         }
         catch (Exception ex) { Serilog.Log.Warning(ex, "Big screen: controller"); padTimer?.Stop(); }
     }
@@ -174,7 +193,7 @@ public sealed partial class MainWindow
     // View + Menu while playing: Lotus comes to the front in big-screen mode with the in-game menu.
     private void OpenInGameMenu(GameEntry game)
     {
-        if (BigScreen.SheetOpen && windowActive) return;
+        if (BigScreen.SheetOpen && LotusPlace() == WindowPlace.Front) return;
         if (!BigScreen.IsOpen) EnterBigScreen(animate: false);
         ShowFromTray();
         try { WindowsGameFreezer.Bring(WinRT.Interop.WindowNative.GetWindowHandle(this)); }
@@ -294,6 +313,14 @@ public sealed partial class MainWindow
         Serilog.Log.Information("Quick resume: continue {Game} → {Ok}", paused?.Name, ok);
         if (ok && paused is not null) verdictPending = games.InstalledGames().FirstOrDefault(g => string.Equals(g.Key, paused.GameKey, StringComparison.OrdinalIgnoreCase));
         return ok;
+    }
+
+    // The game is on top of Lotus but Windows left the focus here: it gets the focus, if it really is the one on top.
+    private void GiveFocus(GameEntry game)
+    {
+        var pids = freezer.GameProcesses(game).Select(p => p.Pid).ToList();
+        if (!pids.Contains(WindowPlacement.PidOver(WinRT.Interop.WindowNative.GetWindowHandle(this)))) return;
+        Serilog.Log.Information("Big screen: {Game} was on top without the focus; given to it → {Ok}", game.Name, WindowsGameFreezer.FocusWindowOf(pids));
     }
 
     private void BackToGame(GameEntry game)
