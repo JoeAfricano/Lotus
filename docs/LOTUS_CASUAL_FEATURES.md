@@ -108,6 +108,10 @@ Validação final (30/10/2026):
    - **Backup automático após a sessão**
      - Espera 20 s e confirma que o jogo fechou. Roda fora da thread de interface.
      - Só avisa se falhar.
+   - **Cópias antigas que ficam** (`SaveRetention`, além das últimas 3, 5 ou 10):
+     - a última de cada uma das duas semanas anteriores com cópias;
+     - a última bem mais completa, quando o save encolhe para menos da metade em tamanho ou número de arquivos. Assim, jogar depois de perder o save não apaga a cópia boa;
+     - quando o save encolhe, aparece um aviso uma vez. O `.lotusbackup` leva a cópia mais nova e essa mais completa.
    - **Restauração**
      - Verifica o hash e monta o plano: substituir, recriar ou manter.
      - Exige o jogo fechado (na dúvida, considera aberto) e mostra o aviso de nuvem.

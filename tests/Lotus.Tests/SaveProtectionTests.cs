@@ -193,6 +193,40 @@ public sealed class SaveProtectionTests : IDisposable
         Assert.Equal(5, vault.List(Key).Count(m => m.Origin == SnapshotManifest.Auto));
     }
 
+    // The game lost the save (or started over) and the player kept playing: the good copy must not be rotated away.
+    [Fact] public async Task StartingOverNeverPushesTheGoodProgressOut()
+    {
+        var lotus = Path.Combine(dir, "Lotus"); var vault = new SaveVault(Path.Combine(lotus, "SaveBackups")) { MaxAttempts = 1, RetryDelay = TimeSpan.Zero };
+        Put("options.sav", "o"); Put("slot0.sav", new string('x', 4000));
+        var good = (await vault.CreateAsync(Key, "G", Src, SnapshotManifest.Auto, 5)).Manifest!;
+        File.Delete(Path.Combine(Src, "slot0.sav"));
+        for (var i = 0; i < 9; i++) { Put("options.sav", "new game " + i); await vault.CreateAsync(Key, "G", Src, SnapshotManifest.Auto, 5); }
+        Assert.Contains(vault.List(Key), m => m.Id == good.Id); Assert.True(vault.Verify(Key, good.Id));
+        Assert.Equal(6, vault.List(Key).Count); // the 5 newest and the good one, nothing else
+        // The Lotus backup (the one that survives formatting) takes both: the newest and the one with the progress.
+        using var data = new MemoryStream(); var files = new LotusBackupArchive(lotus).Write(data).Files;
+        Assert.Contains(files, f => f.Contains(good.Id)); Assert.Contains(files, f => f.Contains(vault.List(Key)[0].Id));
+        Assert.Equal(2, files.Where(f => f.StartsWith("SaveBackups/")).Select(f => f.Split('/')[2]).Distinct().Count());
+    }
+
+    [Fact] public async Task ExtraCopiesAreFewAndTheShrinkIsNoticedOnce()
+    {
+        SnapshotManifest At(int daysAgo, long bytes = 100, int files = 2) => new(1, Key, "G", $"d{daysAgo}", new DateTimeOffset(2026, 12, 9, 12, 0, 0, TimeSpan.Zero).AddDays(-daysAgo), SnapshotManifest.Auto, "", bytes,
+            [.. Enumerable.Range(0, files).Select(i => new SaveFile("f" + i, 1, DateTime.UnixEpoch, ""))], "valid");
+        // Same size all along (nothing to notice by size): one copy from each of the two previous weeks.
+        Assert.Equal(["d7", "d14"], SaveRetention.Extras([At(0), At(1)], [At(7), At(8), At(14), At(21), At(28)]).Select(m => m.Id));
+        // Shrank within the same week: the last full one stays; not the older full ones.
+        Assert.Equal(["d1"], SaveRetention.Extras([At(0, 10)], [At(1), At(2)]).Select(m => m.Id));
+        Assert.False(SaveRetention.LooksRestarted(At(0, 60), At(1))); Assert.True(SaveRetention.LooksRestarted(At(0, 100, 2), At(1, 100, 5)));
+
+        var vault = Vault(); var protection = new SaveProtection(new SettingsMemory(), vault, new SaveDiscovery(new Folders(dir)), ex => throw ex);
+        Put("a.sav", new string('x', 900)); var full = (await vault.CreateAsync(Key, "G", Src, SnapshotManifest.Auto, 5)).Manifest!;
+        Assert.Null(protection.Shrunk(Key, full));
+        Put("a.sav", "new"); var small = (await vault.CreateAsync(Key, "G", Src, SnapshotManifest.Auto, 5)).Manifest!;
+        Assert.Equal(full.Id, protection.Shrunk(Key, small)!.Id);
+        Put("a.sav", "new2"); Assert.Null(protection.Shrunk(Key, (await vault.CreateAsync(Key, "G", Src, SnapshotManifest.Auto, 5)).Manifest!)); // said once
+    }
+
     // ---------- Restore ----------
     [Fact] public async Task RestoreReplacesKeepsACopyOfBeforeAndVerifies()
     {

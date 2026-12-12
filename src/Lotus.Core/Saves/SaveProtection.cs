@@ -334,6 +334,11 @@ public sealed class SaveProtection
         return await BackupAsync(game, SnapshotManifest.Auto, token);
     }
 
+    // The copy before this one, when the saves became much smaller since then (save lost, new game). Null = all normal.
+    public SnapshotManifest? Shrunk(string key, SnapshotManifest now) =>
+        Vault.List(key).FirstOrDefault(m => m.IsValid && m.Id != now.Id && m.Origin != SnapshotManifest.BeforeRestore && m.Created <= now.Created) is { } before
+        && SaveRetention.LooksRestarted(now, before) ? before : null;
+
     public RestorePlan? PlanRestore(GameEntry game, string snapshotId, SaveIdMove? move = null) =>
         Get(game.Key) is { Root.Length: > 0 } s ? Vault.Plan(game.Key, snapshotId, move?.NewRoot ?? s.Root, move) : null;
     // The game now saves under another Steam id than the one in this backup (null = nothing to offer).

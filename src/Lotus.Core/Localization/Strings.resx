@@ -2545,6 +2545,10 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="SpTurnOff" xml:space="preserve"><value>Desativar</value></data>
   <data name="SpAuto" xml:space="preserve"><value>Backup automático depois de jogar</value></data>
   <data name="SpKeep" xml:space="preserve"><value>Guardar</value></data>
+  <data name="SpKeepNote" xml:space="preserve"><value>Além delas, o Lotus guarda a última cópia de até duas semanas anteriores e, se o save encolher muito, a última cópia completa.</value></data>
+  <data name="SpShrankTitle" xml:space="preserve"><value>O save de {0} ficou bem menor</value></data>
+  <data name="SpShrankBody" xml:space="preserve"><value>Se você não começou um jogo novo nem apagou saves, seu progresso pode ter sumido. A cópia de {0} está guardada e pode ser restaurada.</value></data>
+  <data name="SpShrankOpen" xml:space="preserve"><value>Ver cópias</value></data>
   <data name="SpKeepItem" xml:space="preserve"><value>últimas {0} cópias</value></data>
   <data name="SpManage" xml:space="preserve"><value>Backups guardados</value></data>
   <data name="SpNoBackups" xml:space="preserve"><value>Nenhum backup ainda.</value></data>

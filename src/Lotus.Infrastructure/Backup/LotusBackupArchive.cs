@@ -1,3 +1,4 @@
+using Lotus.Core.Saves;
 using System.IO.Compression;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -40,7 +41,8 @@ public sealed class LotusBackupArchive(string? root = null, string appVersion = 
         return list;
     }
 
-    // The newest verified copy of each protected game (by its manifest date); unfinished or damaged copies never go in.
+    // The newest verified copy of each protected game (by its manifest date), plus the last much fuller one when the saves
+    // shrank (save lost, new game); unfinished or damaged copies never go in.
     private List<string> LatestSaves()
     {
         var list = new List<string>();
@@ -48,19 +50,11 @@ public sealed class LotusBackupArchive(string? root = null, string appVersion = 
         if (!Directory.Exists(saves)) return list;
         foreach (var game in Directory.EnumerateDirectories(saves))
         {
-            string? best = null; var bestDate = DateTimeOffset.MinValue;
-            foreach (var snap in Directory.EnumerateDirectories(game).Where(d => !d.EndsWith(".partial", StringComparison.OrdinalIgnoreCase)))
-            {
-                try
-                {
-                    var node = JsonNode.Parse(File.ReadAllText(Path.Combine(snap, ManifestName)));
-                    if (node?["Validation"]?.GetValue<string>() != "valid" || node["Created"]?.GetValue<DateTimeOffset>() is not { } created) continue;
-                    if (created > bestDate) { bestDate = created; best = snap; }
-                }
-                catch (Exception ex) when (ex is IOException or JsonException or InvalidOperationException or FormatException or UnauthorizedAccessException) { }
-            }
-            if (best is null) continue;
-            list.AddRange(Directory.EnumerateFiles(best, "*", SearchOption.AllDirectories)
+            var copies = Directory.EnumerateDirectories(game).Where(d => !d.EndsWith(".partial", StringComparison.OrdinalIgnoreCase))
+                .Select(d => (Dir: d, Manifest: SaveVault.ReadManifest(d))).Where(c => c.Manifest is { IsValid: true }).OrderByDescending(c => c.Manifest!.Created).ToList();
+            if (copies.Count == 0) continue;
+            var chosen = copies.Skip(1).Where(c => SaveRetention.LooksRestarted(copies[0].Manifest!, c.Manifest!)).Take(1).Prepend(copies[0]);
+            list.AddRange(chosen.SelectMany(c => Directory.EnumerateFiles(c.Dir, "*", SearchOption.AllDirectories))
                 .Where(f => new FileInfo(f).LinkTarget is null)
                 .Select(f => Path.GetRelativePath(root, f).Replace('\\', '/'))
                 .Where(Allowed));

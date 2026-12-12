@@ -76,6 +76,14 @@ public sealed partial class MainWindow
             var result = await Task.Run(() => saves.AfterSessionAsync(game, () => IsGameRunning(game), TimeSpan.FromSeconds(20)));
             if (result is null) return;
             Serilog.Log.Information("Save backup {Game}: {Status} {Failure} in {Ms} ms", game.Name, result.Status, result.Failure, (int)(DateTimeOffset.Now - started).TotalMilliseconds - 20000);
+            if (result is { Status: SnapshotStatus.Created, Manifest: { } now } && await Task.Run(() => saves.Shrunk(game.Key, now)) is { } before)
+            {
+                Serilog.Log.Warning("Saves of {Game} shrank: {Now} bytes, {Before} before", game.Name, now.TotalBytes, before.TotalBytes);
+                var when = before.Created.ToLocalTime().ToString("g", System.Globalization.CultureInfo.GetCultureInfo(text.Language));
+                DispatcherQueue.TryEnqueueSafe(() => Notice.Show(new(text["SpTitle"], text.Format("SpShrankTitle", game.Name), text.Format("SpShrankBody", when), "", null,
+                    [new(text["SpShrankOpen"], () => { Notice.Hide(); if (saveLibrary is { } l) l.PendingOpen = game.Key; ViewModel.NavigateCommand.Execute("saves"); }), new(text["GsClose"], () => Notice.Hide())], Seconds: 20)));
+                return;
+            }
             if (result.Status != SnapshotStatus.Failed) return;
             var why = new GameSavesViewModel(saves, game, text, IsGameRunning).FailureText(result.Failure);
             DispatcherQueue.TryEnqueueSafe(() => Notice.Show(new(text["SpTitle"], text.Format("SpAutoFailTitle", game.Name), why, "", null,

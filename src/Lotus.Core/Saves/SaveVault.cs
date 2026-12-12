@@ -130,7 +130,7 @@ public sealed class SaveVault
     }
     public long SizeOf(string gameKey) => List(gameKey).Sum(m => m.TotalBytes);
 
-    private static SnapshotManifest? ReadManifest(string snapshotDir)
+    public static SnapshotManifest? ReadManifest(string snapshotDir)
     {
         try
         {
@@ -228,12 +228,13 @@ public sealed class SaveVault
     private static bool SameContent(IReadOnlyList<SaveFile> a, IReadOnlyList<SaveFile> b) =>
         a.Count == b.Count && a.OrderBy(f => f.Path, StringComparer.Ordinal).Zip(b.OrderBy(f => f.Path, StringComparer.Ordinal)).All(p => p.First.Path == p.Second.Path && p.First.Sha256 == p.Second.Sha256);
 
-    // Keeps the newest `keep` valid snapshots of this origin; invalid ones of the same origin go first.
+    // Keeps the newest `keep` valid snapshots of this origin and the few older ones SaveRetention holds; invalid ones go.
     public void Prune(string gameKey, string origin, int keep, string? except = null)
     {
-        var mine = List(gameKey).Where(m => m.Origin == origin && m.Id != except).ToList();
-        var keepCount = Math.Max(1, keep) - (except is null ? 0 : 1);
-        foreach (var old in mine.Where(m => !m.IsValid).Concat(mine.Where(m => m.IsValid).Skip(Math.Max(0, keepCount))))
+        var mine = List(gameKey).Where(m => m.Origin == origin).OrderByDescending(m => m.Id == except).ToList(); // the new one first, whatever the clock says
+        var valid = mine.Where(m => m.IsValid).ToList();
+        var kept = valid.Take(Math.Max(1, keep)).ToList(); var older = valid.Skip(kept.Count).ToList();
+        foreach (var old in mine.Where(m => !m.IsValid && m.Id != except).Concat(older.Except(SaveRetention.Extras(kept, older))))
             TryDelete(Path.Combine(GameDir(gameKey), old.Id));
     }
 
