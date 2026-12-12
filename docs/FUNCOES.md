@@ -45,7 +45,7 @@ Essa parte tem quatro abas: **Perfis**, **Desempenho**, **Ajuste da placa** e **
 ### Seus saves
 
 - **Saves de milhares de jogos:** o Lotus sabe onde ficam os saves de cerca de 19 mil jogos, graças ao catálogo aberto Ludusavi (feito a partir do PCGamingWiki), que é atualizado toda semana. Nos jogos da Steam e da GOG, ele reconhece o jogo pelo código da loja. Nas outras lojas, usa o nome exato e pede para você conferir a pasta.
-- **Proteção de progresso** (aba **Backup de saves**, com seus jogos em capas, filtros e totais): o Lotus encontra a pasta de saves com segurança, pelo catálogo, pela Steam Cloud ou pela pasta que você escolher, e guarda uma cópia conferida depois de cada sessão. Na hora de restaurar, ele mostra o que vai mudar, faz antes uma cópia do estado atual e volta atrás sozinho se algo der errado. Essas cópias ficam só no seu PC. Jogos do Xbox / Game Pass ainda não são suportados.
+- **Proteção de progresso** (aba **Backup de saves**, com seus jogos em capas, filtros e totais): o Lotus encontra a pasta de saves com segurança, pelo catálogo, pela Steam Cloud ou pela pasta que você escolher, e guarda uma cópia conferida depois de cada sessão. Na hora de restaurar, ele mostra o que vai mudar, faz antes uma cópia do estado atual e volta atrás sozinho se algo der errado. Também avisa se há saves mais novos que o backup ou se o jogo passou a usar a pasta de outro usuário da Steam. Se um save encolher para menos da metade, a última cópia completa continua guardada. Essas cópias ficam só no seu PC. Jogos do Xbox / Game Pass ainda não são suportados.
 
 ### Otimizar este jogo
 
@@ -168,7 +168,7 @@ Tudo fica na aba Ferramentas, em cartões. Abrir uma ferramenta ou rodar uma an�
 ## ⚙️ Configurações e conta
 
 - O Lotus está em português e inglês.
-- **Backup:** gera um arquivo `.lotusbackup` com seus dados e o último save protegido de cada jogo. Se você conectar sua conta do **Google Drive**, ele também guarda uma cópia na pasta `Lotus/Backups`, quando você quiser, toda semana ou todo mês. Dali dá para carregar ou excluir backups. O Lotus só enxerga os arquivos que ele mesmo criou. Veja a [Política de Privacidade](../PRIVACY.md).
+- **Backup:** gera um arquivo `.lotusbackup` com seus dados, os jogos que você adicionou e o último save protegido de cada jogo (e a última cópia completa, se o save encolheu). Se você conectar sua conta do **Google Drive**, ele também guarda uma cópia na pasta `Lotus/Backups`, quando você quiser, toda semana ou todo mês. Dali dá para carregar ou excluir backups. O Lotus só enxerga os arquivos que ele mesmo criou. Veja a [Política de Privacidade](../PRIVACY.md).
 - **Atualizações:** o Lotus procura a versão mais nova nas releases do GitHub, mostra as novidades, baixa, confere o SHA-256 e reinstala sozinho. Se quiser, ele atualiza automaticamente, mas nunca com um jogo aberto.
 - **Restaurar o Lotus:** volta o app ao estado inicial sem apagar nada. Antes, ele faz uma cópia e guarda os dados antigos.
 - **Primeira abertura:** depois de uma abertura animada, o guia "Conheça o Lotus" ajuda a escolher idioma, conta Steam (ou nome e foto), tema e cor, conectar o Google Drive e conhecer cada parte do app. Depois de cada atualização, a página **Novidades** mostra o que mudou.

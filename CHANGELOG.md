@@ -2,6 +2,17 @@
 
 Todas as versões estão em [Releases](../../releases). Para atualizar, rode o instalador novo por cima do atual: seus jogos, diário, conquistas e configurações continuam como estão.
 
+## 2.1.3-beta "Lotus 2.0.3 Beta" (12/12/2026)
+
+### Melhorado
+- **A cópia boa do save não é mais apagada.** Se o save de um jogo encolher para menos da metade, por exemplo porque foi perdido ou você começou de novo, o Lotus guarda a última cópia completa mesmo que você continue jogando. Antes, as cópias novas podiam apagar essa. Ele também guarda a última cópia de até duas semanas anteriores e avisa quando o save encolhe depois de uma sessão.
+- **Saves mais novos na hora de restaurar.** O Lotus mostra os saves criados depois do backup e pode retirá-los da pasta, para o jogo não abrir um deles no lugar do restaurado. Eles ficam guardados na cópia "Antes de restaurar". Se algum puder ser de outro mundo ou personagem, a opção vem desmarcada.
+- **Jogos adicionados por você são reconhecidos pelos arquivos.** Se a pasta do jogo mudar de lugar, adicione o jogo de novo e o Lotus o reconhece, mantendo os saves e o diário ligados a ele.
+- **Backup do Lotus mais completo.** O arquivo `.lotusbackup` agora leva também a lista de jogos adicionados por você e, se um save encolheu, a última cópia completa além da mais nova.
+
+### Corrigido
+- **Save restaurado, mas o jogo mostrava "Novo jogo".** Alguns jogos guardam o save em uma pasta com o número do usuário da Steam. Se esse número mudou desde o backup, o Lotus avisa e oferece colocar o save na pasta que o jogo usa agora. Alguns jogos podem recusar um save de outro usuário.
+
 ## 2.1.2-beta "Lotus 2.0.2 Beta" (09/12/2026)
 
 ### Melhorado

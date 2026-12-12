@@ -58,7 +58,7 @@ Travou no meio da partida? Aperte **Ctrl + Shift + L**. Em 30 segundos o Lotus m
 
 ### 💾 Seu progresso guardado a sete chaves
 
-Depois de cada sessão, o Lotus faz uma cópia conferida dos seus saves. Ele já sabe onde ficam os saves de cerca de 19 mil jogos. Se quiser, as cópias também vão para o seu Google Drive: na hora, toda semana ou todo mês.
+Depois de cada sessão, o Lotus faz uma cópia conferida dos seus saves. Ele já sabe onde ficam os saves de cerca de 19 mil jogos. Se um save encolher de repente, a última cópia completa continua guardada. Se quiser, as cópias também vão para o seu Google Drive: na hora, toda semana ou todo mês.
 
 ### 📔 Sua história de jogador
 
