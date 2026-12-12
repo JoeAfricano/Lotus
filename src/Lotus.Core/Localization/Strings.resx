@@ -2581,6 +2581,11 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="SpEnableBody" xml:space="preserve"><value>O Lotus vai copiar esta pasta para o seu PC e conferir a cópia. Os arquivos originais não são alterados.</value></data>
   <data name="SpRestoreTitle" xml:space="preserve"><value>Restaurar o backup de {0}?</value></data>
   <data name="SpRestoreBody" xml:space="preserve"><value>Antes de trocar qualquer arquivo, o Lotus guarda uma cópia de como seus saves estão agora. Se algo falhar, tudo volta como estava.</value></data>
+  <data name="SpNewerTitle" xml:space="preserve"><value>Há saves mais novos que este backup</value></data>
+  <data name="SpNewerBody" xml:space="preserve"><value>{0} arquivo(s) de save foram criados depois deste backup. Se ficarem na pasta, o jogo pode abrir um deles em vez do progresso restaurado.</value></data>
+  <data name="SpNewerFolders" xml:space="preserve"><value>Alguns estão em pastas novas e podem ser de outro mundo ou personagem. Confira a lista antes de marcar.</value></data>
+  <data name="SpNewerCheck" xml:space="preserve"><value>Retirar da pasta os saves mais novos (ficam guardados na cópia "Antes de restaurar")</value></data>
+  <data name="SpRestoreRemove" xml:space="preserve"><value>Serão retirados da pasta ({0}):</value></data>
   <data name="SpRestoreReplace" xml:space="preserve"><value>Serão substituídos ({0}):</value></data>
   <data name="SpRestoreCreate" xml:space="preserve"><value>Serão recriados ({0}):</value></data>
   <data name="SpRestoreKeep" xml:space="preserve"><value>Ficam como estão ({0}):</value></data>

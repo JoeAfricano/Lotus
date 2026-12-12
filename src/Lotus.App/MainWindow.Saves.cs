@@ -41,8 +41,11 @@ public sealed partial class MainWindow
     private void SetUpSaves()
     {
         var root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Lotus", "SaveBackups");
+        // Development only: another folder for copies and settings, so the restore window can be tried without real saves.
+        string? settingsFile = null;
+        if (Environment.GetCommandLineArgs().Contains("--dev-instance") && Environment.GetEnvironmentVariable("LOTUS_DEV_SAVES") is { Length: > 0 } dev) { root = Path.Combine(dev, "SaveBackups"); settingsFile = Path.Combine(dev, "save-protection.json"); }
         var discovery = new SaveDiscovery(new Lotus.Infrastructure.Games.WindowsKnownFolders());
-        saves = new SaveProtection(new Lotus.Infrastructure.Games.JsonSaveSettingsStore(), new SaveVault(root),
+        saves = new SaveProtection(new Lotus.Infrastructure.Games.JsonSaveSettingsStore(settingsFile), new SaveVault(root),
             discovery, ex => Serilog.Log.Warning(ex, "Save protection"));
         LoadSaveManifest(discovery);
         games.RememberedKeys = () => [.. saves.Keys, .. diary.Entries.Select(e => e.Key)];

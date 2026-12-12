@@ -344,14 +344,14 @@ public sealed class SaveProtection
     // The game now saves under another Steam id than the one in this backup (null = nothing to offer).
     public SaveIdMove? FindMove(GameEntry game, RestorePlan plan) => Get(game.Key) is { Root.Length: > 0 } s ? SaveIdMove.Find(plan.Snapshot, s.Root) : null;
 
-    public async Task<RestoreResult> RestoreAsync(GameEntry game, string snapshotId, Func<bool> gameRunning, CancellationToken token = default, SaveIdMove? move = null)
+    public async Task<RestoreResult> RestoreAsync(GameEntry game, string snapshotId, Func<bool> gameRunning, CancellationToken token = default, SaveIdMove? move = null, IReadOnlyCollection<string>? remove = null)
     {
         var s = Get(game.Key);
         if (s.Root.Length == 0) return new(false, SaveFailure.SourceMissing);
         if (!busy.Add(game.Key)) return new(false, SaveFailure.Cancelled, null, "busy");
         try
         {
-            var result = await Vault.RestoreAsync(game.Key, game.Name, snapshotId, move?.NewRoot ?? s.Root, gameRunning, keepSafety: 3, token, move);
+            var result = await Vault.RestoreAsync(game.Key, game.Name, snapshotId, move?.NewRoot ?? s.Root, gameRunning, keepSafety: 3, token, move, remove);
             if (result.Restored && move?.NewRoot is { } now) Put(game.Key, Get(game.Key) with { Root = now }); // the next backups follow the game
             return result;
         }

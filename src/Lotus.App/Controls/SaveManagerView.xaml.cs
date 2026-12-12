@@ -129,11 +129,28 @@ public sealed partial class SaveManagerView : UserControl
             if (list.Count > 6) files.Children.Add(Line(t.Format("SpRestoreMore", list.Count - 6), 0.6, 12.5));
         }
         var chosen = plan;
+        // Saves made after this backup: left in the folder, the game may open one of them instead of the restored one.
+        var newer = new StackPanel { Spacing = 8 };
+        var newerNote = Line("", 0.9, 13);
+        var takeOut = new CheckBox { Content = Line(t["SpNewerCheck"]) };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(takeOut, t["SpNewerCheck"]);
+        newer.Children.Add(new TextBlock { Text = t["SpNewerTitle"], FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["WarningBrush"] });
+        newer.Children.Add(newerNote); newer.Children.Add(takeOut);
+        void List()
+        {
+            files.Children.Clear();
+            var gone = takeOut.IsChecked == true ? chosen.Newer.Files : [];
+            Section("SpRestoreRemove", gone); Section("SpRestoreReplace", chosen.Replace); Section("SpRestoreCreate", chosen.Create); Section("SpRestoreKeep", [.. chosen.KeepUntouched.Except(gone)]);
+        }
         void Show(RestorePlan p)
         {
-            chosen = p; files.Children.Clear();
-            Section("SpRestoreReplace", p.Replace); Section("SpRestoreCreate", p.Create); Section("SpRestoreKeep", p.KeepUntouched);
+            chosen = p;
+            newer.Visibility = p.Newer.Files.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            newerNote.Text = t.Format("SpNewerBody", p.Newer.Files.Count) + (p.Newer.NewFolders ? " " + t["SpNewerFolders"] : "");
+            takeOut.IsChecked = p.Newer.Files.Count > 0 && !p.Newer.NewFolders; // new folders may be another world or character: never pre-selected
+            List();
         }
+        takeOut.Click += (_, _) => List();
         if (moved?.Move is { } move)
         {
             body.Children.Add(new TextBlock { Text = t["SpMoveTitle"], FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["WarningBrush"] });
@@ -146,12 +163,14 @@ public sealed partial class SaveManagerView : UserControl
             Show(move.Suggested ? moved : plan);
         }
         else Show(plan);
+        body.Children.Add(newer);
         body.Children.Add(files);
         if (v.CloudSynced) body.Children.Add(Line(t["SpCloudNote"], 0.85, 12.5));
         if (running) body.Children.Add(new TextBlock { Text = t["SpRestoreRunning"], TextWrapping = TextWrapping.Wrap, Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["WarningBrush"] });
         var when = plan.Snapshot.Created.ToLocalTime().ToString("g", System.Globalization.CultureInfo.GetCultureInfo(t.Language));
         if (!await Confirm(t.Format("SpRestoreTitle", when), new ScrollViewer { Content = body, MaxHeight = 420, HorizontalScrollMode = ScrollMode.Disabled }, t["SpRestoreConfirm"], allowed: !running)) return;
-        var result = await v.RestoreAsync(id, chosen.Move);
-        Serilog.Log.Information("Save restore {Game}: {Restored} {Failure}, folder of the id in use {Moved}", v.Game.Name, result.Restored, result.Failure, chosen.Move is not null);
+        var remove = takeOut.IsChecked == true ? chosen.Newer.Files : [];
+        var result = await v.RestoreAsync(id, chosen.Move, remove);
+        Serilog.Log.Information("Save restore {Game}: {Restored} {Failure}, folder of the id in use {Moved}, newer saves taken out {Removed}", v.Game.Name, result.Restored, result.Failure, chosen.Move is not null, remove.Count);
     }
 }

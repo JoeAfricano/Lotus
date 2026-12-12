@@ -244,6 +244,50 @@ public sealed class SaveProtectionTests : IDisposable
         Assert.Empty(Directory.EnumerateFiles(Src, "*.lotus-restore", SearchOption.AllDirectories));
     }
 
+    // ---------- Saves made after the backup ----------
+    private void Ahead(string rel) => File.SetLastWriteTimeUtc(Path.Combine(Src, rel.Replace('/', '\\')), DateTime.UtcNow.AddMinutes(5));
+
+    [Fact] public async Task NewerSavesAreTakenOutOnlyWhenAskedAndComeBackFromTheSafetyCopy()
+    {
+        Put("slots/auto1.sav", "good"); var vault = Vault();
+        var backup = (await vault.CreateAsync(Key, "G", Src, SnapshotManifest.Manual, 5)).Manifest!;
+        Put("slots/auto1.sav", "bad"); Put("slots/auto2.sav", "worse"); Ahead("slots/auto2.sav");
+        Put("slots/settings.ini", "x"); Ahead("slots/settings.ini"); Put("slots/older.sav", "y"); Age("slots/older.sav", 3);
+        var plan = vault.Plan(Key, backup.Id, Src)!;
+        Assert.Equal(["slots/auto2.sav"], plan.Newer.Files); Assert.False(plan.Newer.NewFolders);
+        // Not asked: it stays, as before.
+        Assert.True((await vault.RestoreAsync(Key, "G", backup.Id, Src, () => false, 3)).Restored);
+        Assert.Equal("worse", Read("slots/auto2.sav"));
+        // Asked: only what is newer goes, whatever else the list says.
+        var r = await vault.RestoreAsync(Key, "G", backup.Id, Src, () => false, 3, remove: [.. plan.Newer.Files, "slots/older.sav", "../x"]);
+        Assert.True(r.Restored); Assert.Equal("good", Read("slots/auto1.sav"));
+        Assert.False(File.Exists(Path.Combine(Src, "slots", "auto2.sav"))); Assert.Equal("y", Read("slots/older.sav")); Assert.Equal("x", Read("slots/settings.ini"));
+        Assert.True((await vault.RestoreAsync(Key, "G", r.SafetySnapshotId!, Src, () => false, 3)).Restored);
+        Assert.Equal("worse", Read("slots/auto2.sav"));
+    }
+
+    [Fact] public async Task NewFoldersAreFlaggedAndBackupsOrOtherPeopleAreNeverOffered()
+    {
+        Put("World1/level.sav", "1"); Put($"{OldId}/a.sav", "a"); var vault = Vault();
+        var backup = (await vault.CreateAsync(Key, "G", Src, SnapshotManifest.Manual, 5)).Manifest!;
+        foreach (var f in new[] { "World2/sub/level.sav", "World1/backup/local/2026/level.sav", $"{NewId}/a.sav" }) { Put(f, "n"); Ahead(f); }
+        var plan = vault.Plan(Key, backup.Id, Src)!;
+        Assert.Equal(["World2/sub/level.sav"], plan.Newer.Files); Assert.True(plan.Newer.NewFolders);
+        Assert.True((await vault.RestoreAsync(Key, "G", backup.Id, Src, () => false, 3, remove: plan.Newer.Files)).Restored);
+        Assert.False(Directory.Exists(Path.Combine(Src, "World2"))); Assert.True(Directory.Exists(Path.Combine(Src, "World1", "backup")));
+        Assert.Equal("n", Read($"{NewId}/a.sav"));
+    }
+
+    [Fact] public async Task FailureWhileTakingNewerSavesOutPutsThemBack()
+    {
+        Put("a.sav", "good"); var vault = Vault(); var backup = (await vault.CreateAsync(Key, "G", Src, SnapshotManifest.Manual, 5)).Manifest!;
+        Put("a.sav", "bad"); Put("b.sav", "b"); Put("c.sav", "c"); Ahead("b.sav"); Ahead("c.sav");
+        vault.BeforeReplaceFile = rel => { if (rel == "c.sav") throw new IOException("locked"); };
+        var r = await vault.RestoreAsync(Key, "G", backup.Id, Src, () => false, 3, remove: ["b.sav", "c.sav"]);
+        Assert.Equal(SaveFailure.RolledBack, r.Failure);
+        Assert.Equal("bad", Read("a.sav")); Assert.Equal("b", Read("b.sav")); Assert.Equal("c", Read("c.sav")); Assert.False(vault.RestoreInterrupted(Key));
+    }
+
     // ---------- The game changed to another Steam id ----------
     private const string OldId = "76561190000000001", NewId = "76561190000000002";
     private void Age(string rel, int days) => File.SetLastWriteTimeUtc(Path.Combine(Src, rel.Replace('/', '\\')), DateTime.UtcNow.AddDays(-days));

@@ -152,12 +152,12 @@ public sealed class GameSavesViewModel(SaveProtection protection, GameEntry game
     public Task<RestorePlan?> PlanMoveAsync(RestorePlan plan) => Task.Run(() => protection.FindMove(Game, plan) is { } move ? protection.PlanRestore(Game, plan.Snapshot.Id, move) : null);
     public bool GameIsRunning() { try { return gameRunning(Game); } catch (Exception) { return true; } } // unsure = treat as open
 
-    public async Task<RestoreResult> RestoreAsync(string id, SaveIdMove? move = null)
+    public async Task<RestoreResult> RestoreAsync(string id, SaveIdMove? move = null, IReadOnlyCollection<string>? remove = null)
     {
         RestoreResult result = new(false, SaveFailure.Cancelled);
         await Run(async () =>
         {
-            result = await Task.Run(() => protection.RestoreAsync(Game, id, GameIsRunning, move: move));
+            result = await Task.Run(() => protection.RestoreAsync(Game, id, GameIsRunning, move: move, remove: remove));
             return result.Restored ? Text[move is null ? "SpRestored" : "SpRestoredMoved"] : FailureText(result.Failure);
         });
         return result;

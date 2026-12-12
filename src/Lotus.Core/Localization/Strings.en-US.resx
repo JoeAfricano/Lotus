@@ -2581,6 +2581,11 @@ Your games and Windows are not changed.</value></data>
   <data name="SpEnableBody" xml:space="preserve"><value>Lotus will copy this folder on your PC and check the copy. The original files aren&apos;t changed.</value></data>
   <data name="SpRestoreTitle" xml:space="preserve"><value>Restore the backup from {0}?</value></data>
   <data name="SpRestoreBody" xml:space="preserve"><value>Before replacing any file, Lotus keeps a copy of your saves as they are now. If anything fails, everything goes back as it was.</value></data>
+  <data name="SpNewerTitle" xml:space="preserve"><value>There are saves newer than this backup</value></data>
+  <data name="SpNewerBody" xml:space="preserve"><value>{0} save file(s) were created after this backup. If they stay in the folder, the game may open one of them instead of the restored progress.</value></data>
+  <data name="SpNewerFolders" xml:space="preserve"><value>Some are in new folders and may belong to another world or character. Check the list before selecting.</value></data>
+  <data name="SpNewerCheck" xml:space="preserve"><value>Take the newer saves out of the folder (kept in the "Before restoring" copy)</value></data>
+  <data name="SpRestoreRemove" xml:space="preserve"><value>Will be taken out of the folder ({0}):</value></data>
   <data name="SpRestoreReplace" xml:space="preserve"><value>Will be replaced ({0}):</value></data>
   <data name="SpRestoreCreate" xml:space="preserve"><value>Will be recreated ({0}):</value></data>
   <data name="SpRestoreKeep" xml:space="preserve"><value>Stay as they are ({0}):</value></data>

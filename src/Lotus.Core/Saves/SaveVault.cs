@@ -26,6 +26,7 @@ public enum SaveFailure { None, SourceMissing, Empty, NoSpace, Locked, Changing,
 public sealed record SnapshotResult(SnapshotStatus Status, SnapshotManifest? Manifest, SaveFailure Failure = SaveFailure.None, string? Detail = null);
 public sealed record RestorePlan(SnapshotManifest Snapshot, string Destination, IReadOnlyList<string> Replace, IReadOnlyList<string> Create, IReadOnlyList<string> KeepUntouched, SaveIdMove? Move = null)
 {
+    public NewerSaves Newer { get; init; } = NewerSaves.None; // part of KeepUntouched; taken out only if the player agrees
     // Every file to write: the backup's own places and, when the game changed id, the folder it uses now.
     public IEnumerable<(SaveFile File, string Target, bool Moved)> Writes()
     {
@@ -275,8 +276,8 @@ public sealed class SaveVault
             if (target is null) return null;
             (File.Exists(target) ? replace : create).Add(rel);
         }
-        var keep = Directory.Exists(destination) ? Scan(destination).Files.Select(f => f.Rel).Where(r => !inSnapshot.Contains(r)).ToList() : [];
-        return plan with { KeepUntouched = keep };
+        var extras = Directory.Exists(destination) ? Scan(destination).Files.Where(f => !inSnapshot.Contains(f.Rel)).ToList() : [];
+        return plan with { KeepUntouched = [.. extras.Select(f => f.Rel)], Newer = NewerSaves.Find(inSnapshot, extras, m.Created) };
     }
 
     private string JournalFile(string gameKey) => Path.Combine(GameDir(gameKey), "restore-in-progress.json");
@@ -299,7 +300,7 @@ public sealed class SaveVault
     }
 
     // The game must be closed. A copy of the current state is made first; any failure puts it back.
-    public async Task<RestoreResult> RestoreAsync(string gameKey, string gameName, string id, string destination, Func<bool> gameRunning, int keepSafety, CancellationToken token = default, SaveIdMove? move = null)
+    public async Task<RestoreResult> RestoreAsync(string gameKey, string gameName, string id, string destination, Func<bool> gameRunning, int keepSafety, CancellationToken token = default, SaveIdMove? move = null, IReadOnlyCollection<string>? remove = null)
     {
         if (!Verify(gameKey, id)) return new(false, SaveFailure.InvalidSnapshot);
         if (Plan(gameKey, id, destination, move) is not { } plan) return new(false, SaveFailure.UnsafePath);
@@ -323,6 +324,7 @@ public sealed class SaveVault
                 Apply(gameKey, plan.Snapshot.Id, writes, destination);
                 foreach (var (f, rel, _) in writes)
                     if (HashFile(Inside(destination, rel)!) != f.Sha256) throw new InvalidDataException("verify");
+                if (remove is { Count: > 0 }) TakeOut(gameKey, safetyId, destination, plan.Newer.Files.Where(f => remove.Contains(f, StringComparer.OrdinalIgnoreCase)));
                 File.Delete(JournalFile(gameKey));
                 return new RestoreResult(true, SaveFailure.None, safetyId);
             }
@@ -333,6 +335,22 @@ public sealed class SaveVault
                 return new RestoreResult(false, back ? SaveFailure.RolledBack : SaveFailure.Unreadable, safetyId, ex.GetType().Name);
             }
         }, CancellationToken.None);
+    }
+
+    // Newer saves the player agreed to take out. Each one must be, as it is now, in the "before restore" copy: that copy
+    // brings them back. Anything wrong throws, and the whole restore is undone.
+    private void TakeOut(string gameKey, string? safetyId, string destination, IEnumerable<string> rels)
+    {
+        var copy = safetyId is null ? null : ReadManifest(Path.Combine(GameDir(gameKey), safetyId));
+        foreach (var rel in rels)
+        {
+            var path = Inside(destination, rel) ?? throw new InvalidDataException("unsafe");
+            if (copy?.Files.FirstOrDefault(f => f.Path.Equals(rel, StringComparison.OrdinalIgnoreCase)) is not { } kept || HashFile(path) != kept.Sha256) throw new InvalidDataException("not in the safety copy");
+            BeforeReplaceFile?.Invoke(rel);
+            File.Delete(path);
+            foreach (var dir in NewerSaves.Up(NewerSaves.Parent(rel))) // a save folder left empty goes too
+                try { Directory.Delete(Inside(destination, dir)!); } catch (IOException) { break; }
+        }
     }
 
     // Puts the "before restore" copy back (after a failure, or later from an interrupted restore).
