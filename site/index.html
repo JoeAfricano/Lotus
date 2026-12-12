@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lotus · Seu PC, afinado para jogar</title>
+<meta name="description" content="Lotus é um app gratuito para Windows que junta seus jogos de todas as lojas, deixa o PC pronto para jogar e guarda o seu progresso. Sem anúncios, sem conta e tudo pode ser desfeito.">
+<meta name="theme-color" content="#140812">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Lotus · Seu PC, afinado para jogar">
+<meta property="og:description" content="Seus jogos de todas as lojas num lugar só, o Windows pronto para a partida e o seu progresso guardado. Grátis.">
+<meta property="og:image" content="https://joeafricano.github.io/Lotus/img/modo-lotus-inicio-1600.webp">
+<meta property="og:url" content="https://joeafricano.github.io/Lotus/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/lotus.svg" type="image/svg+xml">
+<link rel="icon" href="img/favicon-64.png" sizes="64x64">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="stylesheet" href="vendor/lenis.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+<canvas id="petals" aria-hidden="true"></canvas>
+<div class="glow glow-a" aria-hidden="true"></div>
+<div class="glow glow-b" aria-hidden="true"></div>
+
+<header class="nav" id="topo">
+  <a class="brand" href="#topo" aria-label="Lotus, voltar ao topo">
+    <img src="img/lotus.svg" alt="" width="34" height="34">
+    <span>Lotus</span>
+  </a>
+  <nav class="nav-links" aria-label="Seções">
+    <a href="#recursos">O que ele faz</a>
+    <a href="#modo-lotus">Modo Lotus</a>
+    <a href="#instalar">Como instalar</a>
+    <a href="#duvidas">Dúvidas</a>
+  </nav>
+  <a class="btn btn-small js-download" href="https://github.com/JoeAfricano/Lotus/releases">Baixar</a>
+</header>
+
+<main id="conteudo">
+
+<!-- ABERTURA -->
+<section class="hero">
+  <div class="hero-flower" aria-hidden="true">
+    <div class="halo"></div>
+    <svg viewBox="0 0 64 64" class="flower" role="img">
+<defs>
+    <linearGradient id="h-back" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B8185A"/><stop offset="0.6" stop-color="#7E0E3E"/><stop offset="1" stop-color="#4A0824"/></linearGradient>
+    <linearGradient id="h-mid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E0408C"/><stop offset="0.6" stop-color="#A8155A"/><stop offset="1" stop-color="#650B33"/></linearGradient>
+    <linearGradient id="h-front" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF7DB7"/><stop offset="0.3" stop-color="#F0479A"/><stop offset="0.72" stop-color="#C2185B"/><stop offset="1" stop-color="#7A0E3B"/></linearGradient>
+    <linearGradient id="h-fold" x1="0" y1="0.3" x2="1" y2="0.7"><stop offset="0" stop-color="#FF8CC4" stop-opacity="0.28"/><stop offset="0.47" stop-color="#FFFFFF" stop-opacity="0.02"/><stop offset="0.5" stop-color="#200010" stop-opacity="0.22"/><stop offset="1" stop-color="#200010" stop-opacity="0.36"/></linearGradient>
+    <linearGradient id="h-foldDown" x1="0.3" y1="0" x2="0.7" y2="1"><stop offset="0" stop-color="#FF8CC4" stop-opacity="0.19"/><stop offset="0.45" stop-color="#FFFFFF" stop-opacity="0.02"/><stop offset="0.5" stop-color="#200010" stop-opacity="0.22"/><stop offset="1" stop-color="#200010" stop-opacity="0.38"/></linearGradient>
+    <linearGradient id="h-light" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE6F1" stop-opacity="0.8"/><stop offset="1" stop-color="#FFE6F1" stop-opacity="0"/></linearGradient>
+    <linearGradient id="h-rim" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#FFF8EF"/><stop offset="0.25" stop-color="#F4D2B8"/><stop offset="0.5" stop-color="#D49276"/><stop offset="0.72" stop-color="#F6D8C2"/><stop offset="1" stop-color="#A9684F"/></linearGradient>
+    <radialGradient id="h-core" cx="0.5" cy="0.35" fx="0.5" fy="0.3" r="0.7"><stop offset="0" stop-color="#FFF3E6"/><stop offset="0.5" stop-color="#F0C3A6"/><stop offset="1" stop-color="#C98468"/></radialGradient>
+    <radialGradient id="h-ground"><stop offset="0" stop-color="#000" stop-opacity="0.6"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <path id="h-bl" d="M31,50 C18,50 7,43 2,31 C14,30 25,37 31,50 Z"/><path id="h-br" d="M33,50 C46,50 57,43 62,31 C50,30 39,37 33,50 Z"/>
+    <path id="h-ml" d="M30,48 C19,42 13,30 16,17 C25,23 30,34 30,48 Z"/><path id="h-mr" d="M34,48 C45,42 51,30 48,17 C39,23 34,34 34,48 Z"/>
+    <path id="h-f" d="M32,7 C41,17 44,32 32,48 C20,32 23,17 32,7 Z"/>
+  </defs>
+
+<path fill="url(#h-ground)" d="M14,52 C22,48.5 42,48.5 50,52 C42,55.5 22,55.5 14,52 Z"/>
+<g stroke-linejoin="round">
+<g class="petal petal-bl"><use href="#h-bl" fill="#2A0412" opacity="0.5" transform="rotate(-2.5 31 50)"/><use href="#h-bl" fill="url(#h-back)"/><use href="#h-bl" fill="url(#h-foldDown)"/><use href="#h-bl" fill="none" stroke="url(#h-rim)" stroke-width="2.2"/></g>
+<g class="petal petal-br"><use href="#h-br" fill="#2A0412" opacity="0.5" transform="rotate(2.5 33 50)"/><use href="#h-br" fill="url(#h-back)"/><use href="#h-br" fill="url(#h-foldDown)"/><use href="#h-br" fill="none" stroke="url(#h-rim)" stroke-width="2.2"/></g>
+<g class="petal petal-ml"><use href="#h-ml" fill="#2A0412" opacity="0.5" transform="rotate(2.5 30 48)"/><use href="#h-ml" fill="url(#h-mid)"/><use href="#h-ml" fill="url(#h-fold)"/><use href="#h-ml" fill="none" stroke="url(#h-rim)" stroke-width="2.2"/></g>
+<g class="petal petal-mr"><use href="#h-mr" fill="#2A0412" opacity="0.5" transform="rotate(2.5 34 48)"/><use href="#h-mr" fill="url(#h-mid)"/><use href="#h-mr" fill="url(#h-fold)"/><use href="#h-mr" fill="none" stroke="url(#h-rim)" stroke-width="2.2"/></g>
+<g class="petal petal-f"><use href="#h-f" fill="#2A0412" opacity="0.5" transform="rotate(2.5 32 48)"/><use href="#h-f" fill="url(#h-front)"/><use href="#h-f" fill="url(#h-fold)"/><use href="#h-f" fill="none" stroke="url(#h-rim)" stroke-width="2.2"/></g>
+</g>
+<g class="core"><path fill="url(#h-light)" d="M32,11.5 C36.5,17.5 38,24 35.5,31 C34,26 33,20 32,11.5 Z"/></g>
+<g class="core"><path fill="url(#h-core)" d="M32,19 C35.6,24.5 36.2,31 32,37.5 C27.8,31 28.4,24.5 32,19 Z"/></g>
+<g class="core"><path fill="#FFFFFF" opacity="0.7" d="M30.9,21.8 C31.8,22.6 32,25 31.1,27 C30.2,25.5 30.2,23.2 30.9,21.8 Z"/></g>
+<g class="sparks"><path fill="url(#h-rim)" d="M32,0.5 L33.6,3.6 L32,6 L30.4,3.6 Z M32,51 L34,55 L32,62.5 L30,55 Z M9,14 L10.4,16.5 L9,19 L7.6,16.5 Z M55,14 L56.4,16.5 L55,19 L53.6,16.5 Z"/></g>
+
+    </svg>
+  </div>
+  <p class="kicker reveal">Grátis para Windows 10 e 11</p>
+  <h1 class="hero-title"><span class="split">Seu PC,</span> <span class="split accent">afinado para jogar.</span></h1>
+  <p class="hero-lead reveal">Seus jogos de todas as lojas num lugar só, o Windows pronto para a partida e o seu progresso guardado. Sem precisar entender de computador.</p>
+  <div class="hero-cta reveal">
+    <a class="btn btn-big js-download" href="https://github.com/JoeAfricano/Lotus/releases">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Baixar o Lotus grátis</span>
+    </a>
+    <a class="btn btn-ghost" href="#recursos">Ver como funciona</a>
+  </div>
+  <p class="hero-meta reveal"><span class="js-version">Versão mais recente</span> · Sem anúncios · Sem conta · Código aberto</p>
+
+  <div class="hero-shot" aria-hidden="false">
+    <div class="frame">
+      <picture>
+        <source media="(max-width: 700px)" srcset="img/modo-lotus-inicio-800.webp">
+        <img src="img/modo-lotus-inicio-1600.webp" width="1600" height="900" alt="Tela inicial do Modo Lotus mostrando o último jogo e a biblioteca" fetchpriority="high">
+      </picture>
+    </div>
+  </div>
+  <a class="scroll-hint" href="#promessas" aria-label="Rolar para baixo"><span></span></a>
+</section>
+
+<!-- PROMESSAS -->
+<section class="promises" id="promessas">
+  <h2 class="section-title split-lines">Feito para quem só quer jogar.</h2>
+  <p class="section-lead reveal">O Lotus cuida da parte chata do PC e sempre pergunta antes de mexer em qualquer coisa.</p>
+  <div class="promise-grid">
+    <article class="promise card-in">
+      <div class="icon"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></div>
+      <h3>Você no controle</h3>
+      <p>Nada muda no Windows sem o seu ok. O Lotus mostra antes o que vai fazer.</p>
+    </article>
+    <article class="promise card-in">
+      <div class="icon"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2.3 5.7"/><path d="M4 4v6h6"/></svg></div>
+      <h3>Tudo tem volta</h3>
+      <p>Não gostou? Um clique em Desfazer e o PC fica como era antes.</p>
+    </article>
+    <article class="promise card-in">
+      <div class="icon"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>
+      <h3>Sem promessa vazia</h3>
+      <p>Nenhum ganho de FPS inventado. O que não foi medido aparece como "não verificado".</p>
+    </article>
+    <article class="promise card-in">
+      <div class="icon"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg></div>
+      <h3>Leve de verdade</h3>
+      <p>Com o jogo aberto, o Lotus sai da frente e quase não usa o PC.</p>
+    </article>
+  </div>
+</section>
+
+<!-- RECURSOS -->
+<section class="features" id="recursos">
+  <p class="kicker center reveal">O que ele faz</p>
+  <h2 class="section-title split-lines">Tudo o que o jogador precisa, num lugar só.</h2>
+
+  <article class="feature">
+    <div class="feature-text">
+      <span class="tag">Meus Jogos</span>
+      <h3>Toda a sua biblioteca junta</h3>
+      <p>Steam, Epic, GOG, EA, Ubisoft e Xbox lado a lado, com capa bonita e o botão Jogar sempre à mão. Dá para adicionar qualquer outro jogo também.</p>
+      <ul class="ticks">
+        <li><b>Preparar e jogar:</b> o Lotus confere tudo, deixa o PC pronto e já abre o jogo.</li>
+        <li><b>Onde eu parei?</b> Uma anotação rápida para lembrar o que você estava fazendo.</li>
+      </ul>
+    </div>
+    <figure class="feature-shot tilt">
+      <img src="img/meus-jogos-1600.webp" srcset="img/meus-jogos-800.webp 800w, img/meus-jogos-1600.webp 1600w" sizes="(max-width: 900px) 92vw, 56vw" width="1600" height="860" loading="lazy" alt="Tela Meus Jogos com jogos de várias lojas">
+    </figure>
+  </article>
+
+  <article class="feature reverse">
+    <div class="feature-text">
+      <span class="tag">Otimizar este jogo</span>
+      <h3>Modo jogo em um clique</h3>
+      <p>Escolha Modo PC, Modo Console ou Personalizado. O Lotus ajeita energia, memória e programas pesados, e quando o jogo fecha tudo volta ao normal.</p>
+      <ul class="ticks">
+        <li>Mostra tudo o que vai mudar e espera o seu ok.</li>
+        <li>Sugestões de gráficos pensadas para o seu PC, jogo por jogo.</li>
+      </ul>
+    </div>
+    <figure class="feature-shot tilt">
+      <img src="img/otimizar-este-jogo-1600.webp" srcset="img/otimizar-este-jogo-800.webp 800w, img/otimizar-este-jogo-1600.webp 1600w" sizes="(max-width: 900px) 92vw, 56vw" width="1600" height="860" loading="lazy" alt="Tela Otimizar este jogo com Modo PC, Modo Console e Personalizado">
+    </figure>
+  </article>
+
+  <article class="feature">
+    <div class="feature-text">
+      <span class="tag">Por que está travando?</span>
+      <h3>Travou? Ele descobre o motivo</h3>
+      <p>Aperte <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>L</kbd> no meio da partida. Em 30 segundos o Lotus mede o jogo e diz o que está pesando e o que fazer.</p>
+      <ul class="ticks">
+        <li>Processador, placa de vídeo, memória, disco ou um overlay atrapalhando.</li>
+        <li>Overlay de FPS com o visual do Lotus, se você quiser.</li>
+      </ul>
+    </div>
+    <figure class="feature-shot tilt">
+      <img src="img/overlay-1600.webp" srcset="img/overlay-800.webp 800w, img/overlay-1600.webp 1600w" sizes="(max-width: 900px) 92vw, 56vw" width="1600" height="860" loading="lazy" alt="Overlay de FPS do Lotus">
+    </figure>
+  </article>
+
+  <div class="bento">
+    <article class="tile tile-wide card-in">
+      <div class="tile-text">
+        <span class="tag">Backup de saves</span>
+        <h3>Seu progresso guardado a sete chaves</h3>
+        <p>Depois de cada sessão, o Lotus faz uma cópia conferida dos seus saves. Ele já sabe onde ficam os saves de cerca de 19 mil jogos, e pode mandar as cópias para o seu Google Drive.</p>
+      </div>
+      <div class="save-anim" aria-hidden="true">
+        <div class="vault"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.6"/></svg></div>
+        <span class="file f1"></span><span class="file f2"></span><span class="file f3"></span>
+      </div>
+    </article>
+    <article class="tile card-in">
+      <img src="img/diario-800.webp" width="800" height="430" loading="lazy" alt="Meu diário com sessões de jogo">
+      <div class="tile-text">
+        <span class="tag">Meu diário</span>
+        <h3>Sua história de jogador</h3>
+        <p>As sessões entram sozinhas. Dê notas, registre conquistas e ganhe medalhas.</p>
+      </div>
+    </article>
+    <article class="tile card-in">
+      <img src="img/lotus-score-800.webp" width="800" height="430" loading="lazy" alt="Lotus Score">
+      <div class="tile-text">
+        <span class="tag">Lotus Score</span>
+        <h3>Do que o seu PC é capaz</h3>
+        <p>Testa processador e placa de vídeo, mostra o gargalo e estima o FPS em qualquer jogo.</p>
+      </div>
+    </article>
+    <article class="tile card-in">
+      <img src="img/ferramentas-800.webp" width="800" height="430" loading="lazy" alt="Ferramentas do Lotus">
+      <div class="tile-text">
+        <span class="tag">Ferramentas</span>
+        <h3>PC em dia, sem dor de cabeça</h3>
+        <p>Check-up, limpeza, inicialização, saúde do disco e o "Por que meu jogo fechou?".</p>
+      </div>
+    </article>
+    <article class="tile card-in">
+      <img src="img/temas-800.webp" width="800" height="430" loading="lazy" alt="Temas do Lotus">
+      <div class="tile-text">
+        <span class="tag">Temas</span>
+        <h3>Com a sua cara</h3>
+        <p>12 temas com fundo animado, ou crie o seu no Estúdio de temas.</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- MODO LOTUS -->
+<section class="console" id="modo-lotus">
+  <div class="console-pin">
+    <div class="console-head">
+      <span class="tag tag-new">Novo na 2.0</span>
+      <h2 class="section-title split-lines">Modo Lotus: o PC com cara de console.</h2>
+      <p class="section-lead reveal">Jogue do sofá, só com o controle. <b>LB</b> e <b>RB</b> trocam de aba, <b>A</b> abre e <b>B</b> volta. Segure os dois botões do meio para <b>guardar o jogo</b> e voltar depois na mesma cena.</p>
+    </div>
+    <div class="rail-wrap">
+      <div class="rail">
+        <figure class="slide"><img src="img/modo-lotus-jogo-1600.webp" srcset="img/modo-lotus-jogo-800.webp 800w, img/modo-lotus-jogo-1600.webp 1600w" sizes="(max-width: 900px) 84vw, 62vw" width="1600" height="900" loading="lazy" alt="Página do jogo no Modo Lotus"><figcaption><b>Página do jogo</b> Imagens, diário e Modo PC ou Console num botão.</figcaption></figure>
+        <figure class="slide"><img src="img/modo-lotus-descobrir-1600.webp" srcset="img/modo-lotus-descobrir-800.webp 800w, img/modo-lotus-descobrir-1600.webp 1600w" sizes="(max-width: 900px) 84vw, 62vw" width="1600" height="900" loading="lazy" alt="Descobrir no Modo Lotus"><figcaption><b>Descobrir</b> Listas da Steam, busca e "Quero jogar".</figcaption></figure>
+        <figure class="slide"><img src="img/modo-lotus-loja-1600.webp" srcset="img/modo-lotus-loja-800.webp 800w, img/modo-lotus-loja-1600.webp 1600w" sizes="(max-width: 900px) 84vw, 62vw" width="1600" height="900" loading="lazy" alt="Página da loja no Modo Lotus"><figcaption><b>Loja</b> Avaliações, tempo para zerar e dificuldade.</figcaption></figure>
+        <figure class="slide"><img src="img/modo-lotus-diario-1600.webp" srcset="img/modo-lotus-diario-800.webp 800w, img/modo-lotus-diario-1600.webp 1600w" sizes="(max-width: 900px) 84vw, 62vw" width="1600" height="900" loading="lazy" alt="Diário no Modo Lotus"><figcaption><b>Diário</b> Suas anotações e conquistas, do sofá.</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INSTALAR -->
+<section class="install" id="instalar">
+  <p class="kicker center reveal">Sem complicação</p>
+  <h2 class="section-title split-lines">Instale em 3 passos.</h2>
+  <p class="section-lead reveal">Não precisa criar conta nem entender de GitHub. É baixar, abrir e jogar.</p>
+
+  <ol class="steps">
+    <li class="step card-in">
+      <span class="num">1</span>
+      <h3>Baixe o instalador</h3>
+      <p>Clique no botão abaixo. Vem um arquivo chamado <code>Lotus-Setup</code>, com uns 65 MB.</p>
+      <a class="btn js-download" href="https://github.com/JoeAfricano/Lotus/releases">Baixar agora</a>
+    </li>
+    <li class="step card-in">
+      <span class="num">2</span>
+      <h3>Abra o arquivo</h3>
+      <p>Se aparecer a tela azul "O Windows protegeu o computador", clique em <b>Mais informações</b> e depois em <b>Executar assim mesmo</b>.</p>
+      <div class="smartscreen" aria-hidden="true">
+        <div class="ss-title">O Windows protegeu o computador</div>
+        <div class="ss-line"></div><div class="ss-line short"></div>
+        <div class="ss-link">Mais informações</div>
+        <div class="ss-buttons"><span class="ss-run">Executar assim mesmo</span><span class="ss-no">Não executar</span></div>
+        <span class="ss-cursor"></span>
+      </div>
+    </li>
+    <li class="step card-in">
+      <span class="num">3</span>
+      <h3>Pronto, é só jogar</h3>
+      <p>O Lotus encontra seus jogos sozinho. Não pede administrador, e as próximas versões ele mesmo avisa e instala.</p>
+    </li>
+  </ol>
+  <p class="note reveal"><b>Por que o Windows avisa?</b> O aviso aparece com programas novos que ainda não têm uma assinatura digital paga. O Lotus é aberto: qualquer pessoa pode ver o código, e cada versão vem com um código de conferência (SHA-256) na <a href="https://github.com/JoeAfricano/Lotus/releases">página de versões</a>.</p>
+  <p class="req reveal">Precisa do Windows 10 (versão 2004 ou mais nova) ou do Windows 11, 64 bits.</p>
+</section>
+
+<!-- DÚVIDAS -->
+<section class="faq" id="duvidas">
+  <h2 class="section-title split-lines">Perguntas frequentes.</h2>
+  <div class="faq-list">
+    <details class="card-in"><summary>É seguro?</summary><p>Sim. O Lotus não pede administrador para funcionar, mostra cada mudança antes de fazer e guarda tudo para você poder desfazer. Quando alguma ação precisa de mais permissão, o Windows pergunta antes, só para aquela ação.</p></details>
+    <details class="card-in"><summary>É grátis mesmo?</summary><p>É. Sem anúncios, sem versão paga e sem conta obrigatória. O código é aberto, com licença MIT.</p></details>
+    <details class="card-in"><summary>Vou ganhar mais FPS?</summary><p>Depende do jogo e do PC, por isso o Lotus não promete números. Ele mede o seu jogo, mostra o que está atrapalhando e sugere o que mudar. Você vê o resultado antes e depois.</p></details>
+    <details class="card-in"><summary>Funciona com placa AMD ou Intel?</summary><p>Sim. Algumas funções extras são só da NVIDIA (como o Reflex e o Ajuste da placa), e o Lotus avisa quando é o caso.</p></details>
+    <details class="card-in"><summary>O Lotus envia meus dados para algum lugar?</summary><p>Não. Ele não tem servidores e não coleta nada. O Google Drive é opcional, e o Lotus só enxerga os arquivos que ele mesmo cria. Veja a <a href="https://github.com/JoeAfricano/Lotus/blob/main/PRIVACY.md">Política de Privacidade</a>.</p></details>
+    <details class="card-in"><summary>Vai ficar pesando no PC?</summary><p>Não. Com um jogo aberto, o Lotus vai para a bandeja, entra no modo eficiência do Windows e devolve a memória que não está usando.</p></details>
+    <details class="card-in"><summary>Como atualizo?</summary><p>O próprio Lotus avisa quando sai uma versão nova e instala com um clique. Seus jogos, diário e configurações continuam lá.</p></details>
+  </div>
+</section>
+
+<!-- CHAMADA FINAL -->
+<section class="final">
+  <img class="final-flower" src="img/lotus.svg" width="120" height="120" alt="">
+  <h2 class="section-title split-lines">Bora jogar?</h2>
+  <p class="section-lead reveal">Seu PC no ponto, seus jogos juntos e seu progresso seguro.</p>
+  <a class="btn btn-big js-download reveal" href="https://github.com/JoeAfricano/Lotus/releases">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>Baixar o Lotus grátis</span>
+  </a>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="foot-brand"><img src="img/lotus.svg" alt="" width="28" height="28"> Lotus</div>
+  <nav aria-label="Links">
+    <a href="https://github.com/JoeAfricano/Lotus/blob/main/CHANGELOG.md">Novidades</a>
+    <a href="https://github.com/JoeAfricano/Lotus/blob/main/docs/FUNCOES.md">Guia das funções</a>
+    <a href="https://github.com/JoeAfricano/Lotus/blob/main/PRIVACY.md">Privacidade</a>
+    <a href="https://github.com/JoeAfricano/Lotus/issues/new/choose">Reportar um problema</a>
+    <a href="https://github.com/JoeAfricano/Lotus">Código no GitHub</a>
+  </nav>
+  <p>Grátis e de código aberto (licença MIT). Lotus não é afiliado à Microsoft, Steam, Epic, NVIDIA nem às lojas citadas.</p>
+</footer>
+
+<script src="vendor/gsap.min.js" defer></script>
+<script src="vendor/ScrollTrigger.min.js" defer></script>
+<script src="vendor/SplitText.min.js" defer></script>
+<script src="vendor/lenis.min.js" defer></script>
+<script src="js/main.js" defer></script>
+</body>
+</html>
