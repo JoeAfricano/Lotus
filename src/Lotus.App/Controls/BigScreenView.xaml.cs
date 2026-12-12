@@ -22,6 +22,7 @@ public sealed class BigScreenHost
     public required Func<GameEntry?> Running { get; init; }            // library game running now (latest check)
     public required Func<DateTimeOffset?> RunningSince { get; init; }  // when this session started
     public required Action Exit { get; init; }
+    public required Func<bool> Seen { get; init; }                    // false while a window is drawn over Lotus, which still has the focus
     public required Func<GameEntry, Task<FreezeResult>> Pause { get; init; } // freezes and records the pause
     public required Func<Task<bool>> Continue { get; init; }                 // lets the paused game run again, in front
     public required Action<GameEntry> BackToGame { get; init; }
@@ -301,6 +302,7 @@ public sealed partial class BigScreenView : UserControl
 
     private void OnKeyDown(object sender, KeyRoutedEventArgs e)
     {
+        if (!H.Seen()) { e.Handled = true; return; } // meant for the game on top, controller keys included
         if (e.Key == VirtualKey.F9 && ToggleProbe()) { e.Handled = true; return; }
         if (sheetKind == SheetKind.Keyboard && TypeKey(e.Key)) { e.Handled = true; return; }
         PadCommand? c = e.Key switch
