@@ -57,10 +57,13 @@ public sealed partial class SectionPage : Page
         {
             // The library may still be scanning (startup): redraw when it fills in.
             var redraw = DispatcherQueue.CreateTimer(); redraw.Interval = TimeSpan.FromMilliseconds(400); redraw.IsRepeating = false;
-            redraw.Tick += (_, _) => ContinueCard?.Show(vm);
+            Windows.Foundation.TypedEventHandler<Microsoft.UI.Dispatching.DispatcherQueueTimer, object> tick = (_, _) => ContinueCard?.Show(vm);
+            redraw.Tick += tick;
             void OnLibrary(object? s, System.Collections.Specialized.NotifyCollectionChangedEventArgs a) => DispatcherQueue.TryEnqueueSafe(() => { redraw.Stop(); redraw.Start(); });
             games.Games.CollectionChanged += OnLibrary;
-            ContinueCard.Unloaded += (_, _) => { games.Games.CollectionChanged -= OnLibrary; redraw.Stop(); }; // the library outlives this page
+            // The library outlives this page. The timer's handler shares a closure with the timer itself: a native<->managed
+            // cycle the GC cannot see, which kept every old Home page alive. Detaching the handler breaks it.
+            ContinueCard.Unloaded += (_, _) => { games.Games.CollectionChanged -= OnLibrary; redraw.Stop(); redraw.Tick -= tick; };
             await games.EnsureLoadedAsync();
         }
         ContinueCard?.Show(vm);

@@ -57,7 +57,8 @@ public sealed partial class GameDetailView : UserControl
             if (vm is not null) vm.PropertyChanged += OnVm;
             Render();
         };
-        Unloaded += (_, _) => { artTimer?.Stop(); if (vm is not null) vm.PropertyChanged -= OnVm; };
+        // artTimer = null: the timer's handler reaches this view, so keeping it in a field is a cycle the GC cannot see.
+        Unloaded += (_, _) => { artTimer?.Stop(); artTimer = null; if (vm is not null) vm.PropertyChanged -= OnVm; };
     }
 
     private void OnVm(object? sender, System.ComponentModel.PropertyChangedEventArgs e)

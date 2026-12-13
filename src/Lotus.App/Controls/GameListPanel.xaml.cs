@@ -17,7 +17,9 @@ public sealed partial class GameListPanel : UserControl
         InitializeComponent();
         HeroArt.Source = new BitmapImage(new Uri(System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "Concept", "lotus-sculpture.png"))) { DecodePixelWidth = 1200 };
         Loaded += OnLoaded;
-        Unloaded += (_, _) => refresh?.Stop();
+        // Drop the timer when leaving: its handler reaches this panel, so a field holding the timer is a native<->managed
+        // cycle the GC cannot see (old Game list pages stayed alive). A new timer is made on the next Loaded.
+        Unloaded += (_, _) => { if (IsLoaded) return; refresh?.Stop(); refresh = null; };
         WhileShown.Hook(this, () => { if (Vm is { } vm) vm.Items.CollectionChanged += OnItemsChanged; }, () => { if (Vm is { } vm) vm.Items.CollectionChanged -= OnItemsChanged; });
     }
     private GameListViewModel? Vm => DataContext as GameListViewModel;
