@@ -18,12 +18,12 @@
     <StackPanel Spacing="12" Visibility="{Binding IsIntro, Converter={StaticResource BooleanVisibility}}">
      <StackPanel Orientation="Horizontal" Spacing="10">
       <Button Click="OnAnalyze" Style="{StaticResource PrimaryButtonStyle}" MinHeight="44" AutomationProperties.AutomationId="guided-start">
-       <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE9D9;" FontSize="14"/><TextBlock Text="{Binding Text[GdStart]}"/></StackPanel>
+       <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE9D9;" FontSize="14"/><TextBlock Text="{Binding Text[GdStart], Mode=OneTime}"/></StackPanel>
       </Button>
-      <HyperlinkButton Content="{Binding Text[GdSkip]}" Click="OnClose" MinHeight="44" AutomationProperties.AutomationId="guided-skip"/>
+      <HyperlinkButton Content="{Binding Text[GdSkip], Mode=OneTime}" Click="OnClose" MinHeight="44" AutomationProperties.AutomationId="guided-skip"/>
      </StackPanel>
      <Grid ColumnSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions><FontIcon Glyph="&#xE83D;" FontSize="13" Foreground="{ThemeResource SuccessBrush}" VerticalAlignment="Top" Margin="0,2,0,0"/>
-      <TextBlock Grid.Column="1" app:Rich.Text="{Binding Text[GdSafety]}" Style="{StaticResource CaptionStyle}"/></Grid>
+      <TextBlock Grid.Column="1" app:Rich.Text="{Binding Text[GdSafety], Mode=OneTime}" Style="{StaticResource CaptionStyle}"/></Grid>
     </StackPanel>
 
     <!-- Analysing / applying -->
@@ -76,9 +76,9 @@
       <Button Click="OnApply" Style="{StaticResource PrimaryButtonStyle}" MinHeight="44" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="guided-apply">
        <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE945;" FontSize="14"/><TextBlock Text="{Binding ApplyLabel}"/></StackPanel>
       </Button>
-      <Button Content="{Binding Text[GdLater]}" Click="OnClose" Style="{StaticResource SoftButtonStyle}" MinHeight="44" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="guided-later"/>
+      <Button Content="{Binding Text[GdLater], Mode=OneTime}" Click="OnClose" Style="{StaticResource SoftButtonStyle}" MinHeight="44" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="guided-later"/>
      </StackPanel>
-     <TextBlock app:Rich.Text="{Binding Text[GdUndoHint]}" Style="{StaticResource CaptionStyle}" MaxWidth="720" HorizontalAlignment="Left"/>
+     <TextBlock app:Rich.Text="{Binding Text[GdUndoHint], Mode=OneTime}" Style="{StaticResource CaptionStyle}" MaxWidth="720" HorizontalAlignment="Left"/>
     </StackPanel>
 
     <!-- Applying -->
@@ -86,9 +86,9 @@
 
     <!-- Done: free to edit -->
     <StackPanel Spacing="8" Visibility="{Binding IsDone, Converter={StaticResource BooleanVisibility}}">
-     <Button Content="{Binding Text[GdFinish]}" Click="OnClose" Style="{StaticResource PrimaryButtonStyle}" MinHeight="44" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="guided-finish"/>
-     <Button Content="{Binding Text[GdEdit]}" Tag="optimize" Click="OnGo" Style="{StaticResource SoftButtonStyle}" MinHeight="44" HorizontalAlignment="Stretch"/>
-     <Button Content="{Binding Text[GdTools]}" Tag="tools" Click="OnGo" Style="{StaticResource SoftButtonStyle}" MinHeight="44" HorizontalAlignment="Stretch"/>
+     <Button Content="{Binding Text[GdFinish], Mode=OneTime}" Click="OnClose" Style="{StaticResource PrimaryButtonStyle}" MinHeight="44" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="guided-finish"/>
+     <Button Content="{Binding Text[GdEdit], Mode=OneTime}" Tag="optimize" Click="OnGo" Style="{StaticResource SoftButtonStyle}" MinHeight="44" HorizontalAlignment="Stretch"/>
+     <Button Content="{Binding Text[GdTools], Mode=OneTime}" Tag="tools" Click="OnGo" Style="{StaticResource SoftButtonStyle}" MinHeight="44" HorizontalAlignment="Stretch"/>
     </StackPanel>
    </StackPanel>
   </Border>

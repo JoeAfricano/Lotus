@@ -8,10 +8,10 @@
     <TextBlock Text="{Binding Message}" app:Motion.Settle="True" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource RoseBrush}" VerticalAlignment="Center" TextWrapping="Wrap" Visibility="{Binding Message, Converter={StaticResource PresenceVisibility}}"/>
     <!-- The long safety paragraph lives in the pill's tooltip -->
     <Border x:Name="SafetyPill" Grid.Column="1" CornerRadius="14" Padding="12,6" BorderThickness="1" HorizontalAlignment="Right" VerticalAlignment="Center" AutomationProperties.AutomationId="tools-safety-pill">
-     <ToolTipService.ToolTip><ToolTip MaxWidth="360"><TextBlock app:Rich.Text="{Binding Text[ToolIntro]}" TextWrapping="Wrap"/></ToolTip></ToolTipService.ToolTip>
+     <ToolTipService.ToolTip><ToolTip MaxWidth="360"><TextBlock app:Rich.Text="{Binding Text[ToolIntro], Mode=OneTime}" TextWrapping="Wrap"/></ToolTip></ToolTipService.ToolTip>
      <StackPanel Orientation="Horizontal" Spacing="8">
       <Ellipse Width="7" Height="7" Fill="{ThemeResource SuccessBrush}" VerticalAlignment="Center"/>
-      <TextBlock Text="{Binding Text[ToolSafePill]}" FontSize="12" Foreground="{ThemeResource SuccessBrush}" VerticalAlignment="Center"/>
+      <TextBlock Text="{Binding Text[ToolSafePill], Mode=OneTime}" FontSize="12" Foreground="{ThemeResource SuccessBrush}" VerticalAlignment="Center"/>
      </StackPanel>
     </Border>
    </Grid>
@@ -32,8 +32,8 @@
       </Grid>
       <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Center">
        <StackPanel Orientation="Horizontal" Spacing="8">
-        <TextBlock Text="{Binding Text[CkTitle]}" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center"/>
-        <Border CornerRadius="10" Padding="8,2" Background="{ThemeResource AccentSoftBrush}" BorderBrush="{ThemeResource CardBorderBrush}" BorderThickness="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[ToolBadgeReadOnly]}" FontSize="11" Foreground="{ThemeResource RoseBrush}"/></Border>
+        <TextBlock Text="{Binding Text[CkTitle], Mode=OneTime}" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center"/>
+        <Border CornerRadius="10" Padding="8,2" Background="{ThemeResource AccentSoftBrush}" BorderBrush="{ThemeResource CardBorderBrush}" BorderThickness="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[ToolBadgeReadOnly], Mode=OneTime}" FontSize="11" Foreground="{ThemeResource RoseBrush}"/></Border>
        </StackPanel>
        <TextBlock Text="{Binding TileStatus}" app:Motion.Settle="True" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" AutomationProperties.AutomationId="tools-checkup-headline"/>
       </StackPanel>
@@ -41,7 +41,7 @@
        <Button Click="OnCheckupRun" IsEnabled="{Binding CanAct}" Style="{StaticResource PrimaryButtonStyle}" MinWidth="150" app:Motion.Press="True" AutomationProperties.AutomationId="tools-checkup-run">
         <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE768;" FontSize="12"/><TextBlock Text="{Binding RunLabel}"/></StackPanel>
        </Button>
-       <Button Content="{Binding Text[CkSeeResult]}" Click="OnCheckupOpen" Visibility="{Binding Done, Converter={StaticResource BooleanVisibility}}" Style="{StaticResource SoftButtonStyle}" MinWidth="150" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="tools-checkup-see"/>
+       <Button Content="{Binding Text[CkSeeResult], Mode=OneTime}" Click="OnCheckupOpen" Visibility="{Binding Done, Converter={StaticResource BooleanVisibility}}" Style="{StaticResource SoftButtonStyle}" MinWidth="150" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="tools-checkup-see"/>
       </StackPanel>
       <StackPanel Grid.Row="1" Grid.ColumnSpan="3" Spacing="8">
        <StackPanel Orientation="Horizontal" Spacing="8" Visibility="{Binding Done, Converter={StaticResource BooleanVisibility}}" app:Motion.Stagger="True">
@@ -56,15 +56,15 @@
       </StackPanel>
      </Grid>
     </Border>
-    <Button x:Name="StudioCard" Grid.Column="1" Click="OnStudioOpen" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Center" Padding="20" CornerRadius="{StaticResource CardRadius}" BorderThickness="1" app:Motion.Press="True" AutomationProperties.AutomationId="tools-tile-colors" AutomationProperties.Name="{Binding Text[McTitle]}">
+    <Button x:Name="StudioCard" Grid.Column="1" Click="OnStudioOpen" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Center" Padding="20" CornerRadius="{StaticResource CardRadius}" BorderThickness="1" app:Motion.Press="True" AutomationProperties.AutomationId="tools-tile-colors" AutomationProperties.Name="{Binding Text[McTitle], Mode=OneTime}">
      <Grid ColumnSpacing="14"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
       <Border Width="48" Height="48" CornerRadius="12" Background="{ThemeResource AccentSoftBrush}" BorderBrush="{ThemeResource CardBorderBrush}" BorderThickness="1"><FontIcon Glyph="&#xE790;" FontSize="22" Foreground="{ThemeResource RoseBrush}"/></Border>
       <StackPanel Grid.Column="1" Spacing="5" VerticalAlignment="Center">
        <StackPanel Orientation="Horizontal" Spacing="8">
-        <TextBlock Text="{Binding Text[McTitle]}" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center"/>
-        <Border CornerRadius="10" Padding="8,2" Background="{ThemeResource AccentSoftBrush}" BorderBrush="{ThemeResource CardBorderBrush}" BorderThickness="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[ToolBadgeBonus]}" FontSize="11" Foreground="{ThemeResource GoldBrush}"/></Border>
+        <TextBlock Text="{Binding Text[McTitle], Mode=OneTime}" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center"/>
+        <Border CornerRadius="10" Padding="8,2" Background="{ThemeResource AccentSoftBrush}" BorderBrush="{ThemeResource CardBorderBrush}" BorderThickness="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[ToolBadgeBonus], Mode=OneTime}" FontSize="11" Foreground="{ThemeResource GoldBrush}"/></Border>
        </StackPanel>
-       <TextBlock Text="{Binding Text[McCardHint]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
+       <TextBlock Text="{Binding Text[McCardHint], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
       </StackPanel>
       <FontIcon Grid.Column="2" Glyph="&#xE76C;" FontSize="12" Foreground="{ThemeResource RoseBrush}" VerticalAlignment="Center"/>
      </Grid>
@@ -77,15 +77,15 @@
     <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" HorizontalScrollMode="Enabled" VerticalScrollMode="Disabled" VerticalAlignment="Center">
      <StackPanel x:Name="CategoryFilters" Orientation="Horizontal" Spacing="6"/>
     </ScrollViewer>
-    <AutoSuggestBox x:Name="ToolSearch" Grid.Column="1" PlaceholderText="{Binding Text[ToolSearch]}" QueryIcon="Find" HorizontalAlignment="Stretch" VerticalAlignment="Center" TextChanged="OnToolSearch" AutomationProperties.Name="{Binding Text[ToolSearch]}" AutomationProperties.AutomationId="tools-search"/>
+    <AutoSuggestBox x:Name="ToolSearch" Grid.Column="1" PlaceholderText="{Binding Text[ToolSearch], Mode=OneTime}" QueryIcon="Find" HorizontalAlignment="Stretch" VerticalAlignment="Center" TextChanged="OnToolSearch" AutomationProperties.Name="{Binding Text[ToolSearch], Mode=OneTime}" AutomationProperties.AutomationId="tools-search"/>
    </Grid>
-   <TextBlock x:Name="ToolSearchEmpty" Text="{Binding Text[ToolSearchEmpty]}" Style="{StaticResource CaptionStyle}" Visibility="Collapsed"/>
+   <TextBlock x:Name="ToolSearchEmpty" Text="{Binding Text[ToolSearchEmpty], Mode=OneTime}" Style="{StaticResource CaptionStyle}" Visibility="Collapsed"/>
    <Grid x:Name="Highlights" ColumnSpacing="16" RowSpacing="16"/>
    <Grid x:Name="Panels" ColumnSpacing="16" RowSpacing="16"/>
   </StackPanel>
   <!-- Detail: back to the tiles -->
   <Button x:Name="BackButton" Click="OnBack" Style="{StaticResource SoftButtonStyle}" Visibility="Collapsed" AutomationProperties.AutomationId="tools-back">
-   <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE72B;" FontSize="13"/><TextBlock Text="{Binding Text[ToolBack]}"/></StackPanel>
+   <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE72B;" FontSize="13"/><TextBlock Text="{Binding Text[ToolBack], Mode=OneTime}"/></StackPanel>
   </Button>
   <ContentControl x:Name="ColorCard" Visibility="Collapsed" HorizontalContentAlignment="Stretch"/>
   <!-- Free memory for gaming -->
@@ -93,7 +93,7 @@
    <StackPanel Spacing="10">
     <Grid ColumnSpacing="14"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
      <Border Style="{StaticResource IconBadgeStyle}"><FontIcon Glyph="&#xE964;" Style="{StaticResource BadgeIconStyle}"/></Border>
-     <StackPanel Grid.Column="1" Spacing="3"><TextBlock Text="{Binding Text[ToolMemTitle]}" FontWeight="SemiBold"/><TextBlock app:Rich.Text="{Binding Text[ToolMemWhat]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
+     <StackPanel Grid.Column="1" Spacing="3"><TextBlock Text="{Binding Text[ToolMemTitle], Mode=OneTime}" FontWeight="SemiBold"/><TextBlock app:Rich.Text="{Binding Text[ToolMemWhat], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
     </Grid>
     <ItemsControl ItemsSource="{Binding Apps}" AutomationProperties.AutomationId="tools-apps">
      <ItemsControl.ItemTemplate>
@@ -108,8 +108,8 @@
     <TextBlock Text="{Binding MemoryStatus}" app:Motion.Settle="True" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource GoldBrush}" TextWrapping="Wrap"/>
     <controls:TaskProgressView State="{Binding MemTask}" AutomationProperties.AutomationId="tools-mem-task"/>
     <StackPanel Orientation="Horizontal" Spacing="8">
-     <Button Content="{Binding Text[ToolMemClose]}" Click="OnCloseApps" Style="{StaticResource PrimaryButtonStyle}" AutomationProperties.AutomationId="tools-close-apps"/>
-     <Button Content="{Binding Text[ToolRefresh]}" Click="OnRefresh" Style="{StaticResource SoftButtonStyle}"/>
+     <Button Content="{Binding Text[ToolMemClose], Mode=OneTime}" Click="OnCloseApps" Style="{StaticResource PrimaryButtonStyle}" AutomationProperties.AutomationId="tools-close-apps"/>
+     <Button Content="{Binding Text[ToolRefresh], Mode=OneTime}" Click="OnRefresh" Style="{StaticResource SoftButtonStyle}"/>
     </StackPanel>
    </StackPanel>
   </Border>
@@ -117,8 +117,8 @@
   <Border x:Name="TempCard" Visibility="Collapsed" Style="{StaticResource CardStyle}">
    <Grid ColumnSpacing="14"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
     <Border Style="{StaticResource IconBadgeStyle}"><FontIcon Glyph="&#xE74D;" Style="{StaticResource BadgeIconStyle}"/></Border>
-    <StackPanel Grid.Column="1" Spacing="3"><TextBlock Text="{Binding Text[ToolTempTitle]}" FontWeight="SemiBold"/><TextBlock Text="{Binding TempStatus}" app:Motion.Settle="True" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap" AutomationProperties.AutomationId="tools-temp-status"/><controls:TaskProgressView State="{Binding TempTask}" Margin="0,6,0,0" AutomationProperties.AutomationId="tools-temp-task"/></StackPanel>
-    <Button Grid.Column="2" Content="{Binding Text[ToolTempClean]}" Click="OnCleanTemp" IsEnabled="{Binding HasTemp}" Style="{StaticResource SoftButtonStyle}" VerticalAlignment="Center" AutomationProperties.AutomationId="tools-temp-clean"/>
+    <StackPanel Grid.Column="1" Spacing="3"><TextBlock Text="{Binding Text[ToolTempTitle], Mode=OneTime}" FontWeight="SemiBold"/><TextBlock Text="{Binding TempStatus}" app:Motion.Settle="True" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap" AutomationProperties.AutomationId="tools-temp-status"/><controls:TaskProgressView State="{Binding TempTask}" Margin="0,6,0,0" AutomationProperties.AutomationId="tools-temp-task"/></StackPanel>
+    <Button Grid.Column="2" Content="{Binding Text[ToolTempClean], Mode=OneTime}" Click="OnCleanTemp" IsEnabled="{Binding HasTemp}" Style="{StaticResource SoftButtonStyle}" VerticalAlignment="Center" AutomationProperties.AutomationId="tools-temp-clean"/>
    </Grid>
   </Border>
   <!-- Memory and processes: real RAM/CPU per program; closing asks; system, anti-cheat, games and Lotus are protected -->
@@ -126,16 +126,16 @@
    <StackPanel Spacing="12">
     <Grid ColumnSpacing="14"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
      <Border Style="{StaticResource IconBadgeStyle}"><FontIcon Glyph="&#xE964;" Style="{StaticResource BadgeIconStyle}"/></Border>
-     <StackPanel Grid.Column="1" Spacing="3"><TextBlock Text="{Binding Text[PrTitle]}" FontWeight="SemiBold"/><TextBlock app:Rich.Text="{Binding Text[PrWhat]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
+     <StackPanel Grid.Column="1" Spacing="3"><TextBlock Text="{Binding Text[PrTitle], Mode=OneTime}" FontWeight="SemiBold"/><TextBlock app:Rich.Text="{Binding Text[PrWhat], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
      <Button Grid.Column="2" Click="OnProcRefresh" IsEnabled="{Binding CanAct}" Style="{StaticResource PrimaryButtonStyle}" VerticalAlignment="Center" AutomationProperties.AutomationId="tools-proc-refresh">
-      <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE72C;" FontSize="13"/><TextBlock Text="{Binding Text[PrRefresh]}"/></StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE72C;" FontSize="13"/><TextBlock Text="{Binding Text[PrRefresh], Mode=OneTime}"/></StackPanel>
      </Button>
     </Grid>
     <TextBlock Text="{Binding Status}" app:Motion.Settle="True" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource GoldBrush}" TextWrapping="Wrap" Visibility="{Binding Status, Converter={StaticResource PresenceVisibility}}" AutomationProperties.AutomationId="tools-proc-status"/>
     <controls:TaskProgressView State="{Binding Work}" AutomationProperties.AutomationId="tools-proc-task"/>
-    <CheckBox Content="{Binding Text[PrShowAll]}" IsChecked="{Binding ShowAll, Mode=TwoWay}" AutomationProperties.AutomationId="tools-proc-all"/>
+    <CheckBox Content="{Binding Text[PrShowAll], Mode=OneTime}" IsChecked="{Binding ShowAll, Mode=TwoWay}" AutomationProperties.AutomationId="tools-proc-all"/>
     <Grid ColumnSpacing="12" Padding="12,0"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="80"/><ColumnDefinition Width="64"/><ColumnDefinition Width="150"/><ColumnDefinition Width="36"/><ColumnDefinition Width="36"/></Grid.ColumnDefinitions>
-     <TextBlock Text="{Binding Text[PrColName]}" Style="{StaticResource CaptionStyle}"/><TextBlock Grid.Column="1" Text="RAM" Style="{StaticResource CaptionStyle}" HorizontalAlignment="Right"/><TextBlock Grid.Column="2" Text="CPU" Style="{StaticResource CaptionStyle}" HorizontalAlignment="Right"/>
+     <TextBlock Text="{Binding Text[PrColName], Mode=OneTime}" Style="{StaticResource CaptionStyle}"/><TextBlock Grid.Column="1" Text="RAM" Style="{StaticResource CaptionStyle}" HorizontalAlignment="Right"/><TextBlock Grid.Column="2" Text="CPU" Style="{StaticResource CaptionStyle}" HorizontalAlignment="Right"/>
     </Grid>
     <ItemsControl ItemsSource="{Binding Rows}" AutomationProperties.AutomationId="tools-proc-rows">
      <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="6"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
@@ -157,11 +157,11 @@
      </DataTemplate></ItemsControl.ItemTemplate>
     </ItemsControl>
     <StackPanel Orientation="Horizontal" Spacing="8">
-     <Button Content="{Binding Text[PrClose]}" Click="OnProcClose" IsEnabled="{Binding CanAct}" Style="{StaticResource PrimaryButtonStyle}" AutomationProperties.AutomationId="tools-proc-close"/>
-     <Button Content="{Binding Text[PrPickList]}" Click="OnProcPickList" Style="{StaticResource SoftButtonStyle}" AutomationProperties.AutomationId="tools-proc-picklist"/>
-     <Button Content="{Binding Text[PrForce]}" Click="OnProcForce" IsEnabled="{Binding CanAct}" Style="{StaticResource SoftButtonStyle}" AutomationProperties.AutomationId="tools-proc-force"/>
+     <Button Content="{Binding Text[PrClose], Mode=OneTime}" Click="OnProcClose" IsEnabled="{Binding CanAct}" Style="{StaticResource PrimaryButtonStyle}" AutomationProperties.AutomationId="tools-proc-close"/>
+     <Button Content="{Binding Text[PrPickList], Mode=OneTime}" Click="OnProcPickList" Style="{StaticResource SoftButtonStyle}" AutomationProperties.AutomationId="tools-proc-picklist"/>
+     <Button Content="{Binding Text[PrForce], Mode=OneTime}" Click="OnProcForce" IsEnabled="{Binding CanAct}" Style="{StaticResource SoftButtonStyle}" AutomationProperties.AutomationId="tools-proc-force"/>
     </StackPanel>
-    <TextBlock app:Rich.Text="{Binding Text[PrNever]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
+    <TextBlock app:Rich.Text="{Binding Text[PrNever], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
    </StackPanel>
   </Border>
   <!-- Files and storage: large files, biggest folders, duplicates (content hash), old downloads; only to the Recycle Bin -->
@@ -169,17 +169,17 @@
    <StackPanel Spacing="12">
     <Grid ColumnSpacing="14"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
      <Border Style="{StaticResource IconBadgeStyle}"><FontIcon Glyph="&#xE8B7;" Style="{StaticResource BadgeIconStyle}"/></Border>
-     <StackPanel Grid.Column="1" Spacing="3"><TextBlock Text="{Binding Text[StTitle]}" FontWeight="SemiBold"/><TextBlock app:Rich.Text="{Binding Text[StWhat]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
+     <StackPanel Grid.Column="1" Spacing="3"><TextBlock Text="{Binding Text[StTitle], Mode=OneTime}" FontWeight="SemiBold"/><TextBlock app:Rich.Text="{Binding Text[StWhat], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
     </Grid>
     <ItemsControl ItemsSource="{Binding Drives}" AutomationProperties.AutomationId="tools-store-drives">
      <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" Style="{StaticResource CaptionStyle}" Margin="0,1"/></DataTemplate></ItemsControl.ItemTemplate>
     </ItemsControl>
     <StackPanel Orientation="Horizontal" Spacing="10">
-     <ComboBox ItemsSource="{Binding Scopes}" SelectedIndex="{Binding ScopeIndex, Mode=TwoWay}" MinWidth="320" AutomationProperties.AutomationId="tools-store-scope" AutomationProperties.Name="{Binding Text[StScope]}"/>
+     <ComboBox ItemsSource="{Binding Scopes}" SelectedIndex="{Binding ScopeIndex, Mode=TwoWay}" MinWidth="320" AutomationProperties.AutomationId="tools-store-scope" AutomationProperties.Name="{Binding Text[StScope], Mode=OneTime}"/>
      <Button Click="OnStoreScan" IsEnabled="{Binding CanAct}" Style="{StaticResource PrimaryButtonStyle}" AutomationProperties.AutomationId="tools-store-scan">
-      <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE721;" FontSize="13"/><TextBlock Text="{Binding Text[StScan]}"/></StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE721;" FontSize="13"/><TextBlock Text="{Binding Text[StScan], Mode=OneTime}"/></StackPanel>
      </Button>
-     <Button Content="{Binding Text[DlgCancel]}" Click="OnStoreCancel" Visibility="{Binding Busy, Converter={StaticResource BooleanVisibility}}" Style="{StaticResource SoftButtonStyle}" AutomationProperties.AutomationId="tools-store-cancel"/>
+     <Button Content="{Binding Text[DlgCancel], Mode=OneTime}" Click="OnStoreCancel" Visibility="{Binding Busy, Converter={StaticResource BooleanVisibility}}" Style="{StaticResource SoftButtonStyle}" AutomationProperties.AutomationId="tools-store-cancel"/>
     </StackPanel>
     <TextBlock Text="{Binding Status}" app:Motion.Settle="True" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource GoldBrush}" TextWrapping="Wrap" Visibility="{Binding Status, Converter={StaticResource PresenceVisibility}}" AutomationProperties.AutomationId="tools-store-status"/>
     <controls:TaskProgressView State="{Binding Work}" AutomationProperties.AutomationId="tools-store-task"/>
@@ -199,9 +199,9 @@
        </Grid>
       </DataTemplate></ItemsControl.ItemTemplate>
      </ItemsControl>
-     <Button Content="{Binding Text[StRecycle]}" Click="OnStoreRecycle" IsEnabled="{Binding CanAct}" Style="{StaticResource PrimaryButtonStyle}" AutomationProperties.AutomationId="tools-store-recycle"/>
+     <Button Content="{Binding Text[StRecycle], Mode=OneTime}" Click="OnStoreRecycle" IsEnabled="{Binding CanAct}" Style="{StaticResource PrimaryButtonStyle}" AutomationProperties.AutomationId="tools-store-recycle"/>
     </StackPanel>
-    <TextBlock app:Rich.Text="{Binding Text[StNever]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
+    <TextBlock app:Rich.Text="{Binding Text[StNever], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
    </StackPanel>
   </Border>
   <!-- Windows startup: publisher, signature, path and mechanism; turning off asks and can be undone -->
@@ -209,9 +209,9 @@
    <StackPanel Spacing="12">
     <Grid ColumnSpacing="14"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
      <Border Style="{StaticResource IconBadgeStyle}"><FontIcon Glyph="&#xE7E8;" Style="{StaticResource BadgeIconStyle}"/></Border>
-     <StackPanel Grid.Column="1" Spacing="3"><TextBlock Text="{Binding Text[SuTitle]}" FontWeight="SemiBold"/><TextBlock app:Rich.Text="{Binding Text[SuWhat]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
+     <StackPanel Grid.Column="1" Spacing="3"><TextBlock Text="{Binding Text[SuTitle], Mode=OneTime}" FontWeight="SemiBold"/><TextBlock app:Rich.Text="{Binding Text[SuWhat], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
      <Button Grid.Column="2" Click="OnStartupRefresh" IsEnabled="{Binding CanAct}" Style="{StaticResource SoftButtonStyle}" VerticalAlignment="Center" AutomationProperties.AutomationId="tools-startup-refresh">
-      <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE72C;" FontSize="13"/><TextBlock Text="{Binding Text[ToolRefresh]}"/></StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE72C;" FontSize="13"/><TextBlock Text="{Binding Text[ToolRefresh], Mode=OneTime}"/></StackPanel>
      </Button>
     </Grid>
     <TextBlock Text="{Binding Status}" app:Motion.Settle="True" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource GoldBrush}" TextWrapping="Wrap" Visibility="{Binding Status, Converter={StaticResource PresenceVisibility}}" AutomationProperties.AutomationId="tools-startup-status"/>
@@ -231,7 +231,7 @@
       </Grid>
      </DataTemplate></ItemsControl.ItemTemplate>
     </ItemsControl>
-    <TextBlock app:Rich.Text="{Binding Text[SuNever]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
+    <TextBlock app:Rich.Text="{Binding Text[SuNever], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
    </StackPanel>
   </Border>
   <!-- Disk health: Windows' own data; what it does not report shows as unavailable. No defragmenting. -->
@@ -239,9 +239,9 @@
    <StackPanel Spacing="12">
     <Grid ColumnSpacing="14"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
      <Border Style="{StaticResource IconBadgeStyle}"><FontIcon Glyph="&#xEDA2;" Style="{StaticResource BadgeIconStyle}"/></Border>
-     <StackPanel Grid.Column="1" Spacing="3"><TextBlock Text="{Binding Text[DkTitle]}" FontWeight="SemiBold"/><TextBlock app:Rich.Text="{Binding Text[DkWhat]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
+     <StackPanel Grid.Column="1" Spacing="3"><TextBlock Text="{Binding Text[DkTitle], Mode=OneTime}" FontWeight="SemiBold"/><TextBlock app:Rich.Text="{Binding Text[DkWhat], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
      <Button Grid.Column="2" Click="OnDiskRefresh" IsEnabled="{Binding CanAct}" Style="{StaticResource SoftButtonStyle}" VerticalAlignment="Center" AutomationProperties.AutomationId="tools-diskhealth-refresh">
-      <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE72C;" FontSize="13"/><TextBlock Text="{Binding Text[ToolRefresh]}"/></StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE72C;" FontSize="13"/><TextBlock Text="{Binding Text[ToolRefresh], Mode=OneTime}"/></StackPanel>
      </Button>
     </Grid>
     <TextBlock Text="{Binding Status}" app:Motion.Settle="True" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource GoldBrush}" TextWrapping="Wrap" Visibility="{Binding Status, Converter={StaticResource PresenceVisibility}}" AutomationProperties.AutomationId="tools-diskhealth-status"/>
@@ -272,7 +272,7 @@
       </StackPanel>
      </DataTemplate></ItemsControl.ItemTemplate>
     </ItemsControl>
-    <TextBlock app:Rich.Text="{Binding Text[DkNever]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
+    <TextBlock app:Rich.Text="{Binding Text[DkNever], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
    </StackPanel>
   </Border>
   <!-- Check-up result: most important first; each line opens the tool that can act on it -->
@@ -282,7 +282,7 @@
      <Border Style="{StaticResource IconBadgeStyle}"><FontIcon Glyph="&#xE9D9;" Style="{StaticResource BadgeIconStyle}"/></Border>
      <StackPanel Grid.Column="1" Spacing="3"><TextBlock Text="{Binding Headline}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap"/><TextBlock Text="{Binding Status}" Style="{StaticResource CaptionStyle}"/></StackPanel>
      <Button Grid.Column="2" Click="OnCheckupRun" IsEnabled="{Binding CanAct}" Style="{StaticResource SoftButtonStyle}" VerticalAlignment="Center">
-      <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE72C;" FontSize="13"/><TextBlock Text="{Binding Text[CkRunAgain]}"/></StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE72C;" FontSize="13"/><TextBlock Text="{Binding Text[CkRunAgain], Mode=OneTime}"/></StackPanel>
      </Button>
     </Grid>
     <TextBlock Text="{Binding Step}" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource GoldBrush}" Visibility="{Binding Busy, Converter={StaticResource BooleanVisibility}}" app:Motion.Settle="True"/>
@@ -306,7 +306,7 @@
       </Grid>
      </DataTemplate></ItemsControl.ItemTemplate>
     </ItemsControl>
-    <TextBlock app:Rich.Text="{Binding Text[CkNever]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
+    <TextBlock app:Rich.Text="{Binding Text[CkNever], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
    </StackPanel>
   </Border>
   <!-- Monitor at the right refresh rate: big numbers, one reversible action (the same as Otimizar) -->
@@ -314,14 +314,14 @@
    <StackPanel Spacing="16">
     <Grid ColumnSpacing="14"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
      <Border Style="{StaticResource IconBadgeStyle}"><FontIcon Glyph="&#xE7F4;" Style="{StaticResource BadgeIconStyle}"/></Border>
-     <StackPanel Grid.Column="1" Spacing="3"><TextBlock Text="{Binding Text[MnTitle]}" FontWeight="SemiBold"/><TextBlock app:Rich.Text="{Binding Text[MnWhat]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
+     <StackPanel Grid.Column="1" Spacing="3"><TextBlock Text="{Binding Text[MnTitle], Mode=OneTime}" FontWeight="SemiBold"/><TextBlock app:Rich.Text="{Binding Text[MnWhat], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
     </Grid>
     <Grid ColumnSpacing="18" Padding="24,20" CornerRadius="16" Background="{ThemeResource HeroBrush}" BorderBrush="{ThemeResource CardBorderBrush}" BorderThickness="1" app:Motion.Settle="True">
      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
-     <StackPanel Spacing="2"><TextBlock Text="{Binding Text[MnNow]}" Style="{StaticResource CaptionStyle}"/>
+     <StackPanel Spacing="2"><TextBlock Text="{Binding Text[MnNow], Mode=OneTime}" Style="{StaticResource CaptionStyle}"/>
       <StackPanel Orientation="Horizontal" Spacing="6"><TextBlock Text="{Binding CurrentHz}" FontSize="40" FontWeight="SemiBold" AutomationProperties.AutomationId="tools-monitor-current"/><TextBlock Text="Hz" FontSize="18" VerticalAlignment="Bottom" Margin="0,0,0,8" Foreground="{ThemeResource MutedBrush}"/></StackPanel></StackPanel>
      <FontIcon Grid.Column="1" Glyph="&#xE72A;" FontSize="22" Foreground="{ThemeResource RoseBrush}" VerticalAlignment="Center"/>
-     <StackPanel Grid.Column="2" Spacing="2"><TextBlock Text="{Binding Text[MnMax]}" Style="{StaticResource CaptionStyle}"/>
+     <StackPanel Grid.Column="2" Spacing="2"><TextBlock Text="{Binding Text[MnMax], Mode=OneTime}" Style="{StaticResource CaptionStyle}"/>
       <StackPanel Orientation="Horizontal" Spacing="6"><TextBlock Text="{Binding MaxHz}" FontSize="40" FontWeight="SemiBold" Foreground="{ThemeResource GoldBrush}"/><TextBlock Text="Hz" FontSize="18" VerticalAlignment="Bottom" Margin="0,0,0,8" Foreground="{ThemeResource MutedBrush}"/></StackPanel></StackPanel>
      <StackPanel Grid.Column="3" Spacing="4" VerticalAlignment="Center" Margin="12,0,0,0">
       <TextBlock Text="{Binding MonitorText}" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.AutomationId="tools-monitor-status"/>
@@ -332,10 +332,10 @@
     <TextBlock Text="{Binding Status}" app:Motion.Settle="True" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource GoldBrush}" TextWrapping="Wrap" Visibility="{Binding Status, Converter={StaticResource PresenceVisibility}}"/>
     <StackPanel Orientation="Horizontal" Spacing="8">
      <Button Content="{Binding RaiseLabel}" Click="OnMonitorRaise" Visibility="{Binding CanRaiseMonitor, Converter={StaticResource BooleanVisibility}}" IsEnabled="{Binding CanAct}" Style="{StaticResource PrimaryButtonStyle}" app:Motion.Press="True" AutomationProperties.AutomationId="tools-monitor-raise"/>
-     <Button Content="{Binding Text[MnUndo]}" Click="OnMonitorUndo" Visibility="{Binding CanUndoMonitor, Converter={StaticResource BooleanVisibility}}" IsEnabled="{Binding CanAct}" Style="{StaticResource SoftButtonStyle}" AutomationProperties.AutomationId="tools-monitor-undo"/>
-     <Button Content="{Binding Text[MnOpenSettings]}" Click="OnMonitorSettings" Style="{StaticResource SoftButtonStyle}"/>
+     <Button Content="{Binding Text[MnUndo], Mode=OneTime}" Click="OnMonitorUndo" Visibility="{Binding CanUndoMonitor, Converter={StaticResource BooleanVisibility}}" IsEnabled="{Binding CanAct}" Style="{StaticResource SoftButtonStyle}" AutomationProperties.AutomationId="tools-monitor-undo"/>
+     <Button Content="{Binding Text[MnOpenSettings], Mode=OneTime}" Click="OnMonitorSettings" Style="{StaticResource SoftButtonStyle}"/>
     </StackPanel>
-    <TextBlock app:Rich.Text="{Binding Text[MnNever]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
+    <TextBlock app:Rich.Text="{Binding Text[MnNever], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
    </StackPanel>
   </Border>
   <!-- Windows gaming features: state, one piece of advice each, reversible actions where Windows allows -->
@@ -343,7 +343,7 @@
    <StackPanel Spacing="12">
     <Grid ColumnSpacing="14"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
      <Border Style="{StaticResource IconBadgeStyle}"><FontIcon Glyph="&#xE7FC;" Style="{StaticResource BadgeIconStyle}"/></Border>
-     <StackPanel Grid.Column="1" Spacing="3"><TextBlock Text="{Binding Text[GfTitle]}" FontWeight="SemiBold"/><TextBlock app:Rich.Text="{Binding Text[GfWhat]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
+     <StackPanel Grid.Column="1" Spacing="3"><TextBlock Text="{Binding Text[GfTitle], Mode=OneTime}" FontWeight="SemiBold"/><TextBlock app:Rich.Text="{Binding Text[GfWhat], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
     </Grid>
     <TextBlock Text="{Binding Status}" app:Motion.Settle="True" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource GoldBrush}" TextWrapping="Wrap" Visibility="{Binding Status, Converter={StaticResource PresenceVisibility}}" AutomationProperties.AutomationId="tools-features-status"/>
     <controls:TaskProgressView State="{Binding Work}"/>
@@ -377,9 +377,9 @@
    <StackPanel Spacing="12">
     <Grid ColumnSpacing="14"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
      <Border Style="{StaticResource IconBadgeStyle}"><FontIcon Glyph="&#xE9D9;" Style="{StaticResource BadgeIconStyle}"/></Border>
-     <StackPanel Grid.Column="1" Spacing="3"><TextBlock Text="{Binding Text[CrashTitle]}" FontWeight="SemiBold"/><TextBlock app:Rich.Text="{Binding Text[CrWhat]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
+     <StackPanel Grid.Column="1" Spacing="3"><TextBlock Text="{Binding Text[CrashTitle], Mode=OneTime}" FontWeight="SemiBold"/><TextBlock app:Rich.Text="{Binding Text[CrWhat], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
      <Button Grid.Column="2" Click="OnCrashRefresh" IsEnabled="{Binding CanAct}" Style="{StaticResource SoftButtonStyle}" VerticalAlignment="Center" AutomationProperties.AutomationId="tools-crash-refresh">
-      <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE72C;" FontSize="13"/><TextBlock Text="{Binding Text[ToolRefresh]}"/></StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE72C;" FontSize="13"/><TextBlock Text="{Binding Text[ToolRefresh], Mode=OneTime}"/></StackPanel>
      </Button>
     </Grid>
     <TextBlock Text="{Binding Status}" app:Motion.Settle="True" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource GoldBrush}" TextWrapping="Wrap" Visibility="{Binding Status, Converter={StaticResource PresenceVisibility}}" AutomationProperties.AutomationId="tools-crash-status"/>
@@ -402,7 +402,7 @@
       </StackPanel>
      </DataTemplate></ItemsControl.ItemTemplate>
     </ItemsControl>
-    <TextBlock app:Rich.Text="{Binding Text[CrNever]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
+    <TextBlock app:Rich.Text="{Binding Text[CrNever], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
    </StackPanel>
   </Border>
   <!-- Windows up to date: pending restart and updates (read-only), restore point on request (administrator) -->
@@ -410,7 +410,7 @@
    <StackPanel Spacing="14">
     <Grid ColumnSpacing="14"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
      <Border Style="{StaticResource IconBadgeStyle}"><FontIcon Glyph="&#xE895;" Style="{StaticResource BadgeIconStyle}"/></Border>
-     <StackPanel Grid.Column="1" Spacing="3"><TextBlock Text="{Binding Text[WuTitle]}" FontWeight="SemiBold"/><TextBlock app:Rich.Text="{Binding Text[WuWhat]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
+     <StackPanel Grid.Column="1" Spacing="3"><TextBlock Text="{Binding Text[WuTitle], Mode=OneTime}" FontWeight="SemiBold"/><TextBlock app:Rich.Text="{Binding Text[WuWhat], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
     </Grid>
     <controls:TaskProgressView State="{Binding Work}"/>
     <Grid ColumnSpacing="14" Padding="18,16" CornerRadius="12" Background="{ThemeResource SubtleBrush}" BorderBrush="{ThemeResource CardBorderBrush}" BorderThickness="1" app:Motion.Settle="True">
@@ -424,19 +424,19 @@
       <TextBlock Text="{Binding RestartAdvice}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap" Visibility="{Binding RestartAdvice, Converter={StaticResource PresenceVisibility}}"/>
       <TextBlock Text="{Binding UptimeText}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
      </StackPanel>
-     <Button Grid.Column="2" Content="{Binding Text[WuOpenUpdate]}" Click="OnOpenWindowsUpdateSettings" Style="{StaticResource SoftButtonStyle}" VerticalAlignment="Center"/>
+     <Button Grid.Column="2" Content="{Binding Text[WuOpenUpdate], Mode=OneTime}" Click="OnOpenWindowsUpdateSettings" Style="{StaticResource SoftButtonStyle}" VerticalAlignment="Center"/>
     </Grid>
     <Grid ColumnSpacing="14" Padding="18,16" CornerRadius="12" Background="{ThemeResource SubtleBrush}" BorderBrush="{ThemeResource CardBorderBrush}" BorderThickness="1">
      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
      <Grid Width="40" Height="40" VerticalAlignment="Top"><Ellipse Fill="{ThemeResource BadgeBrush}"/><FontIcon Glyph="&#xE81C;" FontSize="17" Foreground="{ThemeResource RoseBrush}"/></Grid>
      <StackPanel Grid.Column="1" Spacing="8">
-      <TextBlock Text="{Binding Text[WuRestoreTitle]}" FontWeight="SemiBold"/>
-      <TextBlock app:Rich.Text="{Binding Text[WuRestoreWhat]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
+      <TextBlock Text="{Binding Text[WuRestoreTitle], Mode=OneTime}" FontWeight="SemiBold"/>
+      <TextBlock app:Rich.Text="{Binding Text[WuRestoreWhat], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
       <TextBlock Text="{Binding RestoreStatus}" app:Motion.Settle="True" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource GoldBrush}" TextWrapping="Wrap" Visibility="{Binding RestoreStatus, Converter={StaticResource PresenceVisibility}}" AutomationProperties.AutomationId="tools-windows-restore-status"/>
       <controls:TaskProgressView State="{Binding RestoreWork}"/>
       <StackPanel Orientation="Horizontal" Spacing="8">
-       <Button Content="{Binding Text[WuRestoreCreate]}" Click="OnRestoreCreate" IsEnabled="{Binding CanAct}" Style="{StaticResource PrimaryButtonStyle}" app:Motion.Press="True" AutomationProperties.AutomationId="tools-windows-restore"/>
-       <Button Content="{Binding Text[WuRestoreOpen]}" Click="OnRestoreOpen" Style="{StaticResource SoftButtonStyle}"/>
+       <Button Content="{Binding Text[WuRestoreCreate], Mode=OneTime}" Click="OnRestoreCreate" IsEnabled="{Binding CanAct}" Style="{StaticResource PrimaryButtonStyle}" app:Motion.Press="True" AutomationProperties.AutomationId="tools-windows-restore"/>
+       <Button Content="{Binding Text[WuRestoreOpen], Mode=OneTime}" Click="OnRestoreOpen" Style="{StaticResource SoftButtonStyle}"/>
       </StackPanel>
      </StackPanel>
     </Grid>
@@ -448,15 +448,15 @@
       <FontIcon Glyph="&#xE964;" FontSize="17" Foreground="{ThemeResource WarningBrush}" Visibility="{Binding MemoryOn, Converter={StaticResource BooleanVisibility}, ConverterParameter=Invert}"/>
      </Grid>
      <StackPanel Grid.Column="1" Spacing="8">
-      <TextBlock Text="{Binding Text[MzTitle]}" FontWeight="SemiBold"/>
-      <TextBlock Text="{Binding Text[MzWhat]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
+      <TextBlock Text="{Binding Text[MzTitle], Mode=OneTime}" FontWeight="SemiBold"/>
+      <TextBlock Text="{Binding Text[MzWhat], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
       <TextBlock Text="{Binding MemoryText}" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.AutomationId="tools-windows-memory-state"/>
       <TextBlock Text="{Binding MemoryAdvice}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap" Visibility="{Binding MemoryAdvice, Converter={StaticResource PresenceVisibility}}"/>
       <TextBlock Text="{Binding MemoryStatus}" app:Motion.Settle="True" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource GoldBrush}" TextWrapping="Wrap" Visibility="{Binding MemoryStatus, Converter={StaticResource PresenceVisibility}}" AutomationProperties.AutomationId="tools-windows-memory-status"/>
       <controls:TaskProgressView State="{Binding MemoryWork}"/>
       <StackPanel Orientation="Horizontal" Spacing="8">
-       <Button Content="{Binding Text[MzEnable]}" Click="OnMemoryEnable" IsEnabled="{Binding CanEnableMemory}" Visibility="{Binding MemoryOn, Converter={StaticResource BooleanVisibility}, ConverterParameter=Invert}" Style="{StaticResource PrimaryButtonStyle}" app:Motion.Press="True" AutomationProperties.AutomationId="tools-windows-memory-on"/>
-       <Button Content="{Binding Text[MzUndo]}" Click="OnMemoryUndo" IsEnabled="{Binding CanUndoMemory}" Visibility="{Binding CanUndoMemory, Converter={StaticResource BooleanVisibility}}" Style="{StaticResource SoftButtonStyle}" AutomationProperties.AutomationId="tools-windows-memory-undo"/>
+       <Button Content="{Binding Text[MzEnable], Mode=OneTime}" Click="OnMemoryEnable" IsEnabled="{Binding CanEnableMemory}" Visibility="{Binding MemoryOn, Converter={StaticResource BooleanVisibility}, ConverterParameter=Invert}" Style="{StaticResource PrimaryButtonStyle}" app:Motion.Press="True" AutomationProperties.AutomationId="tools-windows-memory-on"/>
+       <Button Content="{Binding Text[MzUndo], Mode=OneTime}" Click="OnMemoryUndo" IsEnabled="{Binding CanUndoMemory}" Visibility="{Binding CanUndoMemory, Converter={StaticResource BooleanVisibility}}" Style="{StaticResource SoftButtonStyle}" AutomationProperties.AutomationId="tools-windows-memory-undo"/>
       </StackPanel>
      </StackPanel>
     </Grid>
@@ -467,15 +467,15 @@
    <StackPanel Spacing="12">
     <Grid ColumnSpacing="14"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
      <Border Style="{StaticResource IconBadgeStyle}"><FontIcon Glyph="&#xE74D;" Style="{StaticResource BadgeIconStyle}"/></Border>
-     <StackPanel Grid.Column="1" Spacing="3"><TextBlock Text="{Binding Text[ClTitle]}" FontWeight="SemiBold"/><TextBlock app:Rich.Text="{Binding Text[ClWhat]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
+     <StackPanel Grid.Column="1" Spacing="3"><TextBlock Text="{Binding Text[ClTitle], Mode=OneTime}" FontWeight="SemiBold"/><TextBlock app:Rich.Text="{Binding Text[ClWhat], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
      <Button Grid.Column="2" Click="OnCleanAnalyze" IsEnabled="{Binding CanAnalyze}" Style="{StaticResource PrimaryButtonStyle}" VerticalAlignment="Center" AutomationProperties.AutomationId="tools-clean-analyze">
-      <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE721;" FontSize="13"/><TextBlock Text="{Binding Text[ClAnalyze]}"/></StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE721;" FontSize="13"/><TextBlock Text="{Binding Text[ClAnalyze], Mode=OneTime}"/></StackPanel>
      </Button>
     </Grid>
     <TextBlock Text="{Binding Status}" app:Motion.Settle="True" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource GoldBrush}" TextWrapping="Wrap" Visibility="{Binding Status, Converter={StaticResource PresenceVisibility}}" AutomationProperties.AutomationId="tools-clean-status"/>
     <Grid ColumnSpacing="10"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
      <controls:TaskProgressView State="{Binding Work}" AutomationProperties.AutomationId="tools-clean-task"/>
-     <Button Grid.Column="1" Content="{Binding Text[DlgCancel]}" Click="OnCleanCancel" Visibility="{Binding Busy, Converter={StaticResource BooleanVisibility}}" Style="{StaticResource SoftButtonStyle}" AutomationProperties.AutomationId="tools-clean-cancel"/>
+     <Button Grid.Column="1" Content="{Binding Text[DlgCancel], Mode=OneTime}" Click="OnCleanCancel" Visibility="{Binding Busy, Converter={StaticResource BooleanVisibility}}" Style="{StaticResource SoftButtonStyle}" AutomationProperties.AutomationId="tools-clean-cancel"/>
     </Grid>
     <ItemsControl ItemsSource="{Binding Rows}" AutomationProperties.AutomationId="tools-clean-rows">
      <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="6"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
@@ -491,12 +491,12 @@
     <StackPanel Spacing="10" Visibility="{Binding Analyzed, Converter={StaticResource BooleanVisibility}}">
      <TextBlock Text="{Binding SelectedText}" FontWeight="SemiBold" AutomationProperties.AutomationId="tools-clean-selected"/>
      <StackPanel Orientation="Horizontal" Spacing="8">
-      <Button Content="{Binding Text[ClClean]}" Click="OnCleanRun" IsEnabled="{Binding CanClean}" Style="{StaticResource PrimaryButtonStyle}" AutomationProperties.AutomationId="tools-clean-run"/>
-      <Button Content="{Binding Text[ClPickSafe]}" Click="OnCleanPickSafe" Style="{StaticResource SoftButtonStyle}" AutomationProperties.AutomationId="tools-clean-safe"/>
-      <Button Content="{Binding Text[ClPickNone]}" Click="OnCleanPickNone" Style="{StaticResource SoftButtonStyle}" AutomationProperties.AutomationId="tools-clean-none"/>
+      <Button Content="{Binding Text[ClClean], Mode=OneTime}" Click="OnCleanRun" IsEnabled="{Binding CanClean}" Style="{StaticResource PrimaryButtonStyle}" AutomationProperties.AutomationId="tools-clean-run"/>
+      <Button Content="{Binding Text[ClPickSafe], Mode=OneTime}" Click="OnCleanPickSafe" Style="{StaticResource SoftButtonStyle}" AutomationProperties.AutomationId="tools-clean-safe"/>
+      <Button Content="{Binding Text[ClPickNone], Mode=OneTime}" Click="OnCleanPickNone" Style="{StaticResource SoftButtonStyle}" AutomationProperties.AutomationId="tools-clean-none"/>
      </StackPanel>
     </StackPanel>
-    <TextBlock app:Rich.Text="{Binding Text[ClNever]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
+    <TextBlock app:Rich.Text="{Binding Text[ClNever], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
    </StackPanel>
   </Border>
   <!-- Uninstall programs (official uninstaller, then leftovers to the Recycle Bin) -->
@@ -506,8 +506,8 @@
    <StackPanel Spacing="10">
     <Grid ColumnSpacing="14"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
      <Border Style="{StaticResource IconBadgeStyle}"><FontIcon Glyph="&#xE701;" Style="{StaticResource BadgeIconStyle}"/></Border>
-     <StackPanel Grid.Column="1" Spacing="3"><TextBlock Text="{Binding Text[ToolNetTitle]}" FontWeight="SemiBold"/><TextBlock app:Rich.Text="{Binding Text[ToolNetWhat]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
-     <Button Grid.Column="2" Content="{Binding Text[ToolNetRun]}" Click="OnTestNet" Style="{StaticResource SoftButtonStyle}" VerticalAlignment="Center" AutomationProperties.AutomationId="tools-net-run"/>
+     <StackPanel Grid.Column="1" Spacing="3"><TextBlock Text="{Binding Text[ToolNetTitle], Mode=OneTime}" FontWeight="SemiBold"/><TextBlock app:Rich.Text="{Binding Text[ToolNetWhat], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
+     <Button Grid.Column="2" Content="{Binding Text[ToolNetRun], Mode=OneTime}" Click="OnTestNet" Style="{StaticResource SoftButtonStyle}" VerticalAlignment="Center" AutomationProperties.AutomationId="tools-net-run"/>
     </Grid>
     <ItemsControl ItemsSource="{Binding NetRows}">
      <ItemsControl.ItemTemplate><DataTemplate>
@@ -520,7 +520,7 @@
     <controls:TaskProgressView State="{Binding NetTask}" AutomationProperties.AutomationId="tools-net-task"/>
     <!-- Simple history of the last tests (measured numbers only) -->
     <StackPanel Spacing="6" Visibility="{Binding HasNetHistory, Converter={StaticResource BooleanVisibility}}">
-     <TextBlock Text="{Binding Text[ToolNetHistory]}" FontWeight="SemiBold"/>
+     <TextBlock Text="{Binding Text[ToolNetHistory], Mode=OneTime}" FontWeight="SemiBold"/>
      <ItemsControl ItemsSource="{Binding NetHistory}" AutomationProperties.AutomationId="tools-net-history">
       <ItemsControl.ItemTemplate><DataTemplate>
        <Grid ColumnSpacing="12" Margin="0,1"><Grid.ColumnDefinitions><ColumnDefinition Width="200"/><ColumnDefinition/></Grid.ColumnDefinitions>
@@ -532,8 +532,8 @@
     <!-- DNS: measured here, switched only on request (UAC), with restore -->
     <StackPanel Spacing="8" Visibility="{Binding HasDns, Converter={StaticResource BooleanVisibility}}">
      <Border Height="1" Background="{ThemeResource DividerBrush}" Margin="0,6"/>
-     <TextBlock Text="{Binding Text[ToolDnsTitle]}" FontWeight="SemiBold"/>
-     <TextBlock app:Rich.Text="{Binding Text[ToolDnsWhat]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
+     <TextBlock Text="{Binding Text[ToolDnsTitle], Mode=OneTime}" FontWeight="SemiBold"/>
+     <TextBlock app:Rich.Text="{Binding Text[ToolDnsWhat], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
      <ItemsControl ItemsSource="{Binding DnsRows}" AutomationProperties.AutomationId="tools-dns-rows">
       <ItemsControl.ItemTemplate><DataTemplate>
        <Grid ColumnSpacing="12" Margin="0,2"><Grid.ColumnDefinitions><ColumnDefinition Width="260"/><ColumnDefinition/></Grid.ColumnDefinitions>
@@ -544,9 +544,9 @@
      <TextBlock Text="{Binding DnsStatus}" app:Motion.Settle="True" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource GoldBrush}" TextWrapping="Wrap" AutomationProperties.AutomationId="tools-dns-status"/>
      <controls:TaskProgressView State="{Binding DnsTask}" AutomationProperties.AutomationId="tools-dns-task"/>
      <StackPanel Orientation="Horizontal" Spacing="8">
-      <Button Content="{Binding Text[ToolDnsTest]}" Click="OnTestDns" Style="{StaticResource SoftButtonStyle}" AutomationProperties.AutomationId="tools-dns-test"/>
+      <Button Content="{Binding Text[ToolDnsTest], Mode=OneTime}" Click="OnTestDns" Style="{StaticResource SoftButtonStyle}" AutomationProperties.AutomationId="tools-dns-test"/>
       <Button Content="{Binding RecommendedDnsLabel}" Click="OnApplyDns" Style="{StaticResource PrimaryButtonStyle}" Visibility="{Binding CanApplyDns, Converter={StaticResource BooleanVisibility}}" AutomationProperties.AutomationId="tools-dns-apply"/>
-      <Button Content="{Binding Text[ToolDnsRestore]}" Click="OnRestoreDns" Style="{StaticResource SoftButtonStyle}" Visibility="{Binding CanRestoreDns, Converter={StaticResource BooleanVisibility}}" AutomationProperties.AutomationId="tools-dns-restore"/>
+      <Button Content="{Binding Text[ToolDnsRestore], Mode=OneTime}" Click="OnRestoreDns" Style="{StaticResource SoftButtonStyle}" Visibility="{Binding CanRestoreDns, Converter={StaticResource BooleanVisibility}}" AutomationProperties.AutomationId="tools-dns-restore"/>
      </StackPanel>
     </StackPanel>
    </StackPanel>
@@ -556,7 +556,7 @@
    <StackPanel Spacing="10">
     <Grid ColumnSpacing="14"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
      <Border Style="{StaticResource IconBadgeStyle}"><FontIcon Glyph="&#xEDA2;" Style="{StaticResource BadgeIconStyle}"/></Border>
-     <StackPanel Grid.Column="1" Spacing="3"><TextBlock Text="{Binding Text[ToolDiskTitle]}" FontWeight="SemiBold"/><TextBlock app:Rich.Text="{Binding Text[ToolDiskWhat]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
+     <StackPanel Grid.Column="1" Spacing="3"><TextBlock Text="{Binding Text[ToolDiskTitle], Mode=OneTime}" FontWeight="SemiBold"/><TextBlock app:Rich.Text="{Binding Text[ToolDiskWhat], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
     </Grid>
     <ItemsControl ItemsSource="{Binding DiskRows}" AutomationProperties.AutomationId="tools-disks">
      <ItemsControl.ItemTemplate><DataTemplate>
@@ -574,9 +574,9 @@
    <StackPanel Spacing="12">
     <Grid ColumnSpacing="14"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
      <Border Style="{StaticResource IconBadgeStyle}"><FontIcon Glyph="&#xE7F4;" Style="{StaticResource BadgeIconStyle}"/></Border>
-     <StackPanel Grid.Column="1" Spacing="3"><TextBlock Text="{Binding Text[OvTitle]}" FontWeight="SemiBold"/><TextBlock app:Rich.Text="{Binding Text[OvWhat]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
+     <StackPanel Grid.Column="1" Spacing="3"><TextBlock Text="{Binding Text[OvTitle], Mode=OneTime}" FontWeight="SemiBold"/><TextBlock app:Rich.Text="{Binding Text[OvWhat], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
      <Button Grid.Column="2" Click="OnScanOverlays" Style="{StaticResource PrimaryButtonStyle}" VerticalAlignment="Center" AutomationProperties.AutomationId="tools-overlays-scan">
-      <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE721;" FontSize="13"/><TextBlock Text="{Binding Text[OvScan]}"/></StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE721;" FontSize="13"/><TextBlock Text="{Binding Text[OvScan], Mode=OneTime}"/></StackPanel>
      </Button>
     </Grid>
     <TextBlock Text="{Binding Summary}" app:Motion.Settle="True" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource GoldBrush}" TextWrapping="Wrap"/>
@@ -596,8 +596,8 @@
    <StackPanel Spacing="10">
     <Grid ColumnSpacing="14"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
      <Border Style="{StaticResource IconBadgeStyle}"><FontIcon Glyph="&#xE7F8;" Style="{StaticResource BadgeIconStyle}"/></Border>
-     <StackPanel Grid.Column="1" Spacing="3"><TextBlock Text="{Binding Text[ToolDriverTitle]}" FontWeight="SemiBold"/><TextBlock Text="{Binding DriverStatus}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap" AutomationProperties.AutomationId="tools-driver"/><TextBlock app:Rich.Text="{Binding Text[ToolDriverWhat]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
-     <Button Grid.Column="2" Content="{Binding Text[ToolDrvCheck]}" Click="OnCheckDrivers" Visibility="{Binding CanCheckDrivers, Converter={StaticResource BooleanVisibility}}" Style="{StaticResource PrimaryButtonStyle}" VerticalAlignment="Center" AutomationProperties.AutomationId="tools-drivers-check"/>
+     <StackPanel Grid.Column="1" Spacing="3"><TextBlock Text="{Binding Text[ToolDriverTitle], Mode=OneTime}" FontWeight="SemiBold"/><TextBlock Text="{Binding DriverStatus}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap" AutomationProperties.AutomationId="tools-driver"/><TextBlock app:Rich.Text="{Binding Text[ToolDriverWhat], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
+     <Button Grid.Column="2" Content="{Binding Text[ToolDrvCheck], Mode=OneTime}" Click="OnCheckDrivers" Visibility="{Binding CanCheckDrivers, Converter={StaticResource BooleanVisibility}}" Style="{StaticResource PrimaryButtonStyle}" VerticalAlignment="Center" AutomationProperties.AutomationId="tools-drivers-check"/>
     </Grid>
     <!-- NVIDIA shader cache size: read only -->
     <Grid ColumnSpacing="12" Padding="14,10" CornerRadius="12" Background="{ThemeResource SubtleBrush}" Visibility="{Binding ShaderCacheText, Converter={StaticResource PresenceVisibility}}" AutomationProperties.AutomationId="tools-shader-cache">
@@ -619,16 +619,16 @@
     <TextBlock Text="{Binding DriverUpdateStatus}" app:Motion.Settle="True" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource GoldBrush}" TextWrapping="Wrap" Visibility="{Binding DriverUpdateStatus, Converter={StaticResource PresenceVisibility}}"/>
     <controls:TaskProgressView State="{Binding DriverTask}" AutomationProperties.AutomationId="tools-drivers-task"/>
     <StackPanel Orientation="Horizontal" Spacing="8">
-     <Button Content="{Binding Text[ToolDrvOpenNvidia]}" Click="OnOpenGpuUpdate" Visibility="{Binding GpuUpdateUrl, Converter={StaticResource PresenceVisibility}}" Style="{StaticResource PrimaryButtonStyle}" AutomationProperties.AutomationId="tools-drivers-nvidia"/>
-     <Button Content="{Binding Text[ToolDrvOpenWu]}" Click="OnOpenWindowsUpdate" Visibility="{Binding HasWindowsDriverUpdates, Converter={StaticResource BooleanVisibility}}" Style="{StaticResource SoftButtonStyle}" AutomationProperties.AutomationId="tools-drivers-wu"/>
-     <Button Content="{Binding Text[ToolDriverOpen]}" Click="OnOpenDriverSite" Visibility="{Binding DriverUrl, Converter={StaticResource PresenceVisibility}}" Style="{StaticResource SoftButtonStyle}"/>
+     <Button Content="{Binding Text[ToolDrvOpenNvidia], Mode=OneTime}" Click="OnOpenGpuUpdate" Visibility="{Binding GpuUpdateUrl, Converter={StaticResource PresenceVisibility}}" Style="{StaticResource PrimaryButtonStyle}" AutomationProperties.AutomationId="tools-drivers-nvidia"/>
+     <Button Content="{Binding Text[ToolDrvOpenWu], Mode=OneTime}" Click="OnOpenWindowsUpdate" Visibility="{Binding HasWindowsDriverUpdates, Converter={StaticResource BooleanVisibility}}" Style="{StaticResource SoftButtonStyle}" AutomationProperties.AutomationId="tools-drivers-wu"/>
+     <Button Content="{Binding Text[ToolDriverOpen], Mode=OneTime}" Click="OnOpenDriverSite" Visibility="{Binding DriverUrl, Converter={StaticResource PresenceVisibility}}" Style="{StaticResource SoftButtonStyle}"/>
     </StackPanel>
     <!-- System: hardware, devices with problems, recent Windows errors, Windows' own repair (asks; administrator prompt) -->
     <StackPanel Spacing="10" DataContext="{Binding SystemTool}" Visibility="{Binding Converter={StaticResource PresenceVisibility}}" AutomationProperties.AutomationId="tools-system">
      <Border Height="1" Background="{ThemeResource DividerBrush}" Margin="0,6"/>
      <Grid ColumnSpacing="14"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-      <StackPanel Spacing="3"><TextBlock Text="{Binding Text[SyTitle]}" FontWeight="SemiBold"/><TextBlock app:Rich.Text="{Binding Text[SyWhat]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
-      <Button Grid.Column="1" Content="{Binding Text[SyLoad]}" Click="OnSystemLoad" IsEnabled="{Binding CanAct}" Style="{StaticResource PrimaryButtonStyle}" VerticalAlignment="Center" AutomationProperties.AutomationId="tools-system-load"/>
+      <StackPanel Spacing="3"><TextBlock Text="{Binding Text[SyTitle], Mode=OneTime}" FontWeight="SemiBold"/><TextBlock app:Rich.Text="{Binding Text[SyWhat], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
+      <Button Grid.Column="1" Content="{Binding Text[SyLoad], Mode=OneTime}" Click="OnSystemLoad" IsEnabled="{Binding CanAct}" Style="{StaticResource PrimaryButtonStyle}" VerticalAlignment="Center" AutomationProperties.AutomationId="tools-system-load"/>
      </Grid>
      <TextBlock Text="{Binding Status}" app:Motion.Settle="True" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource GoldBrush}" TextWrapping="Wrap" Visibility="{Binding Status, Converter={StaticResource PresenceVisibility}}" AutomationProperties.AutomationId="tools-system-status"/>
      <controls:TaskProgressView State="{Binding Work}"/>
@@ -640,7 +640,7 @@
         </Grid>
        </DataTemplate></ItemsControl.ItemTemplate>
       </ItemsControl>
-      <TextBlock Text="{Binding Text[SyDevicesTitle]}" FontWeight="SemiBold" Visibility="{Binding HasDevices, Converter={StaticResource BooleanVisibility}}"/>
+      <TextBlock Text="{Binding Text[SyDevicesTitle], Mode=OneTime}" FontWeight="SemiBold" Visibility="{Binding HasDevices, Converter={StaticResource BooleanVisibility}}"/>
       <ItemsControl ItemsSource="{Binding Devices}" AutomationProperties.AutomationId="tools-system-devices">
        <ItemsControl.ItemTemplate><DataTemplate>
         <Grid ColumnSpacing="12" Margin="0,2"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="300"/><ColumnDefinition/></Grid.ColumnDefinitions>
@@ -649,7 +649,7 @@
         </Grid>
        </DataTemplate></ItemsControl.ItemTemplate>
       </ItemsControl>
-      <TextBlock Text="{Binding Text[SyEventsTitle]}" FontWeight="SemiBold" Visibility="{Binding HasEvents, Converter={StaticResource BooleanVisibility}}"/>
+      <TextBlock Text="{Binding Text[SyEventsTitle], Mode=OneTime}" FontWeight="SemiBold" Visibility="{Binding HasEvents, Converter={StaticResource BooleanVisibility}}"/>
       <ItemsControl ItemsSource="{Binding Events}" AutomationProperties.AutomationId="tools-system-events">
        <ItemsControl.ItemTemplate><DataTemplate>
         <Grid ColumnSpacing="12" Margin="0,2"><Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition/></Grid.ColumnDefinitions>
@@ -658,10 +658,10 @@
        </DataTemplate></ItemsControl.ItemTemplate>
       </ItemsControl>
       <StackPanel Orientation="Horizontal" Spacing="8">
-       <Button Content="{Binding Text[SySfc]}" Click="OnSystemSfc" Style="{StaticResource SoftButtonStyle}" AutomationProperties.AutomationId="tools-system-sfc"/>
-       <Button Content="{Binding Text[SyDism]}" Click="OnSystemDism" Style="{StaticResource SoftButtonStyle}" AutomationProperties.AutomationId="tools-system-dism"/>
+       <Button Content="{Binding Text[SySfc], Mode=OneTime}" Click="OnSystemSfc" Style="{StaticResource SoftButtonStyle}" AutomationProperties.AutomationId="tools-system-sfc"/>
+       <Button Content="{Binding Text[SyDism], Mode=OneTime}" Click="OnSystemDism" Style="{StaticResource SoftButtonStyle}" AutomationProperties.AutomationId="tools-system-dism"/>
       </StackPanel>
-      <TextBlock app:Rich.Text="{Binding Text[SyNever]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
+      <TextBlock app:Rich.Text="{Binding Text[SyNever], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
      </StackPanel>
     </StackPanel>
    </StackPanel>

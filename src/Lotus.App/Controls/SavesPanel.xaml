@@ -14,23 +14,23 @@
       <StackPanel Spacing="6">
        <StackPanel Orientation="Horizontal" Spacing="8">
         <FontIcon Glyph="&#xEA18;" FontSize="13" Foreground="#F07A9C"/>
-        <TextBlock Text="{Binding Text[SlHeroEyebrow]}" FontSize="12" FontWeight="SemiBold" CharacterSpacing="120" Foreground="#F07A9C"/>
+        <TextBlock Text="{Binding Text[SlHeroEyebrow], Mode=OneTime}" FontSize="12" FontWeight="SemiBold" CharacterSpacing="120" Foreground="#F07A9C"/>
        </StackPanel>
-       <TextBlock Text="{Binding Text[SlHeroTitle]}" FontSize="28" FontWeight="SemiBold" Foreground="White" TextWrapping="Wrap"/>
-       <TextBlock Text="{Binding Text[SlHeroBody]}" FontSize="14" Foreground="#E6D6DE" TextWrapping="Wrap"/>
+       <TextBlock Text="{Binding Text[SlHeroTitle], Mode=OneTime}" FontSize="28" FontWeight="SemiBold" Foreground="White" TextWrapping="Wrap"/>
+       <TextBlock Text="{Binding Text[SlHeroBody], Mode=OneTime}" FontSize="14" Foreground="#E6D6DE" TextWrapping="Wrap"/>
       </StackPanel>
       <!-- Visual 2.0: with nothing protected yet, an invitation replaces the three zeros -->
       <StackPanel x:Name="FirstProtect" Visibility="Collapsed" Orientation="Horizontal" Spacing="10" AutomationProperties.AutomationId="saves-first">
        <FontIcon Glyph="&#xE8C8;" FontSize="18" Foreground="{ThemeResource GoldBrush}" VerticalAlignment="Center"/>
-       <TextBlock Text="{Binding Text[SlFirstProtect]}" FontSize="14" FontWeight="SemiBold" Foreground="#F8DDCB" TextWrapping="Wrap" VerticalAlignment="Center" MaxWidth="460"/>
+       <TextBlock Text="{Binding Text[SlFirstProtect], Mode=OneTime}" FontSize="14" FontWeight="SemiBold" Foreground="#F8DDCB" TextWrapping="Wrap" VerticalAlignment="Center" MaxWidth="460"/>
       </StackPanel>
       <!-- Totals -->
       <StackPanel x:Name="StatsRow" Orientation="Horizontal" Spacing="28">
-       <StackPanel Spacing="0"><TextBlock x:Name="StatProtected" Text="—" FontSize="28" FontWeight="SemiBold" Foreground="{ThemeResource BrandGoldGradientBrush}" AutomationProperties.AutomationId="saves-stat-protected"/><TextBlock Text="{Binding Text[SlStatProtected]}" FontSize="12" Foreground="#C9B4C0"/></StackPanel>
+       <StackPanel Spacing="0"><TextBlock x:Name="StatProtected" Text="—" FontSize="28" FontWeight="SemiBold" Foreground="{ThemeResource BrandGoldGradientBrush}" AutomationProperties.AutomationId="saves-stat-protected"/><TextBlock Text="{Binding Text[SlStatProtected], Mode=OneTime}" FontSize="12" Foreground="#C9B4C0"/></StackPanel>
        <Rectangle Width="1" Fill="#33FFFFFF" Margin="0,6"/>
-       <StackPanel Spacing="0"><TextBlock x:Name="StatBackups" Text="—" FontSize="28" FontWeight="SemiBold" Foreground="{ThemeResource BrandGoldGradientBrush}"/><TextBlock Text="{Binding Text[SlStatBackups]}" FontSize="12" Foreground="#C9B4C0"/></StackPanel>
+       <StackPanel Spacing="0"><TextBlock x:Name="StatBackups" Text="—" FontSize="28" FontWeight="SemiBold" Foreground="{ThemeResource BrandGoldGradientBrush}"/><TextBlock Text="{Binding Text[SlStatBackups], Mode=OneTime}" FontSize="12" Foreground="#C9B4C0"/></StackPanel>
        <Rectangle Width="1" Fill="#33FFFFFF" Margin="0,6"/>
-       <StackPanel Spacing="0"><TextBlock Text="{Binding SpaceUsed}" FontSize="28" FontWeight="SemiBold" Foreground="{ThemeResource BrandGoldGradientBrush}"/><TextBlock Text="{Binding Text[SlStatSpace]}" FontSize="12" Foreground="#C9B4C0"/></StackPanel>
+       <StackPanel Spacing="0"><TextBlock Text="{Binding SpaceUsed}" FontSize="28" FontWeight="SemiBold" Foreground="{ThemeResource BrandGoldGradientBrush}"/><TextBlock Text="{Binding Text[SlStatSpace], Mode=OneTime}" FontSize="12" Foreground="#C9B4C0"/></StackPanel>
       </StackPanel>
      </StackPanel>
     </Grid>
@@ -39,19 +39,19 @@
    <!-- Filters and search in one row -->
    <Grid ColumnSpacing="14">
     <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="260"/></Grid.ColumnDefinitions>
-    <SelectorBar x:Name="FilterBar" SelectionChanged="OnFilter" AutomationProperties.Name="{Binding Text[SlFilters]}" AutomationProperties.AutomationId="saves-filter"/>
+    <SelectorBar x:Name="FilterBar" SelectionChanged="OnFilter" AutomationProperties.Name="{Binding Text[SlFilters], Mode=OneTime}" AutomationProperties.AutomationId="saves-filter"/>
     <Button Grid.Column="1" Click="OnAddGame" Style="{StaticResource SoftButtonStyle}" MinHeight="40" VerticalAlignment="Center" AutomationProperties.AutomationId="saves-add-game">
-     <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE710;" FontSize="13" Foreground="{ThemeResource RoseBrush}"/><TextBlock Text="{Binding Text[SlAddGame]}"/></StackPanel>
+     <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE710;" FontSize="13" Foreground="{ThemeResource RoseBrush}"/><TextBlock Text="{Binding Text[SlAddGame], Mode=OneTime}"/></StackPanel>
     </Button>
-    <TextBox Grid.Column="2" PlaceholderText="{Binding Text[SlSearch]}" Text="{Binding Search, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Padding="12,9,8,9" VerticalAlignment="Center"
-             AutomationProperties.Name="{Binding Text[SlSearch]}" AutomationProperties.AutomationId="saves-search"/>
+    <TextBox Grid.Column="2" PlaceholderText="{Binding Text[SlSearch], Mode=OneTime}" Text="{Binding Search, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Padding="12,9,8,9" VerticalAlignment="Center"
+             AutomationProperties.Name="{Binding Text[SlSearch], Mode=OneTime}" AutomationProperties.AutomationId="saves-search"/>
    </Grid>
 
    <StackPanel Orientation="Horizontal" Spacing="12" Visibility="{Binding Loading, Converter={StaticResource BooleanVisibility}}">
-    <ProgressRing Width="20" Height="20" IsActive="{Binding Loading}"/><TextBlock Text="{Binding Text[SlLoading]}" VerticalAlignment="Center"/>
+    <ProgressRing Width="20" Height="20" IsActive="{Binding Loading}"/><TextBlock Text="{Binding Text[SlLoading], Mode=OneTime}" VerticalAlignment="Center"/>
    </StackPanel>
    <Border Style="{StaticResource CardStyle}" Visibility="{Binding IsEmpty, Converter={StaticResource BooleanVisibility}}">
-    <StackPanel Orientation="Horizontal" Spacing="14"><Border Style="{StaticResource IconBadgeStyle}"><FontIcon Glyph="&#xE721;" Style="{StaticResource BadgeIconStyle}"/></Border><TextBlock Text="{Binding Text[SlEmpty]}" VerticalAlignment="Center" Style="{StaticResource BodyStyle}"/></StackPanel>
+    <StackPanel Orientation="Horizontal" Spacing="14"><Border Style="{StaticResource IconBadgeStyle}"><FontIcon Glyph="&#xE721;" Style="{StaticResource BadgeIconStyle}"/></Border><TextBlock Text="{Binding Text[SlEmpty], Mode=OneTime}" VerticalAlignment="Center" Style="{StaticResource BodyStyle}"/></StackPanel>
    </Border>
 
    <GridView ItemsSource="{Binding Items}" Margin="0,0,-14,0" app:Fit.GridMinItemWidth="172" SelectionMode="None" IsItemClickEnabled="True" ItemClick="OnTileClick" ScrollViewer.VerticalScrollMode="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled" Padding="0" AutomationProperties.AutomationId="saves-grid">
@@ -107,7 +107,7 @@
       <Border x:Name="DetailCover" Width="112" Height="150" CornerRadius="12" BorderBrush="#40EEC1A8" BorderThickness="1" Background="{ThemeResource HeroBrush}" VerticalAlignment="Center"/>
       <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="10">
        <Button Click="OnBack" Background="#33FFFFFF" BorderBrush="#33FFFFFF" CornerRadius="12" Padding="12,6" app:Motion.Press="True" AutomationProperties.AutomationId="saves-back">
-        <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE72B;" FontSize="13" Foreground="White"/><TextBlock Text="{Binding Text[SlBack]}" Foreground="White"/></StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE72B;" FontSize="13" Foreground="White"/><TextBlock Text="{Binding Text[SlBack], Mode=OneTime}" Foreground="White"/></StackPanel>
        </Button>
        <TextBlock x:Name="DetailName" FontSize="28" FontWeight="SemiBold" Foreground="White" TextTrimming="CharacterEllipsis"/>
        <TextBlock x:Name="DetailLine" FontSize="14" Foreground="#E6D6DE" TextWrapping="Wrap"/>

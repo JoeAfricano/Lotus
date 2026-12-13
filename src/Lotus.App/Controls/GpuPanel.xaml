@@ -9,37 +9,37 @@
     <TextBlock Text="{Binding Utilization}" Style="{StaticResource MetricValueStyle}" AutomationProperties.AutomationId="monitor-gpu-utilization"/>
     <!-- Same height as the VRAM card's two lines, so the GPU and VRAM charts line up -->
     <Grid ColumnSpacing="12" Height="44"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
-     <StackPanel><TextBlock Text="{Binding Text[TemperatureShort]}" FontSize="12" Foreground="{ThemeResource MutedBrush}"/><TextBlock Text="{Binding Temperature}" FontSize="18" AutomationProperties.AutomationId="monitor-gpu-temperature"/></StackPanel>
-     <StackPanel Grid.Column="1"><TextBlock Text="{Binding Text[PowerShort]}" FontSize="12" Foreground="{ThemeResource MutedBrush}"/><TextBlock Text="{Binding Power}" FontSize="18" AutomationProperties.AutomationId="monitor-gpu-power"/></StackPanel>
+     <StackPanel><TextBlock Text="{Binding Text[TemperatureShort], Mode=OneTime}" FontSize="12" Foreground="{ThemeResource MutedBrush}"/><TextBlock Text="{Binding Temperature}" FontSize="18" AutomationProperties.AutomationId="monitor-gpu-temperature"/></StackPanel>
+     <StackPanel Grid.Column="1"><TextBlock Text="{Binding Text[PowerShort], Mode=OneTime}" FontSize="12" Foreground="{ThemeResource MutedBrush}"/><TextBlock Text="{Binding Power}" FontSize="18" AutomationProperties.AutomationId="monitor-gpu-power"/></StackPanel>
     </Grid>
-    <local:TelemetryChart x:Name="GpuChart" Height="90" AutomationProperties.Name="{Binding Text[GpuHistory]}"/>
+    <local:TelemetryChart x:Name="GpuChart" Height="90" AutomationProperties.Name="{Binding Text[GpuHistory], Mode=OneTime}"/>
    </StackPanel></ContentControl>
    <ContentControl x:Name="VramCard" Grid.Column="1" Style="{StaticResource CardControlStyle}"><StackPanel Spacing="8">
     <TextBlock Text="VRAM" Style="{StaticResource EyebrowStyle}"/>
     <TextBlock Text="{Binding MemoryPercent}" Style="{StaticResource MetricValueStyle}" AutomationProperties.AutomationId="monitor-vram-percent"/>
     <StackPanel Height="44">
     <TextBlock Text="{Binding MemorySummary}" FontSize="18" AutomationProperties.AutomationId="monitor-vram-summary"/>
-    <TextBlock Text="{Binding Text[VramAllocatedShort]}" FontSize="12" Foreground="{ThemeResource MutedBrush}"/>
+    <TextBlock Text="{Binding Text[VramAllocatedShort], Mode=OneTime}" FontSize="12" Foreground="{ThemeResource MutedBrush}"/>
     </StackPanel>
-    <local:TelemetryChart x:Name="VramChart" Height="90" AutomationProperties.Name="{Binding Text[VramHistory]}"/>
+    <local:TelemetryChart x:Name="VramChart" Height="90" AutomationProperties.Name="{Binding Text[VramHistory], Mode=OneTime}"/>
    </StackPanel></ContentControl>
   </Grid>
-  <Expander Header="{Binding Text[SensorDetails]}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+  <Expander Header="{Binding Text[SensorDetails], Mode=OneTime}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
    <StackPanel Spacing="12">
     <TextBlock Text="{Binding Identity}" FontSize="12" Foreground="{ThemeResource MutedBrush}" TextWrapping="Wrap" IsTextSelectionEnabled="True"/>
     <TextBlock Text="{Binding UtilizationDetail}" FontSize="12" TextWrapping="Wrap"/>
     <TextBlock Text="{Binding MemoryDetail}" FontSize="12" TextWrapping="Wrap"/>
     <Grid ColumnSpacing="12" RowSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-     <TextBlock Text="{Binding Text[VramTotal]}" TextWrapping="Wrap"/><TextBlock Grid.Column="1" Text="{Binding MemoryTotal}"/>
-     <TextBlock Grid.Row="1" Text="{Binding Text[VramUsed]}" TextWrapping="Wrap"/><TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding MemoryUsed}"/>
-     <TextBlock Grid.Row="2" Text="{Binding Text[VramFree]}" TextWrapping="Wrap"/><TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding MemoryFree}"/>
-     <TextBlock Grid.Row="3" Text="{Binding Text[VramReserved]}" TextWrapping="Wrap"/><TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding MemoryReserved}"/>
+     <TextBlock Text="{Binding Text[VramTotal], Mode=OneTime}" TextWrapping="Wrap"/><TextBlock Grid.Column="1" Text="{Binding MemoryTotal}"/>
+     <TextBlock Grid.Row="1" Text="{Binding Text[VramUsed], Mode=OneTime}" TextWrapping="Wrap"/><TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding MemoryUsed}"/>
+     <TextBlock Grid.Row="2" Text="{Binding Text[VramFree], Mode=OneTime}" TextWrapping="Wrap"/><TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding MemoryFree}"/>
+     <TextBlock Grid.Row="3" Text="{Binding Text[VramReserved], Mode=OneTime}" TextWrapping="Wrap"/><TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding MemoryReserved}"/>
     </Grid>
     <ItemsControl ItemsSource="{Binding Sensors}"><ItemsControl.ItemTemplate><DataTemplate><StackPanel Spacing="4" Margin="0,0,0,14">
      <TextBlock Text="{Binding Label}" FontWeight="SemiBold"/><TextBlock Text="{Binding Value}" FontSize="18" Foreground="{ThemeResource RoseBrush}" TextWrapping="Wrap"/>
      <TextBlock Text="{Binding Detail}" TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource MutedBrush}"/>
     </StackPanel></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
-    <TextBlock Text="{Binding Text[GpuDefinitions]}" TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource MutedBrush}"/>
+    <TextBlock Text="{Binding Text[GpuDefinitions], Mode=OneTime}" TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource MutedBrush}"/>
    </StackPanel>
   </Expander>
  </StackPanel>

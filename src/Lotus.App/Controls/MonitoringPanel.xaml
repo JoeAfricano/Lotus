@@ -1,6 +1,6 @@
 <UserControl x:Class="Lotus.App.Controls.MonitoringPanel" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="using:Lotus.App.Controls">
  <StackPanel Spacing="14">
-  <TextBlock Text="{Binding Text[MonitoringFocus]}" TextWrapping="Wrap" Foreground="{ThemeResource MutedBrush}"/>
+  <TextBlock Text="{Binding Text[MonitoringFocus], Mode=OneTime}" TextWrapping="Wrap" Foreground="{ThemeResource MutedBrush}"/>
   <TextBlock Text="{Binding LastUpdate}" AutomationProperties.AutomationId="monitor-updated" FontSize="12" Foreground="{ThemeResource RoseBrush}"/>
   <Grid x:Name="Cards" ColumnSpacing="16" RowSpacing="16" SizeChanged="OnCardsSizeChanged">
    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
@@ -11,32 +11,32 @@
     <TextBlock Text="{Binding CpuName}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.AutomationId="monitor-cpu-name"/>
     <TextBlock Text="{Binding CpuPercent}" Style="{StaticResource MetricValueStyle}" AutomationProperties.AutomationId="monitor-cpu-percent"/>
     <TextBlock Text="{Binding CpuStatus}" Height="20" VerticalAlignment="Center" Padding="0,2,0,0" FontSize="12" Foreground="{ThemeResource MutedBrush}" AutomationProperties.AutomationId="monitor-cpu-status"/>
-    <local:TelemetryChart x:Name="CpuChart" Height="90" AutomationProperties.Name="{Binding Text[CpuChart]}"/>
+    <local:TelemetryChart x:Name="CpuChart" Height="90" AutomationProperties.Name="{Binding Text[CpuChart], Mode=OneTime}"/>
    </StackPanel></ContentControl>
    <ContentControl x:Name="MemoryCard" Grid.Column="1" Style="{StaticResource CardControlStyle}"><StackPanel Spacing="8">
-    <TextBlock Text="{Binding Text[Memory]}" Style="{StaticResource EyebrowStyle}"/>
-    <TextBlock Text="{Binding Text[PhysicalMemory]}" FontSize="18" FontWeight="SemiBold"/>
+    <TextBlock Text="{Binding Text[Memory], Mode=OneTime}" Style="{StaticResource EyebrowStyle}"/>
+    <TextBlock Text="{Binding Text[PhysicalMemory], Mode=OneTime}" FontSize="18" FontWeight="SemiBold"/>
     <TextBlock Text="{Binding MemoryPercent}" Style="{StaticResource MetricValueStyle}" AutomationProperties.AutomationId="monitor-memory-percent"/>
     <TextBlock Text="{Binding MemorySummary}" Height="20" FontSize="14" AutomationProperties.AutomationId="monitor-memory-summary"/>
-    <local:TelemetryChart x:Name="MemoryChart" Height="90" AutomationProperties.Name="{Binding Text[MemoryChart]}"/>
+    <local:TelemetryChart x:Name="MemoryChart" Height="90" AutomationProperties.Name="{Binding Text[MemoryChart], Mode=OneTime}"/>
    </StackPanel></ContentControl>
   </Grid>
   <TextBlock Text="{Binding GpuStatus}" Foreground="{ThemeResource MutedBrush}" FontSize="12" TextWrapping="Wrap" AutomationProperties.AutomationId="monitor-gpu-status"/>
   <ItemsControl ItemsSource="{Binding Gpus}"><ItemsControl.ItemTemplate><DataTemplate><local:GpuPanel Margin="0,0,0,14"/></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
-  <Expander Header="{Binding Text[CollectorDetails]}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+  <Expander Header="{Binding Text[CollectorDetails], Mode=OneTime}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
    <StackPanel Spacing="10">
     <TextBlock Text="{Binding CoreCounts}" TextWrapping="Wrap"/>
-    <TextBlock Text="{Binding Text[LotusCpu]}" FontWeight="SemiBold"/><TextBlock Text="{Binding ProcessCpu}" AutomationProperties.AutomationId="monitor-process-cpu"/>
-    <TextBlock Text="{Binding Text[WorkingSet]}"/><TextBlock Text="{Binding WorkingSet}" AutomationProperties.AutomationId="monitor-working-set"/>
-    <TextBlock Text="{Binding Text[PrivateCommit]}"/><TextBlock Text="{Binding PrivateCommit}" AutomationProperties.AutomationId="monitor-private-commit"/>
-    <TextBlock Text="{Binding Text[PhysicalAvailable]}"/><TextBlock Text="{Binding AvailableMemory}" AutomationProperties.AutomationId="monitor-memory-available"/>
+    <TextBlock Text="{Binding Text[LotusCpu], Mode=OneTime}" FontWeight="SemiBold"/><TextBlock Text="{Binding ProcessCpu}" AutomationProperties.AutomationId="monitor-process-cpu"/>
+    <TextBlock Text="{Binding Text[WorkingSet], Mode=OneTime}"/><TextBlock Text="{Binding WorkingSet}" AutomationProperties.AutomationId="monitor-working-set"/>
+    <TextBlock Text="{Binding Text[PrivateCommit], Mode=OneTime}"/><TextBlock Text="{Binding PrivateCommit}" AutomationProperties.AutomationId="monitor-private-commit"/>
+    <TextBlock Text="{Binding Text[PhysicalAvailable], Mode=OneTime}"/><TextBlock Text="{Binding AvailableMemory}" AutomationProperties.AutomationId="monitor-memory-available"/>
     <TextBlock Text="{Binding MemoryStatus}" AutomationProperties.AutomationId="monitor-memory-status"/>
     <TextBlock Text="{Binding CpuSource}" TextWrapping="Wrap"/><TextBlock Text="{Binding MemorySource}" TextWrapping="Wrap"/>
-    <TextBlock Text="{Binding Text[FrequencyUnavailable]}" TextWrapping="Wrap" Foreground="{ThemeResource MutedBrush}"/>
-    <TextBlock Text="{Binding Text[CpuTemperatureUnavailable]}" TextWrapping="Wrap" Foreground="{ThemeResource MutedBrush}"/>
-    <TextBlock Text="{Binding Text[PhysicalDefinition]}" TextWrapping="Wrap" Foreground="{ThemeResource MutedBrush}"/>
-    <TextBlock Text="{Binding Text[ProcessMemoryDefinition]}" TextWrapping="Wrap" Foreground="{ThemeResource MutedBrush}"/>
-    <TextBlock Text="{Binding Text[MonitoringLimitations]}" TextWrapping="Wrap" Foreground="{ThemeResource MutedBrush}"/>
+    <TextBlock Text="{Binding Text[FrequencyUnavailable], Mode=OneTime}" TextWrapping="Wrap" Foreground="{ThemeResource MutedBrush}"/>
+    <TextBlock Text="{Binding Text[CpuTemperatureUnavailable], Mode=OneTime}" TextWrapping="Wrap" Foreground="{ThemeResource MutedBrush}"/>
+    <TextBlock Text="{Binding Text[PhysicalDefinition], Mode=OneTime}" TextWrapping="Wrap" Foreground="{ThemeResource MutedBrush}"/>
+    <TextBlock Text="{Binding Text[ProcessMemoryDefinition], Mode=OneTime}" TextWrapping="Wrap" Foreground="{ThemeResource MutedBrush}"/>
+    <TextBlock Text="{Binding Text[MonitoringLimitations], Mode=OneTime}" TextWrapping="Wrap" Foreground="{ThemeResource MutedBrush}"/>
    </StackPanel>
   </Expander>
  </StackPanel>

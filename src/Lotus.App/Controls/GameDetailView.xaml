@@ -7,7 +7,7 @@
    <Rectangle><Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#1012090F" Offset="0"/><GradientStop Color="#9912090F" Offset="0.55"/><GradientStop Color="#F212090F" Offset="1"/></LinearGradientBrush></Rectangle.Fill></Rectangle>
    <Rectangle><Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#CC12090F" Offset="0"/><GradientStop Color="#0012090F" Offset="0.7"/></LinearGradientBrush></Rectangle.Fill></Rectangle>
    <Button Click="OnBack" Style="{StaticResource SoftButtonStyle}" Margin="18" HorizontalAlignment="Left" VerticalAlignment="Top" Background="#9912090F" AutomationProperties.AutomationId="detail-back">
-    <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE72B;" FontSize="13"/><TextBlock Text="{Binding Text[GiBack]}"/></StackPanel>
+    <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE72B;" FontSize="13"/><TextBlock Text="{Binding Text[GiBack], Mode=OneTime}"/></StackPanel>
    </Button>
    <StackPanel VerticalAlignment="Bottom" Padding="28,0,28,24" Spacing="8">
     <TextBlock Text="{Binding Genres}" Style="{StaticResource EyebrowStyle}" Foreground="#F58BB7"/>
@@ -15,10 +15,10 @@
     <TextBlock Style="{StaticResource CaptionStyle}" FontSize="14"><Run Text="{Binding Release}"/><Run Text="   "/><Run Text="{Binding Studio}"/></TextBlock>
     <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,6,0,0">
      <Button Click="OnPlay" Style="{StaticResource PrimaryButtonStyle}" MinHeight="44" Visibility="{Binding CanPlay, Converter={StaticResource BooleanVisibility}}" AutomationProperties.AutomationId="detail-play">
-      <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xF5B0;" FontSize="14"/><TextBlock Text="{Binding Text[GiPlay]}"/></StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xF5B0;" FontSize="14"/><TextBlock Text="{Binding Text[GiPlay], Mode=OneTime}"/></StackPanel>
      </Button>
      <Button Click="OnStore" Style="{StaticResource SoftButtonStyle}" MinHeight="44" Visibility="{Binding StoreUrl, Converter={StaticResource PresenceVisibility}}">
-      <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE719;" FontSize="13"/><TextBlock Text="{Binding Text[GiStore]}"/></StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE719;" FontSize="13"/><TextBlock Text="{Binding Text[GiStore], Mode=OneTime}"/></StackPanel>
      </Button>
      <Button x:Name="WantButton" Click="OnWant" Style="{StaticResource SoftButtonStyle}" MinHeight="44" Visibility="{Binding HasTitle, Converter={StaticResource BooleanVisibility}}" AutomationProperties.AutomationId="detail-want">
       <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon x:Name="WantIcon" Glyph="&#xE734;" FontSize="13" Foreground="#EEC1A8"/><TextBlock x:Name="WantText"/></StackPanel>
@@ -32,9 +32,9 @@
 
   <!-- Loading / not found -->
   <StackPanel Orientation="Horizontal" Spacing="12" Visibility="{Binding Loading, Converter={StaticResource BooleanVisibility}}">
-   <ProgressRing IsActive="{Binding Loading}" Width="20" Height="20"/><TextBlock Text="{Binding Text[GiLoading]}" VerticalAlignment="Center"/>
+   <ProgressRing IsActive="{Binding Loading}" Width="20" Height="20"/><TextBlock Text="{Binding Text[GiLoading], Mode=OneTime}" VerticalAlignment="Center"/>
   </StackPanel>
-  <TextBlock Text="{Binding Text[GiFailed]}" Style="{StaticResource CaptionStyle}" FontSize="14" Visibility="{Binding Failed, Converter={StaticResource BooleanVisibility}}"/>
+  <TextBlock Text="{Binding Text[GiFailed], Mode=OneTime}" Style="{StaticResource CaptionStyle}" FontSize="14" Visibility="{Binding Failed, Converter={StaticResource BooleanVisibility}}"/>
 
   <!-- Scores -->
   <Grid ColumnSpacing="14" Visibility="{Binding HasInfo, Converter={StaticResource BooleanVisibility}}">
@@ -43,41 +43,41 @@
     <Grid ColumnSpacing="14"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
      <Border x:Name="McBadge" Width="56" Height="56" CornerRadius="12" Background="{ThemeResource SubtleBrush}"><TextBlock x:Name="McScore" Text="{Binding MetacriticText}" FontSize="28" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#12090F"/></Border>
      <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-      <TextBlock Text="{Binding Text[GiMetacritic]}" Style="{StaticResource EyebrowStyle}"/>
-      <HyperlinkButton Content="{Binding Text[GiOpenMetacritic]}" Click="OnMetacriticLink" Padding="0" FontSize="12" Visibility="{Binding MetacriticUrl, Converter={StaticResource PresenceVisibility}}"/>
-      <TextBlock Text="{Binding Text[GiNoMetacritic]}" Style="{StaticResource CaptionStyle}" Visibility="{Binding HasMetacritic, Converter={StaticResource BooleanVisibility}, ConverterParameter=Invert}"/>
+      <TextBlock Text="{Binding Text[GiMetacritic], Mode=OneTime}" Style="{StaticResource EyebrowStyle}"/>
+      <HyperlinkButton Content="{Binding Text[GiOpenMetacritic], Mode=OneTime}" Click="OnMetacriticLink" Padding="0" FontSize="12" Visibility="{Binding MetacriticUrl, Converter={StaticResource PresenceVisibility}}"/>
+      <TextBlock Text="{Binding Text[GiNoMetacritic], Mode=OneTime}" Style="{StaticResource CaptionStyle}" Visibility="{Binding HasMetacritic, Converter={StaticResource BooleanVisibility}, ConverterParameter=Invert}"/>
      </StackPanel>
     </Grid>
    </Border>
    <Border Grid.Column="1" Style="{StaticResource CompactCardStyle}">
     <StackPanel Spacing="4" VerticalAlignment="Center">
-     <TextBlock Text="{Binding Text[GiSteamReviews]}" Style="{StaticResource EyebrowStyle}"/>
+     <TextBlock Text="{Binding Text[GiSteamReviews], Mode=OneTime}" Style="{StaticResource EyebrowStyle}"/>
      <TextBlock Text="{Binding ReviewsLabel}" FontSize="18" FontWeight="SemiBold" Foreground="{ThemeResource GoldBrush}"/>
      <TextBlock Text="{Binding ReviewsText}" Style="{StaticResource CaptionStyle}"/>
     </StackPanel>
    </Border>
-   <Border Grid.Column="2" Style="{StaticResource CompactCardStyle}" ToolTipService.ToolTip="{Binding Text[GiDifficultyHint]}">
+   <Border Grid.Column="2" Style="{StaticResource CompactCardStyle}" ToolTipService.ToolTip="{Binding Text[GiDifficultyHint], Mode=OneTime}">
     <StackPanel Spacing="6" VerticalAlignment="Center">
-     <TextBlock Text="{Binding Text[GiDifficulty]}" Style="{StaticResource EyebrowStyle}"/>
+     <TextBlock Text="{Binding Text[GiDifficulty], Mode=OneTime}" Style="{StaticResource EyebrowStyle}"/>
      <StackPanel Orientation="Horizontal" Spacing="10">
       <StackPanel x:Name="DiffBars" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center"/>
       <TextBlock Text="{Binding DifficultyText}" FontSize="18" FontWeight="SemiBold"/>
      </StackPanel>
-     <TextBlock Text="{Binding Text[GiDifficultyHint]}" Style="{StaticResource CaptionStyle}" FontSize="12"/>
+     <TextBlock Text="{Binding Text[GiDifficultyHint], Mode=OneTime}" Style="{StaticResource CaptionStyle}" FontSize="12"/>
     </StackPanel>
    </Border>
   </Grid>
 
   <!-- Time to beat (HowLongToBeat): shown once the lookup finds the game -->
-  <Border Style="{StaticResource CompactCardStyle}" Visibility="{Binding HasLength, Converter={StaticResource BooleanVisibility}}" ToolTipService.ToolTip="{Binding Text[GiBeatHint]}" AutomationProperties.AutomationId="detail-length">
+  <Border Style="{StaticResource CompactCardStyle}" Visibility="{Binding HasLength, Converter={StaticResource BooleanVisibility}}" ToolTipService.ToolTip="{Binding Text[GiBeatHint], Mode=OneTime}" AutomationProperties.AutomationId="detail-length">
    <Grid ColumnSpacing="18"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
     <Border Width="56" Height="56" CornerRadius="12" Background="{ThemeResource SubtleBrush}"><FontIcon Glyph="&#xE916;" FontSize="22" Foreground="{ThemeResource GoldBrush}"/></Border>
     <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-     <TextBlock Text="{Binding Text[GiBeatTitle]}" Style="{StaticResource EyebrowStyle}"/>
+     <TextBlock Text="{Binding Text[GiBeatTitle], Mode=OneTime}" Style="{StaticResource EyebrowStyle}"/>
      <TextBlock><Run Text="{Binding LengthMain}" FontSize="20" FontWeight="SemiBold" Foreground="{ThemeResource GoldBrush}"/><Run Text="  "/><Run Text="{Binding LengthMainLabel}"/></TextBlock>
      <TextBlock Text="{Binding LengthMore}" Style="{StaticResource CaptionStyle}" Visibility="{Binding LengthMore, Converter={StaticResource PresenceVisibility}}"/>
     </StackPanel>
-    <HyperlinkButton Grid.Column="2" Content="{Binding Text[GiBeatOpen]}" Click="OnLengthLink" VerticalAlignment="Center" FontSize="12" Visibility="{Binding LengthUrl, Converter={StaticResource PresenceVisibility}}"/>
+    <HyperlinkButton Grid.Column="2" Content="{Binding Text[GiBeatOpen], Mode=OneTime}" Click="OnLengthLink" VerticalAlignment="Center" FontSize="12" Visibility="{Binding LengthUrl, Converter={StaticResource PresenceVisibility}}"/>
    </Grid>
   </Border>
 
@@ -104,9 +104,9 @@
   <!-- Synopsis + tags -->
   <Border Style="{StaticResource CardStyle}" Visibility="{Binding HasInfo, Converter={StaticResource BooleanVisibility}}">
    <StackPanel Spacing="10">
-    <TextBlock Text="{Binding Text[GiSynopsis]}" Style="{StaticResource SectionTitleStyle}"/>
+    <TextBlock Text="{Binding Text[GiSynopsis], Mode=OneTime}" Style="{StaticResource SectionTitleStyle}"/>
     <TextBlock Text="{Binding Synopsis}" Style="{StaticResource BodyStyle}" MaxWidth="900" HorizontalAlignment="Left"/>
-    <TextBlock Style="{StaticResource CaptionStyle}" Visibility="{Binding TagsText, Converter={StaticResource PresenceVisibility}}"><Run Text="{Binding Text[GiTags]}"/><Run Text=": "/><Run Text="{Binding TagsText}" Foreground="{ThemeResource MainTextBrush}"/></TextBlock>
+    <TextBlock Style="{StaticResource CaptionStyle}" Visibility="{Binding TagsText, Converter={StaticResource PresenceVisibility}}"><Run Text="{Binding Text[GiTags], Mode=OneTime}"/><Run Text=": "/><Run Text="{Binding TagsText}" Foreground="{ThemeResource MainTextBrush}"/></TextBlock>
    </StackPanel>
   </Border>
 

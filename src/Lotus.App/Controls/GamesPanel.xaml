@@ -3,14 +3,14 @@
   <!-- Toolbar: search, store filter, add, rescan -->
   <Grid ColumnSpacing="12" RowSpacing="12">
    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-   <TextBox PlaceholderText="{Binding Text[GamesSearch]}" Text="{Binding Search, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Padding="12,9,8,9" AutomationProperties.Name="{Binding Text[GamesSearch]}" AutomationProperties.AutomationId="games-search"/>
+   <TextBox PlaceholderText="{Binding Text[GamesSearch], Mode=OneTime}" Text="{Binding Search, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Padding="12,9,8,9" AutomationProperties.Name="{Binding Text[GamesSearch], Mode=OneTime}" AutomationProperties.AutomationId="games-search"/>
    <ComboBox Grid.Column="1" ItemsSource="{Binding Stores}" SelectedItem="{Binding SelectedStore, Mode=TwoWay}" DisplayMemberPath="Label" MinWidth="170" MinHeight="40" AutomationProperties.AutomationId="games-store"/>
    <!-- Visual 2.0: add and rescan live in one "+" menu, so the games come first -->
-   <DropDownButton x:Name="RescanButton" Grid.Column="2" MinHeight="40" MinWidth="56" CornerRadius="{StaticResource ControlRadius}" AutomationProperties.Name="{Binding Text[GamesAdd]}" AutomationProperties.AutomationId="games-more" ToolTipService.ToolTip="{Binding Text[GamesAdd]}">
+   <DropDownButton x:Name="RescanButton" Grid.Column="2" MinHeight="40" MinWidth="56" CornerRadius="{StaticResource ControlRadius}" AutomationProperties.Name="{Binding Text[GamesAdd], Mode=OneTime}" AutomationProperties.AutomationId="games-more" ToolTipService.ToolTip="{Binding Text[GamesAdd], Mode=OneTime}">
     <FontIcon x:Name="RescanIcon" Glyph="&#xE710;" FontSize="14"/>
     <DropDownButton.Flyout><MenuFlyout Placement="BottomEdgeAlignedRight">
-     <MenuFlyoutItem Text="{Binding Text[GamesAdd]}" Click="OnAddGame" AutomationProperties.AutomationId="games-add"><MenuFlyoutItem.Icon><FontIcon Glyph="&#xE710;"/></MenuFlyoutItem.Icon></MenuFlyoutItem>
-     <MenuFlyoutItem Text="{Binding Text[GamesRescan]}" Click="OnRescan" ToolTipService.ToolTip="{Binding Text[GamesReadOnly]}" AutomationProperties.AutomationId="games-rescan"><MenuFlyoutItem.Icon><FontIcon Glyph="&#xE72C;"/></MenuFlyoutItem.Icon></MenuFlyoutItem>
+     <MenuFlyoutItem Text="{Binding Text[GamesAdd], Mode=OneTime}" Click="OnAddGame" AutomationProperties.AutomationId="games-add"><MenuFlyoutItem.Icon><FontIcon Glyph="&#xE710;"/></MenuFlyoutItem.Icon></MenuFlyoutItem>
+     <MenuFlyoutItem Text="{Binding Text[GamesRescan], Mode=OneTime}" Click="OnRescan" ToolTipService.ToolTip="{Binding Text[GamesReadOnly], Mode=OneTime}" AutomationProperties.AutomationId="games-rescan"><MenuFlyoutItem.Icon><FontIcon Glyph="&#xE72C;"/></MenuFlyoutItem.Icon></MenuFlyoutItem>
     </MenuFlyout></DropDownButton.Flyout>
    </DropDownButton>
   </Grid>
@@ -31,9 +31,9 @@
      <TextBlock Text="{Binding ShaderJobDetail}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" app:Motion.Settle="True"/>
     </StackPanel>
     <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-     <Button Content="{Binding Text[ScsOpen]}" Click="OnOpenShaderToolButton" Style="{StaticResource SoftButtonStyle}" AutomationProperties.AutomationId="games-shader-open"/>
-     <Button Content="{Binding Text[DlgCancel]}" Click="OnCancelPrecompile" Style="{StaticResource SoftButtonStyle}" Visibility="{Binding ShaderJobActive, Converter={StaticResource BooleanVisibility}}" AutomationProperties.AutomationId="games-shader-cancel"/>
-     <Button Content="{Binding Text[GsClose]}" Click="OnDismissShader" Style="{StaticResource SoftButtonStyle}" Visibility="{Binding ShaderTask.Done, Converter={StaticResource BooleanVisibility}}" AutomationProperties.AutomationId="games-shader-dismiss"/>
+     <Button Content="{Binding Text[ScsOpen], Mode=OneTime}" Click="OnOpenShaderToolButton" Style="{StaticResource SoftButtonStyle}" AutomationProperties.AutomationId="games-shader-open"/>
+     <Button Content="{Binding Text[DlgCancel], Mode=OneTime}" Click="OnCancelPrecompile" Style="{StaticResource SoftButtonStyle}" Visibility="{Binding ShaderJobActive, Converter={StaticResource BooleanVisibility}}" AutomationProperties.AutomationId="games-shader-cancel"/>
+     <Button Content="{Binding Text[GsClose], Mode=OneTime}" Click="OnDismissShader" Style="{StaticResource SoftButtonStyle}" Visibility="{Binding ShaderTask.Done, Converter={StaticResource BooleanVisibility}}" AutomationProperties.AutomationId="games-shader-dismiss"/>
     </StackPanel>
     <StackPanel Grid.Row="1" Grid.ColumnSpan="3" Spacing="6">
      <controls:TaskProgressView State="{Binding ShaderTask}" AutomationProperties.AutomationId="games-shader-task"/>
@@ -44,12 +44,12 @@
   <Border Style="{StaticResource SettingRowStyle}" Visibility="{Binding ShowShaderToolOffer, Converter={StaticResource BooleanVisibility}}">
    <Grid ColumnSpacing="14"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
     <FontIcon Glyph="&#xE945;" FontSize="18" Foreground="{ThemeResource RoseBrush}" VerticalAlignment="Center"/>
-    <TextBlock Grid.Column="1" Text="{Binding Text[ScsOffer]}" Style="{StaticResource CaptionStyle}" VerticalAlignment="Center"/>
-    <HyperlinkButton Grid.Column="2" Content="{Binding Text[ScsOfferLink]}" Click="OnScsOffer" VerticalAlignment="Center"/>
+    <TextBlock Grid.Column="1" Text="{Binding Text[ScsOffer], Mode=OneTime}" Style="{StaticResource CaptionStyle}" VerticalAlignment="Center"/>
+    <HyperlinkButton Grid.Column="2" Content="{Binding Text[ScsOfferLink], Mode=OneTime}" Click="OnScsOffer" VerticalAlignment="Center"/>
    </Grid>
   </Border>
   <StackPanel Orientation="Horizontal" Spacing="12" Visibility="{Binding IsBusy, Converter={StaticResource BooleanVisibility}}">
-   <ProgressRing Width="20" Height="20" IsActive="{Binding IsBusy}"/><TextBlock Text="{Binding Text[GamesScanning]}" VerticalAlignment="Center"/>
+   <ProgressRing Width="20" Height="20" IsActive="{Binding IsBusy}"/><TextBlock Text="{Binding Text[GamesScanning], Mode=OneTime}" VerticalAlignment="Center"/>
   </StackPanel>
   <Border Style="{StaticResource CardStyle}" Visibility="{Binding IsEmpty, Converter={StaticResource BooleanVisibility}}">
    <StackPanel Spacing="12"><Border Style="{StaticResource IconBadgeStyle}" HorizontalAlignment="Left"><FontIcon Glyph="&#xE7FC;" Style="{StaticResource BadgeIconStyle}"/></Border><TextBlock Text="{Binding EmptyMessage}" Style="{StaticResource BodyStyle}"/></StackPanel>

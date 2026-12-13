@@ -66,14 +66,14 @@
       <TextBlock Grid.Column="1" Text="{Binding XpText}" FontWeight="SemiBold" Foreground="{ThemeResource GoldBrush}" VerticalAlignment="Center"/>
      </Grid>
      <ProgressBar Value="{Binding SummaryPercent}" Maximum="100" MinHeight="8" CornerRadius="4"/>
-     <TextBlock Text="{Binding Text[TrXpRule]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
+     <TextBlock Text="{Binding Text[TrXpRule], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
     </StackPanel>
    </Grid>
   </Border>
 
   <!-- Almost there -->
   <StackPanel Spacing="10" Visibility="{Binding HasNextUp, Converter={StaticResource BooleanVisibility}}">
-   <StackPanel Spacing="2"><TextBlock Text="{Binding Text[TrNextUp]}" Style="{StaticResource SectionTitleStyle}"/><TextBlock Text="{Binding Text[TrNextUpHint]}" Style="{StaticResource CaptionStyle}"/></StackPanel>
+   <StackPanel Spacing="2"><TextBlock Text="{Binding Text[TrNextUp], Mode=OneTime}" Style="{StaticResource SectionTitleStyle}"/><TextBlock Text="{Binding Text[TrNextUpHint], Mode=OneTime}" Style="{StaticResource CaptionStyle}"/></StackPanel>
    <ItemsRepeater ItemsSource="{Binding NextUp}" ItemTemplate="{StaticResource TrophyTemplate}" AutomationProperties.AutomationId="trophies-next">
     <ItemsRepeater.Layout><UniformGridLayout MinItemWidth="280" MinItemHeight="150" MinRowSpacing="12" MinColumnSpacing="12" ItemsStretch="Fill" MaximumRowsOrColumns="3"/></ItemsRepeater.Layout>
    </ItemsRepeater>
@@ -81,7 +81,7 @@
 
   <!-- Showcase: rarest Steam unlocks -->
   <StackPanel Spacing="10" Visibility="{Binding HasShowcase, Converter={StaticResource BooleanVisibility}}">
-   <StackPanel Spacing="2"><TextBlock Text="{Binding Text[TrShowcase]}" Style="{StaticResource SectionTitleStyle}"/><TextBlock Text="{Binding Text[TrShowcaseHint]}" Style="{StaticResource CaptionStyle}"/></StackPanel>
+   <StackPanel Spacing="2"><TextBlock Text="{Binding Text[TrShowcase], Mode=OneTime}" Style="{StaticResource SectionTitleStyle}"/><TextBlock Text="{Binding Text[TrShowcaseHint], Mode=OneTime}" Style="{StaticResource CaptionStyle}"/></StackPanel>
    <ItemsRepeater ItemsSource="{Binding Showcase}" ItemTemplate="{StaticResource ShowcaseTemplate}" AutomationProperties.AutomationId="trophies-showcase">
     <ItemsRepeater.Layout><UniformGridLayout MinItemWidth="280" MinItemHeight="96" MinRowSpacing="12" MinColumnSpacing="12" ItemsStretch="Fill" MaximumRowsOrColumns="3"/></ItemsRepeater.Layout>
    </ItemsRepeater>

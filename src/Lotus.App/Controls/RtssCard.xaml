@@ -6,24 +6,24 @@
     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
     <Border Style="{StaticResource IconBadgeStyle}"><FontIcon Glyph="&#xE7F4;" Style="{StaticResource BadgeIconStyle}"/></Border>
     <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
-     <TextBlock Text="{Binding Text[IntOverlayCardTitle]}" FontWeight="SemiBold"/>
+     <TextBlock Text="{Binding Text[IntOverlayCardTitle], Mode=OneTime}" FontWeight="SemiBold"/>
      <TextBlock Text="{Binding RtssStatus}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap" AutomationProperties.AutomationId="int-rtss-status"/>
     </StackPanel>
     <TextBlock Grid.Column="2" Text="{Binding LayoutStatus}" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource GoldBrush}" VerticalAlignment="Center" AutomationProperties.AutomationId="int-layout-status"/>
    </Grid>
    <!-- Main choice first: the full Lotus overlay; the simple OSD stays as an alternative. -->
    <StackPanel Orientation="Horizontal" Spacing="8" Visibility="{Binding RtssInstalled, Converter={StaticResource BooleanVisibility}}">
-    <Button Content="{Binding Text[IntLayoutExport]}" Click="OnExportLayout" Style="{StaticResource SoftButtonStyle}" AutomationProperties.AutomationId="int-layout-export"/>
+    <Button Content="{Binding Text[IntLayoutExport], Mode=OneTime}" Click="OnExportLayout" Style="{StaticResource SoftButtonStyle}" AutomationProperties.AutomationId="int-layout-export"/>
    </StackPanel>
-   <Expander Header="{Binding Text[IntSimpleOsd]}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Visibility="{Binding RtssInstalled, Converter={StaticResource BooleanVisibility}}">
+   <Expander Header="{Binding Text[IntSimpleOsd], Mode=OneTime}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Visibility="{Binding RtssInstalled, Converter={StaticResource BooleanVisibility}}">
     <StackPanel Spacing="10">
-     <TextBlock app:Rich.Text="{Binding Text[IntNeonWhat]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
-     <Button Content="{Binding Text[IntLayoutNeon]}" Click="OnActivateNeon" Style="{StaticResource SoftButtonStyle}" AutomationProperties.AutomationId="int-layout-neon"/>
+     <TextBlock app:Rich.Text="{Binding Text[IntNeonWhat], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
+     <Button Content="{Binding Text[IntLayoutNeon], Mode=OneTime}" Click="OnActivateNeon" Style="{StaticResource SoftButtonStyle}" AutomationProperties.AutomationId="int-layout-neon"/>
      <Border Height="1" Background="{ThemeResource DividerBrush}" Margin="0,4"/>
-     <TextBlock Text="{Binding Text[IntRtssWhat]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
+     <TextBlock Text="{Binding Text[IntRtssWhat], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
      <StackPanel Orientation="Horizontal" Spacing="8">
-      <Button Content="{Binding Text[IntOverlayApply]}" Click="OnApplyOverlay" Style="{StaticResource SoftButtonStyle}" AutomationProperties.AutomationId="int-rtss-apply"/>
-      <Button Content="{Binding Text[GsRestore]}" Click="OnRestoreOverlay" Style="{StaticResource SoftButtonStyle}" Visibility="{Binding CanRestoreRtss, Converter={StaticResource BooleanVisibility}}" AutomationProperties.AutomationId="int-rtss-restore"/>
+      <Button Content="{Binding Text[IntOverlayApply], Mode=OneTime}" Click="OnApplyOverlay" Style="{StaticResource SoftButtonStyle}" AutomationProperties.AutomationId="int-rtss-apply"/>
+      <Button Content="{Binding Text[GsRestore], Mode=OneTime}" Click="OnRestoreOverlay" Style="{StaticResource SoftButtonStyle}" Visibility="{Binding CanRestoreRtss, Converter={StaticResource BooleanVisibility}}" AutomationProperties.AutomationId="int-rtss-restore"/>
      </StackPanel>
     </StackPanel>
    </Expander>
