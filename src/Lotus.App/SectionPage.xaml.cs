@@ -36,7 +36,13 @@ public sealed partial class SectionPage : Page
     public bool ShowFaq { get; private set; }
     public bool ShowBackup { get; private set; }
     public bool ShowUpdates { get; private set; }
-    public SectionPage() => InitializeComponent();
+    public SectionPage()
+    {
+        InitializeComponent();
+        // Light mode drops the frame's content without a navigation, so OnNavigatedFrom never runs for that page:
+        // stop listening to the shell when the page leaves the screen too, or the shell keeps the old page alive.
+        Unloaded += (_, _) => { if (!IsLoaded) StopRouteWatch(); };
+    }
     private void OnEditProfile(object sender, RoutedEventArgs e) => MainWindow.Shell?.OpenOnboarding(edit: true);
     // Home game shortcuts: the cover opens My Games (Play on the cover starts the game itself).
     private void OnOpenGames(object sender, RoutedEventArgs e) => shell?.NavigateCommand.Execute("games");
@@ -335,8 +341,12 @@ public sealed partial class SectionPage : Page
     }
     protected override void OnNavigatedFrom(NavigationEventArgs e)
     {
+        StopRouteWatch(); base.OnNavigatedFrom(e);
+    }
+    private void StopRouteWatch()
+    {
         if (shell is not null) shell.PropertyChanged -= OnRouteChanged;
-        shell = null; base.OnNavigatedFrom(e);
+        shell = null;
     }
     private void OnRouteChanged(object? sender, PropertyChangedEventArgs args)
     {
