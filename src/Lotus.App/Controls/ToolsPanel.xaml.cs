@@ -11,6 +11,9 @@ public sealed partial class ToolsPanel : UserControl
     public ToolsPanel()
     {
         InitializeComponent();
+        Hub.SizeChanged += (_, e) => Arrange(e.NewSize.Width); // once: tiles are rebuilt on every visit
+        // The Check-up outlives this tab: drop the ring handler when the tab leaves the screen.
+        Unloaded += (_, _) => { if (!IsLoaded && ringSource is not null && ringHandler is not null) { ringSource.PropertyChanged -= ringHandler; ringSource = null; ringHandler = null; } };
         Loaded += async (_, _) =>
         {
             if (DataContext is not ToolsViewModel vm) return;
@@ -98,7 +101,6 @@ public sealed partial class ToolsPanel : UserControl
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(panel, "tools-panel-" + panels.Count);
             panels.Add((panel, rows, count, items));
         }
-        Hub.SizeChanged += (_, e) => Arrange(e.NewSize.Width);
         // One ring handler at a time (this runs on every build), and none while the tab is off screen.
         if (ringSource is not null && ringHandler is not null) ringSource.PropertyChanged -= ringHandler;
         ringSource = null; ringHandler = null;

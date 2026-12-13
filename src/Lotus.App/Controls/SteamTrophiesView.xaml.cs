@@ -12,6 +12,7 @@ public sealed partial class SteamTrophiesView : UserControl
     {
         InitializeComponent();
         DataContextChanged += (_, _) => { if (Vm is { } vm) { vm.PropertyChanged -= OnVm; vm.PropertyChanged += OnVm; Paint(); } };
+        WhileShown.Hook(this, () => { if (Vm is { } vm) vm.PropertyChanged += OnVm; }, () => { if (Vm is { } vm) vm.PropertyChanged -= OnVm; });
     }
 
     private void OnVm(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
