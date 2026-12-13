@@ -27,7 +27,13 @@ public sealed partial class ContinueCard : UserControl
     private bool tight;
     private StackPanel? heroText;
     private Thickness TextMargin() => Bleed ? new Thickness(40, 0, 40, tight ? 28 : 64) : new Thickness(32, 0, 32, 28);
-    public ContinueCard() { Content = root; root.Background = (Brush)Application.Current.Resources["HeroBrush"]; RequestedTheme = ElementTheme.Dark; } // photo hero: white text and dark buttons in both themes
+    public ContinueCard()
+    {
+        Content = root; root.Background = (Brush)Application.Current.Resources["HeroBrush"]; RequestedTheme = ElementTheme.Dark; // photo hero: white text and dark buttons in both themes
+        // The art's slow push-in (Drift, up to 8%) is a compositor scale that ignores layout bounds: without a
+        // clip the photo spills past the hero (Home's edge-to-edge hero has no rounded corners to clip it).
+        root.SizeChanged += (_, e) => root.Clip = new RectangleGeometry { Rect = new Windows.Foundation.Rect(0, 0, e.NewSize.Width, e.NewSize.Height) };
+    }
 
     public void Show(SectionViewModel vm)
     {
