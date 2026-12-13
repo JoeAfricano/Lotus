@@ -16,7 +16,8 @@ public sealed partial class PowerProfilesPanel : UserControl
             live ??= DispatcherQueue.CreateTimer(); live.Interval = TimeSpan.FromSeconds(3); live.Tick -= OnLive; live.Tick += OnLive; live.Start();
             if (DataContext is Lotus.Core.Optimization.PowerProfilesViewModel model) await model.RefreshAsync();
         };
-        Unloaded += (_, _) => live?.Stop();
+        // A timer whose Tick reaches back to it is a native-managed cycle the GC can't see: unhook it off screen.
+        Unloaded += (_, _) => { if (!IsLoaded && live is not null) { live.Stop(); live.Tick -= OnLive; } };
         DataContextChanged += (_, _) => Attach(DataContext as Lotus.Core.Optimization.PowerProfilesViewModel);
     }
 
