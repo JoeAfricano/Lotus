@@ -41,7 +41,7 @@ public sealed partial class SectionPage : Page
         InitializeComponent();
         // Light mode drops the frame's content without a navigation, so OnNavigatedFrom never runs for that page:
         // stop listening to the shell when the page leaves the screen too, or the shell keeps the old page alive.
-        Unloaded += (_, _) => { if (!IsLoaded) StopRouteWatch(); };
+        Unloaded += (_, _) => { if (!IsLoaded) { StopRouteWatch(); UnhookLists(this); } };
     }
     private void OnEditProfile(object sender, RoutedEventArgs e) => MainWindow.Shell?.OpenOnboarding(edit: true);
     // Home game shortcuts: the cover opens My Games (Play on the cover starts the game itself).
@@ -342,6 +342,16 @@ public sealed partial class SectionPage : Page
     protected override void OnNavigatedFrom(NavigationEventArgs e)
     {
         StopRouteWatch(); base.OnNavigatedFrom(e);
+    }
+    // Lists bound to collections owned by long-lived view models (Guided.Questions, Games.Featured, GameList.Items...):
+    // WinUI registers a native handler on the managed collection, and that handler keeps the old page's native tree
+    // alive (seen in a dump: ObservableCollection -> NotifyCollectionChangedEventHandler+NativeDelegateWrapper, 61 of
+    // them after ten menu loops; 4 with this). Unbinding the lists of a page that left drops those handlers.
+    private static void UnhookLists(DependencyObject o)
+    {
+        if (o is ItemsControl list) list.ItemsSource = null;
+        else if (o is ItemsRepeater repeater) repeater.ItemsSource = null;
+        for (int i = 0, n = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChildrenCount(o); i < n; i++) UnhookLists(Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChild(o, i));
     }
     private void StopRouteWatch()
     {
