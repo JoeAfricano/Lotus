@@ -21,15 +21,15 @@
       <TextBlock Text="{Binding Name}" FontSize="20" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
       <Border CornerRadius="9" Padding="8,2" Background="{ThemeResource AccentSoftBrush}" VerticalAlignment="Center"><TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource GoldBrush}"><Run Text="{Binding LevelText}"/><Run Text=" · "/><Run Text="{Binding TitleText}"/></TextBlock></Border>
      </StackPanel>
-     <TextBox x:Name="BioBox" Text="{Binding Bio, Mode=TwoWay}" PlaceholderText="{Binding Text[DyBioPlaceholder], Mode=OneTime}" MaxLength="160" Background="Transparent" BorderThickness="0,0,0,1" Padding="0,2" FontSize="14" MinHeight="26" MinWidth="280" HorizontalAlignment="Left"
-              AutomationProperties.Name="{Binding Text[DyBio], Mode=OneTime}" AutomationProperties.AutomationId="diary-bio"/>
+     <TextBox x:Name="BioBox" Text="{Binding Bio, Mode=TwoWay}" PlaceholderText="{Binding Text[DyBioPlaceholder]}" MaxLength="160" Background="Transparent" BorderThickness="0,0,0,1" Padding="0,2" FontSize="14" MinHeight="26" MinWidth="280" HorizontalAlignment="Left"
+              AutomationProperties.Name="{Binding Text[DyBio]}" AutomationProperties.AutomationId="diary-bio"/>
     </StackPanel>
     <!-- Stats: four compact numbers in a row -->
     <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="20" VerticalAlignment="Center">
-     <StackPanel><TextBlock Text="{Binding StatCompleted}" FontSize="20" FontWeight="SemiBold" Foreground="{ThemeResource GoldBrush}"/><TextBlock Text="{Binding Text[DyStatCompleted], Mode=OneTime}" FontSize="12" Foreground="{ThemeResource MutedBrush}"/></StackPanel>
-     <StackPanel><TextBlock Text="{Binding StatHours}" FontSize="20" FontWeight="SemiBold" Foreground="{ThemeResource GoldBrush}"/><TextBlock Text="{Binding Text[DyStatHours], Mode=OneTime}" FontSize="12" Foreground="{ThemeResource MutedBrush}"/></StackPanel>
-     <StackPanel><TextBlock Text="{Binding StatAverage}" FontSize="20" FontWeight="SemiBold" Foreground="{ThemeResource GoldBrush}"/><TextBlock Text="{Binding Text[DyStatAverage], Mode=OneTime}" FontSize="12" Foreground="{ThemeResource MutedBrush}"/></StackPanel>
-     <StackPanel><TextBlock Text="{Binding StatYear}" FontSize="20" FontWeight="SemiBold" Foreground="{ThemeResource GoldBrush}"/><TextBlock Text="{Binding Text[DyStatYear], Mode=OneTime}" FontSize="12" Foreground="{ThemeResource MutedBrush}"/></StackPanel>
+     <StackPanel><TextBlock Text="{Binding StatCompleted}" FontSize="20" FontWeight="SemiBold" Foreground="{ThemeResource GoldBrush}"/><TextBlock Text="{Binding Text[DyStatCompleted]}" FontSize="12" Foreground="{ThemeResource MutedBrush}"/></StackPanel>
+     <StackPanel><TextBlock Text="{Binding StatHours}" FontSize="20" FontWeight="SemiBold" Foreground="{ThemeResource GoldBrush}"/><TextBlock Text="{Binding Text[DyStatHours]}" FontSize="12" Foreground="{ThemeResource MutedBrush}"/></StackPanel>
+     <StackPanel><TextBlock Text="{Binding StatAverage}" FontSize="20" FontWeight="SemiBold" Foreground="{ThemeResource GoldBrush}"/><TextBlock Text="{Binding Text[DyStatAverage]}" FontSize="12" Foreground="{ThemeResource MutedBrush}"/></StackPanel>
+     <StackPanel><TextBlock Text="{Binding StatYear}" FontSize="20" FontWeight="SemiBold" Foreground="{ThemeResource GoldBrush}"/><TextBlock Text="{Binding Text[DyStatYear]}" FontSize="12" Foreground="{ThemeResource MutedBrush}"/></StackPanel>
     </StackPanel>
     <StackPanel Grid.Column="3" Width="190" Spacing="5" VerticalAlignment="Center">
      <Grid><TextBlock Text="{Binding TitleText}" FontWeight="SemiBold" FontSize="12"/><TextBlock Text="{Binding XpText}" FontSize="12" Foreground="{ThemeResource MutedBrush}" HorizontalAlignment="Right"/></Grid>
@@ -55,8 +55,8 @@
       <Border CornerRadius="12" Padding="10,3" Background="{ThemeResource AccentSoftBrush}"><TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource GoldBrush}"><Run Text="{Binding LevelText}"/><Run Text=" · "/><Run Text="{Binding TitleText}"/></TextBlock></Border>
       <Border CornerRadius="12" Padding="10,3" Background="{ThemeResource SubtleBrush}"><TextBlock Text="{Binding Achievements.SummaryText}" FontSize="12"/></Border>
      </StackPanel>
-     <TextBox x:Name="FullBioBox" Text="{Binding Bio, Mode=TwoWay}" PlaceholderText="{Binding Text[DyBioPlaceholder], Mode=OneTime}" MaxLength="160" Background="Transparent" BorderThickness="0,0,0,1" Padding="0,4" MinWidth="320" HorizontalAlignment="Left"
-              AutomationProperties.Name="{Binding Text[DyBio], Mode=OneTime}" AutomationProperties.AutomationId="diary-bio-full"/>
+     <TextBox x:Name="FullBioBox" Text="{Binding Bio, Mode=TwoWay}" PlaceholderText="{Binding Text[DyBioPlaceholder]}" MaxLength="160" Background="Transparent" BorderThickness="0,0,0,1" Padding="0,4" MinWidth="320" HorizontalAlignment="Left"
+              AutomationProperties.Name="{Binding Text[DyBio]}" AutomationProperties.AutomationId="diary-bio-full"/>
     </StackPanel>
     <StackPanel Grid.Column="2" Width="230" Spacing="6" VerticalAlignment="Center">
      <Grid><TextBlock Text="{Binding TitleText}" FontWeight="SemiBold"/><TextBlock Text="{Binding XpText}" Style="{StaticResource CaptionStyle}" HorizontalAlignment="Right"/></Grid>
@@ -65,10 +65,10 @@
     <!-- Stats -->
     <Grid Grid.Row="1" Grid.ColumnSpan="3" ColumnSpacing="12">
      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
-     <Border Style="{StaticResource CompactCardStyle}" Padding="14,10"><StackPanel><TextBlock Text="{Binding StatCompleted}" FontSize="28" FontWeight="SemiBold" Foreground="{ThemeResource GoldBrush}"/><TextBlock Text="{Binding Text[DyStatCompleted], Mode=OneTime}" Style="{StaticResource CaptionStyle}"/></StackPanel></Border>
-     <Border Grid.Column="1" Style="{StaticResource CompactCardStyle}" Padding="14,10"><StackPanel><TextBlock Text="{Binding StatHours}" FontSize="28" FontWeight="SemiBold" Foreground="{ThemeResource GoldBrush}"/><TextBlock Text="{Binding Text[DyStatHours], Mode=OneTime}" Style="{StaticResource CaptionStyle}"/></StackPanel></Border>
-     <Border Grid.Column="2" Style="{StaticResource CompactCardStyle}" Padding="14,10"><StackPanel><TextBlock Text="{Binding StatAverage}" FontSize="28" FontWeight="SemiBold" Foreground="{ThemeResource GoldBrush}"/><TextBlock Text="{Binding Text[DyStatAverage], Mode=OneTime}" Style="{StaticResource CaptionStyle}"/></StackPanel></Border>
-     <Border Grid.Column="3" Style="{StaticResource CompactCardStyle}" Padding="14,10"><StackPanel><TextBlock Text="{Binding StatYear}" FontSize="28" FontWeight="SemiBold" Foreground="{ThemeResource GoldBrush}"/><TextBlock Text="{Binding Text[DyStatYear], Mode=OneTime}" Style="{StaticResource CaptionStyle}"/></StackPanel></Border>
+     <Border Style="{StaticResource CompactCardStyle}" Padding="14,10"><StackPanel><TextBlock Text="{Binding StatCompleted}" FontSize="28" FontWeight="SemiBold" Foreground="{ThemeResource GoldBrush}"/><TextBlock Text="{Binding Text[DyStatCompleted]}" Style="{StaticResource CaptionStyle}"/></StackPanel></Border>
+     <Border Grid.Column="1" Style="{StaticResource CompactCardStyle}" Padding="14,10"><StackPanel><TextBlock Text="{Binding StatHours}" FontSize="28" FontWeight="SemiBold" Foreground="{ThemeResource GoldBrush}"/><TextBlock Text="{Binding Text[DyStatHours]}" Style="{StaticResource CaptionStyle}"/></StackPanel></Border>
+     <Border Grid.Column="2" Style="{StaticResource CompactCardStyle}" Padding="14,10"><StackPanel><TextBlock Text="{Binding StatAverage}" FontSize="28" FontWeight="SemiBold" Foreground="{ThemeResource GoldBrush}"/><TextBlock Text="{Binding Text[DyStatAverage]}" Style="{StaticResource CaptionStyle}"/></StackPanel></Border>
+     <Border Grid.Column="3" Style="{StaticResource CompactCardStyle}" Padding="14,10"><StackPanel><TextBlock Text="{Binding StatYear}" FontSize="28" FontWeight="SemiBold" Foreground="{ThemeResource GoldBrush}"/><TextBlock Text="{Binding Text[DyStatYear]}" Style="{StaticResource CaptionStyle}"/></StackPanel></Border>
     </Grid>
     </Grid>
     <Grid Grid.Row="1" ColumnSpacing="8">
@@ -101,10 +101,10 @@
   </Border>
   <!-- Sections: games, Lotus achievements (the diary medals live there too), Steam -->
   <SelectorBar x:Name="SectionBar" SelectionChanged="OnSection" AutomationProperties.AutomationId="diary-sections">
-   <SelectorBarItem x:Name="SectionGames" Tag="games" AutomationProperties.AutomationId="diary-section-games" Text="{Binding Text[DySectionGames], Mode=OneTime}" Icon="Library"/>
-   <SelectorBarItem x:Name="SectionStats" Tag="stats" AutomationProperties.AutomationId="diary-section-stats" Text="{Binding Text[DySectionStats], Mode=OneTime}"><SelectorBarItem.Icon><FontIcon Glyph="&#xE9D2;"/></SelectorBarItem.Icon></SelectorBarItem>
-   <SelectorBarItem x:Name="SectionTrophies" Tag="trophies" AutomationProperties.AutomationId="diary-section-trophies" Text="{Binding Text[DySectionTrophies], Mode=OneTime}"><SelectorBarItem.Icon><FontIcon Glyph="&#xE735;"/></SelectorBarItem.Icon></SelectorBarItem>
-   <SelectorBarItem x:Name="SectionSteam" Tag="steam" AutomationProperties.AutomationId="diary-section-steam" Text="{Binding Text[DySectionSteam], Mode=OneTime}"><SelectorBarItem.Icon><FontIcon Glyph="&#xE7FC;"/></SelectorBarItem.Icon></SelectorBarItem>
+   <SelectorBarItem x:Name="SectionGames" Tag="games" AutomationProperties.AutomationId="diary-section-games" Text="{Binding Text[DySectionGames]}" Icon="Library"/>
+   <SelectorBarItem x:Name="SectionStats" Tag="stats" AutomationProperties.AutomationId="diary-section-stats" Text="{Binding Text[DySectionStats]}"><SelectorBarItem.Icon><FontIcon Glyph="&#xE9D2;"/></SelectorBarItem.Icon></SelectorBarItem>
+   <SelectorBarItem x:Name="SectionTrophies" Tag="trophies" AutomationProperties.AutomationId="diary-section-trophies" Text="{Binding Text[DySectionTrophies]}"><SelectorBarItem.Icon><FontIcon Glyph="&#xE735;"/></SelectorBarItem.Icon></SelectorBarItem>
+   <SelectorBarItem x:Name="SectionSteam" Tag="steam" AutomationProperties.AutomationId="diary-section-steam" Text="{Binding Text[DySectionSteam]}"><SelectorBarItem.Icon><FontIcon Glyph="&#xE7FC;"/></SelectorBarItem.Icon></SelectorBarItem>
   </SelectorBar>
   <local:DiaryStatsView x:Name="StatsArea" DataContext="{Binding Stats}" Visibility="Collapsed" RecapRequested="OnRecap"/>
   <local:TrophiesView x:Name="TrophiesArea" DataContext="{Binding Achievements}" Visibility="Collapsed"/>
@@ -113,7 +113,7 @@
   <StackPanel x:Name="GamesArea" Spacing="18">
   <!-- Visual 2.0: "O que jogar agora?" stays one click away instead of a big card above the games -->
   <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="0" AutomationProperties.AutomationId="diary-play-next">
-   <Expander.Header><StackPanel Orientation="Horizontal" Spacing="10" Padding="0,8"><FontIcon Glyph="&#xE7FC;" FontSize="16" Foreground="{ThemeResource GoldBrush}"/><TextBlock Text="{Binding Text[PnTitle], Mode=OneTime}" Style="{StaticResource BodyStrongStyle}" VerticalAlignment="Center"/></StackPanel></Expander.Header>
+   <Expander.Header><StackPanel Orientation="Horizontal" Spacing="10" Padding="0,8"><FontIcon Glyph="&#xE7FC;" FontSize="16" Foreground="{ThemeResource GoldBrush}"/><TextBlock Text="{Binding Text[PnTitle]}" Style="{StaticResource BodyStrongStyle}" VerticalAlignment="Center"/></StackPanel></Expander.Header>
    <local:PlayNextView DataContext="{Binding PlayNext}" ShowTitle="False"/>
   </Expander>
   <!-- "Quero jogar" games on sale on Steam (only when there is one) -->
@@ -122,7 +122,7 @@
     <StackPanel Orientation="Horizontal" Spacing="10">
      <FontIcon Glyph="&#xE8EC;" FontSize="16" Foreground="{ThemeResource GoldBrush}"/>
      <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="SemiBold"/>
-     <TextBlock Text="{Binding Text[DlHint], Mode=OneTime}" Style="{StaticResource CaptionStyle}" VerticalAlignment="Center"/>
+     <TextBlock Text="{Binding Text[DlHint]}" Style="{StaticResource CaptionStyle}" VerticalAlignment="Center"/>
     </StackPanel>
     <ScrollViewer HorizontalScrollBarVisibility="Auto" HorizontalScrollMode="Enabled" VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled">
      <ItemsControl ItemsSource="{Binding Deals}">
@@ -150,13 +150,13 @@
   <!-- "Top 4" showcase: the player's favorite games, chosen by them (compact, the list stays the main content) -->
   <!-- With no favorite chosen yet, one invitation replaces the four empty boxes (visual 2.0) -->
   <Button x:Name="ShowcaseInvite" Visibility="Collapsed" Click="OnShowcaseInvite" Style="{StaticResource SoftButtonStyle}" HorizontalAlignment="Left" AutomationProperties.AutomationId="diary-showcase-invite">
-   <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE734;" FontSize="14" Foreground="{ThemeResource GoldBrush}"/><TextBlock Text="{Binding Text[DyShowcaseInvite], Mode=OneTime}"/></StackPanel>
+   <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE734;" FontSize="14" Foreground="{ThemeResource GoldBrush}"/><TextBlock Text="{Binding Text[DyShowcaseInvite]}"/></StackPanel>
   </Button>
   <Grid x:Name="ShowcaseRow" ColumnSpacing="18" AutomationProperties.AutomationId="diary-showcase">
    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
    <StackPanel VerticalAlignment="Center" Spacing="4" MaxWidth="170">
-    <TextBlock Text="{Binding Text[DyShowcaseTitle], Mode=OneTime}" FontSize="20" FontWeight="SemiBold" Foreground="{ThemeResource GoldBrush}"/>
-    <TextBlock Text="{Binding Text[DyShowcaseHint], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
+    <TextBlock Text="{Binding Text[DyShowcaseTitle]}" FontSize="20" FontWeight="SemiBold" Foreground="{ThemeResource GoldBrush}"/>
+    <TextBlock Text="{Binding Text[DyShowcaseHint]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
    </StackPanel>
    <ItemsControl Grid.Column="1" ItemsSource="{Binding Showcase}">
     <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="12"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
@@ -187,12 +187,12 @@
   <!-- Toolbar: search, sort and the layout switch (grid / list / table) -->
   <Grid ColumnSpacing="12">
    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="200"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-   <AutoSuggestBox PlaceholderText="{Binding Text[DySearch], Mode=OneTime}" QueryIcon="Find" TextChanged="OnSearch" VerticalAlignment="Center" AutomationProperties.AutomationId="diary-search"/>
+   <AutoSuggestBox PlaceholderText="{Binding Text[DySearch]}" QueryIcon="Find" TextChanged="OnSearch" VerticalAlignment="Center" AutomationProperties.AutomationId="diary-search"/>
    <ComboBox Grid.Column="1" ItemsSource="{Binding SortOptions}" DisplayMemberPath="Label" SelectedValuePath="Id" SelectedValue="{Binding Sort, Mode=TwoWay}" HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
    <SelectorBar x:Name="ViewBar" Grid.Column="2" SelectionChanged="OnViewBar" VerticalAlignment="Center" AutomationProperties.AutomationId="diary-view">
-    <SelectorBarItem x:Name="ViewGrid" Tag="grid" ToolTipService.ToolTip="{Binding Text[DyViewGrid], Mode=OneTime}" AutomationProperties.Name="{Binding Text[DyViewGrid], Mode=OneTime}" AutomationProperties.AutomationId="diary-view-grid"><SelectorBarItem.Icon><FontIcon Glyph="&#xF0E2;"/></SelectorBarItem.Icon></SelectorBarItem>
-    <SelectorBarItem x:Name="ViewList" Tag="list" ToolTipService.ToolTip="{Binding Text[DyViewList], Mode=OneTime}" AutomationProperties.Name="{Binding Text[DyViewList], Mode=OneTime}" AutomationProperties.AutomationId="diary-view-list"><SelectorBarItem.Icon><FontIcon Glyph="&#xE8FD;"/></SelectorBarItem.Icon></SelectorBarItem>
-    <SelectorBarItem x:Name="ViewTable" Tag="table" ToolTipService.ToolTip="{Binding Text[DyViewTable], Mode=OneTime}" AutomationProperties.Name="{Binding Text[DyViewTable], Mode=OneTime}" AutomationProperties.AutomationId="diary-view-table"><SelectorBarItem.Icon><FontIcon Glyph="&#xE80A;"/></SelectorBarItem.Icon></SelectorBarItem>
+    <SelectorBarItem x:Name="ViewGrid" Tag="grid" ToolTipService.ToolTip="{Binding Text[DyViewGrid]}" AutomationProperties.Name="{Binding Text[DyViewGrid]}" AutomationProperties.AutomationId="diary-view-grid"><SelectorBarItem.Icon><FontIcon Glyph="&#xF0E2;"/></SelectorBarItem.Icon></SelectorBarItem>
+    <SelectorBarItem x:Name="ViewList" Tag="list" ToolTipService.ToolTip="{Binding Text[DyViewList]}" AutomationProperties.Name="{Binding Text[DyViewList]}" AutomationProperties.AutomationId="diary-view-list"><SelectorBarItem.Icon><FontIcon Glyph="&#xE8FD;"/></SelectorBarItem.Icon></SelectorBarItem>
+    <SelectorBarItem x:Name="ViewTable" Tag="table" ToolTipService.ToolTip="{Binding Text[DyViewTable]}" AutomationProperties.Name="{Binding Text[DyViewTable]}" AutomationProperties.AutomationId="diary-view-table"><SelectorBarItem.Icon><FontIcon Glyph="&#xE80A;"/></SelectorBarItem.Icon></SelectorBarItem>
    </SelectorBar>
   </Grid>
   <!-- Filter chips (built from the player's own games), saved filters, and the active filters as text -->
@@ -204,7 +204,7 @@
     <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
     <StackPanel Orientation="Horizontal" Spacing="4">
      <TextBlock Text="{Binding ActiveFilters}" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource RoseBrush}" VerticalAlignment="Center" Visibility="{Binding HasFilters, Converter={StaticResource BooleanVisibility}}"/>
-     <HyperlinkButton Content="{Binding Text[DyFilterClear], Mode=OneTime}" Click="OnClearFilters" Padding="6,2" Visibility="{Binding HasFilters, Converter={StaticResource BooleanVisibility}}"/>
+     <HyperlinkButton Content="{Binding Text[DyFilterClear]}" Click="OnClearFilters" Padding="6,2" Visibility="{Binding HasFilters, Converter={StaticResource BooleanVisibility}}"/>
     </StackPanel>
     <TextBlock Grid.Column="1" Text="{Binding ResultCount}" Style="{StaticResource CaptionStyle}" VerticalAlignment="Center"/>
    </Grid>
@@ -214,12 +214,12 @@
   <Border Style="{StaticResource CardStyle}" Visibility="{Binding IsEmpty, Converter={StaticResource BooleanVisibility}}">
    <StackPanel Spacing="10" HorizontalAlignment="Center" Padding="0,14">
     <FontIcon Glyph="&#xE8F1;" FontSize="34" Foreground="{ThemeResource RoseBrush}"/>
-    <TextBlock Text="{Binding Text[DyEmptyTitle], Mode=OneTime}" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-    <TextBlock Text="{Binding Text[DyEmptyBody], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextAlignment="Center" MaxWidth="520"/>
-    <Button Content="{Binding Text[DyEmptyAction], Mode=OneTime}" Click="OnOpenGameList" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Center"/>
+    <TextBlock Text="{Binding Text[DyEmptyTitle]}" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+    <TextBlock Text="{Binding Text[DyEmptyBody]}" Style="{StaticResource CaptionStyle}" TextAlignment="Center" MaxWidth="520"/>
+    <Button Content="{Binding Text[DyEmptyAction]}" Click="OnOpenGameList" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Center"/>
    </StackPanel>
   </Border>
-  <TextBlock Text="{Binding Text[DyNoMatch], Mode=OneTime}" Style="{StaticResource CaptionStyle}" FontSize="14" Visibility="{Binding NoMatch, Converter={StaticResource BooleanVisibility}}"/>
+  <TextBlock Text="{Binding Text[DyNoMatch]}" Style="{StaticResource CaptionStyle}" FontSize="14" Visibility="{Binding NoMatch, Converter={StaticResource BooleanVisibility}}"/>
 
   <!-- Grid: cover wall (status and rating over the cover; hover shows hours and platform) -->
   <GridView x:Name="DiaryGrid" ItemsSource="{Binding Items}" SelectionMode="None" IsItemClickEnabled="True" ItemClick="OnGridItem" Padding="0"
@@ -257,13 +257,13 @@
   <StackPanel x:Name="DiaryTable" Spacing="4" Visibility="{Binding IsTable, Converter={StaticResource BooleanVisibility}}" AutomationProperties.AutomationId="diary-table">
    <Grid Padding="12,6" ColumnSpacing="12">
     <Grid.ColumnDefinitions><ColumnDefinition Width="44"/><ColumnDefinition Width="3*"/><ColumnDefinition Width="1.3*"/><ColumnDefinition Width="0.8*"/><ColumnDefinition Width="0.9*"/><ColumnDefinition Width="1.1*"/><ColumnDefinition Width="1.1*"/><ColumnDefinition Width="1.1*"/></Grid.ColumnDefinitions>
-    <HyperlinkButton Grid.Column="1" Content="{Binding Text[DyColGame], Mode=OneTime}" Tag="name" Click="OnColumnSort" Padding="0" FontSize="11.5" FontWeight="SemiBold" Foreground="{ThemeResource RoseBrush}" CharacterSpacing="40"/>
-    <TextBlock Grid.Column="2" Text="{Binding Text[DyColStatus], Mode=OneTime}" Style="{StaticResource EyebrowStyle}" VerticalAlignment="Center"/>
-    <HyperlinkButton Grid.Column="3" Content="{Binding Text[DyColRating], Mode=OneTime}" Tag="rating" Click="OnColumnSort" Padding="0" FontSize="11.5" FontWeight="SemiBold" Foreground="{ThemeResource RoseBrush}" CharacterSpacing="40"/>
-    <HyperlinkButton Grid.Column="4" Content="{Binding Text[DyColHours], Mode=OneTime}" Tag="hours" Click="OnColumnSort" Padding="0" FontSize="11.5" FontWeight="SemiBold" Foreground="{ThemeResource RoseBrush}" CharacterSpacing="40"/>
-    <TextBlock Grid.Column="5" Text="{Binding Text[DyColStarted], Mode=OneTime}" Style="{StaticResource EyebrowStyle}" VerticalAlignment="Center"/>
-    <HyperlinkButton Grid.Column="6" Content="{Binding Text[DyColFinished], Mode=OneTime}" Tag="finished" Click="OnColumnSort" Padding="0" FontSize="11.5" FontWeight="SemiBold" Foreground="{ThemeResource RoseBrush}" CharacterSpacing="40"/>
-    <TextBlock Grid.Column="7" Text="{Binding Text[DyColPlatform], Mode=OneTime}" Style="{StaticResource EyebrowStyle}" VerticalAlignment="Center"/>
+    <HyperlinkButton Grid.Column="1" Content="{Binding Text[DyColGame]}" Tag="name" Click="OnColumnSort" Padding="0" FontSize="11.5" FontWeight="SemiBold" Foreground="{ThemeResource RoseBrush}" CharacterSpacing="40"/>
+    <TextBlock Grid.Column="2" Text="{Binding Text[DyColStatus]}" Style="{StaticResource EyebrowStyle}" VerticalAlignment="Center"/>
+    <HyperlinkButton Grid.Column="3" Content="{Binding Text[DyColRating]}" Tag="rating" Click="OnColumnSort" Padding="0" FontSize="11.5" FontWeight="SemiBold" Foreground="{ThemeResource RoseBrush}" CharacterSpacing="40"/>
+    <HyperlinkButton Grid.Column="4" Content="{Binding Text[DyColHours]}" Tag="hours" Click="OnColumnSort" Padding="0" FontSize="11.5" FontWeight="SemiBold" Foreground="{ThemeResource RoseBrush}" CharacterSpacing="40"/>
+    <TextBlock Grid.Column="5" Text="{Binding Text[DyColStarted]}" Style="{StaticResource EyebrowStyle}" VerticalAlignment="Center"/>
+    <HyperlinkButton Grid.Column="6" Content="{Binding Text[DyColFinished]}" Tag="finished" Click="OnColumnSort" Padding="0" FontSize="11.5" FontWeight="SemiBold" Foreground="{ThemeResource RoseBrush}" CharacterSpacing="40"/>
+    <TextBlock Grid.Column="7" Text="{Binding Text[DyColPlatform]}" Style="{StaticResource EyebrowStyle}" VerticalAlignment="Center"/>
    </Grid>
    <ItemsControl ItemsSource="{Binding Items}">
     <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="4"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>

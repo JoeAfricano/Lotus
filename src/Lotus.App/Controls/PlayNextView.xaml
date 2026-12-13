@@ -8,15 +8,15 @@
    <StackPanel x:Name="Ask" Spacing="10" VerticalAlignment="Center" MaxWidth="360">
     <StackPanel x:Name="TitleRow" Orientation="Horizontal" Spacing="10">
      <FontIcon Glyph="&#xE7FC;" FontSize="18" Foreground="{ThemeResource GoldBrush}"/>
-     <TextBlock Text="{Binding Text[PnTitle], Mode=OneTime}" FontSize="20" FontWeight="SemiBold" Foreground="{ThemeResource GoldBrush}"/>
+     <TextBlock Text="{Binding Text[PnTitle]}" FontSize="20" FontWeight="SemiBold" Foreground="{ThemeResource GoldBrush}"/>
     </StackPanel>
-    <TextBlock Text="{Binding Text[PnTimeAsk], Mode=OneTime}" Style="{StaticResource CaptionStyle}"/>
+    <TextBlock Text="{Binding Text[PnTimeAsk]}" Style="{StaticResource CaptionStyle}"/>
     <StackPanel Orientation="Horizontal" Spacing="6">
-     <Button x:Name="TimeShort" Tag="Short" Click="OnTime" Content="{Binding Text[PnTimeShort], Mode=OneTime}" Padding="12,5" CornerRadius="12" AutomationProperties.AutomationId="play-next-short"/>
-     <Button x:Name="TimeEvening" Tag="Evening" Click="OnTime" Content="{Binding Text[PnTimeEvening], Mode=OneTime}" Padding="12,5" CornerRadius="12" AutomationProperties.AutomationId="play-next-evening"/>
-     <Button x:Name="TimeLong" Tag="Long" Click="OnTime" Content="{Binding Text[PnTimeLong], Mode=OneTime}" Padding="12,5" CornerRadius="12" AutomationProperties.AutomationId="play-next-long"/>
+     <Button x:Name="TimeShort" Tag="Short" Click="OnTime" Content="{Binding Text[PnTimeShort]}" Padding="12,5" CornerRadius="12" AutomationProperties.AutomationId="play-next-short"/>
+     <Button x:Name="TimeEvening" Tag="Evening" Click="OnTime" Content="{Binding Text[PnTimeEvening]}" Padding="12,5" CornerRadius="12" AutomationProperties.AutomationId="play-next-evening"/>
+     <Button x:Name="TimeLong" Tag="Long" Click="OnTime" Content="{Binding Text[PnTimeLong]}" Padding="12,5" CornerRadius="12" AutomationProperties.AutomationId="play-next-long"/>
     </StackPanel>
-    <ComboBox x:Name="VibeBox" SelectionChanged="OnVibe" MinWidth="220" Header="{Binding Text[PnVibeAsk], Mode=OneTime}" AutomationProperties.AutomationId="play-next-vibe"/>
+    <ComboBox x:Name="VibeBox" SelectionChanged="OnVibe" MinWidth="220" Header="{Binding Text[PnVibeAsk]}" AutomationProperties.AutomationId="play-next-vibe"/>
    </StackPanel>
 
    <!-- The pick -->
@@ -29,20 +29,20 @@
      <Border CornerRadius="12" BorderThickness="2" BorderBrush="{StaticResource GoldGradientBrush}"/>
     </Grid>
     <StackPanel x:Name="PickText" Grid.Column="1" Spacing="6" VerticalAlignment="Center">
-     <TextBlock Text="{Binding Text[PnSuggest], Mode=OneTime}" Style="{StaticResource EyebrowStyle}"/>
+     <TextBlock Text="{Binding Text[PnSuggest]}" Style="{StaticResource EyebrowStyle}"/>
      <TextBlock Text="{Binding Top.Entry.Name}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
      <TextBlock Text="{Binding TopReasons}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
      <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
       <Button Style="{StaticResource PrimaryButtonStyle}" Click="OnOpen" AutomationProperties.AutomationId="play-next-open">
-       <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE70F;" FontSize="13"/><TextBlock Text="{Binding Text[PnOpen], Mode=OneTime}"/></StackPanel>
+       <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE70F;" FontSize="13"/><TextBlock Text="{Binding Text[PnOpen]}"/></StackPanel>
       </Button>
       <Button Style="{StaticResource SoftButtonStyle}" Click="OnAnother" AutomationProperties.AutomationId="play-next-another">
-       <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE8B1;" FontSize="13"/><TextBlock Text="{Binding Text[PnAnother], Mode=OneTime}"/></StackPanel>
+       <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE8B1;" FontSize="13"/><TextBlock Text="{Binding Text[PnAnother]}"/></StackPanel>
       </Button>
      </StackPanel>
     </StackPanel>
    </Grid>
-   <TextBlock Grid.Column="1" Text="{Binding Text[PnEmpty], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap" VerticalAlignment="Center" Visibility="{Binding IsEmpty, Converter={StaticResource BooleanVisibility}}"/>
+   <TextBlock Grid.Column="1" Text="{Binding Text[PnEmpty]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap" VerticalAlignment="Center" Visibility="{Binding IsEmpty, Converter={StaticResource BooleanVisibility}}"/>
   </Grid>
  </Border>
 </UserControl>

@@ -7,17 +7,17 @@
   <Border x:Name="PrepareCard" Style="{StaticResource CardStyle}" Padding="24" VerticalAlignment="Top"><StackPanel Spacing="18">
    <Grid ColumnSpacing="14"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
     <Border Style="{StaticResource IconBadgeStyle}"><FontIcon Glyph="&#xE9D2;" Style="{StaticResource BadgeIconStyle}"/></Border>
-    <StackPanel Grid.Column="1" Spacing="4"><TextBlock Text="{Binding Text[BenchTitle], Mode=OneTime}" Style="{StaticResource SectionTitleStyle}"/><TextBlock app:Rich.Text="{Binding Text[BenchIntro], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
+    <StackPanel Grid.Column="1" Spacing="4"><TextBlock Text="{Binding Text[BenchTitle]}" Style="{StaticResource SectionTitleStyle}"/><TextBlock app:Rich.Text="{Binding Text[BenchIntro]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
    </Grid>
    <!-- 1. Game -->
    <Grid ColumnSpacing="14"><Grid.ColumnDefinitions><ColumnDefinition Width="32"/><ColumnDefinition/></Grid.ColumnDefinitions>
     <Border Width="28" Height="28" CornerRadius="14" Background="{ThemeResource AccentSoftBrush}" VerticalAlignment="Top"><TextBlock Text="1" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
     <StackPanel Grid.Column="1" Spacing="8">
-     <TextBlock Text="{Binding Text[BenchStep1], Mode=OneTime}" FontWeight="SemiBold"/>
+     <TextBlock Text="{Binding Text[BenchStep1]}" FontWeight="SemiBold"/>
      <Grid ColumnSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-      <ComboBox ItemsSource="{Binding Targets}" SelectedItem="{Binding SelectedTarget, Mode=TwoWay}" DisplayMemberPath="Label" PlaceholderText="{Binding Text[BenchPickTarget], Mode=OneTime}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" MinHeight="40" IsEnabled="{Binding CanEdit}" AutomationProperties.Name="{Binding Text[BenchStep1], Mode=OneTime}" AutomationProperties.AutomationId="bench-target"/>
-      <Button Grid.Column="1" Command="{Binding RefreshCommand}" Style="{StaticResource SoftButtonStyle}" MinHeight="40" AutomationProperties.Name="{Binding Text[BenchRefresh], Mode=OneTime}">
-       <StackPanel Orientation="Horizontal" Spacing="6"><FontIcon Glyph="&#xE72C;" FontSize="13"/><TextBlock Text="{Binding Text[BenchRefresh], Mode=OneTime}"/></StackPanel>
+      <ComboBox ItemsSource="{Binding Targets}" SelectedItem="{Binding SelectedTarget, Mode=TwoWay}" DisplayMemberPath="Label" PlaceholderText="{Binding Text[BenchPickTarget]}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" MinHeight="40" IsEnabled="{Binding CanEdit}" AutomationProperties.Name="{Binding Text[BenchStep1]}" AutomationProperties.AutomationId="bench-target"/>
+      <Button Grid.Column="1" Command="{Binding RefreshCommand}" Style="{StaticResource SoftButtonStyle}" MinHeight="40" AutomationProperties.Name="{Binding Text[BenchRefresh]}">
+       <StackPanel Orientation="Horizontal" Spacing="6"><FontIcon Glyph="&#xE72C;" FontSize="13"/><TextBlock Text="{Binding Text[BenchRefresh]}"/></StackPanel>
       </Button>
      </Grid>
      <TextBlock Text="{Binding TargetHint}" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource GoldBrush}" TextWrapping="Wrap" Visibility="{Binding TargetHint, Converter={StaticResource PresenceVisibility}}"/>
@@ -27,52 +27,52 @@
    <Grid ColumnSpacing="14"><Grid.ColumnDefinitions><ColumnDefinition Width="32"/><ColumnDefinition/></Grid.ColumnDefinitions>
     <Border Width="28" Height="28" CornerRadius="14" Background="{ThemeResource AccentSoftBrush}" VerticalAlignment="Top"><TextBlock Text="2" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
     <StackPanel Grid.Column="1" Spacing="8">
-     <TextBlock Text="{Binding Text[BenchStep2], Mode=OneTime}" FontWeight="SemiBold"/>
-     <ComboBox ItemsSource="{Binding Durations}" SelectedItem="{Binding SelectedDuration, Mode=TwoWay}" DisplayMemberPath="Label" MinWidth="200" MinHeight="40" IsEnabled="{Binding CanEdit}" AutomationProperties.Name="{Binding Text[BenchStep2], Mode=OneTime}" AutomationProperties.AutomationId="bench-duration"/>
+     <TextBlock Text="{Binding Text[BenchStep2]}" FontWeight="SemiBold"/>
+     <ComboBox ItemsSource="{Binding Durations}" SelectedItem="{Binding SelectedDuration, Mode=TwoWay}" DisplayMemberPath="Label" MinWidth="200" MinHeight="40" IsEnabled="{Binding CanEdit}" AutomationProperties.Name="{Binding Text[BenchStep2]}" AutomationProperties.AutomationId="bench-duration"/>
     </StackPanel>
    </Grid>
    <!-- 3. Measure -->
    <Grid ColumnSpacing="14"><Grid.ColumnDefinitions><ColumnDefinition Width="32"/><ColumnDefinition/></Grid.ColumnDefinitions>
     <Border Width="28" Height="28" CornerRadius="14" Background="{ThemeResource AccentSoftBrush}" VerticalAlignment="Top"><TextBlock Text="3" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
     <StackPanel Grid.Column="1" Spacing="10">
-     <TextBlock app:Rich.Text="{Binding Text[BenchStep3], Mode=OneTime}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+     <TextBlock app:Rich.Text="{Binding Text[BenchStep3]}" FontWeight="SemiBold" TextWrapping="Wrap"/>
      <StackPanel Orientation="Horizontal" Spacing="10">
       <Button Command="{Binding StartCommand}" Style="{StaticResource PrimaryButtonStyle}" MinHeight="40" AutomationProperties.AutomationId="bench-start">
-       <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE768;" FontSize="13"/><TextBlock Text="{Binding Text[BenchStart], Mode=OneTime}"/></StackPanel>
+       <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE768;" FontSize="13"/><TextBlock Text="{Binding Text[BenchStart]}"/></StackPanel>
       </Button>
-      <Button Content="{Binding Text[BenchStop], Mode=OneTime}" Command="{Binding StopCommand}" Style="{StaticResource SoftButtonStyle}" MinHeight="40" Visibility="{Binding Busy, Converter={StaticResource BooleanVisibility}}"/>
+      <Button Content="{Binding Text[BenchStop]}" Command="{Binding StopCommand}" Style="{StaticResource SoftButtonStyle}" MinHeight="40" Visibility="{Binding Busy, Converter={StaticResource BooleanVisibility}}"/>
      </StackPanel>
      <ProgressBar IsIndeterminate="True" Visibility="{Binding Busy, Converter={StaticResource BooleanVisibility}}"/>
      <TextBlock Text="{Binding Status}" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource RoseBrush}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" app:Motion.Settle="True"/>
     </StackPanel>
    </Grid>
-   <Expander Header="{Binding Text[BenchAdvanced], Mode=OneTime}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+   <Expander Header="{Binding Text[BenchAdvanced]}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
     <StackPanel Spacing="12">
-     <TextBox Header="{Binding Text[BenchConditions], Mode=OneTime}" Text="{Binding Conditions, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MaxLength="2000" TextWrapping="Wrap" AcceptsReturn="True" MinHeight="60" IsEnabled="{Binding CanEdit}"/>
-     <CheckBox Content="{Binding Text[BenchElevate], Mode=OneTime}" IsChecked="{Binding Elevated, Mode=TwoWay}" IsEnabled="{Binding CanEdit}"/>
-     <TextBlock Text="{Binding Text[BenchElevationNote], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
+     <TextBox Header="{Binding Text[BenchConditions]}" Text="{Binding Conditions, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MaxLength="2000" TextWrapping="Wrap" AcceptsReturn="True" MinHeight="60" IsEnabled="{Binding CanEdit}"/>
+     <CheckBox Content="{Binding Text[BenchElevate]}" IsChecked="{Binding Elevated, Mode=TwoWay}" IsEnabled="{Binding CanEdit}"/>
+     <TextBlock Text="{Binding Text[BenchElevationNote]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
     </StackPanel>
    </Expander>
   </StackPanel></Border>
   <!-- Results: pick a saved measurement, then compare it with an earlier one -->
   <Border x:Name="ResultCard" Grid.Column="1" Style="{StaticResource CardStyle}" VerticalAlignment="Top"><StackPanel Spacing="16">
-   <TextBlock Text="{Binding Text[BenchResult], Mode=OneTime}" Style="{StaticResource SectionTitleStyle}"/>
-   <ComboBox Header="{Binding Text[BenchPrevious], Mode=OneTime}" ItemsSource="{Binding Sessions}" SelectedItem="{Binding SelectedSession, Mode=TwoWay}" DisplayMemberPath="Label" PlaceholderText="{Binding Text[BenchNoSessions], Mode=OneTime}" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="bench-session"/>
-   <StackPanel Orientation="Horizontal" Spacing="12" Visibility="{Binding HasResult, Converter={StaticResource BooleanVisibility}, ConverterParameter=Invert}"><FontIcon Glyph="&#xE9D9;" FontSize="18" Foreground="{ThemeResource RoseBrush}" VerticalAlignment="Top"/><TextBlock Text="{Binding Text[BenchEmptyResult], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap" MaxWidth="440"/></StackPanel>
+   <TextBlock Text="{Binding Text[BenchResult]}" Style="{StaticResource SectionTitleStyle}"/>
+   <ComboBox Header="{Binding Text[BenchPrevious]}" ItemsSource="{Binding Sessions}" SelectedItem="{Binding SelectedSession, Mode=TwoWay}" DisplayMemberPath="Label" PlaceholderText="{Binding Text[BenchNoSessions]}" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="bench-session"/>
+   <StackPanel Orientation="Horizontal" Spacing="12" Visibility="{Binding HasResult, Converter={StaticResource BooleanVisibility}, ConverterParameter=Invert}"><FontIcon Glyph="&#xE9D9;" FontSize="18" Foreground="{ThemeResource RoseBrush}" VerticalAlignment="Top"/><TextBlock Text="{Binding Text[BenchEmptyResult]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap" MaxWidth="440"/></StackPanel>
    <StackPanel Spacing="16" Visibility="{Binding HasResult, Converter={StaticResource BooleanVisibility}}">
     <Grid ColumnSpacing="12"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
-     <Border Style="{StaticResource CompactCardStyle}" Background="{ThemeResource AccentSoftBrush}" BorderThickness="0"><StackPanel Spacing="4"><TextBlock Text="{Binding Text[BenchAverage], Mode=OneTime}" Style="{StaticResource EyebrowStyle}"/><TextBlock Text="{Binding Average}" Style="{StaticResource MetricValueStyle}" FontSize="28" TextWrapping="Wrap"/></StackPanel></Border>
+     <Border Style="{StaticResource CompactCardStyle}" Background="{ThemeResource AccentSoftBrush}" BorderThickness="0"><StackPanel Spacing="4"><TextBlock Text="{Binding Text[BenchAverage]}" Style="{StaticResource EyebrowStyle}"/><TextBlock Text="{Binding Average}" Style="{StaticResource MetricValueStyle}" FontSize="28" TextWrapping="Wrap"/></StackPanel></Border>
      <Border Grid.Column="1" Style="{StaticResource CompactCardStyle}"><StackPanel Spacing="4"><TextBlock Text="1% LOW" Style="{StaticResource EyebrowStyle}"/><TextBlock Text="{Binding Low1}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap"/></StackPanel></Border>
      <Border Grid.Column="2" Style="{StaticResource CompactCardStyle}"><StackPanel Spacing="4"><TextBlock Text="P99 · FRAMETIME" Style="{StaticResource EyebrowStyle}"/><TextBlock Text="{Binding P99}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap"/></StackPanel></Border>
     </Grid>
     <StackPanel Spacing="4" AutomationProperties.AutomationId="bench-present-mode"><TextBlock Text="{Binding PresentModeText}" Style="{StaticResource BodyStyle}" Foreground="{ThemeResource GoldBrush}" TextWrapping="Wrap"/><TextBlock Text="{Binding MpoText}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
-    <TextBlock Text="{Binding Text[BenchChart], Mode=OneTime}" Style="{StaticResource EyebrowStyle}"/>
+    <TextBlock Text="{Binding Text[BenchChart]}" Style="{StaticResource EyebrowStyle}"/>
     <local:FrametimeChart x:Name="Chart" Height="160"/>
-    <ComboBox Header="{Binding Text[BenchBaseline], Mode=OneTime}" ItemsSource="{Binding Sessions}" SelectedItem="{Binding Baseline, Mode=TwoWay}" DisplayMemberPath="Label" HorizontalAlignment="Stretch"/>
+    <ComboBox Header="{Binding Text[BenchBaseline]}" ItemsSource="{Binding Sessions}" SelectedItem="{Binding Baseline, Mode=TwoWay}" DisplayMemberPath="Label" HorizontalAlignment="Stretch"/>
     <TextBlock Text="{Binding Comparison}" Style="{StaticResource BodyStyle}" TextWrapping="Wrap"/>
-    <TextBlock Text="{Binding Text[BenchComparisonCaution], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
-    <TextBlock Text="{Binding Text[BenchLossUnknown], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
-    <Expander Header="{Binding Text[UxTechnicalDetails], Mode=OneTime}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"><StackPanel Spacing="12"><TextBlock Text="{Binding Text[BenchMethod], Mode=OneTime}" Style="{StaticResource BodyStyle}" TextWrapping="Wrap"/><TextBlock Text="{Binding Details}" Style="{StaticResource CaptionStyle}" IsTextSelectionEnabled="True" TextWrapping="Wrap"/></StackPanel></Expander>
+    <TextBlock Text="{Binding Text[BenchComparisonCaution]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
+    <TextBlock Text="{Binding Text[BenchLossUnknown]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
+    <Expander Header="{Binding Text[UxTechnicalDetails]}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"><StackPanel Spacing="12"><TextBlock Text="{Binding Text[BenchMethod]}" Style="{StaticResource BodyStyle}" TextWrapping="Wrap"/><TextBlock Text="{Binding Details}" Style="{StaticResource CaptionStyle}" IsTextSelectionEnabled="True" TextWrapping="Wrap"/></StackPanel></Expander>
    </StackPanel>
   </StackPanel></Border>
  </Grid>

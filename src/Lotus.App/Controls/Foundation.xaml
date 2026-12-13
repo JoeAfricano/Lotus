@@ -93,11 +93,11 @@
  <DataTemplate x:Key="SectionEmptyStateTemplate">
   <StackPanel Spacing="16">
    <Border Style="{StaticResource IconBadgeStyle}" HorizontalAlignment="Left"><FontIcon Glyph="{Binding Glyph}" Style="{StaticResource BadgeIconStyle}" AutomationProperties.AccessibilityView="Raw"/></Border>
-   <TextBlock Text="{Binding Text[NextSteps], Mode=OneTime}" Style="{StaticResource EyebrowStyle}"/>
+   <TextBlock Text="{Binding Text[NextSteps]}" Style="{StaticResource EyebrowStyle}"/>
    <TextBlock Text="{Binding NextStep}" Style="{StaticResource SubtitleStyle}"/>
    <ContentControl Content="{Binding Planned}" Style="{StaticResource StatusBadgeStyle}"/>
   </StackPanel>
  </DataTemplate>
  <!-- Shared future loading presentation, instantiated only by an actual loading operation. -->
- <DataTemplate x:Key="LoadingStateTemplate"><StackPanel Orientation="Horizontal" Spacing="12"><ProgressRing Width="20" Height="20" IsActive="True" AutomationProperties.Name="{Binding Text[Loading], Mode=OneTime}"/><TextBlock Text="{Binding Text[Loading], Mode=OneTime}" VerticalAlignment="Center"/></StackPanel></DataTemplate>
+ <DataTemplate x:Key="LoadingStateTemplate"><StackPanel Orientation="Horizontal" Spacing="12"><ProgressRing Width="20" Height="20" IsActive="True" AutomationProperties.Name="{Binding Text[Loading]}"/><TextBlock Text="{Binding Text[Loading]}" VerticalAlignment="Center"/></StackPanel></DataTemplate>
 </ResourceDictionary>

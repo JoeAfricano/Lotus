@@ -5,13 +5,13 @@
    <Grid ColumnSpacing="14"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
     <Border Style="{StaticResource IconBadgeStyle}"><FontIcon Glyph="&#xE71D;" Style="{StaticResource BadgeIconStyle}"/></Border>
     <StackPanel Grid.Column="1" Spacing="3">
-     <TextBlock Text="{Binding Text[UninTitle], Mode=OneTime}" FontWeight="SemiBold"/>
-     <TextBlock app:Rich.Text="{Binding Text[UninWhat], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
+     <TextBlock Text="{Binding Text[UninTitle]}" FontWeight="SemiBold"/>
+     <TextBlock app:Rich.Text="{Binding Text[UninWhat]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
     </StackPanel>
    </Grid>
    <Grid ColumnSpacing="10"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-    <TextBox Text="{Binding Query, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="{Binding Text[UninSearch], Mode=OneTime}" MinHeight="40" VerticalContentAlignment="Center" AutomationProperties.Name="{Binding Text[UninSearch], Mode=OneTime}" AutomationProperties.AutomationId="unin-search"/>
-    <ComboBox Grid.Column="1" ItemsSource="{Binding Sorts}" SelectedIndex="{Binding SortIndex, Mode=TwoWay}" MinWidth="220" MinHeight="40" AutomationProperties.Name="{Binding Text[UninSort], Mode=OneTime}" AutomationProperties.AutomationId="unin-sort"/>
+    <TextBox Text="{Binding Query, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="{Binding Text[UninSearch]}" MinHeight="40" VerticalContentAlignment="Center" AutomationProperties.Name="{Binding Text[UninSearch]}" AutomationProperties.AutomationId="unin-search"/>
+    <ComboBox Grid.Column="1" ItemsSource="{Binding Sorts}" SelectedIndex="{Binding SortIndex, Mode=TwoWay}" MinWidth="220" MinHeight="40" AutomationProperties.Name="{Binding Text[UninSort]}" AutomationProperties.AutomationId="unin-sort"/>
    </Grid>
    <TextBlock Text="{Binding Summary}" Style="{StaticResource CaptionStyle}"/>
    <StackPanel Orientation="Horizontal" Spacing="8">
@@ -39,7 +39,7 @@
    <controls:TaskProgressView State="{Binding Job}" AutomationProperties.AutomationId="unin-task"/>
    <!-- Leftovers to review after the program's own uninstaller finished -->
    <StackPanel Spacing="8" Visibility="{Binding HasLeftovers, Converter={StaticResource BooleanVisibility}}">
-    <TextBlock app:Rich.Text="{Binding Text[UninLeftoversWhat], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
+    <TextBlock app:Rich.Text="{Binding Text[UninLeftoversWhat]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
     <ItemsControl ItemsSource="{Binding Leftovers}" AutomationProperties.AutomationId="unin-leftovers">
      <ItemsControl.ItemTemplate><DataTemplate>
       <Grid ColumnSpacing="12" Margin="0,2"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="80"/></Grid.ColumnDefinitions>
@@ -49,7 +49,7 @@
      </DataTemplate></ItemsControl.ItemTemplate>
     </ItemsControl>
     <StackPanel Orientation="Horizontal" Spacing="8">
-     <Button Content="{Binding Text[UninRecycle], Mode=OneTime}" Click="OnRecycleLeftovers" Style="{StaticResource PrimaryButtonStyle}" AutomationProperties.AutomationId="unin-recycle"/>
+     <Button Content="{Binding Text[UninRecycle]}" Click="OnRecycleLeftovers" Style="{StaticResource PrimaryButtonStyle}" AutomationProperties.AutomationId="unin-recycle"/>
     </StackPanel>
    </StackPanel>
   </StackPanel>

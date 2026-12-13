@@ -19,12 +19,12 @@
     <!-- Your games: quick shortcuts; the cover opens My Games, Play starts the game -->
     <Grid ColumnSpacing="12" Margin="0,8,0,0" Visibility="{Binding Games.HasFeatured, Converter={StaticResource BooleanVisibility}}">
      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-     <TextBlock Text="{Binding Text[HomeGames], Mode=OneTime}" Style="{StaticResource SectionTitleStyle}"/>
+     <TextBlock Text="{Binding Text[HomeGames]}" Style="{StaticResource SectionTitleStyle}"/>
      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
-      <Button x:Name="HomeRescan" Click="OnHomeRescan" AutomationProperties.Name="{Binding Text[HomeRescan], Mode=OneTime}" Background="Transparent" BorderThickness="0" Padding="10,6" ToolTipService.ToolTip="{Binding Text[HomeRescanHint], Mode=OneTime}" AutomationProperties.AutomationId="home-rescan">
-       <StackPanel Orientation="Horizontal" Spacing="6"><FontIcon x:Name="HomeRescanIcon" Glyph="&#xE72C;" FontSize="12" Foreground="{ThemeResource RoseBrush}"/><TextBlock x:Name="HomeRescanText" Text="{Binding Text[HomeRescan], Mode=OneTime}" FontSize="14" Foreground="{ThemeResource RoseBrush}"/></StackPanel>
+      <Button x:Name="HomeRescan" Click="OnHomeRescan" AutomationProperties.Name="{Binding Text[HomeRescan]}" Background="Transparent" BorderThickness="0" Padding="10,6" ToolTipService.ToolTip="{Binding Text[HomeRescanHint]}" AutomationProperties.AutomationId="home-rescan">
+       <StackPanel Orientation="Horizontal" Spacing="6"><FontIcon x:Name="HomeRescanIcon" Glyph="&#xE72C;" FontSize="12" Foreground="{ThemeResource RoseBrush}"/><TextBlock x:Name="HomeRescanText" Text="{Binding Text[HomeRescan]}" FontSize="14" Foreground="{ThemeResource RoseBrush}"/></StackPanel>
       </Button>
-      <HyperlinkButton Content="{Binding Text[HomeGamesAll], Mode=OneTime}" Click="OnOpenGames" AutomationProperties.AutomationId="home-games-all"/>
+      <HyperlinkButton Content="{Binding Text[HomeGamesAll]}" Click="OnOpenGames" AutomationProperties.AutomationId="home-games-all"/>
      </StackPanel>
     </Grid>
     <!-- One full row of covers that fills the width (extra covers wrap below and are clipped; "Ver todos" opens the rest) -->
@@ -53,14 +53,14 @@
      <Grid x:Name="HomeTiles" ColumnSpacing="16" RowSpacing="14">
       <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
       <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-      <Button x:Name="HomeGameList" Grid.ColumnSpan="2" Click="OnHomeGameList" Style="{StaticResource CardButtonStyle}" AutomationProperties.AutomationId="home-gamelist" AutomationProperties.Name="{Binding Text[gamelistTitle], Mode=OneTime}">
+      <Button x:Name="HomeGameList" Grid.ColumnSpan="2" Click="OnHomeGameList" Style="{StaticResource CardButtonStyle}" AutomationProperties.AutomationId="home-gamelist" AutomationProperties.Name="{Binding Text[gamelistTitle]}">
        <Border CornerRadius="16" Padding="18,16" BorderThickness="1" BorderBrush="{ThemeResource GoldGradientBrush}" app:Motion.Hover="1.02" app:Motion.Sheen="True">
         <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#66C2185B" Offset="0"/><GradientStop Color="#40E7AE93" Offset="1"/></LinearGradientBrush></Border.Background>
         <Grid ColumnSpacing="14"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
          <Border Width="44" Height="44" CornerRadius="12" Background="{ThemeResource GoldGradientBrush}"><FontIcon x:Name="HomeGameListIcon" Glyph="&#xE8B1;" FontSize="20" Foreground="#3A0F24"/></Border>
          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-          <TextBlock Text="{Binding Text[HbListTitle], Mode=OneTime}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"/>
-          <TextBlock Text="{Binding Text[HomeGameListHint], Mode=OneTime}" FontSize="12" Foreground="{ThemeResource MutedBrush}" TextWrapping="Wrap"/>
+          <TextBlock Text="{Binding Text[HbListTitle]}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"/>
+          <TextBlock Text="{Binding Text[HomeGameListHint]}" FontSize="12" Foreground="{ThemeResource MutedBrush}" TextWrapping="Wrap"/>
          </StackPanel>
          <FontIcon Grid.Column="2" Glyph="&#xE76C;" FontSize="14" Foreground="{ThemeResource GoldBrush}"/>
         </Grid>
@@ -74,9 +74,9 @@
          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
           <StackPanel Orientation="Horizontal" Spacing="8">
            <TextBlock Text="Lotus Ports" FontSize="14" FontWeight="SemiBold"/>
-           <Border x:Name="HomePortsBadge" CornerRadius="8" Padding="7,1" Background="{ThemeResource AccentGradientBrush}" VerticalAlignment="Center"><TextBlock Text="{Binding Text[PoNew], Mode=OneTime}" FontSize="12" FontWeight="Bold" Foreground="{ThemeResource OnRoseBrush}"/></Border>
+           <Border x:Name="HomePortsBadge" CornerRadius="8" Padding="7,1" Background="{ThemeResource AccentGradientBrush}" VerticalAlignment="Center"><TextBlock Text="{Binding Text[PoNew]}" FontSize="12" FontWeight="Bold" Foreground="{ThemeResource OnRoseBrush}"/></Border>
           </StackPanel>
-          <TextBlock x:Name="HomePortsHint" Text="{Binding Text[PoHint], Mode=OneTime}" FontSize="12" Foreground="{ThemeResource MutedBrush}" TextWrapping="Wrap"/>
+          <TextBlock x:Name="HomePortsHint" Text="{Binding Text[PoHint]}" FontSize="12" Foreground="{ThemeResource MutedBrush}" TextWrapping="Wrap"/>
          </StackPanel>
          <FontIcon Grid.Column="2" Glyph="&#xE76C;" FontSize="14" Foreground="{ThemeResource RoseBrush}"/>
         </Grid>
@@ -86,7 +86,7 @@
     </StackPanel>
     <!-- Diary shelf: what the player is playing and wants to play (filled in code) -->
     <StackPanel x:Name="HomeShelf" Spacing="12" Margin="0,8,0,0" Loaded="OnHomeShelfLoaded" Visibility="Collapsed">
-     <StackPanel Spacing="2"><TextBlock Text="{Binding Text[DyShelf], Mode=OneTime}" Style="{StaticResource SectionTitleStyle}"/><TextBlock Text="{Binding Text[DyShelfHint], Mode=OneTime}" Style="{StaticResource CaptionStyle}"/></StackPanel>
+     <StackPanel Spacing="2"><TextBlock Text="{Binding Text[DyShelf]}" Style="{StaticResource SectionTitleStyle}"/><TextBlock Text="{Binding Text[DyShelfHint]}" Style="{StaticResource CaptionStyle}"/></StackPanel>
      <ScrollViewer HorizontalScrollBarVisibility="Auto" HorizontalScrollMode="Enabled" VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled">
       <StackPanel x:Name="HomeShelfRow" Orientation="Horizontal" Spacing="14" Padding="0,0,0,10"/>
      </ScrollViewer>
@@ -96,8 +96,8 @@
    <StackPanel x:Name="OptimizeContent" x:Load="{x:Bind ShowOptimize}" Spacing="20">
     <!-- Otimizar meu PC: Perfis · Desempenho · Ajuste da placa · Restaurar (Desempenho is no longer a sidebar item) -->
     <Border Style="{StaticResource CardStyle}" Padding="10" CornerRadius="18">
-     <SelectorBar x:Name="OptimizeTabs" SelectionChanged="OnOptimizeTabChanged" AutomationProperties.Name="{Binding Text[UxOptimizeSections], Mode=OneTime}" AutomationProperties.AutomationId="optimize-tabs">
-      <SelectorBarItem Text="{Binding Text[OpTabProfiles], Mode=OneTime}" Padding="18,12"/><SelectorBarItem Text="{Binding Text[performanceTitle], Mode=OneTime}" Padding="18,12"/><SelectorBarItem Text="{Binding Text[OpTabGpu], Mode=OneTime}" Padding="18,12"/><SelectorBarItem Text="{Binding Text[UxRestoreTab], Mode=OneTime}" Padding="18,12"/>
+     <SelectorBar x:Name="OptimizeTabs" SelectionChanged="OnOptimizeTabChanged" AutomationProperties.Name="{Binding Text[UxOptimizeSections]}" AutomationProperties.AutomationId="optimize-tabs">
+      <SelectorBarItem Text="{Binding Text[OpTabProfiles]}" Padding="18,12"/><SelectorBarItem Text="{Binding Text[performanceTitle]}" Padding="18,12"/><SelectorBarItem Text="{Binding Text[OpTabGpu]}" Padding="18,12"/><SelectorBarItem Text="{Binding Text[UxRestoreTab]}" Padding="18,12"/>
      </SelectorBar>
     </Border>
     <StackPanel x:Name="ProfilesTab" x:Load="{x:Bind ShowDiagnosis}" Spacing="20">
@@ -107,46 +107,46 @@
      <StackPanel Spacing="14">
       <Grid ColumnSpacing="14"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
        <Border Style="{StaticResource IconBadgeStyle}"><FontIcon Glyph="&#xE7FC;" Style="{StaticResource BadgeIconStyle}"/></Border>
-       <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center"><TextBlock Text="{Binding Text[BoTitle], Mode=OneTime}" Style="{StaticResource SubtitleStyle}"/><TextBlock Text="{Binding Text[BoHint], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
-       <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.GameBoost, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" VerticalAlignment="Center" AutomationProperties.Name="{Binding Text[BoTitle], Mode=OneTime}" AutomationProperties.AutomationId="boost-on"/>
+       <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center"><TextBlock Text="{Binding Text[BoTitle]}" Style="{StaticResource SubtitleStyle}"/><TextBlock Text="{Binding Text[BoHint]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
+       <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.GameBoost, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" VerticalAlignment="Center" AutomationProperties.Name="{Binding Text[BoTitle]}" AutomationProperties.AutomationId="boost-on"/>
       </Grid>
       <StackPanel Spacing="8" Visibility="{Binding Preferences.GameBoost, Converter={StaticResource BooleanVisibility}}">
        <Border Style="{StaticResource SettingRowStyle}"><Grid ColumnSpacing="16"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
         <FontIcon Glyph="&#xE945;" FontSize="18" Foreground="{ThemeResource RoseBrush}" VerticalAlignment="Center"/>
-        <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[BoPower], Mode=OneTime}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[BoPowerHint], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
-        <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.BoostPower, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[BoPower], Mode=OneTime}"/>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[BoPower]}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[BoPowerHint]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
+        <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.BoostPower, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[BoPower]}"/>
        </Grid></Border>
        <Border Style="{StaticResource SettingRowStyle}"><Grid ColumnSpacing="16"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
         <FontIcon Glyph="&#xE7E7;" FontSize="18" Foreground="{ThemeResource RoseBrush}" VerticalAlignment="Center"/>
-        <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[BoNotifications], Mode=OneTime}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[BoNotificationsHint], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
-        <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.BoostNotifications, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[BoNotifications], Mode=OneTime}"/>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[BoNotifications]}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[BoNotificationsHint]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
+        <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.BoostNotifications, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[BoNotifications]}"/>
        </Grid></Border>
        <Border Style="{StaticResource SettingRowStyle}"><Grid ColumnSpacing="16"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
         <FontIcon Glyph="&#xE714;" FontSize="18" Foreground="{ThemeResource RoseBrush}" VerticalAlignment="Center"/>
-        <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[BoRecording], Mode=OneTime}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[BoRecordingHint], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
-        <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.BoostRecording, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[BoRecording], Mode=OneTime}"/>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[BoRecording]}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[BoRecordingHint]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
+        <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.BoostRecording, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[BoRecording]}"/>
        </Grid></Border>
        <Border Style="{StaticResource SettingRowStyle}"><Grid ColumnSpacing="16"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
         <FontIcon Glyph="&#xE964;" FontSize="18" Foreground="{ThemeResource RoseBrush}" VerticalAlignment="Center"/>
-        <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[BoMemory], Mode=OneTime}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[BoMemoryHint], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
-        <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.BoostMemory, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[BoMemory], Mode=OneTime}" AutomationProperties.AutomationId="boost-memory"/>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[BoMemory]}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[BoMemoryHint]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
+        <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.BoostMemory, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[BoMemory]}" AutomationProperties.AutomationId="boost-memory"/>
        </Grid></Border>
        <StackPanel Spacing="8" Visibility="{Binding Preferences.BoostMemory, Converter={StaticResource BooleanVisibility}}">
        <Border Style="{StaticResource SettingRowStyle}" Margin="34,0,0,0"><Grid ColumnSpacing="16"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
         <FontIcon Glyph="&#xE711;" FontSize="18" Foreground="{ThemeResource RoseBrush}" VerticalAlignment="Center"/>
-        <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[BoCloseHeavy], Mode=OneTime}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[BoCloseHeavyHint], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
-        <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.BoostCloseHeavy, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[BoCloseHeavy], Mode=OneTime}" AutomationProperties.AutomationId="boost-close-heavy"/>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[BoCloseHeavy]}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[BoCloseHeavyHint]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
+        <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.BoostCloseHeavy, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[BoCloseHeavy]}" AutomationProperties.AutomationId="boost-close-heavy"/>
        </Grid></Border>
        <Border Style="{StaticResource SettingRowStyle}" Margin="68,0,0,0" Visibility="{Binding Preferences.BoostCloseHeavy, Converter={StaticResource BooleanVisibility}}"><Grid ColumnSpacing="16"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
         <FontIcon Glyph="&#xE774;" FontSize="18" Foreground="{ThemeResource RoseBrush}" VerticalAlignment="Center"/>
-        <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[BoCloseBrowsers], Mode=OneTime}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[BoCloseBrowsersHint], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
-        <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.BoostCloseBrowsers, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[BoCloseBrowsers], Mode=OneTime}" AutomationProperties.AutomationId="boost-close-browsers"/>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[BoCloseBrowsers]}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[BoCloseBrowsersHint]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
+        <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.BoostCloseBrowsers, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[BoCloseBrowsers]}" AutomationProperties.AutomationId="boost-close-browsers"/>
        </Grid></Border>
        </StackPanel>
        <Border Style="{StaticResource SettingRowStyle}"><Grid ColumnSpacing="16"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
         <FontIcon Glyph="&#xE8CB;" FontSize="18" Foreground="{ThemeResource RoseBrush}" VerticalAlignment="Center"/>
-        <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[BoPriority], Mode=OneTime}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[BoPriorityHint], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
-        <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.GamePriority, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[BoPriority], Mode=OneTime}"/>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[BoPriority]}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[BoPriorityHint]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
+        <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.GamePriority, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[BoPriority]}"/>
        </Grid></Border>
       </StackPanel>
      </StackPanel>
@@ -158,15 +158,15 @@
      <controls:PcScanCard x:Name="PcScan" Loaded="OnPcScanLoaded" NavigateRequested="OnPcScanNavigate"/>
      <Border Style="{StaticResource CardStyle}" Padding="20,8" Visibility="{Binding Experience.HasResult, Converter={StaticResource BooleanVisibility}}">
       <StackPanel Spacing="14">
-       <Expander Header="{Binding Text[UxTechnicalDetails], Mode=OneTime}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
-        <StackPanel Spacing="12"><TextBlock Text="{Binding Text[RamAvailableLabel], Mode=OneTime}" Style="{StaticResource EyebrowStyle}"/><TextBlock Text="{Binding Experience.Available}" Style="{StaticResource MetricValueStyle}"/><TextBlock Text="{Binding Text[RamCapacityLabel], Mode=OneTime}" Style="{StaticResource EyebrowStyle}"/><TextBlock Text="{Binding Experience.Capacity}"/><TextBlock Text="{Binding Text[RamMinimumLabel], Mode=OneTime}" Style="{StaticResource EyebrowStyle}"/><TextBlock Text="{Binding Experience.MinimumAvailable}"/><TextBlock Text="{Binding Experience.Evidence}" Style="{StaticResource BodyStyle}"/><TextBlock Text="{Binding Text[RamMethod], Mode=OneTime}" Style="{StaticResource CaptionStyle}"/><TextBlock Text="{Binding Text[RamCacheExplanation], Mode=OneTime}" Style="{StaticResource CaptionStyle}"/><TextBlock Text="{Binding Text[RamLimits], Mode=OneTime}" Style="{StaticResource CaptionStyle}"/><TextBlock Text="{Binding Experience.Source}" Style="{StaticResource CaptionStyle}"/></StackPanel>
+       <Expander Header="{Binding Text[UxTechnicalDetails]}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+        <StackPanel Spacing="12"><TextBlock Text="{Binding Text[RamAvailableLabel]}" Style="{StaticResource EyebrowStyle}"/><TextBlock Text="{Binding Experience.Available}" Style="{StaticResource MetricValueStyle}"/><TextBlock Text="{Binding Text[RamCapacityLabel]}" Style="{StaticResource EyebrowStyle}"/><TextBlock Text="{Binding Experience.Capacity}"/><TextBlock Text="{Binding Text[RamMinimumLabel]}" Style="{StaticResource EyebrowStyle}"/><TextBlock Text="{Binding Experience.MinimumAvailable}"/><TextBlock Text="{Binding Experience.Evidence}" Style="{StaticResource BodyStyle}"/><TextBlock Text="{Binding Text[RamMethod]}" Style="{StaticResource CaptionStyle}"/><TextBlock Text="{Binding Text[RamCacheExplanation]}" Style="{StaticResource CaptionStyle}"/><TextBlock Text="{Binding Text[RamLimits]}" Style="{StaticResource CaptionStyle}"/><TextBlock Text="{Binding Experience.Source}" Style="{StaticResource CaptionStyle}"/></StackPanel>
        </Expander>
       </StackPanel>
      </Border>
     </StackPanel>
     </StackPanel>
     <StackPanel x:Name="PerformanceContent" x:Load="{x:Bind ShowPerformance}" Spacing="20">
-    <SelectorBar x:Name="PerformanceTabs" SelectionChanged="OnPerformanceTabChanged" AutomationProperties.Name="{Binding Text[UxPerformanceSections], Mode=OneTime}"><SelectorBarItem Text="{Binding Text[UxLiveTab], Mode=OneTime}"/><SelectorBarItem Text="{Binding Text[UxCompareTab], Mode=OneTime}"/><SelectorBarItem Text="{Binding Text[UxHistoryTab], Mode=OneTime}"/></SelectorBar>
+    <SelectorBar x:Name="PerformanceTabs" SelectionChanged="OnPerformanceTabChanged" AutomationProperties.Name="{Binding Text[UxPerformanceSections]}"><SelectorBarItem Text="{Binding Text[UxLiveTab]}"/><SelectorBarItem Text="{Binding Text[UxCompareTab]}"/><SelectorBarItem Text="{Binding Text[UxHistoryTab]}"/></SelectorBar>
     <controls:MonitoringPanel x:Name="MonitoringContent" x:Load="{x:Bind ShowLive}" DataContext="{Binding Monitoring}"/>
     <controls:BenchmarkPanel x:Name="CompareContent" x:Load="{x:Bind ShowCompare}" DataContext="{Binding Benchmark}"/>
     <controls:ReportPanel x:Name="HistoryContent" x:Load="{x:Bind ShowHistory}"/>
@@ -181,19 +181,19 @@
      <controls:ContinueCard x:Name="GamesSpotlight" Compact="True" Height="240" Loaded="OnSpotlightLoaded" DetailsRequested="OnSpotlightDetails"/>
      <!-- Library / Overlay: the overlay lives only in its own tab (visual 2.0) -->
      <SelectorBar x:Name="GamesTabs" SelectionChanged="OnGamesTabChanged" AutomationProperties.AutomationId="games-tabs">
-      <SelectorBarItem Text="{Binding Text[GmTabLibrary], Mode=OneTime}" IsSelected="True"/><SelectorBarItem Text="{Binding Text[GmTabOverlay], Mode=OneTime}"/>
+      <SelectorBarItem Text="{Binding Text[GmTabLibrary]}" IsSelected="True"/><SelectorBarItem Text="{Binding Text[GmTabOverlay]}"/>
      </SelectorBar>
      <Border x:Name="OverlaySummary" Visibility="Collapsed" Style="{StaticResource CardStyle}" Padding="22,16" AutomationProperties.AutomationId="games-overlay-summary">
       <Grid ColumnSpacing="16"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
        <FontIcon Glyph="&#xE9D9;" FontSize="24" Foreground="{ThemeResource RoseBrush}" VerticalAlignment="Center"/>
-       <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2"><TextBlock Text="{Binding Text[GmOverlayTitle], Mode=OneTime}" FontSize="18" FontWeight="SemiBold"/><TextBlock Text="{Binding Text[GmOverlayHint], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/><TextBlock Text="{Binding Integrations.LayoutStatus}" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource GoldBrush}" TextWrapping="Wrap"/></StackPanel>
-       <Button Grid.Column="2" Content="{Binding Text[GmOverlayConfigure], Mode=OneTime}" Click="OnOverlayConfigure" Style="{StaticResource SoftButtonStyle}" MinHeight="44" MinWidth="180" VerticalAlignment="Center" AutomationProperties.AutomationId="games-overlay-configure"/>
+       <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2"><TextBlock Text="{Binding Text[GmOverlayTitle]}" FontSize="18" FontWeight="SemiBold"/><TextBlock Text="{Binding Text[GmOverlayHint]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/><TextBlock Text="{Binding Integrations.LayoutStatus}" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource GoldBrush}" TextWrapping="Wrap"/></StackPanel>
+       <Button Grid.Column="2" Content="{Binding Text[GmOverlayConfigure]}" Click="OnOverlayConfigure" Style="{StaticResource SoftButtonStyle}" MinHeight="44" MinWidth="180" VerticalAlignment="Center" AutomationProperties.AutomationId="games-overlay-configure"/>
       </Grid>
      </Border>
      <StackPanel x:Name="OverlayArea" Spacing="16" Visibility="Collapsed">
       <!-- Pick the style by looking at it: the big preview follows the chosen tile; one button turns it on -->
       <controls:OverlayStylePicker DataContext="{Binding Integrations}"/>
-      <Expander Header="{Binding Text[OsRtssAdvanced], Mode=OneTime}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"><controls:RtssCard DataContext="{Binding Integrations}"/></Expander>
+      <Expander Header="{Binding Text[OsRtssAdvanced]}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"><controls:RtssCard DataContext="{Binding Integrations}"/></Expander>
      </StackPanel>
      <controls:GamesPanel x:Name="GamesContent" DataContext="{Binding Games}" DetailsRequested="OnGameDetails"/>
      <!-- Visual 2.0: the Steam highlight comes after the player's own games -->
@@ -210,7 +210,7 @@
    <StackPanel x:Name="SettingsContent" x:Load="{x:Bind ShowSettings}" Spacing="20">
     <!-- Settings (premium 3.0): category pills like the Tools filters -->
     <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" HorizontalScrollMode="Enabled" VerticalScrollMode="Disabled">
-     <StackPanel x:Name="SettingsPills" Orientation="Horizontal" Spacing="6" AutomationProperties.Name="{Binding Text[UxSettingsCategory], Mode=OneTime}" AutomationProperties.AutomationId="settings-category"/>
+     <StackPanel x:Name="SettingsPills" Orientation="Horizontal" Spacing="6" AutomationProperties.Name="{Binding Text[UxSettingsCategory]}" AutomationProperties.AutomationId="settings-category"/>
     </ScrollViewer>
     <StackPanel x:Name="AppearanceContent" x:Load="{x:Bind ShowAppearance}" Spacing="18" SizeChanged="OnSettingsSizeChanged">
      <!-- "Seu Lotus" banner: who/what on the left (version, saved-at-once status), six quick-action tiles on the right -->
@@ -223,35 +223,35 @@
         <StackPanel Orientation="Horizontal" Spacing="14">
          <Border Width="56" Height="56" CornerRadius="28" Background="{ThemeResource AccentGradientBrush}"><FontIcon Glyph="&#xE734;" FontSize="24" Foreground="{ThemeResource OnRoseBrush}"/></Border>
          <StackPanel Spacing="2" VerticalAlignment="Center">
-          <TextBlock Text="{Binding Text[SetYouTitle], Mode=OneTime}" FontSize="20" FontWeight="SemiBold"/>
+          <TextBlock Text="{Binding Text[SetYouTitle]}" FontSize="20" FontWeight="SemiBold"/>
           <TextBlock Text="{Binding AppVersion}" Style="{StaticResource CaptionStyle}"/>
          </StackPanel>
         </StackPanel>
-        <TextBlock Text="{Binding Text[SetYouHint], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
+        <TextBlock Text="{Binding Text[SetYouHint]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
         <Border CornerRadius="14" Padding="12,6" BorderThickness="1" Background="{ThemeResource AccentSoftBrush}" BorderBrush="{ThemeResource CardBorderBrush}" HorizontalAlignment="Left" AutomationProperties.AutomationId="settings-saved-pill">
-         <ToolTipService.ToolTip><ToolTip MaxWidth="360"><TextBlock Text="{Binding Text[ImmediateHint], Mode=OneTime}" TextWrapping="Wrap"/></ToolTip></ToolTipService.ToolTip>
-         <StackPanel Orientation="Horizontal" Spacing="8"><Ellipse Width="7" Height="7" Fill="{ThemeResource SuccessBrush}" VerticalAlignment="Center"/><TextBlock Text="{Binding Text[SetSavedPill], Mode=OneTime}" FontSize="12" Foreground="{ThemeResource SuccessBrush}" VerticalAlignment="Center"/></StackPanel>
+         <ToolTipService.ToolTip><ToolTip MaxWidth="360"><TextBlock Text="{Binding Text[ImmediateHint]}" TextWrapping="Wrap"/></ToolTip></ToolTipService.ToolTip>
+         <StackPanel Orientation="Horizontal" Spacing="8"><Ellipse Width="7" Height="7" Fill="{ThemeResource SuccessBrush}" VerticalAlignment="Center"/><TextBlock Text="{Binding Text[SetSavedPill]}" FontSize="12" Foreground="{ThemeResource SuccessBrush}" VerticalAlignment="Center"/></StackPanel>
         </Border>
        </StackPanel>
        <!-- Quick actions: icon over label, same height, one row when wide and two rows of three when narrow -->
        <Grid x:Name="SettingsActions" Grid.Column="1" ColumnSpacing="10" RowSpacing="10" VerticalAlignment="Center">
-        <Button Click="OnEditProfile" Style="{StaticResource SettingsTileStyle}" AutomationProperties.AutomationId="settings-profile" AutomationProperties.Name="{Binding Text[ProfileEdit], Mode=OneTime}">
-         <StackPanel Spacing="8"><FontIcon Glyph="&#xE77B;" FontSize="20" Foreground="{ThemeResource RoseBrush}"/><TextBlock Text="{Binding Text[ProfileEdit], Mode=OneTime}" FontSize="12" TextAlignment="Center" TextWrapping="Wrap" MaxLines="2"/></StackPanel>
+        <Button Click="OnEditProfile" Style="{StaticResource SettingsTileStyle}" AutomationProperties.AutomationId="settings-profile" AutomationProperties.Name="{Binding Text[ProfileEdit]}">
+         <StackPanel Spacing="8"><FontIcon Glyph="&#xE77B;" FontSize="20" Foreground="{ThemeResource RoseBrush}"/><TextBlock Text="{Binding Text[ProfileEdit]}" FontSize="12" TextAlignment="Center" TextWrapping="Wrap" MaxLines="2"/></StackPanel>
         </Button>
-        <Button Click="OnReplayWelcome" Style="{StaticResource SettingsTileStyle}" AutomationProperties.AutomationId="settings-replay-welcome" AutomationProperties.Name="{Binding Text[ObReplay], Mode=OneTime}">
-         <StackPanel Spacing="8"><FontIcon Glyph="&#xE8BC;" FontSize="20" Foreground="{ThemeResource RoseBrush}"/><TextBlock Text="{Binding Text[ObReplay], Mode=OneTime}" FontSize="12" TextAlignment="Center" TextWrapping="Wrap" MaxLines="2"/></StackPanel>
+        <Button Click="OnReplayWelcome" Style="{StaticResource SettingsTileStyle}" AutomationProperties.AutomationId="settings-replay-welcome" AutomationProperties.Name="{Binding Text[ObReplay]}">
+         <StackPanel Spacing="8"><FontIcon Glyph="&#xE8BC;" FontSize="20" Foreground="{ThemeResource RoseBrush}"/><TextBlock Text="{Binding Text[ObReplay]}" FontSize="12" TextAlignment="Center" TextWrapping="Wrap" MaxLines="2"/></StackPanel>
         </Button>
-        <Button Click="OnOpenTour" Style="{StaticResource SettingsTileStyle}" AutomationProperties.AutomationId="settings-tour" AutomationProperties.Name="{Binding Text[SetTourOpen], Mode=OneTime}">
-         <StackPanel Spacing="8"><FontIcon Glyph="&#xE82D;" FontSize="20" Foreground="{ThemeResource RoseBrush}"/><TextBlock Text="{Binding Text[SetTourOpen], Mode=OneTime}" FontSize="12" TextAlignment="Center" TextWrapping="Wrap" MaxLines="2"/></StackPanel>
+        <Button Click="OnOpenTour" Style="{StaticResource SettingsTileStyle}" AutomationProperties.AutomationId="settings-tour" AutomationProperties.Name="{Binding Text[SetTourOpen]}">
+         <StackPanel Spacing="8"><FontIcon Glyph="&#xE82D;" FontSize="20" Foreground="{ThemeResource RoseBrush}"/><TextBlock Text="{Binding Text[SetTourOpen]}" FontSize="12" TextAlignment="Center" TextWrapping="Wrap" MaxLines="2"/></StackPanel>
         </Button>
-        <Button Click="OnOpenWhatsNew" Style="{StaticResource SettingsTileStyle}" AutomationProperties.AutomationId="settings-whats-new" AutomationProperties.Name="{Binding Text[SetWhatsNewOpen], Mode=OneTime}">
-         <StackPanel Spacing="8"><FontIcon Glyph="&#xE735;" FontSize="20" Foreground="{ThemeResource GoldBrush}"/><TextBlock Text="{Binding Text[SetWhatsNewOpen], Mode=OneTime}" FontSize="12" TextAlignment="Center" TextWrapping="Wrap" MaxLines="2"/></StackPanel>
+        <Button Click="OnOpenWhatsNew" Style="{StaticResource SettingsTileStyle}" AutomationProperties.AutomationId="settings-whats-new" AutomationProperties.Name="{Binding Text[SetWhatsNewOpen]}">
+         <StackPanel Spacing="8"><FontIcon Glyph="&#xE735;" FontSize="20" Foreground="{ThemeResource GoldBrush}"/><TextBlock Text="{Binding Text[SetWhatsNewOpen]}" FontSize="12" TextAlignment="Center" TextWrapping="Wrap" MaxLines="2"/></StackPanel>
         </Button>
-        <Button Click="OnRedoGuided" Style="{StaticResource SettingsTileStyle}" ToolTipService.ToolTip="{Binding Text[GdRedoHint], Mode=OneTime}" AutomationProperties.AutomationId="settings-redo-guided" AutomationProperties.Name="{Binding Text[GdRedoTitle], Mode=OneTime}">
-         <StackPanel Spacing="8"><FontIcon Glyph="&#xE72C;" FontSize="20" Foreground="{ThemeResource RoseBrush}"/><TextBlock Text="{Binding Text[GdRedoTitle], Mode=OneTime}" FontSize="12" TextAlignment="Center" TextWrapping="Wrap" MaxLines="2"/></StackPanel>
+        <Button Click="OnRedoGuided" Style="{StaticResource SettingsTileStyle}" ToolTipService.ToolTip="{Binding Text[GdRedoHint]}" AutomationProperties.AutomationId="settings-redo-guided" AutomationProperties.Name="{Binding Text[GdRedoTitle]}">
+         <StackPanel Spacing="8"><FontIcon Glyph="&#xE72C;" FontSize="20" Foreground="{ThemeResource RoseBrush}"/><TextBlock Text="{Binding Text[GdRedoTitle]}" FontSize="12" TextAlignment="Center" TextWrapping="Wrap" MaxLines="2"/></StackPanel>
         </Button>
-        <Button x:Name="SettingsUpdatesCard" Click="OnOpenUpdatesTab" Style="{StaticResource SettingsTileStyle}" ToolTipService.ToolTip="{Binding Text[SetUpdatesHint], Mode=OneTime}" AutomationProperties.AutomationId="settings-updates-card" AutomationProperties.Name="{Binding Text[UpdatesCategory], Mode=OneTime}">
-         <StackPanel Spacing="8"><FontIcon Glyph="&#xE895;" FontSize="20" Foreground="{ThemeResource RoseBrush}"/><TextBlock Text="{Binding Text[UpdatesCategory], Mode=OneTime}" FontSize="12" TextAlignment="Center" TextWrapping="Wrap" MaxLines="2"/></StackPanel>
+        <Button x:Name="SettingsUpdatesCard" Click="OnOpenUpdatesTab" Style="{StaticResource SettingsTileStyle}" ToolTipService.ToolTip="{Binding Text[SetUpdatesHint]}" AutomationProperties.AutomationId="settings-updates-card" AutomationProperties.Name="{Binding Text[UpdatesCategory]}">
+         <StackPanel Spacing="8"><FontIcon Glyph="&#xE895;" FontSize="20" Foreground="{ThemeResource RoseBrush}"/><TextBlock Text="{Binding Text[UpdatesCategory]}" FontSize="12" TextAlignment="Center" TextWrapping="Wrap" MaxLines="2"/></StackPanel>
         </Button>
        </Grid>
       </Grid>
@@ -266,141 +266,141 @@
       <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
       <Border x:Name="SettingsPanelApp" Background="{ThemeResource CardBrush}" BorderBrush="{ThemeResource CardBorderBrush}" BorderThickness="1" CornerRadius="{StaticResource CardRadius}" VerticalAlignment="Top" AutomationProperties.AutomationId="settings-panel-app">
        <StackPanel>
-        <Border Padding="16,12"><TextBlock Text="{Binding Text[SetPanelApp], Mode=OneTime}" FontSize="12" FontWeight="SemiBold" CharacterSpacing="140" Foreground="{ThemeResource RoseBrush}"/></Border>
+        <Border Padding="16,12"><TextBlock Text="{Binding Text[SetPanelApp]}" FontSize="12" FontWeight="SemiBold" CharacterSpacing="140" Foreground="{ThemeResource RoseBrush}"/></Border>
      <Border Style="{StaticResource PanelRowStyle}"><Grid ColumnSpacing="16"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
       <FontIcon Glyph="&#xE7E8;" FontSize="18" Foreground="{ThemeResource RoseBrush}" VerticalAlignment="Center"/>
-      <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[SetStartWithWindows], Mode=OneTime}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[SetStartWithWindowsHint], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
-      <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.StartWithWindows, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[SetStartWithWindows], Mode=OneTime}" AutomationProperties.AutomationId="settings-start-windows"/>
+      <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[SetStartWithWindows]}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[SetStartWithWindowsHint]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
+      <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.StartWithWindows, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[SetStartWithWindows]}" AutomationProperties.AutomationId="settings-start-windows"/>
      </Grid></Border>
      <Border Style="{StaticResource PanelRowStyle}"><Grid ColumnSpacing="16"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
       <FontIcon Glyph="&#xE73F;" FontSize="18" Foreground="{ThemeResource RoseBrush}" VerticalAlignment="Center"/>
-      <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[SetCloseToTray], Mode=OneTime}" TextWrapping="Wrap"/><TextBlock app:Rich.Text="{Binding Text[SetCloseToTrayHint], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
-      <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.CloseToTray, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[SetCloseToTray], Mode=OneTime}" AutomationProperties.AutomationId="settings-close-tray"/>
+      <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[SetCloseToTray]}" TextWrapping="Wrap"/><TextBlock app:Rich.Text="{Binding Text[SetCloseToTrayHint]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
+      <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.CloseToTray, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[SetCloseToTray]}" AutomationProperties.AutomationId="settings-close-tray"/>
      </Grid></Border>
      <Border Style="{StaticResource PanelRowStyle}"><Grid ColumnSpacing="16"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
       <FontIcon Glyph="&#xF2B7;" FontSize="18" Foreground="{ThemeResource RoseBrush}" VerticalAlignment="Center"/>
-      <TextBlock Grid.Column="1" Text="{Binding Text[Language], Mode=OneTime}" VerticalAlignment="Center" TextWrapping="Wrap"/>
-      <ComboBox Grid.Column="2" MinWidth="200" SelectedIndex="{Binding Preferences.LanguageIndex, Mode=TwoWay}" ItemsSource="{Binding Preferences.LanguageOptions}" AutomationProperties.AutomationId="settings-language" AutomationProperties.Name="{Binding Text[Language], Mode=OneTime}"/>
+      <TextBlock Grid.Column="1" Text="{Binding Text[Language]}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+      <ComboBox Grid.Column="2" MinWidth="200" SelectedIndex="{Binding Preferences.LanguageIndex, Mode=TwoWay}" ItemsSource="{Binding Preferences.LanguageOptions}" AutomationProperties.AutomationId="settings-language" AutomationProperties.Name="{Binding Text[Language]}"/>
      </Grid></Border>
      <Border Style="{StaticResource PanelRowStyle}"><Grid ColumnSpacing="16"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
       <FontIcon Glyph="&#xE769;" FontSize="18" Foreground="{ThemeResource RoseBrush}" VerticalAlignment="Center"/>
-      <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[ReduceMotion], Mode=OneTime}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[BrandMotionPolicy], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
-      <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.ReduceMotion, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.AutomationId="settings-motion" AutomationProperties.Name="{Binding Text[ReduceMotion], Mode=OneTime}"/>
+      <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[ReduceMotion]}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[BrandMotionPolicy]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
+      <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.ReduceMotion, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.AutomationId="settings-motion" AutomationProperties.Name="{Binding Text[ReduceMotion]}"/>
      </Grid></Border>
      <Border Style="{StaticResource PanelRowStyle}"><Grid ColumnSpacing="16"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
       <FontIcon Glyph="&#xE714;" FontSize="18" Foreground="{ThemeResource RoseBrush}" VerticalAlignment="Center"/>
-      <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[SetPlayIntro], Mode=OneTime}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[SetPlayIntroHint], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
-      <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.PlayIntro, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[SetPlayIntro], Mode=OneTime}" AutomationProperties.AutomationId="settings-intro"/>
+      <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[SetPlayIntro]}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[SetPlayIntroHint]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
+      <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.PlayIntro, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[SetPlayIntro]}" AutomationProperties.AutomationId="settings-intro"/>
      </Grid></Border>
      <Border Style="{StaticResource PanelRowStyle}"><Grid ColumnSpacing="16"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
       <FontIcon Glyph="&#xE767;" FontSize="18" Foreground="{ThemeResource RoseBrush}" VerticalAlignment="Center"/>
-      <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[SetUiSounds], Mode=OneTime}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[SetUiSoundsHint], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
-      <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.UiSounds, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[SetUiSounds], Mode=OneTime}" AutomationProperties.AutomationId="settings-sounds"/>
+      <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[SetUiSounds]}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[SetUiSoundsHint]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
+      <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.UiSounds, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[SetUiSounds]}" AutomationProperties.AutomationId="settings-sounds"/>
      </Grid></Border>
      <Border Style="{StaticResource PanelRowStyle}" Visibility="{Binding Preferences.UiSounds, Converter={StaticResource BooleanVisibility}}"><Grid ColumnSpacing="16"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="220"/></Grid.ColumnDefinitions>
       <FontIcon Glyph="&#xE995;" FontSize="18" Foreground="{ThemeResource RoseBrush}" VerticalAlignment="Center"/>
-      <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[SetSoundVolume], Mode=OneTime}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[SetSoundVolumeHint], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
-      <Slider Grid.Column="2" Minimum="0" Maximum="100" StepFrequency="5" Value="{Binding Preferences.UiSoundVolume, Mode=TwoWay}" ValueChanged="OnVolumeChanged" VerticalAlignment="Center" AutomationProperties.Name="{Binding Text[SetSoundVolume], Mode=OneTime}" AutomationProperties.AutomationId="settings-volume"/>
+      <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[SetSoundVolume]}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[SetSoundVolumeHint]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
+      <Slider Grid.Column="2" Minimum="0" Maximum="100" StepFrequency="5" Value="{Binding Preferences.UiSoundVolume, Mode=TwoWay}" ValueChanged="OnVolumeChanged" VerticalAlignment="Center" AutomationProperties.Name="{Binding Text[SetSoundVolume]}" AutomationProperties.AutomationId="settings-volume"/>
      </Grid></Border>
        </StackPanel>
       </Border>
       <Border x:Name="SettingsPanelGames" Grid.Column="1" Background="{ThemeResource CardBrush}" BorderBrush="{ThemeResource CardBorderBrush}" BorderThickness="1" CornerRadius="{StaticResource CardRadius}" VerticalAlignment="Top" AutomationProperties.AutomationId="settings-panel-games">
        <StackPanel>
-        <Border Padding="16,12"><TextBlock Text="{Binding Text[SetPanelGames], Mode=OneTime}" FontSize="12" FontWeight="SemiBold" CharacterSpacing="140" Foreground="{ThemeResource RoseBrush}"/></Border>
+        <Border Padding="16,12"><TextBlock Text="{Binding Text[SetPanelGames]}" FontSize="12" FontWeight="SemiBold" CharacterSpacing="140" Foreground="{ThemeResource RoseBrush}"/></Border>
      <Border Style="{StaticResource PanelRowStyle}"><Grid ColumnSpacing="16"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
       <FontIcon Glyph="&#xE736;" FontSize="18" Foreground="{ThemeResource RoseBrush}" VerticalAlignment="Center"/>
-      <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[SetAutoSessions], Mode=OneTime}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[SetAutoSessionsHint], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
-      <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.AutoSessions, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[SetAutoSessions], Mode=OneTime}" AutomationProperties.AutomationId="settings-auto-sessions"/>
+      <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[SetAutoSessions]}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[SetAutoSessionsHint]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
+      <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.AutoSessions, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[SetAutoSessions]}" AutomationProperties.AutomationId="settings-auto-sessions"/>
      </Grid></Border>
      <Border Style="{StaticResource PanelRowStyle}"><Grid ColumnSpacing="16"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
       <FontIcon Glyph="&#xE8A4;" FontSize="18" Foreground="{ThemeResource RoseBrush}" VerticalAlignment="Center"/>
-      <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[SetResumePrompts], Mode=OneTime}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[SetResumePromptsHint], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
-      <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.ResumePrompts, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[SetResumePrompts], Mode=OneTime}" AutomationProperties.AutomationId="settings-resume-prompts"/>
+      <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[SetResumePrompts]}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[SetResumePromptsHint]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
+      <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.ResumePrompts, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[SetResumePrompts]}" AutomationProperties.AutomationId="settings-resume-prompts"/>
      </Grid></Border>
      <Border Style="{StaticResource PanelRowStyle}"><Grid ColumnSpacing="16"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
       <FontIcon Glyph="&#xE768;" FontSize="18" Foreground="{ThemeResource RoseBrush}" VerticalAlignment="Center"/>
-      <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[SetPreparePlay], Mode=OneTime}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[SetPreparePlayHint], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
-      <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.PreparePlay, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[SetPreparePlay], Mode=OneTime}" AutomationProperties.AutomationId="settings-prepare-play"/>
+      <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[SetPreparePlay]}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[SetPreparePlayHint]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
+      <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.PreparePlay, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[SetPreparePlay]}" AutomationProperties.AutomationId="settings-prepare-play"/>
      </Grid></Border>
      <Border Style="{StaticResource PanelRowStyle}"><Grid ColumnSpacing="16"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
       <FontIcon Glyph="&#xE7FC;" FontSize="18" Foreground="{ThemeResource RoseBrush}" VerticalAlignment="Center"/>
-      <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[SetMinimizeForGames], Mode=OneTime}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[SetMinimizeForGamesHint], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
-      <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.MinimizeForGames, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[SetMinimizeForGames], Mode=OneTime}" AutomationProperties.AutomationId="settings-minimize-for-games"/>
+      <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[SetMinimizeForGames]}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[SetMinimizeForGamesHint]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
+      <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.MinimizeForGames, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[SetMinimizeForGames]}" AutomationProperties.AutomationId="settings-minimize-for-games"/>
      </Grid></Border>
      <Border Style="{StaticResource PanelRowStyle}"><Grid ColumnSpacing="16"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
       <FontIcon Glyph="&#xE945;" FontSize="18" Foreground="{ThemeResource RoseBrush}" VerticalAlignment="Center"/>
-      <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[SetGamePriority], Mode=OneTime}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[SetGamePriorityHint], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
-      <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.GamePriority, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[SetGamePriority], Mode=OneTime}" AutomationProperties.AutomationId="settings-game-priority"/>
+      <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[SetGamePriority]}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[SetGamePriorityHint]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
+      <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.GamePriority, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[SetGamePriority]}" AutomationProperties.AutomationId="settings-game-priority"/>
      </Grid></Border>
      <Border Style="{StaticResource PanelRowStyle}"><Grid ColumnSpacing="16"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
       <FontIcon Glyph="&#xE7F4;" FontSize="18" Foreground="{ThemeResource RoseBrush}" VerticalAlignment="Center"/>
-      <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[SetDriverNotices], Mode=OneTime}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[SetDriverNoticesHint], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
-      <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.DriverNotices, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[SetDriverNotices], Mode=OneTime}" AutomationProperties.AutomationId="settings-driver-notices"/>
+      <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[SetDriverNotices]}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[SetDriverNoticesHint]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
+      <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.DriverNotices, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[SetDriverNotices]}" AutomationProperties.AutomationId="settings-driver-notices"/>
      </Grid></Border>
      <Border Style="{StaticResource PanelRowStyle}"><Grid ColumnSpacing="16"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
       <FontIcon Glyph="&#xE7B8;" FontSize="18" Foreground="{ThemeResource RoseBrush}" VerticalAlignment="Center"/>
-      <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[SetShowScsKiller], Mode=OneTime}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[SetShowScsKillerHint], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
-      <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.ShowScsKiller, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[SetShowScsKiller], Mode=OneTime}" AutomationProperties.AutomationId="settings-show-scskiller"/>
+      <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[SetShowScsKiller]}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[SetShowScsKillerHint]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
+      <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.ShowScsKiller, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[SetShowScsKiller]}" AutomationProperties.AutomationId="settings-show-scskiller"/>
      </Grid></Border>
      <Border Style="{StaticResource PanelRowStyle}"><Grid ColumnSpacing="16"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
       <FontIcon Glyph="&#xE895;" FontSize="18" Foreground="{ThemeResource RoseBrush}" VerticalAlignment="Center"/>
-      <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[SetFpsData], Mode=OneTime}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[SetFpsDataHint], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
-      <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.FpsDataUpdates, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[SetFpsData], Mode=OneTime}" AutomationProperties.AutomationId="settings-fps-data"/>
+      <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[SetFpsData]}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[SetFpsDataHint]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
+      <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.FpsDataUpdates, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[SetFpsData]}" AutomationProperties.AutomationId="settings-fps-data"/>
      </Grid></Border>
      <Border x:Name="PortsCaptureSetting" x:Load="False" Style="{StaticResource PanelRowStyle}"><Grid ColumnSpacing="16"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
       <FontIcon Glyph="&#xE9D9;" FontSize="18" Foreground="{ThemeResource RoseBrush}" VerticalAlignment="Center"/>
-      <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[SetMeasurePorts], Mode=OneTime}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[SetMeasurePortsHint], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
-      <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.MeasurePortsSessions, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[SetMeasurePorts], Mode=OneTime}" AutomationProperties.AutomationId="settings-measure-ports"/>
+      <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Text[SetMeasurePorts]}" TextWrapping="Wrap"/><TextBlock Text="{Binding Text[SetMeasurePortsHint]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
+      <ToggleSwitch Grid.Column="2" IsOn="{Binding Preferences.MeasurePortsSessions, Mode=TwoWay}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{Binding Text[SetMeasurePorts]}" AutomationProperties.AutomationId="settings-measure-ports"/>
      </Grid></Border>
        </StackPanel>
       </Border>
      </Grid>
     </StackPanel>
-    <ContentControl x:Name="MonitoringSettingsContent" x:Load="{x:Bind ShowMonitoringSettings}" Style="{StaticResource CardControlStyle}"><StackPanel Spacing="12"><TextBlock Text="{Binding Text[MonitoringCategory], Mode=OneTime}" Style="{StaticResource SectionTitleStyle}"/><ContentControl Content="{Binding Experience.CollectorStatus}" Style="{StaticResource StatusBadgeStyle}"/><TextBlock Text="{Binding Text[UxMonitoringSettings], Mode=OneTime}" Style="{StaticResource CaptionStyle}"/></StackPanel></ContentControl>
+    <ContentControl x:Name="MonitoringSettingsContent" x:Load="{x:Bind ShowMonitoringSettings}" Style="{StaticResource CardControlStyle}"><StackPanel Spacing="12"><TextBlock Text="{Binding Text[MonitoringCategory]}" Style="{StaticResource SectionTitleStyle}"/><ContentControl Content="{Binding Experience.CollectorStatus}" Style="{StaticResource StatusBadgeStyle}"/><TextBlock Text="{Binding Text[UxMonitoringSettings]}" Style="{StaticResource CaptionStyle}"/></StackPanel></ContentControl>
     <controls:IntegrationsPanel x:Name="IntegrationsContent" x:Load="{x:Bind ShowIntegrations}" DataContext="{Binding Integrations}"/>
-    <ContentControl x:Name="SafetyContent" x:Load="{x:Bind ShowSafety}" Style="{StaticResource CardControlStyle}"><StackPanel Spacing="12"><Border Style="{StaticResource IconBadgeStyle}" HorizontalAlignment="Left"><FontIcon Glyph="&#xE83D;" Style="{StaticResource BadgeIconStyle}"/></Border><TextBlock Text="{Binding Text[SafetyCategory], Mode=OneTime}" Style="{StaticResource SectionTitleStyle}"/><TextBlock Text="{Binding Text[UxNoChangesDescription], Mode=OneTime}" Style="{StaticResource BodyStyle}"/>
+    <ContentControl x:Name="SafetyContent" x:Load="{x:Bind ShowSafety}" Style="{StaticResource CardControlStyle}"><StackPanel Spacing="12"><Border Style="{StaticResource IconBadgeStyle}" HorizontalAlignment="Left"><FontIcon Glyph="&#xE83D;" Style="{StaticResource BadgeIconStyle}"/></Border><TextBlock Text="{Binding Text[SafetyCategory]}" Style="{StaticResource SectionTitleStyle}"/><TextBlock Text="{Binding Text[UxNoChangesDescription]}" Style="{StaticResource BodyStyle}"/>
      <!-- Restore Lotus: start over from the welcome, with the player's data archived (never deleted) -->
      <Border Margin="0,10,0,0" Padding="18,16" CornerRadius="12" Background="{ThemeResource CardHoverBrush}" BorderBrush="{ThemeResource CardBorderBrush}" BorderThickness="1" AutomationProperties.AutomationId="settings-reset">
       <Grid ColumnSpacing="16"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
        <FontIcon Glyph="&#xE777;" FontSize="22" Foreground="{ThemeResource RoseBrush}" VerticalAlignment="Top" Margin="0,2,0,0"/>
-       <StackPanel Grid.Column="1" Spacing="4"><TextBlock Text="{Binding Text[ResetTitle], Mode=OneTime}" FontWeight="SemiBold" FontSize="14"/><TextBlock app:Rich.Text="{Binding Text[ResetBody], Mode=OneTime}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
-       <Button Grid.Column="2" Click="OnResetLotus" Style="{StaticResource SoftButtonStyle}" VerticalAlignment="Center" MinHeight="44" AutomationProperties.AutomationId="settings-reset-button"><StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE777;" FontSize="13"/><TextBlock Text="{Binding Text[ResetButton], Mode=OneTime}"/></StackPanel></Button>
+       <StackPanel Grid.Column="1" Spacing="4"><TextBlock Text="{Binding Text[ResetTitle]}" FontWeight="SemiBold" FontSize="14"/><TextBlock app:Rich.Text="{Binding Text[ResetBody]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
+       <Button Grid.Column="2" Click="OnResetLotus" Style="{StaticResource SoftButtonStyle}" VerticalAlignment="Center" MinHeight="44" AutomationProperties.AutomationId="settings-reset-button"><StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE777;" FontSize="13"/><TextBlock Text="{Binding Text[ResetButton]}"/></StackPanel></Button>
       </Grid>
      </Border>
     </StackPanel></ContentControl>
     <StackPanel x:Name="FaqContent" x:Load="{x:Bind ShowFaq}" Spacing="8">
-     <TextBlock Text="{Binding Text[FaqTitle], Mode=OneTime}" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,8"/>
+     <TextBlock Text="{Binding Text[FaqTitle]}" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,8"/>
      <!-- "Antes de começar": the promise that nothing changes without the player (moved from Home in visual 2.0) -->
      <Border CornerRadius="12" Padding="18,12" Margin="0,0,0,8" Background="{ThemeResource SubtleBrush}" BorderBrush="{ThemeResource CardBorderBrush}" BorderThickness="1" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="faq-before">
       <StackPanel Orientation="Horizontal" Spacing="12">
        <FontIcon Glyph="&#xE945;" FontSize="16" Foreground="{ThemeResource RoseBrush}" VerticalAlignment="Center"/>
-       <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Style="{StaticResource CaptionStyle}"><Run Text="{Binding Text[HbBeforeTitle], Mode=OneTime}" FontWeight="SemiBold"/><Run Text=" · "/><Run Text="{Binding Text[HbBeforeBody], Mode=OneTime}"/></TextBlock>
+       <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Style="{StaticResource CaptionStyle}"><Run Text="{Binding Text[HbBeforeTitle]}" FontWeight="SemiBold"/><Run Text=" · "/><Run Text="{Binding Text[HbBeforeBody]}"/></TextBlock>
       </StackPanel>
      </Border>
-     <Expander Header="{Binding Text[Fq1Q], Mode=OneTime}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"><TextBlock app:Rich.Text="{Binding Text[Fq1A], Mode=OneTime}" Style="{StaticResource BodyStyle}"/></Expander>
-     <Expander Header="{Binding Text[Fq2Q], Mode=OneTime}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"><TextBlock app:Rich.Text="{Binding Text[Fq2A], Mode=OneTime}" Style="{StaticResource BodyStyle}"/></Expander>
-     <Expander Header="{Binding Text[Fq3Q], Mode=OneTime}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"><TextBlock app:Rich.Text="{Binding Text[Fq3A], Mode=OneTime}" Style="{StaticResource BodyStyle}"/></Expander>
-     <Expander Header="{Binding Text[Fq4Q], Mode=OneTime}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"><TextBlock app:Rich.Text="{Binding Text[Fq4A], Mode=OneTime}" Style="{StaticResource BodyStyle}"/></Expander>
-     <Expander Header="{Binding Text[Fq5Q], Mode=OneTime}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"><TextBlock app:Rich.Text="{Binding Text[Fq5A], Mode=OneTime}" Style="{StaticResource BodyStyle}"/></Expander>
-     <Expander Header="{Binding Text[Fq6Q], Mode=OneTime}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"><TextBlock app:Rich.Text="{Binding Text[Fq6A], Mode=OneTime}" Style="{StaticResource BodyStyle}"/></Expander>
-     <Expander Header="{Binding Text[Fq7Q], Mode=OneTime}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"><TextBlock app:Rich.Text="{Binding Text[Fq7A], Mode=OneTime}" Style="{StaticResource BodyStyle}"/></Expander>
-     <Expander Header="{Binding Text[FaqAmbientQuestion], Mode=OneTime}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"><TextBlock Text="{Binding Text[FaqAmbientAnswer], Mode=OneTime}" Style="{StaticResource BodyStyle}"/></Expander>
+     <Expander Header="{Binding Text[Fq1Q]}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"><TextBlock app:Rich.Text="{Binding Text[Fq1A]}" Style="{StaticResource BodyStyle}"/></Expander>
+     <Expander Header="{Binding Text[Fq2Q]}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"><TextBlock app:Rich.Text="{Binding Text[Fq2A]}" Style="{StaticResource BodyStyle}"/></Expander>
+     <Expander Header="{Binding Text[Fq3Q]}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"><TextBlock app:Rich.Text="{Binding Text[Fq3A]}" Style="{StaticResource BodyStyle}"/></Expander>
+     <Expander Header="{Binding Text[Fq4Q]}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"><TextBlock app:Rich.Text="{Binding Text[Fq4A]}" Style="{StaticResource BodyStyle}"/></Expander>
+     <Expander Header="{Binding Text[Fq5Q]}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"><TextBlock app:Rich.Text="{Binding Text[Fq5A]}" Style="{StaticResource BodyStyle}"/></Expander>
+     <Expander Header="{Binding Text[Fq6Q]}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"><TextBlock app:Rich.Text="{Binding Text[Fq6A]}" Style="{StaticResource BodyStyle}"/></Expander>
+     <Expander Header="{Binding Text[Fq7Q]}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"><TextBlock app:Rich.Text="{Binding Text[Fq7A]}" Style="{StaticResource BodyStyle}"/></Expander>
+     <Expander Header="{Binding Text[FaqAmbientQuestion]}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"><TextBlock Text="{Binding Text[FaqAmbientAnswer]}" Style="{StaticResource BodyStyle}"/></Expander>
      <!-- Development credits -->
      <Border Style="{StaticResource CardStyle}" Margin="0,12,0,0" AutomationProperties.AutomationId="settings-credits">
       <StackPanel Spacing="10">
        <StackPanel Orientation="Horizontal" Spacing="12">
         <Border Width="40" Height="40" CornerRadius="12" Background="{ThemeResource AccentGradientBrush}"><FontIcon Glyph="&#xE734;" FontSize="17" Foreground="{ThemeResource OnRoseBrush}"/></Border>
-        <StackPanel VerticalAlignment="Center"><TextBlock Text="{Binding Text[CrTitle], Mode=OneTime}" Style="{StaticResource SectionTitleStyle}"/><TextBlock Text="{Binding AppVersion}" Style="{StaticResource CaptionStyle}"/></StackPanel>
+        <StackPanel VerticalAlignment="Center"><TextBlock Text="{Binding Text[CrTitle]}" Style="{StaticResource SectionTitleStyle}"/><TextBlock Text="{Binding AppVersion}" Style="{StaticResource CaptionStyle}"/></StackPanel>
        </StackPanel>
-       <TextBlock app:Rich.Text="{Binding Text[CrMade], Mode=OneTime}" Style="{StaticResource BodyStyle}"/>
-       <TextBlock app:Rich.Text="{Binding Text[CrOpen], Mode=OneTime}" Style="{StaticResource BodyStyle}"/>
-       <TextBlock app:Rich.Text="{Binding Text[CrThanks], Mode=OneTime}" Style="{StaticResource CaptionStyle}"/>
+       <TextBlock app:Rich.Text="{Binding Text[CrMade]}" Style="{StaticResource BodyStyle}"/>
+       <TextBlock app:Rich.Text="{Binding Text[CrOpen]}" Style="{StaticResource BodyStyle}"/>
+       <TextBlock app:Rich.Text="{Binding Text[CrThanks]}" Style="{StaticResource CaptionStyle}"/>
       </StackPanel>
      </Border>
     </StackPanel>
     <controls:BackupPanel x:Name="BackupContent" x:Load="{x:Bind ShowBackup}" DataContext="{Binding Backup}"/>
     <controls:UpdatePanel x:Name="UpdatesContent" x:Load="{x:Bind ShowUpdates}" DataContext="{Binding Updates}"/>
-    <ContentControl x:Name="AdvancedContent" x:Load="{x:Bind ShowAdvanced}" Style="{StaticResource CardControlStyle}"><StackPanel Spacing="14"><TextBlock Text="{Binding Text[AdvancedCategory], Mode=OneTime}" Style="{StaticResource SectionTitleStyle}"/><StackPanel Spacing="8" Padding="0,0,0,8"><TextBlock Text="{Binding Text[SetupTitle], Mode=OneTime}" FontWeight="SemiBold"/><TextBlock x:Name="SetupStatus" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap" Loaded="OnSetupLoaded"/><Button x:Name="SetupButton" Content="{Binding Text[SetupInstall], Mode=OneTime}" Click="OnInstallLotus" Style="{StaticResource PrimaryButtonStyle}" Visibility="Collapsed" AutomationProperties.AutomationId="setup-install"/></StackPanel><ContentControl Content="{Binding AppVersion}" Style="{StaticResource StatusBadgeStyle}"/><TextBlock Text="{Binding Text[UxLogExplanation], Mode=OneTime}" Style="{StaticResource CaptionStyle}"/><TextBlock Text="{Binding LogLocation}" IsTextSelectionEnabled="True" TextWrapping="Wrap" FontFamily="Cascadia Mono, Consolas" FontSize="12" AutomationProperties.AutomationId="settings-log-path"/><TextBlock Text="{Binding Experience.CollectorStatus}" Style="{StaticResource CaptionStyle}"/><Expander Header="{Binding Text[UxDataSources], Mode=OneTime}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"><StackPanel Spacing="12"><TextBlock Text="{Binding Text[UxDataSourcesDescription], Mode=OneTime}" Style="{StaticResource BodyStyle}"/><TextBlock Text="{Binding Monitoring.LastUpdate}" Style="{StaticResource CaptionStyle}"/><TextBlock Text="{Binding Monitoring.GpuStatus}" Style="{StaticResource CaptionStyle}"/></StackPanel></Expander></StackPanel></ContentControl>
+    <ContentControl x:Name="AdvancedContent" x:Load="{x:Bind ShowAdvanced}" Style="{StaticResource CardControlStyle}"><StackPanel Spacing="14"><TextBlock Text="{Binding Text[AdvancedCategory]}" Style="{StaticResource SectionTitleStyle}"/><StackPanel Spacing="8" Padding="0,0,0,8"><TextBlock Text="{Binding Text[SetupTitle]}" FontWeight="SemiBold"/><TextBlock x:Name="SetupStatus" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap" Loaded="OnSetupLoaded"/><Button x:Name="SetupButton" Content="{Binding Text[SetupInstall]}" Click="OnInstallLotus" Style="{StaticResource PrimaryButtonStyle}" Visibility="Collapsed" AutomationProperties.AutomationId="setup-install"/></StackPanel><ContentControl Content="{Binding AppVersion}" Style="{StaticResource StatusBadgeStyle}"/><TextBlock Text="{Binding Text[UxLogExplanation]}" Style="{StaticResource CaptionStyle}"/><TextBlock Text="{Binding LogLocation}" IsTextSelectionEnabled="True" TextWrapping="Wrap" FontFamily="Cascadia Mono, Consolas" FontSize="12" AutomationProperties.AutomationId="settings-log-path"/><TextBlock Text="{Binding Experience.CollectorStatus}" Style="{StaticResource CaptionStyle}"/><Expander Header="{Binding Text[UxDataSources]}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"><StackPanel Spacing="12"><TextBlock Text="{Binding Text[UxDataSourcesDescription]}" Style="{StaticResource BodyStyle}"/><TextBlock Text="{Binding Monitoring.LastUpdate}" Style="{StaticResource CaptionStyle}"/><TextBlock Text="{Binding Monitoring.GpuStatus}" Style="{StaticResource CaptionStyle}"/></StackPanel></Expander></StackPanel></ContentControl>
    </StackPanel>
   </StackPanel>
  </ScrollViewer>

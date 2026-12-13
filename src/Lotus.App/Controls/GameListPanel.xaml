@@ -17,13 +17,13 @@
      <TextBlock x:Name="FeaturedMeta" FontSize="14" Foreground="#E6D6DE" TextWrapping="Wrap" MaxLines="2"/>
      <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,6,0,0">
       <Button x:Name="FeaturedOpen" Click="OnFeaturedOpen" Style="{StaticResource PrimaryButtonStyle}" MinHeight="48" MinWidth="180" app:Motion.Press="True" AutomationProperties.AutomationId="gamelist-featured-open">
-       <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE946;" FontSize="14"/><TextBlock Text="{Binding Text[GlFeaturedOpen], Mode=OneTime}"/></StackPanel>
+       <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE946;" FontSize="14"/><TextBlock Text="{Binding Text[GlFeaturedOpen]}"/></StackPanel>
       </Button>
       <Button x:Name="FeaturedWant" Click="OnWant" MinHeight="48" Padding="16,0" Background="#8012090F" BorderBrush="#55EEC1A8" BorderThickness="1" CornerRadius="10" app:Motion.Press="True" AutomationProperties.AutomationId="gamelist-featured-want">
        <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE734;" FontSize="14" Foreground="#EEC1A8"/><TextBlock Text="{Binding DataContext.Text[DyWant], ElementName=ListArea}" Foreground="White"/></StackPanel>
       </Button>
       <Button Click="OnTogglePick" MinHeight="48" Padding="16,0" Background="#8012090F" BorderBrush="#40FFFFFF" BorderThickness="1" CornerRadius="10" app:Motion.Press="True" AutomationProperties.AutomationId="gamelist-featured-pick">
-       <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE8B1;" FontSize="14" Foreground="#F58BB7"/><TextBlock Text="{Binding Text[GlPickTitle], Mode=OneTime}" Foreground="White"/></StackPanel>
+       <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE8B1;" FontSize="14" Foreground="#F58BB7"/><TextBlock Text="{Binding Text[GlPickTitle]}" Foreground="White"/></StackPanel>
       </Button>
      </StackPanel>
     </StackPanel>
@@ -36,22 +36,22 @@
      <Grid Padding="32,28" ColumnSpacing="24">
       <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
       <StackPanel Spacing="14" VerticalAlignment="Center">
-       <StackPanel Spacing="4"><TextBlock Text="{Binding Text[GlPickTitle], Mode=OneTime}" FontSize="28" FontWeight="SemiBold" Foreground="White"/><TextBlock Text="{Binding Text[GlPickBody], Mode=OneTime}" FontSize="14" Foreground="#E6D6DE" TextWrapping="Wrap"/></StackPanel>
+       <StackPanel Spacing="4"><TextBlock Text="{Binding Text[GlPickTitle]}" FontSize="28" FontWeight="SemiBold" Foreground="White"/><TextBlock Text="{Binding Text[GlPickBody]}" FontSize="14" Foreground="#E6D6DE" TextWrapping="Wrap"/></StackPanel>
        <StackPanel Orientation="Horizontal" Spacing="12">
 
-        <ComboBox x:Name="DiffBox" Header="{Binding Text[GlDifficulty], Mode=OneTime}" MinWidth="190" MinHeight="44" SelectedIndex="0" SelectionChanged="OnDifficulty" AutomationProperties.AutomationId="pick-difficulty"/>
+        <ComboBox x:Name="DiffBox" Header="{Binding Text[GlDifficulty]}" MinWidth="190" MinHeight="44" SelectedIndex="0" SelectionChanged="OnDifficulty" AutomationProperties.AutomationId="pick-difficulty"/>
         <Button Click="OnPick" Style="{StaticResource PrimaryButtonStyle}" MinHeight="44" MinWidth="190" VerticalAlignment="Bottom" AutomationProperties.AutomationId="pick-go">
-         <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon x:Name="DiceIcon" Glyph="&#xE8B1;" FontSize="14"/><TextBlock x:Name="PickLabel" Text="{Binding Text[GlPick], Mode=OneTime}"/></StackPanel>
+         <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon x:Name="DiceIcon" Glyph="&#xE8B1;" FontSize="14"/><TextBlock x:Name="PickLabel" Text="{Binding Text[GlPick]}"/></StackPanel>
         </Button>
        </StackPanel>
        <StackPanel Orientation="Horizontal" Spacing="10">
         <FontIcon Glyph="&#xE8FD;" FontSize="13" Foreground="#F07A9C"/>
-        <TextBlock Foreground="#E6D6DE" FontSize="14" TextWrapping="Wrap" MaxWidth="560"><Run Text="{Binding Text[GlPickUses], Mode=OneTime}"/><Run Text=" "/><Run Text="{Binding PickScope}" FontWeight="SemiBold" Foreground="White"/></TextBlock>
+        <TextBlock Foreground="#E6D6DE" FontSize="14" TextWrapping="Wrap" MaxWidth="560"><Run Text="{Binding Text[GlPickUses]}"/><Run Text=" "/><Run Text="{Binding PickScope}" FontWeight="SemiBold" Foreground="White"/></TextBlock>
        </StackPanel>
        <StackPanel Orientation="Horizontal" Spacing="12" Visibility="{Binding PickStatus, Converter={StaticResource PresenceVisibility}}">
         <ProgressRing IsActive="{Binding Picking}" Width="18" Height="18" Visibility="{Binding Picking, Converter={StaticResource BooleanVisibility}}"/>
         <TextBlock Text="{Binding PickStatus}" FontSize="14" Foreground="#E6D6DE" VerticalAlignment="Center" MaxWidth="460" TextWrapping="Wrap" app:Motion.Settle="True"/>
-        <HyperlinkButton Content="{Binding Text[GlPickClear], Mode=OneTime}" Click="OnClearPick" Padding="6,2"/>
+        <HyperlinkButton Content="{Binding Text[GlPickClear]}" Click="OnClearPick" Padding="6,2"/>
        </StackPanel>
       </StackPanel>
       <!-- Shuffling covers while drawing (visual 2.0: hidden until a draw starts, so no empty frame) -->
@@ -82,22 +82,22 @@
    </StackPanel>
    <Grid ColumnSpacing="12">
     <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-    <AutoSuggestBox x:Name="Search" PlaceholderText="{Binding Text[GlSearchPlaceholder], Mode=OneTime}" QueryIcon="Find" TextChanged="OnSearch" QuerySubmitted="OnSearchSubmit" VerticalAlignment="Center" AutomationProperties.AutomationId="gamelist-search"/>
-    <Button Grid.Column="1" Click="OnPickTypes" MinHeight="44" MinWidth="170" Style="{StaticResource SoftButtonStyle}" VerticalAlignment="Center" AutomationProperties.Name="{Binding Text[GtButton], Mode=OneTime}" AutomationProperties.AutomationId="gamelist-type">
+    <AutoSuggestBox x:Name="Search" PlaceholderText="{Binding Text[GlSearchPlaceholder]}" QueryIcon="Find" TextChanged="OnSearch" QuerySubmitted="OnSearchSubmit" VerticalAlignment="Center" AutomationProperties.AutomationId="gamelist-search"/>
+    <Button Grid.Column="1" Click="OnPickTypes" MinHeight="44" MinWidth="170" Style="{StaticResource SoftButtonStyle}" VerticalAlignment="Center" AutomationProperties.Name="{Binding Text[GtButton]}" AutomationProperties.AutomationId="gamelist-type">
      <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE8FD;" FontSize="13" Foreground="{ThemeResource RoseBrush}"/><TextBlock Text="{Binding TypeSummary}" MaxWidth="180" TextTrimming="CharacterEllipsis"/><Ellipse Width="7" Height="7" Fill="{ThemeResource RoseBrush}" VerticalAlignment="Center" Visibility="{Binding HasTypes, Converter={StaticResource BooleanVisibility}}"/></StackPanel>
     </Button>
-    <DropDownButton Grid.Column="2" MinHeight="44" MinWidth="150" AutomationProperties.AutomationId="gamelist-filters" AutomationProperties.Name="{Binding Text[GlFilters], Mode=OneTime}">
-     <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE71C;" FontSize="13"/><TextBlock Text="{Binding Text[GlFilters], Mode=OneTime}"/><Ellipse Width="7" Height="7" Fill="{ThemeResource RoseBrush}" VerticalAlignment="Center" Visibility="{Binding HasActiveFilters, Converter={StaticResource BooleanVisibility}}"/></StackPanel>
+    <DropDownButton Grid.Column="2" MinHeight="44" MinWidth="150" AutomationProperties.AutomationId="gamelist-filters" AutomationProperties.Name="{Binding Text[GlFilters]}">
+     <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE71C;" FontSize="13"/><TextBlock Text="{Binding Text[GlFilters]}"/><Ellipse Width="7" Height="7" Fill="{ThemeResource RoseBrush}" VerticalAlignment="Center" Visibility="{Binding HasActiveFilters, Converter={StaticResource BooleanVisibility}}"/></StackPanel>
      <DropDownButton.Flyout><Flyout Placement="BottomEdgeAlignedRight"><StackPanel Spacing="14" Width="300">
-      <ComboBox x:Name="SortBox" Header="{Binding Text[GlSortBy], Mode=OneTime}" ItemsSource="{Binding SortOptions}" DisplayMemberPath="Label" SelectedValuePath="Id" SelectedValue="{Binding Sort, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
-      <ComboBox Header="{Binding Text[GlMinRating], Mode=OneTime}" ItemsSource="{Binding RatingOptions}" DisplayMemberPath="Label" SelectedValuePath="Id" SelectedValue="{Binding MinRating, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
-      <CheckBox Content="{Binding Text[GlHideOwned], Mode=OneTime}" IsChecked="{Binding HideOwned, Mode=TwoWay}"/>
-      <ComboBox Header="{Binding Text[GlPrice], Mode=OneTime}" ItemsSource="{Binding PriceOptions}" DisplayMemberPath="Label" SelectedValuePath="Id" SelectedValue="{Binding Price, Mode=TwoWay}" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="gamelist-price"/>
-      <Button Content="{Binding Text[GlFilterClear], Mode=OneTime}" Click="OnClearFilters" Style="{StaticResource SoftButtonStyle}" HorizontalAlignment="Stretch" IsEnabled="{Binding HasActiveFilters}"/>
+      <ComboBox x:Name="SortBox" Header="{Binding Text[GlSortBy]}" ItemsSource="{Binding SortOptions}" DisplayMemberPath="Label" SelectedValuePath="Id" SelectedValue="{Binding Sort, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
+      <ComboBox Header="{Binding Text[GlMinRating]}" ItemsSource="{Binding RatingOptions}" DisplayMemberPath="Label" SelectedValuePath="Id" SelectedValue="{Binding MinRating, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
+      <CheckBox Content="{Binding Text[GlHideOwned]}" IsChecked="{Binding HideOwned, Mode=TwoWay}"/>
+      <ComboBox Header="{Binding Text[GlPrice]}" ItemsSource="{Binding PriceOptions}" DisplayMemberPath="Label" SelectedValuePath="Id" SelectedValue="{Binding Price, Mode=TwoWay}" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="gamelist-price"/>
+      <Button Content="{Binding Text[GlFilterClear]}" Click="OnClearFilters" Style="{StaticResource SoftButtonStyle}" HorizontalAlignment="Stretch" IsEnabled="{Binding HasActiveFilters}"/>
      </StackPanel></Flyout></DropDownButton.Flyout>
     </DropDownButton>
-    <Button Grid.Column="3" Click="OnRefresh" Style="{StaticResource SoftButtonStyle}" MinHeight="44" ToolTipService.ToolTip="{Binding Status}" AutomationProperties.Name="{Binding Text[GlRefresh], Mode=OneTime}">
-     <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon x:Name="RefreshIcon" Glyph="&#xE72C;" FontSize="13"/><TextBlock Text="{Binding Text[GlRefresh], Mode=OneTime}"/></StackPanel>
+    <Button Grid.Column="3" Click="OnRefresh" Style="{StaticResource SoftButtonStyle}" MinHeight="44" ToolTipService.ToolTip="{Binding Status}" AutomationProperties.Name="{Binding Text[GlRefresh]}">
+     <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon x:Name="RefreshIcon" Glyph="&#xE72C;" FontSize="13"/><TextBlock Text="{Binding Text[GlRefresh]}"/></StackPanel>
     </Button>
    </Grid>
    <!-- Origin and active filters as text; the update time moved to the Refresh button tooltip (visual 2.0) -->
@@ -109,12 +109,12 @@
     </StackPanel>
     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" AutomationProperties.AutomationId="gamelist-active-filters">
      <TextBlock Text="{Binding ActiveFilters}" Style="{StaticResource CaptionStyle}" VerticalAlignment="Center" Foreground="{ThemeResource RoseBrush}" Visibility="{Binding HasActiveFilters, Converter={StaticResource BooleanVisibility}}"/>
-     <HyperlinkButton Content="{Binding Text[GlFilterClear], Mode=OneTime}" Click="OnClearFilters" Padding="6,2" Visibility="{Binding HasActiveFilters, Converter={StaticResource BooleanVisibility}}"/>
+     <HyperlinkButton Content="{Binding Text[GlFilterClear]}" Click="OnClearFilters" Padding="6,2" Visibility="{Binding HasActiveFilters, Converter={StaticResource BooleanVisibility}}"/>
     </StackPanel>
    </Grid>
    <StackPanel Orientation="Horizontal" Spacing="8" Visibility="{Binding IsEmpty, Converter={StaticResource BooleanVisibility}}">
-    <TextBlock Text="{Binding Text[GlEmpty], Mode=OneTime}" Style="{StaticResource CaptionStyle}" FontSize="14" VerticalAlignment="Center"/>
-    <HyperlinkButton Content="{Binding Text[GlFilterClear], Mode=OneTime}" Click="OnClearFilters" Visibility="{Binding HasActiveFilters, Converter={StaticResource BooleanVisibility}}"/>
+    <TextBlock Text="{Binding Text[GlEmpty]}" Style="{StaticResource CaptionStyle}" FontSize="14" VerticalAlignment="Center"/>
+    <HyperlinkButton Content="{Binding Text[GlFilterClear]}" Click="OnClearFilters" Visibility="{Binding HasActiveFilters, Converter={StaticResource BooleanVisibility}}"/>
    </StackPanel>
 
    <GridView ItemsSource="{Binding Items}" Margin="0,0,-14,0" app:Fit.GridMinItemWidth="196" SelectionMode="None" IsItemClickEnabled="True" ItemClick="OnItem" ScrollViewer.VerticalScrollMode="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled" Padding="0" AutomationProperties.AutomationId="gamelist-grid">
@@ -154,8 +154,8 @@
    <Border Style="{StaticResource SettingRowStyle}">
     <Grid ColumnSpacing="14"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
      <FontIcon Glyph="&#xE734;" FontSize="16" Foreground="{ThemeResource GoldBrush}" VerticalAlignment="Center"/>
-     <TextBlock Grid.Column="1" app:Rich.Text="{Binding Text[GlCredits], Mode=OneTime}" Style="{StaticResource CaptionStyle}" VerticalAlignment="Center"/>
-     <HyperlinkButton Grid.Column="2" Content="{Binding Text[GlCreditsLink], Mode=OneTime}" NavigateUri="https://mygamelist.club"/>
+     <TextBlock Grid.Column="1" app:Rich.Text="{Binding Text[GlCredits]}" Style="{StaticResource CaptionStyle}" VerticalAlignment="Center"/>
+     <HyperlinkButton Grid.Column="2" Content="{Binding Text[GlCreditsLink]}" NavigateUri="https://mygamelist.club"/>
     </Grid>
    </Border>
   </StackPanel>

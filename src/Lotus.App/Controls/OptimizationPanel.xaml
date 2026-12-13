@@ -4,9 +4,9 @@
  <StackPanel Spacing="24">
   <!-- Activity -->
   <StackPanel Spacing="12" AutomationProperties.AutomationId="restore-activity">
-   <TextBlock Text="{Binding Text[OptActivity], Mode=OneTime}" FontSize="20" FontWeight="SemiBold"/>
+   <TextBlock Text="{Binding Text[OptActivity]}" FontSize="20" FontWeight="SemiBold"/>
    <Border Style="{StaticResource CardStyle}" Padding="20,16" Visibility="{Binding NoActivity, Converter={StaticResource BooleanVisibility}}">
-    <StackPanel Spacing="2"><TextBlock Text="{Binding Text[OptNoActivity], Mode=OneTime}" FontWeight="SemiBold"/><TextBlock Text="{Binding Text[OptNoActivityHint], Mode=OneTime}" Style="{StaticResource CaptionStyle}"/></StackPanel>
+    <StackPanel Spacing="2"><TextBlock Text="{Binding Text[OptNoActivity]}" FontWeight="SemiBold"/><TextBlock Text="{Binding Text[OptNoActivityHint]}" Style="{StaticResource CaptionStyle}"/></StackPanel>
    </Border>
    <ItemsControl ItemsSource="{Binding Activity}" Visibility="{Binding HasActivity, Converter={StaticResource BooleanVisibility}}">
     <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="8"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
@@ -20,7 +20,7 @@
      </Border>
     </DataTemplate></ItemsControl.ItemTemplate>
    </ItemsControl>
-   <TextBlock Text="{Binding Text[OptConflictNote], Mode=OneTime}" Style="{StaticResource BodyStyle}" Foreground="{ThemeResource MutedBrush}" TextWrapping="Wrap" Margin="4,8,0,0"/>
+   <TextBlock Text="{Binding Text[OptConflictNote]}" Style="{StaticResource BodyStyle}" Foreground="{ThemeResource MutedBrush}" TextWrapping="Wrap" Margin="4,8,0,0"/>
   </StackPanel>
  </StackPanel>
 </UserControl>

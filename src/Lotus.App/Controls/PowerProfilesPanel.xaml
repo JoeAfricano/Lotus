@@ -1,15 +1,15 @@
 <UserControl x:Class="Lotus.App.Controls.PowerProfilesPanel" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:app="using:Lotus.App">
  <StackPanel Spacing="18">
   <StackPanel Spacing="4">
-   <TextBlock Text="{Binding Text[PfEyebrow], Mode=OneTime}" Style="{StaticResource EyebrowStyle}" Foreground="{ThemeResource RoseBrush}"/>
-   <TextBlock Text="{Binding Text[PfIntro], Mode=OneTime}" Style="{StaticResource CaptionStyle}" FontSize="14"/>
+   <TextBlock Text="{Binding Text[PfEyebrow]}" Style="{StaticResource EyebrowStyle}" Foreground="{ThemeResource RoseBrush}"/>
+   <TextBlock Text="{Binding Text[PfIntro]}" Style="{StaticResource CaptionStyle}" FontSize="14"/>
   </StackPanel>
 
   <!-- Profile cards -->
   <Grid x:Name="ProfileCards" ColumnSpacing="16" RowSpacing="16" SizeChanged="OnCardsSizeChanged">
    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-   <Button x:Name="GameCard" Style="{StaticResource CardButtonStyle}" Command="{Binding SelectProfileCommand}" CommandParameter="game" AutomationProperties.AutomationId="profile-game" AutomationProperties.Name="{Binding Text[PfGameTitle], Mode=OneTime}">
+   <Button x:Name="GameCard" Style="{StaticResource CardButtonStyle}" Command="{Binding SelectProfileCommand}" CommandParameter="game" AutomationProperties.AutomationId="profile-game" AutomationProperties.Name="{Binding Text[PfGameTitle]}">
     <Border CornerRadius="{StaticResource CardRadius}" Padding="20" BorderThickness="1.5" BorderBrush="{Binding IsGame, Converter={StaticResource SelectedBorder}}" Background="{Binding IsGame, Converter={StaticResource SelectedSurface}}">
      <Grid RowSpacing="12"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
       <Grid><FontIcon Glyph="&#xE7FC;" FontSize="28" Foreground="{ThemeResource RoseBrush}" HorizontalAlignment="Left"/>
@@ -17,18 +17,18 @@
        <Border x:Name="GameCheck" Width="24" Height="24" CornerRadius="7" HorizontalAlignment="Right" VerticalAlignment="Top" BorderThickness="1.5" BorderBrush="{Binding IsGame, Converter={StaticResource SelectedBorder}}"><Border CornerRadius="5" Margin="2" Background="{ThemeResource AccentGradientBrush}" Visibility="{Binding IsGame, Converter={StaticResource BooleanVisibility}}"><FontIcon Glyph="&#xE73E;" FontSize="11" Foreground="{ThemeResource OnRoseBrush}"/></Border></Border>
       </Grid>
       <StackPanel Grid.Row="1" Spacing="10">
-       <Border Style="{StaticResource ChipStyle}" BorderBrush="{ThemeResource RoseBrush}" Background="{ThemeResource AccentSoftBrush}" HorizontalAlignment="Left"><StackPanel Orientation="Horizontal" Spacing="6"><FontIcon Glyph="&#xE735;" FontSize="10" Foreground="{ThemeResource RoseBrush}"/><TextBlock Text="{Binding Text[PfRecommended], Mode=OneTime}" Style="{StaticResource ChipTextStyle}" FontSize="12" Foreground="{ThemeResource RoseBrush}"/></StackPanel></Border>
-       <TextBlock Text="{Binding Text[PfGameTitle], Mode=OneTime}" Style="{StaticResource SubtitleStyle}"/>
+       <Border Style="{StaticResource ChipStyle}" BorderBrush="{ThemeResource RoseBrush}" Background="{ThemeResource AccentSoftBrush}" HorizontalAlignment="Left"><StackPanel Orientation="Horizontal" Spacing="6"><FontIcon Glyph="&#xE735;" FontSize="10" Foreground="{ThemeResource RoseBrush}"/><TextBlock Text="{Binding Text[PfRecommended]}" Style="{StaticResource ChipTextStyle}" FontSize="12" Foreground="{ThemeResource RoseBrush}"/></StackPanel></Border>
+       <TextBlock Text="{Binding Text[PfGameTitle]}" Style="{StaticResource SubtitleStyle}"/>
       </StackPanel>
-      <TextBlock Grid.Row="2" Text="{Binding Text[PfGameDescription], Mode=OneTime}" Style="{StaticResource BodyStyle}" Foreground="{ThemeResource MutedBrush}"/>
+      <TextBlock Grid.Row="2" Text="{Binding Text[PfGameDescription]}" Style="{StaticResource BodyStyle}" Foreground="{ThemeResource MutedBrush}"/>
       <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="8">
-       <Border Style="{StaticResource ChipStyle}"><StackPanel Orientation="Horizontal" Spacing="6"><FontIcon Glyph="&#xE945;" FontSize="12"/><TextBlock Text="{Binding Text[PfChipPower], Mode=OneTime}" Style="{StaticResource ChipTextStyle}"/></StackPanel></Border>
-       <Border Style="{StaticResource ChipStyle}"><StackPanel Orientation="Horizontal" Spacing="6"><FontIcon Glyph="&#xE7E8;" FontSize="12"/><TextBlock Text="{Binding Text[PfChipStartup], Mode=OneTime}" Style="{StaticResource ChipTextStyle}"/></StackPanel></Border>
+       <Border Style="{StaticResource ChipStyle}"><StackPanel Orientation="Horizontal" Spacing="6"><FontIcon Glyph="&#xE945;" FontSize="12"/><TextBlock Text="{Binding Text[PfChipPower]}" Style="{StaticResource ChipTextStyle}"/></StackPanel></Border>
+       <Border Style="{StaticResource ChipStyle}"><StackPanel Orientation="Horizontal" Spacing="6"><FontIcon Glyph="&#xE7E8;" FontSize="12"/><TextBlock Text="{Binding Text[PfChipStartup]}" Style="{StaticResource ChipTextStyle}"/></StackPanel></Border>
       </StackPanel>
      </Grid>
     </Border>
    </Button>
-   <Button x:Name="DailyCard" Grid.Column="1" Style="{StaticResource CardButtonStyle}" Command="{Binding SelectProfileCommand}" CommandParameter="daily" AutomationProperties.AutomationId="profile-daily" AutomationProperties.Name="{Binding Text[PfDailyTitle], Mode=OneTime}">
+   <Button x:Name="DailyCard" Grid.Column="1" Style="{StaticResource CardButtonStyle}" Command="{Binding SelectProfileCommand}" CommandParameter="daily" AutomationProperties.AutomationId="profile-daily" AutomationProperties.Name="{Binding Text[PfDailyTitle]}">
     <Border CornerRadius="{StaticResource CardRadius}" Padding="20" BorderThickness="1.5" BorderBrush="{Binding IsDaily, Converter={StaticResource SelectedBorder}}" Background="{Binding IsDaily, Converter={StaticResource SelectedSurface}}">
      <Grid RowSpacing="12"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
       <Grid><FontIcon Glyph="&#xE7F4;" FontSize="28" Foreground="{ThemeResource RoseBrush}" HorizontalAlignment="Left"/>
@@ -37,18 +37,18 @@
       </Grid>
       <!-- invisible twin of the "Recomendado" chip keeps the three titles on one line -->
       <StackPanel Grid.Row="1" Spacing="10">
-       <Border Style="{StaticResource ChipStyle}" BorderBrush="{ThemeResource RoseBrush}" Background="{ThemeResource AccentSoftBrush}" HorizontalAlignment="Left" Opacity="0" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw"><StackPanel Orientation="Horizontal" Spacing="6"><FontIcon Glyph="&#xE735;" FontSize="10" Foreground="{ThemeResource RoseBrush}"/><TextBlock Text="{Binding Text[PfRecommended], Mode=OneTime}" Style="{StaticResource ChipTextStyle}" FontSize="12" Foreground="{ThemeResource RoseBrush}"/></StackPanel></Border>
-       <TextBlock Text="{Binding Text[PfDailyTitle], Mode=OneTime}" Style="{StaticResource SubtitleStyle}"/>
+       <Border Style="{StaticResource ChipStyle}" BorderBrush="{ThemeResource RoseBrush}" Background="{ThemeResource AccentSoftBrush}" HorizontalAlignment="Left" Opacity="0" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw"><StackPanel Orientation="Horizontal" Spacing="6"><FontIcon Glyph="&#xE735;" FontSize="10" Foreground="{ThemeResource RoseBrush}"/><TextBlock Text="{Binding Text[PfRecommended]}" Style="{StaticResource ChipTextStyle}" FontSize="12" Foreground="{ThemeResource RoseBrush}"/></StackPanel></Border>
+       <TextBlock Text="{Binding Text[PfDailyTitle]}" Style="{StaticResource SubtitleStyle}"/>
       </StackPanel>
-      <TextBlock Grid.Row="2" Text="{Binding Text[PfDailyDescription], Mode=OneTime}" Style="{StaticResource BodyStyle}" Foreground="{ThemeResource MutedBrush}"/>
+      <TextBlock Grid.Row="2" Text="{Binding Text[PfDailyDescription]}" Style="{StaticResource BodyStyle}" Foreground="{ThemeResource MutedBrush}"/>
       <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="8">
-       <Border Style="{StaticResource ChipStyle}"><StackPanel Orientation="Horizontal" Spacing="6"><FontIcon Glyph="&#xE945;" FontSize="12"/><TextBlock Text="{Binding Text[PfChipBalance], Mode=OneTime}" Style="{StaticResource ChipTextStyle}"/></StackPanel></Border>
-       <Border Style="{StaticResource ChipStyle}"><StackPanel Orientation="Horizontal" Spacing="6"><FontIcon Glyph="&#xE7E8;" FontSize="12"/><TextBlock Text="{Binding Text[PfChipStartup], Mode=OneTime}" Style="{StaticResource ChipTextStyle}"/></StackPanel></Border>
+       <Border Style="{StaticResource ChipStyle}"><StackPanel Orientation="Horizontal" Spacing="6"><FontIcon Glyph="&#xE945;" FontSize="12"/><TextBlock Text="{Binding Text[PfChipBalance]}" Style="{StaticResource ChipTextStyle}"/></StackPanel></Border>
+       <Border Style="{StaticResource ChipStyle}"><StackPanel Orientation="Horizontal" Spacing="6"><FontIcon Glyph="&#xE7E8;" FontSize="12"/><TextBlock Text="{Binding Text[PfChipStartup]}" Style="{StaticResource ChipTextStyle}"/></StackPanel></Border>
       </StackPanel>
      </Grid>
     </Border>
    </Button>
-   <Button x:Name="CustomCard" Grid.Column="2" Style="{StaticResource CardButtonStyle}" Command="{Binding SelectProfileCommand}" CommandParameter="custom" AutomationProperties.AutomationId="profile-custom" AutomationProperties.Name="{Binding Text[PfCustomTitle], Mode=OneTime}">
+   <Button x:Name="CustomCard" Grid.Column="2" Style="{StaticResource CardButtonStyle}" Command="{Binding SelectProfileCommand}" CommandParameter="custom" AutomationProperties.AutomationId="profile-custom" AutomationProperties.Name="{Binding Text[PfCustomTitle]}">
     <Border CornerRadius="{StaticResource CardRadius}" Padding="20" BorderThickness="1.5" BorderBrush="{Binding IsCustom, Converter={StaticResource SelectedBorder}}" Background="{Binding IsCustom, Converter={StaticResource SelectedSurface}}">
      <Grid RowSpacing="12"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
       <Grid><FontIcon Glyph="&#xE9E9;" FontSize="28" Foreground="{ThemeResource RoseBrush}" HorizontalAlignment="Left"/>
@@ -57,12 +57,12 @@
       </Grid>
       <!-- invisible twin of the "Recomendado" chip keeps the three titles on one line -->
       <StackPanel Grid.Row="1" Spacing="10">
-       <Border Style="{StaticResource ChipStyle}" BorderBrush="{ThemeResource RoseBrush}" Background="{ThemeResource AccentSoftBrush}" HorizontalAlignment="Left" Opacity="0" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw"><StackPanel Orientation="Horizontal" Spacing="6"><FontIcon Glyph="&#xE735;" FontSize="10" Foreground="{ThemeResource RoseBrush}"/><TextBlock Text="{Binding Text[PfRecommended], Mode=OneTime}" Style="{StaticResource ChipTextStyle}" FontSize="12" Foreground="{ThemeResource RoseBrush}"/></StackPanel></Border>
-       <TextBlock Text="{Binding Text[PfCustomTitle], Mode=OneTime}" Style="{StaticResource SubtitleStyle}"/>
+       <Border Style="{StaticResource ChipStyle}" BorderBrush="{ThemeResource RoseBrush}" Background="{ThemeResource AccentSoftBrush}" HorizontalAlignment="Left" Opacity="0" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw"><StackPanel Orientation="Horizontal" Spacing="6"><FontIcon Glyph="&#xE735;" FontSize="10" Foreground="{ThemeResource RoseBrush}"/><TextBlock Text="{Binding Text[PfRecommended]}" Style="{StaticResource ChipTextStyle}" FontSize="12" Foreground="{ThemeResource RoseBrush}"/></StackPanel></Border>
+       <TextBlock Text="{Binding Text[PfCustomTitle]}" Style="{StaticResource SubtitleStyle}"/>
       </StackPanel>
-      <TextBlock Grid.Row="2" Text="{Binding Text[PfCustomDescription], Mode=OneTime}" Style="{StaticResource BodyStyle}" Foreground="{ThemeResource MutedBrush}"/>
+      <TextBlock Grid.Row="2" Text="{Binding Text[PfCustomDescription]}" Style="{StaticResource BodyStyle}" Foreground="{ThemeResource MutedBrush}"/>
       <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="8">
-       <Border Style="{StaticResource ChipStyle}"><StackPanel Orientation="Horizontal" Spacing="6"><FontIcon Glyph="&#xE713;" FontSize="12"/><TextBlock Text="{Binding Text[PfChipManual], Mode=OneTime}" Style="{StaticResource ChipTextStyle}"/></StackPanel></Border>
+       <Border Style="{StaticResource ChipStyle}"><StackPanel Orientation="Horizontal" Spacing="6"><FontIcon Glyph="&#xE713;" FontSize="12"/><TextBlock Text="{Binding Text[PfChipManual]}" Style="{StaticResource ChipTextStyle}"/></StackPanel></Border>
       </StackPanel>
      </Grid>
     </Border>
@@ -85,14 +85,14 @@
      <Expander x:Name="PowerRow" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
       <Expander.Header><Grid ColumnSpacing="14" Padding="0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
        <Grid Width="30" Height="30"><Border CornerRadius="9" Background="{ThemeResource SuccessBrush}"/><FontIcon Glyph="&#xE73E;" FontSize="13" Foreground="#0F1A14"/></Grid>
-       <StackPanel Grid.Column="1"><TextBlock Text="{Binding Text[PfRowPower], Mode=OneTime}" FontWeight="SemiBold"/><TextBlock Text="{Binding SchemeLabel}" Style="{StaticResource CaptionStyle}" AutomationProperties.AutomationId="profile-scheme"/></StackPanel>
+       <StackPanel Grid.Column="1"><TextBlock Text="{Binding Text[PfRowPower]}" FontWeight="SemiBold"/><TextBlock Text="{Binding SchemeLabel}" Style="{StaticResource CaptionStyle}" AutomationProperties.AutomationId="profile-scheme"/></StackPanel>
       </Grid></Expander.Header>
       <StackPanel Spacing="12">
-       <TextBlock Text="{Binding Text[PowerSuggestion], Mode=OneTime}" Style="{StaticResource CaptionStyle}"/>
-       <ToggleSwitch Header="{Binding Text[PowerInclude], Mode=OneTime}" IsOn="{Binding PowerEnabled, Mode=TwoWay}" IsEnabled="{Binding CanEdit}"/>
-       <ComboBox Header="{Binding Text[PowerSelect], Mode=OneTime}" ItemsSource="{Binding Schemes}" SelectedItem="{Binding SelectedScheme, Mode=TwoWay}" DisplayMemberPath="Name" HorizontalAlignment="Left" MinWidth="320" IsEnabled="{Binding CanEdit}"/>
+       <TextBlock Text="{Binding Text[PowerSuggestion]}" Style="{StaticResource CaptionStyle}"/>
+       <ToggleSwitch Header="{Binding Text[PowerInclude]}" IsOn="{Binding PowerEnabled, Mode=TwoWay}" IsEnabled="{Binding CanEdit}"/>
+       <ComboBox Header="{Binding Text[PowerSelect]}" ItemsSource="{Binding Schemes}" SelectedItem="{Binding SelectedScheme, Mode=TwoWay}" DisplayMemberPath="Name" HorizontalAlignment="Left" MinWidth="320" IsEnabled="{Binding CanEdit}"/>
        <TextBlock Text="{Binding Summary}" Style="{StaticResource BodyStyle}"/>
-       <Button Content="{Binding Text[PowerSave], Mode=OneTime}" Command="{Binding SaveCommand}" AutomationProperties.AutomationId="profile-save" Style="{StaticResource SoftButtonStyle}"/>
+       <Button Content="{Binding Text[PowerSave]}" Command="{Binding SaveCommand}" AutomationProperties.AutomationId="profile-save" Style="{StaticResource SoftButtonStyle}"/>
       </StackPanel>
      </Expander>
      <HyperlinkButton x:Name="ScanLink" Click="OnSeeScan" Padding="2,2"/>
@@ -100,24 +100,24 @@
      <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
       <Expander.Header><Grid ColumnSpacing="14" Padding="0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
        <Grid Width="30" Height="30"><Border CornerRadius="9" Background="{ThemeResource WarningBrush}"/><FontIcon Glyph="&#xE7BA;" FontSize="13" Foreground="#1F1608"/></Grid>
-       <StackPanel Grid.Column="1"><TextBlock Text="{Binding Text[PfRowRevert], Mode=OneTime}" FontWeight="SemiBold"/><TextBlock Text="{Binding Text[PfRowRevertHint], Mode=OneTime}" Style="{StaticResource CaptionStyle}"/></StackPanel>
+       <StackPanel Grid.Column="1"><TextBlock Text="{Binding Text[PfRowRevert]}" FontWeight="SemiBold"/><TextBlock Text="{Binding Text[PfRowRevertHint]}" Style="{StaticResource CaptionStyle}"/></StackPanel>
       </Grid></Expander.Header>
       <StackPanel Spacing="12">
-       <ComboBox Header="{Binding Text[OptHistory], Mode=OneTime}" ItemsSource="{Binding Operations}" SelectedItem="{Binding SelectedOperation, Mode=TwoWay}" DisplayMemberPath="Label" HorizontalAlignment="Stretch" IsEnabled="{Binding CanEdit}"/>
+       <ComboBox Header="{Binding Text[OptHistory]}" ItemsSource="{Binding Operations}" SelectedItem="{Binding SelectedOperation, Mode=TwoWay}" DisplayMemberPath="Label" HorizontalAlignment="Stretch" IsEnabled="{Binding CanEdit}"/>
        <TextBlock Text="{Binding Details}" Style="{StaticResource BodyStyle}"/>
        <TextBlock Text="{Binding Status}" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource RoseBrush}" Visibility="{Binding Status, Converter={StaticResource PresenceVisibility}}" AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="profile-status"/>
-       <TextBlock Text="{Binding Text[PowerLimits], Mode=OneTime}" Style="{StaticResource CaptionStyle}"/>
-       <StackPanel Orientation="Horizontal" Spacing="8"><Button Content="{Binding Text[PowerUndo], Mode=OneTime}" Click="OnUndoOperation" IsEnabled="{Binding CanEdit}" AutomationProperties.AutomationId="profile-undo" Style="{StaticResource SoftButtonStyle}"/><Button Content="{Binding Text[PowerRefresh], Mode=OneTime}" Command="{Binding RefreshCommand}" Style="{StaticResource SoftButtonStyle}"/></StackPanel>
+       <TextBlock Text="{Binding Text[PowerLimits]}" Style="{StaticResource CaptionStyle}"/>
+       <StackPanel Orientation="Horizontal" Spacing="8"><Button Content="{Binding Text[PowerUndo]}" Click="OnUndoOperation" IsEnabled="{Binding CanEdit}" AutomationProperties.AutomationId="profile-undo" Style="{StaticResource SoftButtonStyle}"/><Button Content="{Binding Text[PowerRefresh]}" Command="{Binding RefreshCommand}" Style="{StaticResource SoftButtonStyle}"/></StackPanel>
       </StackPanel>
      </Expander>
     </StackPanel>
 
     <StackPanel x:Name="ActionsColumn" Grid.Column="1" Spacing="14" VerticalAlignment="Top">
      <!-- "Você decide" (design): impact and reversal stay next to the action -->
-     <StackPanel Spacing="6"><StackPanel Orientation="Horizontal" Spacing="10"><FontIcon Glyph="&#xE945;" FontSize="20" Foreground="{ThemeResource RoseBrush}"/><TextBlock Text="{Binding Text[PfDecideTitle], Mode=OneTime}" FontSize="20" FontWeight="SemiBold"/></StackPanel><TextBlock x:Name="DecideBody" Style="{StaticResource CaptionStyle}" FontSize="14" TextWrapping="Wrap"/></StackPanel>
+     <StackPanel Spacing="6"><StackPanel Orientation="Horizontal" Spacing="10"><FontIcon Glyph="&#xE945;" FontSize="20" Foreground="{ThemeResource RoseBrush}"/><TextBlock Text="{Binding Text[PfDecideTitle]}" FontSize="20" FontWeight="SemiBold"/></StackPanel><TextBlock x:Name="DecideBody" Style="{StaticResource CaptionStyle}" FontSize="14" TextWrapping="Wrap"/></StackPanel>
      <!-- Live state of the session boost -->
      <Border x:Name="ActiveBadge" CornerRadius="12" Padding="12,6" BorderThickness="1" HorizontalAlignment="Left" Visibility="Collapsed"><StackPanel Orientation="Horizontal" Spacing="8"><Ellipse x:Name="ActiveDot" Width="8" Height="8" VerticalAlignment="Center"/><TextBlock x:Name="ActiveText" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/></StackPanel></Border>
-     <Button Click="OnApplyProfile" IsEnabled="{Binding CanEdit}" AutomationProperties.AutomationId="profile-apply" AutomationProperties.Name="{Binding Text[PfApply], Mode=OneTime}" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Stretch" MinHeight="48"><StackPanel Orientation="Horizontal" Spacing="10"><FontIcon Glyph="&#xE768;" FontSize="14"/><TextBlock x:Name="ApplyLabel" Text="{Binding Text[PfApply], Mode=OneTime}"/></StackPanel></Button>
+     <Button Click="OnApplyProfile" IsEnabled="{Binding CanEdit}" AutomationProperties.AutomationId="profile-apply" AutomationProperties.Name="{Binding Text[PfApply]}" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Stretch" MinHeight="48"><StackPanel Orientation="Horizontal" Spacing="10"><FontIcon Glyph="&#xE768;" FontSize="14"/><TextBlock x:Name="ApplyLabel" Text="{Binding Text[PfApply]}"/></StackPanel></Button>
      <Button x:Name="AdjustButton" Click="OnAdjustBoost" Style="{StaticResource SoftButtonStyle}" HorizontalAlignment="Stretch" MinHeight="40" AutomationProperties.AutomationId="profile-adjust"><StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE713;" FontSize="13"/><TextBlock x:Name="AdjustLabel"/></StackPanel></Button>
      <!-- Result: animated confirmation after applying / undoing; a quiet hint after switching profiles -->
      <Border x:Name="ResultCard" CornerRadius="12" Padding="14,12" BorderThickness="1" BorderBrush="{ThemeResource DividerBrush}" Background="{ThemeResource CardHoverBrush}" Visibility="{Binding HasResult, Converter={StaticResource BooleanVisibility}}" AutomationProperties.AutomationId="profile-result-card">
@@ -133,9 +133,9 @@
       </Grid>
      </Border>
      <StackPanel Spacing="8">
-      <Button Click="OnUndoProfile" IsEnabled="{Binding CanUndoProfile}" AutomationProperties.AutomationId="profile-undo-all" AutomationProperties.Name="{Binding Text[PfUndo], Mode=OneTime}" Style="{StaticResource SoftButtonStyle}" HorizontalAlignment="Stretch" MinHeight="40" Padding="8,4"><StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE7A7;" FontSize="13"/><TextBlock Text="{Binding Text[PfUndo], Mode=OneTime}" TextTrimming="CharacterEllipsis"/></StackPanel></Button>
-      <Button Style="{StaticResource SoftButtonStyle}" HorizontalAlignment="Stretch" MinHeight="40" Padding="8,4"><StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE8A5;" FontSize="13"/><TextBlock Text="{Binding Text[PfDetails], Mode=OneTime}" TextTrimming="CharacterEllipsis"/></StackPanel>
-       <Button.Flyout><Flyout><StackPanel Spacing="10" MaxWidth="380"><TextBlock Text="{Binding Summary}" Style="{StaticResource BodyStyle}"/><TextBlock Text="{Binding Details}" Style="{StaticResource CaptionStyle}"/><TextBlock Text="{Binding Text[PowerRisk], Mode=OneTime}" Style="{StaticResource CaptionStyle}"/></StackPanel></Flyout></Button.Flyout>
+      <Button Click="OnUndoProfile" IsEnabled="{Binding CanUndoProfile}" AutomationProperties.AutomationId="profile-undo-all" AutomationProperties.Name="{Binding Text[PfUndo]}" Style="{StaticResource SoftButtonStyle}" HorizontalAlignment="Stretch" MinHeight="40" Padding="8,4"><StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE7A7;" FontSize="13"/><TextBlock Text="{Binding Text[PfUndo]}" TextTrimming="CharacterEllipsis"/></StackPanel></Button>
+      <Button Style="{StaticResource SoftButtonStyle}" HorizontalAlignment="Stretch" MinHeight="40" Padding="8,4"><StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE8A5;" FontSize="13"/><TextBlock Text="{Binding Text[PfDetails]}" TextTrimming="CharacterEllipsis"/></StackPanel>
+       <Button.Flyout><Flyout><StackPanel Spacing="10" MaxWidth="380"><TextBlock Text="{Binding Summary}" Style="{StaticResource BodyStyle}"/><TextBlock Text="{Binding Details}" Style="{StaticResource CaptionStyle}"/><TextBlock Text="{Binding Text[PowerRisk]}" Style="{StaticResource CaptionStyle}"/></StackPanel></Flyout></Button.Flyout>
       </Button>
      </StackPanel>
     </StackPanel>
@@ -146,9 +146,9 @@
   <Border Style="{StaticResource CardStyle}" Padding="20,16">
    <Grid ColumnSpacing="18"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
     <FontIcon Glyph="&#xEA18;" FontSize="30" Foreground="{ThemeResource RoseBrush}" VerticalAlignment="Center"/>
-    <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center"><TextBlock Text="{Binding Text[PfSafetyTitle], Mode=OneTime}" FontWeight="SemiBold" Foreground="{ThemeResource RoseBrush}"/><TextBlock Text="{Binding Text[PfSafetyText], Mode=OneTime}" Style="{StaticResource CaptionStyle}"/><TextBlock Text="{Binding Text[PowerRisk], Mode=OneTime}" Style="{StaticResource CaptionStyle}"/></StackPanel>
-    <Button Grid.Column="2" Style="{StaticResource SoftButtonStyle}" VerticalAlignment="Center"><StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE7A7;" FontSize="13"/><TextBlock Text="{Binding Text[PfHowItWorks], Mode=OneTime}"/></StackPanel>
-     <Button.Flyout><Flyout><TextBlock Text="{Binding Text[PowerLimits], Mode=OneTime}" Style="{StaticResource BodyStyle}" MaxWidth="380"/></Flyout></Button.Flyout>
+    <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center"><TextBlock Text="{Binding Text[PfSafetyTitle]}" FontWeight="SemiBold" Foreground="{ThemeResource RoseBrush}"/><TextBlock Text="{Binding Text[PfSafetyText]}" Style="{StaticResource CaptionStyle}"/><TextBlock Text="{Binding Text[PowerRisk]}" Style="{StaticResource CaptionStyle}"/></StackPanel>
+    <Button Grid.Column="2" Style="{StaticResource SoftButtonStyle}" VerticalAlignment="Center"><StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE7A7;" FontSize="13"/><TextBlock Text="{Binding Text[PfHowItWorks]}"/></StackPanel>
+     <Button.Flyout><Flyout><TextBlock Text="{Binding Text[PowerLimits]}" Style="{StaticResource BodyStyle}" MaxWidth="380"/></Flyout></Button.Flyout>
     </Button>
    </Grid>
   </Border>
