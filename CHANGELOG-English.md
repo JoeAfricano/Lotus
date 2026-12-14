@@ -2,6 +2,14 @@
 
 Release notes in English, shown on the What's new page when Lotus is in English. The full history (in Portuguese) is in [CHANGELOG.md](CHANGELOG.md).
 
+## 2.1.5-beta "Lotus 2.0.5 Beta" (13/12/2026)
+
+### Improved
+- **Switching screens is light again.** Every screen you visited stayed in memory after you left it. Over time Lotus kept taking more RAM and could freeze for up to 1.5 seconds when switching screens. Screens you leave are now released: Lotus uses much less memory after long use, and switching stays quick.
+
+### Fixed
+- **Game art spilling out on Home.** With Windows animations on, the game art at the top of Home grew past its card and showed as a bigger frame around it. It now stays inside the card.
+
 ## 2.1.4-beta "Lotus 2.0.4 Beta" (12/12/2026)
 
 ### Fixed
