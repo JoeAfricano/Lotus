@@ -40,9 +40,14 @@ public sealed partial class ContinueCard : UserControl
     public void Show(SectionViewModel vm)
     {
         shown = vm;
-        root.Children.Clear();
         var t = vm.Text; var games = vm.Games;
         var game = games?.LastPlayed();
+        // Home is kept between visits and calls this on every visit: redrawing decodes the art again (~20 MB of native
+        // memory each time that the GC never got back). Draw again only when what the card shows has changed.
+        var drawing = string.Join("|", game?.Id, game?.LastPlayed, game?.CoverPath, game is null ? null : MainWindow.Shell?.Resume.Get(Lotus.Core.Diary.DiaryGames.KeyFor(game)), Greeting, ActualWidth is > 0 and < 760, t.Language);
+        if (drawing == drawn && root.Children.Count > 0) return;
+        drawn = drawing;
+        root.Children.Clear();
         // Art: Steam hero when the game is from Steam, otherwise its cover.
         var url = game is { Store: GameStores.Steam } ? Lotus.Core.Catalog.CatalogText.Hero(game.Id) : game?.CoverPath;
         // Lotus art (design package) under the game art: shown when there is no game, no art or the art fails.
@@ -113,6 +118,7 @@ public sealed partial class ContinueCard : UserControl
     // The opaque page color under Home (the theme canvas); SectionPage uses it as Home's background.
     public static Color PageColor() => Application.Current.Resources["WindowBrush"] is SolidColorBrush b ? Color.FromArgb(255, b.Color.R, b.Color.G, b.Color.B) : Color.FromArgb(255, 18, 9, 15);
     private SectionViewModel? shown;
+    private string? drawn;
     private void OnNotes(object? sender, string key) => DispatcherQueue.TryEnqueueSafe(() => { if (shown is { } v && IsLoaded) Show(v); });
 
     // Compact "Onde você parou" block on the photo hero: two lines at most, the full note in "Ver anotação".
@@ -152,6 +158,7 @@ public sealed partial class ReadinessCard : UserControl
 {
     private readonly Border card;
     private readonly Microsoft.UI.Xaml.Shapes.Path arc = new() { StrokeThickness = Stroke - 2, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round };
+    private readonly Microsoft.UI.Xaml.Shapes.Path still = new() { StrokeThickness = Stroke - 2, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, IsHitTestVisible = false }; // under the arc, shapes the glow
     private readonly Grid arcGlow = new() { IsHitTestVisible = false }; // hosts the composition glow under the arc
     private readonly RadialGradientBrush glow = new();
     private readonly Ellipse tip = new() { Width = 12, Height = 12, Fill = new SolidColorBrush(Color.FromArgb(255, 255, 250, 252)) };
@@ -194,6 +201,7 @@ public sealed partial class ReadinessCard : UserControl
         ring.Children.Add(new Ellipse { Fill = glow, Margin = new Thickness(14) });
         ring.Children.Add(new Ellipse { Stroke = new SolidColorBrush(Color.FromArgb(0x24, 255, 255, 255)), StrokeThickness = Stroke - 4, Margin = new Thickness(2) });
         ring.Children.Add(arcGlow);
+        ring.Children.Add(still);
         ring.Children.Add(arc);
         var tipLayer = new Canvas { Width = Ring, Height = Ring, IsHitTestVisible = false };
         tipLayer.Children.Add(tipHalo); tipLayer.Children.Add(tip);
@@ -344,7 +352,11 @@ public sealed partial class ReadinessCard : UserControl
             PlaceTip(v / 100);
         }
         Step(0);
-        Motion.Tween(arc, TimeSpan.FromMilliseconds(700), Step, Motion.EaseOutQuart);
+        // The glow is masked by a still copy of the arc: every new shape re-renders that mask and those surfaces were never
+        // given back (~15 MB per Home visit while the arc swept frame by frame; tools\Test-LotusLeak.ps1). The copy changes
+        // at most twice per sweep: down to the shorter arc at the start, to the new arc at the end.
+        if (value < from) still.Data = ArcGeometry(value / 100.0);
+        Motion.Tween(arc, TimeSpan.FromMilliseconds(700), Step, Motion.EaseOutQuart, done: () => still.Data = ArcGeometry(value / 100.0));
     }
     // The bright dot rides the end of the arc.
     private void PlaceTip(double fraction)
@@ -370,7 +382,7 @@ public sealed partial class ReadinessCard : UserControl
             1 => (Color.FromArgb(255, 0xE0, 0x8A, 0x3C), Color.FromArgb(255, 0xF0, 0xB0, 0x5E), Color.FromArgb(255, 0xF7, 0xD3, 0x8E)),
             _ => (Color.FromArgb(255, 0xC2, 0x18, 0x5B), Color.FromArgb(255, 0xE5, 0x48, 0x7E), Color.FromArgb(255, 0xF2, 0x7B, 0xA8)),
         };
-        arc.Stroke = HomeMotion.Gradient(new(0, 0), new(1, 1), (0, a), (0.55, b), (1, c));
+        arc.Stroke = still.Stroke = HomeMotion.Gradient(new(0, 0), new(1, 1), (0, a), (0.55, b), (1, c));
         glow.GradientStops[0].Color = Color.FromArgb(0x59, b.R, b.G, b.B); glow.GradientStops[1].Color = Color.FromArgb(0, b.R, b.G, b.B);
         tipHalo.Fill = new RadialGradientBrush { GradientStops = { new GradientStop { Color = Color.FromArgb(0xB3, c.R, c.G, c.B), Offset = 0 }, new GradientStop { Color = Color.FromArgb(0, c.R, c.G, c.B), Offset = 1 } } };
         score.Foreground = HomeMotion.Gradient(new(0, 0), new(0, 1), (0, Color.FromArgb(255, 255, 255, 255)), (1, Blend(c, Colors.White, 0.45)));
@@ -386,7 +398,7 @@ public sealed partial class ReadinessCard : UserControl
             var visual = ElementCompositionPreview.GetElementVisual(arcGlow);
             var compositor = visual.Compositor;
             arcShadow = compositor.CreateDropShadow();
-            arcShadow.BlurRadius = 18; arcShadow.Mask = arc.GetAlphaMask();
+            arcShadow.BlurRadius = 18; arcShadow.Mask = still.GetAlphaMask();
             var sprite = compositor.CreateSpriteVisual(); sprite.Size = new System.Numerics.Vector2((float)Ring, (float)Ring); sprite.Shadow = arcShadow;
             ElementCompositionPreview.SetElementChildVisual(arcGlow, sprite);
             colorState = -1; ApplyColors(pillState < 0 ? 0 : pillState);

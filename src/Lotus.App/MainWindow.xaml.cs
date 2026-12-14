@@ -575,12 +575,24 @@ public sealed partial class MainWindow : Window
         updatingNavigation = false;
         if (force || displayedSectionId != group)
         {
-            ContentFrame.Navigate(typeof(SectionPage), new SectionViewModel(ViewModel.SelectedSection, text, preferencesViewModel,
-                !preferences.Current.ReduceMotion, monitoring, memoryAnalysis, ViewModel, experience, benchmark, optimizer, powerProfiles, hardware, games, integrations, score, tools) { Guided = guided, GameList = gameList, Saves = saveLibrary, GameDetails = gameDetails, Diary = diaryPage, Backup = backup, Updates = updates, GpuTune = GpuTune }, new SuppressNavigationTransitionInfo());
-            ContentFrame.BackStack.Clear(); displayedSectionId = group;
+            if (force) ReleasePages(); // language, theme, welcome or light mode: build the pages again
+            // One page per section, shown again on each visit (a new page per visit kept growing native memory).
+            if (!pages.TryGetValue(group, out var kept))
+            {
+                pages[group] = kept = (new SectionPage(), new SectionViewModel(ViewModel.SelectedSection, text, preferencesViewModel,
+                    !preferences.Current.ReduceMotion, monitoring, memoryAnalysis, ViewModel, experience, benchmark, optimizer, powerProfiles, hardware, games, integrations, score, tools) { Guided = guided, GameList = gameList, Saves = saveLibrary, GameDetails = gameDetails, Diary = diaryPage, Backup = backup, Updates = updates, GpuTune = GpuTune });
+            }
+            kept.Page.Show(kept.Vm);
+            ContentFrame.Content = kept.Page; ContentFrame.BackStack.Clear(); displayedSectionId = group;
             Motion.EnterPage(ContentFrame); // new section rises and fades in
         }
         UpdateMonitoringDemand();
+    }
+    private readonly Dictionary<string, (SectionPage Page, SectionViewModel Vm)> pages = [];
+    private void ReleasePages()
+    {
+        foreach (var (page, _) in pages.Values) page.Release();
+        pages.Clear();
     }
     private void OnExperienceDemandChanged(object? sender, EventArgs args) => UpdateMonitoringDemand();
 

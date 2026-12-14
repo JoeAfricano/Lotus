@@ -118,7 +118,7 @@ public sealed partial class MainWindow
         if (!visible && !pageReleased && hiddenSince is { } since && DateTimeOffset.Now - since >= TimeSpan.FromSeconds(3) && !measuring)
         {
             pageReleased = true;
-            ContentFrame.Content = null; ContentFrame.BackStack.Clear(); displayedSectionId = null;
+            ContentFrame.Content = null; ReleasePages(); ContentFrame.BackStack.Clear(); displayedSectionId = null;
             Controls.HomeBanner.ReleaseCachedPhotos();
             Serilog.Log.Information("Light mode: hidden page and banner cache released");
             // Lotus light in the tray (José, 21/11/2026): once per hide, a compacting collection and its own working set
@@ -129,6 +129,10 @@ public sealed partial class MainWindow
                 {
                     var (ws0, ws1, pr0, pr1) = Lotus.Infrastructure.Games.WindowsMemoryRelief.TrimSelf();
                     Serilog.Log.Information("Light mode: Lotus memory {WorkingBefore} -> {WorkingAfter} MB in RAM, private {PrivateBefore} -> {PrivateAfter} MB", ws0 >> 20, ws1 >> 20, pr0 >> 20, pr1 >> 20);
+#if DEBUG
+                    // Every page was dropped above and TrimSelf ran a full GC: tools\Test-LotusLeak.ps1 fails above 2.
+                    Serilog.Log.Information("Leak check: live pages {LivePages}", SectionPage.LivePages());
+#endif
                 }
                 catch (Exception ex) { Serilog.Log.Warning(ex, "Light mode: trim"); }
             });
