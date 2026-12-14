@@ -10,12 +10,13 @@ public sealed partial class ScorePanel : UserControl
 {
     private readonly DispatcherTimer previewTimer = new() { Interval = TimeSpan.FromMilliseconds(100) };
     private WriteableBitmap? bitmap;
+    private void OnPreviewTick(object? sender, object e) => DrawPreview();
     private int shownVersion = -1;
 
     public ScorePanel()
     {
         InitializeComponent();
-        previewTimer.Tick += (_, _) => DrawPreview();
+        WhileShown.Hook(this, () => previewTimer.Tick += OnPreviewTick, () => { previewTimer.Stop(); previewTimer.Tick -= OnPreviewTick; }); // timer Tick hooked only while shown: a timer whose handler reaches back to it is a cycle the GC can't see
         Loaded += (_, _) =>
         {
             if (DataContext is not LotusScoreViewModel vm) return;
