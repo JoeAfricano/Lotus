@@ -2,6 +2,14 @@
 
 Todas as versões estão em [Releases](../../releases). Para atualizar, rode o instalador novo por cima do atual: seus jogos, diário, conquistas e configurações continuam como estão.
 
+## 2.1.6-beta "Lotus 2.0.6 Beta" (13/12/2026)
+
+### Melhorado
+- **Telas instantâneas.** Cada seção do menu agora fica guardada depois da primeira visita, então voltar a ela é imediato. Os dados continuam se atualizando a cada visita.
+- **Ainda menos memória com o uso.** O brilho do anel de prontidão do Início ocupava um pouco mais de memória a cada visita. Isso foi corrigido, e o Lotus fica estável mesmo depois de muito tempo aberto.
+- **Capa do Início mais nítida.** A arte do jogo no topo do Início agora carrega em resolução maior.
+- **Verificação de atualização mais econômica.** O Lotus guarda a última resposta do GitHub e só baixa a lista de novo quando algo mudou. Isso evita o aviso de falha ao verificar quando o app é aberto muitas vezes seguidas.
+
 ## 2.1.5-beta "Lotus 2.0.5 Beta" (13/12/2026)
 
 ### Melhorado
