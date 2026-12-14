@@ -25,7 +25,7 @@ public sealed class ThemePalette
         foreach (var key in new[] { "GoldGradientBrush", "PetalBrush" })
             if (resources.TryGetValue(key, out var v) && v is LinearGradientBrush g) originalStops[key] = [.. g.GradientStops.Select(s => s.Color)];
         // "System" follows Windows live (light/dark switch, high contrast on/off).
-        windows.ColorValuesChanged += (_, _) => Dispatcher?.TryEnqueue(Refresh); // also fires when high contrast turns on/off
+        windows.ColorValuesChanged += (_, _) => Dispatcher?.TryEnqueueSafe(Refresh); // also fires when high contrast turns on/off
     }
 
     public static ThemePalette? Instance { get; private set; } // for code-built art (banners) that should follow custom themes

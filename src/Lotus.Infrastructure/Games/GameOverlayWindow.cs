@@ -22,8 +22,8 @@ namespace Lotus.Infrastructure.Games;
 [SupportedOSPlatform("windows")]
 public sealed class GameOverlayWindow : IDisposable
 {
-    public sealed record Sensors(double? GpuLoad, double? GpuTemp, double? CpuLoad, double? CpuTemp, double? VramLoad, double? RamLoad);
-    public sealed record Look(Color Accent, Color Detail, double? CapFps, string AverageLabel, string Unavailable, OverlayWindowSettings Settings, string? LogoPath = null);
+    public sealed record Sensors(double? GpuLoad, double? GpuTemp, double? CpuLoad, double? CpuTemp, double? VramLoad, double? RamLoad, double? LatencyMs = null);
+    public sealed record Look(Color Accent, Color Detail, double? CapFps, string AverageLabel, string Unavailable, OverlayWindowSettings Settings, string? LogoPath = null, bool ShowLatency = false);
 
     private readonly int pid;
     private readonly OverlayFrames frames = new();
@@ -165,7 +165,7 @@ public sealed class GameOverlayWindow : IDisposable
             g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit; // ClearType does not mix with per-pixel alpha
             g.InterpolationMode = InterpolationMode.HighQualityBicubic;
             g.ScaleTransform((float)scale, (float)scale);
-            Draw(g, s, sensors(), lk, logo);
+            Draw(g, s, lk.ShowLatency ? sensors() with { LatencyMs = RtssPresentMonMemory.PcLatencyMs(pid) } : sensors(), lk, logo);
         }
         var screen = GetDC(IntPtr.Zero);
         var mem = CreateCompatibleDC(screen);
@@ -243,6 +243,7 @@ public sealed class GameOverlayWindow : IDisposable
                     break;
                 case "frametime":
                     g.DrawString(N(s?.FrametimeMs, "0.0") + " ms", body9, ink, Pad, y);
+                    if (lk.ShowLatency) g.DrawString("LAT " + (sen.LatencyMs is { } lat ? lat.ToString("0", culture) + " ms" : "--"), body9, ink, 120, y);
                     break;
                 case "graph":
                     Graph(g, s, lk, new RectangleF(Pad, y + 4, 200, 50), small, muted, accent, culture);

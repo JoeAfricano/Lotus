@@ -16,8 +16,12 @@ public sealed partial class PowerProfilesPanel : UserControl
             live ??= DispatcherQueue.CreateTimer(); live.Interval = TimeSpan.FromSeconds(3); live.Tick -= OnLive; live.Tick += OnLive; live.Start();
             if (DataContext is Lotus.Core.Optimization.PowerProfilesViewModel model) await model.RefreshAsync();
         };
-        Unloaded += (_, _) => live?.Stop();
-        DataContextChanged += (_, _) => Attach(DataContext as Lotus.Core.Optimization.PowerProfilesViewModel);
+        // A timer whose Tick reaches back to it is a native-managed cycle the GC can't see: unhook it off screen.
+        Unloaded += (_, _) => { if (!IsLoaded && live is not null) { live.Stop(); live.Tick -= OnLive; } };
+        // The profiles view model lives as long as the window: listen to it only while on screen, or it keeps every old
+        // Otimizar page alive (seen in a dump: PowerProfilesViewModel.ResultShown -> PowerProfilesPanel).
+        DataContextChanged += (_, _) => { if (IsLoaded) Attach(DataContext as Lotus.Core.Optimization.PowerProfilesViewModel); };
+        WhileShown.Hook(this, () => Attach(DataContext as Lotus.Core.Optimization.PowerProfilesViewModel), () => Attach(null));
     }
 
     private Microsoft.UI.Dispatching.DispatcherQueueTimer? live;
@@ -44,13 +48,14 @@ public sealed partial class PowerProfilesPanel : UserControl
         GameTimeline.Children.Clear();
         if (game)
         {
-            var s = vm.BoostState?.Invoke() ?? (true, true, true, true, true);
+            var s = vm.BoostState?.Invoke() ?? (true, true, true, true, true, true);
             GameTimeline.Children.Add(Stage("1", t["PfStageOpen"]));
             if (s.Power) GameTimeline.Children.Add(Item("", t["BoPower"], t["PfWhyPower"]));
             if (s.Notifications) GameTimeline.Children.Add(Item("", t["BoNotifications"], t["PfWhyNotifications"]));
             if (s.Recording) GameTimeline.Children.Add(Item("", t["BoRecording"], t["PfWhyRecording"]));
+            if (s.Memory) GameTimeline.Children.Add(Item("", t["BoMemory"], t["PfWhyMemory"]));
             if (s.Priority) GameTimeline.Children.Add(Item("", t["PfPriorityLine"], t["PfWhyPriority"]));
-            if (!(s.Power || s.Notifications || s.Recording || s.Priority)) GameTimeline.Children.Add(Item("", t["PfNothingOn"], t["PfNothingOnWhy"]));
+            if (!(s.Power || s.Notifications || s.Recording || s.Priority || s.Memory)) GameTimeline.Children.Add(Item("", t["PfNothingOn"], t["PfNothingOnWhy"]));
             GameTimeline.Children.Add(Stage("2", t["PfStagePlaying"]));
             GameTimeline.Children.Add(Item("", t["PfPlayingLine"], t["PfWhyPlaying"]));
             GameTimeline.Children.Add(Stage("3", t["PfStageClose"]));
@@ -111,7 +116,7 @@ public sealed partial class PowerProfilesPanel : UserControl
         // IsCustom is the last of the three notifications a switch raises: react once per switch.
         if (sender is not Lotus.Core.Optimization.PowerProfilesViewModel vm || e.PropertyName != "IsCustom") return;
         var check = vm.IsGame ? GameCheck : vm.IsDaily ? DailyCheck : CustomCheck;
-        DispatcherQueue.TryEnqueue(() =>
+        DispatcherQueue.TryEnqueueSafe(() =>
         {
             RenderPlan();
             // Neutral hint style (the success/warning look belongs to a finished apply or undo).
@@ -124,7 +129,7 @@ public sealed partial class PowerProfilesPanel : UserControl
     private void OnResultShown(object? sender, EventArgs e)
     {
         if (sender is not Lotus.Core.Optimization.PowerProfilesViewModel vm) return;
-        DispatcherQueue.TryEnqueue(() =>
+        DispatcherQueue.TryEnqueueSafe(() =>
         {
             var brush = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources[vm.ResultOk ? "SuccessBrush" : "WarningBrush"];
             ResultIcon.Glyph = vm.ResultOk ? "" : ""; ResultIcon.Foreground = brush; ResultRing.Stroke = brush;
@@ -179,7 +184,8 @@ public sealed partial class PowerProfilesPanel : UserControl
     private static string ProfileTitleKey(Lotus.Core.Optimization.PowerProfilesViewModel vm) => vm.IsGame ? "PfGameTitle" : vm.IsDaily ? "PfDailyTitle" : "PfCustomTitle";
     private async void OnUndoProfile(object sender, RoutedEventArgs e)
     {
-        if (DataContext is Lotus.Core.Optimization.PowerProfilesViewModel vm && await ConfirmAsync(vm.Text["PfUndoTitle"], vm.Text["PfUndoBody"], vm.Text))
+        if (DataContext is Lotus.Core.Optimization.PowerProfilesViewModel vm
+            && await ConfirmAsync(vm.Text["PfUndoTitle"], (vm.UndoBatchDate.Length > 0 ? vm.Text.Format("PfUndoWhen", vm.UndoBatchDate) + " " : "") + vm.Text["PfUndoBody"], vm.Text))
             await vm.UndoProfileAsync();
     }
     // Undo of a specific history entry: the dialog replaces the old confirmation checkbox.

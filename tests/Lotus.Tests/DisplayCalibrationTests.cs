@@ -361,4 +361,56 @@ public sealed class DisplayCalibrationTests
         Assert.NotNull(result); Assert.Equal(0, sleeps);
         Assert.Throws<ArgumentOutOfRangeException>(() => DisplaySettle.Until(Original, _ => true, _ => { }, TimeSpan.FromSeconds(1), TimeSpan.Zero));
     }
+    [Fact] public void KeptLookIsReportedAsReplacedWhenAnotherLayerRewritesTheCurve()
+    {
+        var driver = new Driver(); var store = new Store();
+        using var controller = Controller(driver, store);
+        Assert.Equal(DisplayColorOwner.None, DisplayColorLayers.Owner(driver.State!, controller.AppliedFor("stable-monitor")));
+        Assert.Equal(MonitorColorResult.Preview, controller.Begin(Original(), Profile(1.03)));
+        Assert.Null(controller.AppliedFor("stable-monitor")); // a test that is still running is not a kept look
+        Assert.Equal(MonitorColorResult.Kept, controller.Keep());
+        var kept = controller.AppliedFor("stable-monitor");
+        Assert.Equal(DisplayColorOwner.Lotus, DisplayColorLayers.Owner(driver.State!, kept));
+        // The NVIDIA panel (or a driver reset) puts its own curve back: Lotus must not keep claiming the look.
+        driver.State = driver.State! with { Ramp = Ramp() };
+        Assert.Equal(DisplayColorOwner.Replaced, DisplayColorLayers.Owner(driver.State, kept));
+        // The monitor menu moving brightness is a replacement too.
+        driver.State = kept! with { Brightness = new(40, 0, 100) };
+        Assert.Equal(DisplayColorOwner.Replaced, DisplayColorLayers.Owner(driver.State, kept));
+    }
+    [Fact] public void NvidiaDesktopColorIsActiveOnlyWithNvidiaSettingsAndNonNeutralValues()
+    {
+        static KeyValuePair<string, int> V(string name, int value) => new(name, value);
+        Assert.True(DisplayColorLayers.NvidiaCustom([V("NvCplGammaSet", 1), V("3538946", 103), V("3538949", 100), V("3538952", 94), V("3538970", 1)]));
+        Assert.False(DisplayColorLayers.NvidiaCustom([V("NvCplGammaSet", 1), V("3538946", 100), V("3538949", 100), V("3538952", 100), V("3538970", 1)]));
+        Assert.False(DisplayColorLayers.NvidiaCustom([V("NvCplGammaSet", 0), V("3538952", 94)]));
+        Assert.False(DisplayColorLayers.NvidiaCustom([]));
+    }
+    [Fact] public void NvidiaLookIsBroughtBackByLotusAfterThePanelIsReset()
+    {
+        // What the player saw with the NVIDIA curve on: darker midtones than a neutral ramp, vibrance 58.
+        var curve = Enumerable.Range(0, 768).Select(i => (ushort)Math.Round(Math.Pow(i % 256 / 255d, 1 / .94) * 65535)).ToArray();
+        var look = Original() with { Vibrance = new(58, 0, 100, 50), Ramp = curve };
+        var neutral = Original() with { Vibrance = new(58, 0, 100, 50) };
+        var driver = new Driver { State = neutral }; var store = new Store();
+        using var controller = Controller(driver, store);
+        var profile = new CalibrationProfile(look.Brightness!.Percent, look.Contrast!.Percent);
+        Assert.Equal(MonitorColorResult.Preview, controller.Begin(neutral, profile, look));
+        Assert.True(driver.State!.Same(look, 256));
+        Assert.Equal(MonitorColorResult.Kept, controller.Keep());
+        Assert.True(store.Entries.Single().Original.Same(look, 256));
+        Assert.Equal(DisplayColorOwner.Lotus, DisplayColorLayers.Owner(driver.State, controller.AppliedFor(look.Identity)));
+    }
+    [Fact] public void BaselineIsRefusedWhenALotusBackupExistsOrTheMonitorDiffers()
+    {
+        var driver = new Driver(); var store = new Store();
+        using var controller = Controller(driver, store);
+        Assert.Equal(MonitorColorResult.Invalid, controller.Begin(Original(), Profile(), Original() with { Identity = "other-monitor" }));
+        Assert.Equal(MonitorColorResult.Invalid, controller.Begin(Original(), Profile(), Original() with { Ramp = null }));
+        Assert.Equal(MonitorColorResult.Preview, controller.Begin(Original(), Profile(1.03)));
+        Assert.Equal(MonitorColorResult.Kept, controller.Keep());
+        var now = driver.State!;
+        Assert.Equal(MonitorColorResult.Invalid, controller.Begin(now, Profile(), Original()));
+        Assert.True(driver.State!.Same(now)); Assert.DoesNotContain(store.Entries, e => e.Preview);
+    }
 }

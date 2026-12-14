@@ -18,6 +18,21 @@
   <!-- Brand: the Lotus logo (flower, name, "PLAY BETTER.") keeps these colors in every theme; ThemePalette never recolors them (only light/dark readability) -->
   <LinearGradientBrush x:Key="BrandPetalBrush" StartPoint="0.5,0" EndPoint="0.5,1"><GradientStop Color="#F0479A" Offset="0"/><GradientStop Color="#C2185B" Offset="0.55"/><GradientStop Color="#5E0A2E" Offset="1"/></LinearGradientBrush>
   <LinearGradientBrush x:Key="BrandGoldGradientBrush" StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#F8DDCB" Offset="0"/><GradientStop Color="#E7AE93" Offset="0.6"/><GradientStop Color="#C98468" Offset="1"/></LinearGradientBrush>
+  <!-- The Lotus mark (Controls\LotusMark.cs): crimson petals in three depths, the front one lit from the top with a soft
+       highlight and a gold core, a rose-gold rim. tools\LotusMark.ps1 uses the same colors for the icon and installer. -->
+  <LinearGradientBrush x:Key="LotusMarkBack" StartPoint="0.5,0" EndPoint="0.5,1"><GradientStop Color="#B8185A" Offset="0"/><GradientStop Color="#7E0E3E" Offset="0.6"/><GradientStop Color="#4A0824" Offset="1"/></LinearGradientBrush>
+  <LinearGradientBrush x:Key="LotusMarkMid" StartPoint="0.5,0" EndPoint="0.5,1"><GradientStop Color="#E0408C" Offset="0"/><GradientStop Color="#A8155A" Offset="0.6"/><GradientStop Color="#650B33" Offset="1"/></LinearGradientBrush>
+  <LinearGradientBrush x:Key="LotusMarkFront" StartPoint="0.5,0" EndPoint="0.5,1"><GradientStop Color="#FF7DB7" Offset="0"/><GradientStop Color="#F0479A" Offset="0.3"/><GradientStop Color="#C2185B" Offset="0.72"/><GradientStop Color="#7A0E3B" Offset="1"/></LinearGradientBrush>
+  <LinearGradientBrush x:Key="LotusMarkLight" StartPoint="0.5,0" EndPoint="0.5,1"><GradientStop Color="#CCFFE6F1" Offset="0"/><GradientStop Color="#00FFE6F1" Offset="1"/></LinearGradientBrush>
+  <LinearGradientBrush x:Key="LotusMarkRim" StartPoint="0,0" EndPoint="0.35,1"><GradientStop Color="#FFF8EF" Offset="0"/><GradientStop Color="#F4D2B8" Offset="0.25"/><GradientStop Color="#D49276" Offset="0.5"/><GradientStop Color="#F6D8C2" Offset="0.72"/><GradientStop Color="#A9684F" Offset="1"/></LinearGradientBrush>
+  <RadialGradientBrush x:Key="LotusMarkCore" Center="0.5,0.35" GradientOrigin="0.5,0.3" RadiusX="0.7" RadiusY="0.7"><GradientStop Color="#FFF3E6" Offset="0"/><GradientStop Color="#F0C3A6" Offset="0.5"/><GradientStop Color="#C98468" Offset="1"/></RadialGradientBrush>
+  <SolidColorBrush x:Key="LotusMarkTransparent" Color="Transparent"/>
+  <!-- Depth (one light from the top left): each petal folds along its middle, casts a shadow, the core shines. -->
+  <LinearGradientBrush x:Key="LotusMarkFold" StartPoint="0,0.3" EndPoint="1,0.7"><GradientStop Color="#48FF8CC4" Offset="0"/><GradientStop Color="#06FFFFFF" Offset="0.47"/><GradientStop Color="#38200010" Offset="0.5"/><GradientStop Color="#5C200010" Offset="1"/></LinearGradientBrush>
+  <LinearGradientBrush x:Key="LotusMarkFoldDown" StartPoint="0.3,0" EndPoint="0.7,1"><GradientStop Color="#30FF8CC4" Offset="0"/><GradientStop Color="#06FFFFFF" Offset="0.45"/><GradientStop Color="#38200010" Offset="0.5"/><GradientStop Color="#60200010" Offset="1"/></LinearGradientBrush>
+  <SolidColorBrush x:Key="LotusMarkShadow" Color="#2A0412"/>
+  <SolidColorBrush x:Key="LotusMarkGlint" Color="#FFFFFF"/>
+  <RadialGradientBrush x:Key="LotusMarkGround"><GradientStop Color="#99000000" Offset="0"/><GradientStop Color="#00000000" Offset="1"/></RadialGradientBrush>
   <SolidColorBrush x:Key="BrandGoldBrush" Color="#EEC1A8"/><SolidColorBrush x:Key="BrandRoseBrush" Color="#F58BB7"/><SolidColorBrush x:Key="BrandSoftBrush" Color="#33AD245E"/>
   <local:BooleanChoiceConverter x:Key="SelectedBorder" TrueValue="{StaticResource RoseBrush}" FalseValue="{StaticResource CardBorderBrush}"/>
   <local:BooleanChoiceConverter x:Key="AttentionBrush" TrueValue="{StaticResource WarningBrush}" FalseValue="{StaticResource RoseBrush}"/>

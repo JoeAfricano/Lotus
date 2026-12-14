@@ -18,6 +18,14 @@ public sealed partial class GameDetailView : UserControl
     // Gallery arrows: one screenshot (320 px + 12 spacing) per click; each arrow shows only when it can move.
     private void OnShotsPrev(object sender, RoutedEventArgs e) => Shots.ChangeView(Math.Max(0, Shots.HorizontalOffset - 332), null, null);
     private void OnShotsNext(object sender, RoutedEventArgs e) => Shots.ChangeView(Math.Min(Shots.ScrollableWidth, Shots.HorizontalOffset + 332), null, null);
+    // A click on a screenshot opens it big, in full size, with arrows for the others.
+    private void OnShotTapped(object sender, Microsoft.UI.Xaml.Input.TappedRoutedEventArgs e)
+    {
+        if (vm is null || XamlRoot is null || sender is not FrameworkElement { DataContext: string shot }) return;
+        var shots = vm.Screenshots;
+        ScreenshotViewer.Show(XamlRoot, shots, Math.Max(0, shots.ToList().IndexOf(shot)), vm.Text);
+        e.Handled = true;
+    }
     private void OnShotsMoved(object? sender, ScrollViewerViewChangedEventArgs e) => PaintShotArrows();
     private void PaintShotArrows()
     {
@@ -39,7 +47,7 @@ public sealed partial class GameDetailView : UserControl
         }), true);
         Shots.RegisterPropertyChangedCallback(ScrollViewer.ScrollableWidthProperty, (_, _) => PaintShotArrows());
         // Repaint the diary buttons when the diary changes (saved from the sheet, removed, added elsewhere).
-        EventHandler onDiary = (_, _) => DispatcherQueue.TryEnqueue(PaintDiary);
+        EventHandler onDiary = (_, _) => DispatcherQueue.TryEnqueueSafe(PaintDiary);
         Loaded += (_, _) => { if (MainWindow.Shell is { } s) { s.Diary.Changed -= onDiary; s.Diary.Changed += onDiary; s.Trophies.Changed -= onDiary; s.Trophies.Changed += onDiary; } PaintDiary(); };
         Unloaded += (_, _) => { if (MainWindow.Shell is { } s) { s.Diary.Changed -= onDiary; s.Trophies.Changed -= onDiary; } };
         DataContextChanged += (_, _) =>
@@ -49,12 +57,13 @@ public sealed partial class GameDetailView : UserControl
             if (vm is not null) vm.PropertyChanged += OnVm;
             Render();
         };
-        Unloaded += (_, _) => { artTimer?.Stop(); if (vm is not null) vm.PropertyChanged -= OnVm; };
+        // artTimer = null: the timer's handler reaches this view, so keeping it in a field is a cycle the GC cannot see.
+        Unloaded += (_, _) => { artTimer?.Stop(); artTimer = null; if (vm is not null) vm.PropertyChanged -= OnVm; };
     }
 
     private void OnVm(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(GameDetailsViewModel.Art) or nameof(GameDetailsViewModel.DifficultyLevel) or nameof(GameDetailsViewModel.MetacriticKind) or nameof(GameDetailsViewModel.Title)) DispatcherQueue.TryEnqueue(Render);
+        if (e.PropertyName is nameof(GameDetailsViewModel.Art) or nameof(GameDetailsViewModel.DifficultyLevel) or nameof(GameDetailsViewModel.MetacriticKind) or nameof(GameDetailsViewModel.Title)) DispatcherQueue.TryEnqueueSafe(Render);
     }
 
     private string? shownArt;

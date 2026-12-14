@@ -2,6 +2,245 @@
 
 Todas as versões estão em [Releases](../../releases). Para atualizar, rode o instalador novo por cima do atual: seus jogos, diário, conquistas e configurações continuam como estão.
 
+## 2.1.5-beta "Lotus 2.0.5 Beta" (13/12/2026)
+
+### Melhorado
+- **Trocar de tela ficou leve de novo.** Cada tela visitada ficava guardada na memória, mesmo depois que você saía dela. Com o tempo, o Lotus ia ocupando cada vez mais RAM e passava a travar por até 1,5 segundo ao trocar de tela. Agora as telas que você deixa são liberadas: o Lotus usa bem menos memória depois de muito uso, e a troca de tela continua rápida.
+
+### Corrigido
+- **Imagem do jogo vazando no Início.** Com as animações do Windows ligadas, a arte do jogo no topo do Início crescia além do cartão e aparecia como uma moldura maior em volta dele. Agora ela fica dentro do cartão.
+
+## 2.1.4-beta "Lotus 2.0.4 Beta" (12/12/2026)
+
+### Corrigido
+- **O controle mexia no Modo Lotus com o jogo aberto.** Alguns jogos abrem por cima do Modo Lotus sem que o Windows passe a vez para eles, e o controle comandava os dois ao mesmo tempo. Agora o Lotus só obedece ao controle e ao teclado quando está visível na frente e, se o jogo estiver por cima, passa a vez para ele.
+- **Botão segurado ao voltar do jogo.** Um botão que você ainda esteja segurando ao voltar para o Modo Lotus não conta mais como clique.
+
+## 2.1.3-beta "Lotus 2.0.3 Beta" (12/12/2026)
+
+### Melhorado
+- **A cópia boa do save não é mais apagada.** Se o save de um jogo encolher para menos da metade, por exemplo porque foi perdido ou você começou de novo, o Lotus guarda a última cópia completa mesmo que você continue jogando. Antes, as cópias novas podiam apagar essa. Ele também guarda a última cópia de até duas semanas anteriores e avisa quando o save encolhe depois de uma sessão.
+- **Saves mais novos na hora de restaurar.** O Lotus mostra os saves criados depois do backup e pode retirá-los da pasta, para o jogo não abrir um deles no lugar do restaurado. Eles ficam guardados na cópia "Antes de restaurar". Se algum puder ser de outro mundo ou personagem, a opção vem desmarcada.
+- **Jogos adicionados por você são reconhecidos pelos arquivos.** Se a pasta do jogo mudar de lugar, adicione o jogo de novo e o Lotus o reconhece, mantendo os saves e o diário ligados a ele.
+- **Backup do Lotus mais completo.** O arquivo `.lotusbackup` agora leva também a lista de jogos adicionados por você e, se um save encolheu, a última cópia completa além da mais nova.
+
+### Corrigido
+- **Save restaurado, mas o jogo mostrava "Novo jogo".** Alguns jogos guardam o save em uma pasta com o número do usuário da Steam. Se esse número mudou desde o backup, o Lotus avisa e oferece colocar o save na pasta que o jogo usa agora. Alguns jogos podem recusar um save de outro usuário.
+
+## 2.1.2-beta "Lotus 2.0.2 Beta" (09/12/2026)
+
+### Melhorado
+- **A mesma flor do Lotus em todo lugar, com acabamento 3D.** A abertura do Lotus agora mostra a mesma flor do ícone, abrindo pétala por pétala. Antes ela mostrava uma flor diferente. O menu lateral, a barra e a abertura do Modo Lotus, o ícone do programa, o instalador e a página do GitHub usam o mesmo desenho, com mais qualidade: pétalas com volume e sombra suave, borda em ouro rosé polido e miolo brilhante.
+- **Ícone mais nítido.** O ícone do programa foi redesenhado em 10 tamanhos, então fica limpo também na barra de tarefas e na bandeja.
+
+## 2.1.1-beta "Lotus 2.0.1 Beta" (09/12/2026)
+
+### Melhorado
+- **Modo Lotus com o mouse.** Passar o mouse agora só acende o item, sem a tela deslizar, então o clique pega de primeira. O fundo e o nome do jogo mudam quando o cursor para um instante. A rodinha rola as fileiras de lado, o botão lateral de voltar do mouse volta e as dicas de baixo podem ser clicadas. Se você pegar o controle, ele continua de onde o mouse estava.
+- **Contornos sem corte.** O destaque dos filtros do Descobrir e das fileiras do Início, Biblioteca e Diário não fica mais cortado.
+- **Descobrir mais leve.** As capas usam menos memória.
+
+### Corrigido
+- **Fundo de alguns jogos no Modo Lotus.** Jogos sem arte grande, como o GTA V Enhanced, não ficam mais com o fundo do jogo anterior.
+- **"Desfazer perfil" desfaz só o último ajuste.** Antes ele podia voltar a um ajuste antigo, por exemplo trocando o plano de energia para Equilibrado. Agora desfaz apenas o último ajuste aplicado, mostra a data dele e, se esse ajuste não mudou nada, avisa que não há nada para desfazer.
+
+## 2.1.0-beta "Lotus 2.0 Beta" (08/12/2026)
+
+> **Modo Lotus está em desenvolvimento.** Ele é novo e pode ter erros. Se algo estranho acontecer, saia do Modo Lotus com B e conte pra gente em [Reportar um problema](../../issues/new/choose).
+
+### Novo
+- **Modo Lotus: o Lotus no jeito de console, para jogar com o controle.** Abra pelo botão "Modo Lotus" na barra de título. Tem abertura animada, fundo de universo e navegação toda pelo controle (LB/RB trocam de aba, A abre, B volta).
+  - **Início:** o jogo da vez em destaque, com o fundo passando as imagens do próprio jogo, seus jogos e a Linha do tempo com os jogos que você jogou por último.
+  - **Biblioteca:** todos os seus jogos, com filtro por loja.
+  - **Descobrir:** a Game list no controle. Veja os mais vendidos, em alta, lançamentos e mais, pesquise com o teclado na tela e marque "Quero jogar" para baixar depois.
+  - **Diário:** o seu Meu diário para ver no sofá: anotações, notas, conquistas e sessões de cada jogo. A edição continua no Lotus normal.
+  - **Página do jogo:** imagens do jogo, cartão do diário e a escolha entre **Modo PC** e **Modo Console** com um botão.
+- **Guardar jogo (em desenvolvimento).** Durante o jogo, segure os dois botões do meio do controle e escolha "Guardar jogo": o jogo congela, sai da tela e a memória que ele usava fica livre para o resto do PC. Em "Continuar", ele volta na mesma cena, com a tela escurecendo e o som voltando aos poucos.
+  - **Desligar guardando:** o PC hiberna e, ao ligar de novo, o Modo Lotus abre no jogo pronto para continuar.
+  - Antes de fechar um jogo guardado, ou de desligar sem hibernar, o Lotus avisa que o jogo vai voltar pelo último save dele, não pela cena exata.
+  - Dá para desligar o "Guardar jogo" nas opções do Modo Lotus. Jogos online ou com antitrapaça não são guardados.
+- **A tela fica no modo que você escolheu.** Abrir o Modo Lotus não muda os Hz. A taxa só muda no Modo Console e volta ao normal quando o jogo fecha de verdade.
+
+### Corrigido
+- O Lotus percebe quando o jogo fecha mesmo que o programa que o abriu continue aberto, e volta a tela e o perfil ao normal.
+
+## 2.0.15-beta "Lotus 1.0.15 Beta" (06/12/2026)
+
+### Corrigido
+- **O Lotus não fecha mais sozinho ao trocar de tela.** Trocar rápido entre Diário, Início e Ferramentas às vezes fazia o Lotus fechar de repente, sem aviso. Agora, se uma tela tropeçar, o Lotus continua aberto e guarda o motivo no registro para a gente corrigir de vez.
+- **Anel do Check-up em Ferramentas** só se atualiza enquanto a aba está aberta.
+
+## 2.0.14-beta "Lotus 1.0.14 Beta" (06/12/2026)
+
+### Novo
+- **Fechar programas pesados que você não usa no jogo.** No perfil Jogo, quando o jogo abre, o Lotus fecha normalmente, como no X, os programas abertos que estão usando muita memória e não ajudam no jogo (navegadores, apps de anotação e parecidos) e desliga o Subsistema Android. Quando o jogo fecha, eles reabrem minimizados. Steam e as outras lojas, Discord, OBS, música, programas do controle, overlays e o que estiver marcado como "Nunca encolher" ficam como estão. A opção vem ligada e fica em Otimizar meu PC › Ajustar o perfil Jogo.
+- **Subsistema Android em "Fechar antes de jogar".** Se o WSA estiver na sua lista, o Lotus desliga o subsistema pelo comando do próprio WSA quando o jogo abre. Ele volta sozinho quando você abrir um app Android. O desligamento usa o atalho oficial do Windows, sem a janela de erro "gfxstream_backend.dll não foi encontrado".
+- **Fechar também os navegadores.** Logo abaixo de "Fechar programas pesados", uma opção própria decide se Chrome, Edge, Opera, Firefox e outros navegadores entram nessa limpeza. Vem ligada. Desligue se você usa o navegador junto com o jogo, como um guia, uma live ou uma chamada.
+- **Esconder o SCSKiller.** Em Configurações › Jogos e avisos, "Mostrar o SCSKiller nas otimizações" esconde o botão "Desligar SCSKiller", o "Preparar shaders" e o convite para instalar o SCSKiller, para quem não usa. Nada muda nos seus jogos.
+
+## 2.0.13-beta "Lotus 1.0.13 Beta" (05/12/2026)
+
+### Novo
+- **Ferramentas com visual premium.** A aba ficou mais limpa: o aviso longo virou a pill "Nada muda sem você confirmar" (passe o mouse para ler tudo), o Check-up do PC e o Estúdio visual do monitor ficam lado a lado no topo, os filtros e a busca dividem uma linha, e vêm três destaques (Limpeza Inteligente, Memória e Processos e Drivers, com a sua placa e a versão do driver) e dois painéis de cinco ferramentas. Ao filtrar, painéis vazios somem e a contagem acompanha. O anel do Check-up mostra quantos itens estão em dia (por exemplo 12/15), nunca uma nota inventada.
+- **Configurações reorganizadas.** As categorias viraram pills, um banner "Você e o Lotus" traz a sua versão, o "Salvo na hora" e seis atalhos (perfil, boas-vindas, guia, novidades, análise guiada e atualizações), e as opções ficaram em dois painéis: "Lotus e Windows" e "Jogos e avisos".
+- **Estúdio visual: "Trazer o ajuste da NVIDIA para o Lotus".** O Lotus guarda a imagem que você vê, você toca em "Restaurar padrões" no Painel NVIDIA e o Lotus devolve a mesma imagem, agora só por ele, com backup e desfazer. O Lotus não mexe nas configurações da NVIDIA.
+
+### Melhorado
+- **Estúdio visual mais claro.** Os cartões dizem "Brilho do monitor", "Contraste do monitor" e "Vibração digital" (o mesmo nome do painel da NVIDIA), o Estúdio explica quando o Painel NVIDIA também está ajustando as cores, mostra "✓ Ativo" quando as cores estão só no Lotus e a gama que está de fato na tela.
+- **"Animar mesmo assim".** Com os "Efeitos de animação" do Windows desligados, o fundo animado ficava parado sem explicação. Agora o editor do tema avisa e oferece animar mesmo assim, só no Lotus; o fundo continua pausando com a janela minimizada ou com um jogo aberto.
+
+### Corrigido
+- **Ajuste de cor que sumia sem aviso.** Se o Painel NVIDIA, o driver, um jogo ou o menu do monitor trocar as cores depois, o Estúdio avisa em vez de continuar dizendo "Ajuste confirmado".
+
+## 2.0.12-beta "Lotus 1.0.12 Beta" (29/11/2026)
+
+### Novo
+- **Otimizar este jogo com visual premium.** A janela ficou bem maior, quase a tela toda. A escolha do modo ganhou um painel grande com o modo em foco: taxa da tela em destaque, limite e sincronia do RivaTuner e uma prévia ilustrativa do ritmo dos quadros, marcada como "Prévia · não é medição". No topo, uma troca rápida entre Modo PC, Modo Console e Personalizado mostra cada modo sem mudar nada; aplicar continua nos botões dos cartões.
+- **Arte própria em cada modo**, nas cores do seu tema: um horizonte em velocidade no Modo PC, um controle com quadros sempre iguais no Modo Console e um mostrador de ajuste no Personalizado.
+
+### Melhorado
+- **Cartões mais compactos.** Cada cartão mostra a taxa ao lado do nome, um resumo e três pontos. O cartão em foco ganha uma barra luminosa, e o Personalizado mostra os valores que você salvou (taxa, limite, limitador e latência).
+
+## 2.0.11-beta "Lotus 1.0.11 Beta" (29/11/2026)
+
+### Novo
+- **"Usar este modo" no Personalizado.** O cartão Personalizado ganhou o botão "Usar este modo", ao lado de "Personalizar". Dentro de Personalizar, "Aplicar preset" guarda o seu preset, aplica e volta aos cartões. Depois, dá para alternar entre Modo PC, Modo Console e o seu preset sem montar tudo de novo.
+
+### Melhorado
+- **Borda da frente como padrão.** Os Modos PC e Console usam o limitador "borda da frente" do RivaTuner em qualquer placa, que deixa a linha do frametime mais reta. O Reflex entra sozinho só com o gerador de quadros na NVIDIA. Em placas NVIDIA, o Personalizado sugere o Reflex para quem prefere menos atraso.
+- **Aviso do limitador uma vez só.** Depois de uma partida, numa placa NVIDIA, o Lotus pergunta uma única vez se quer testar o Reflex na próxima. "Agora não" encerra o aviso para aquele jogo.
+
+### Corrigido
+- **Selo "Em uso" errado.** Depois de aplicar o Personalizado, o selo continuava no Modo Console.
+- **Botões dos cartões** alinhados e com o texto inteiro.
+
+## 2.0.10-beta "Lotus 1.0.10 Beta" (28/11/2026)
+
+### Novo
+- **Latência em todos os overlays do Lotus.** A linha LAT, antes só no Neon, agora aparece em todos os estilos quando a opção está ligada (Meus Jogos › Overlay), inclusive na Janela Lotus.
+
+### Melhorado
+- **Latência parecida com a do NVIDIA App.** A LAT passou a mostrar a PC Latency: do comando chegar ao PC até o quadro ir para a tela. Os valores ficam próximos dos do NVIDIA App, com e sem gerador de quadros, e podem variar um pouco conforme o jogo. Funciona em jogos com NVIDIA Reflex; sem leitura, aparece "LAT --".
+- **Ligar e desligar pede uma permissão só.** Na primeira vez o Lotus baixa a PresentMon oficial (1 MB, conferida) e a usa dentro do RivaTuner; ao desligar, tudo volta como era. Quem já usava a LAT precisa tocar em Usar no estilo uma vez depois de atualizar.
+
+### Corrigido
+- **RivaTuner reaberto com a PresentMon antiga ainda rodando.** O Lotus fecha também os processos da pasta de plugins do RivaTuner ao reabri-lo.
+- **Gravações de FPS presas.** A limpeza antes de medir reconhece mais nomes e não encerra nada com uma medição em andamento.
+
+## 2.0.9-beta "Lotus 1.0.9 Beta" (28/11/2026)
+
+### Corrigido
+- **FPS grande do overlay Neon voltou ao contador do RivaTuner.** Ele vinha da PresentMon (quadros mostrados na tela), que às vezes ficava sem número ou mostrava 61 e 76 alternando. Agora é o FPS padrão do RivaTuner, estável, e o RivaTuner não precisa mais abrir a PresentMon só para isso.
+- **Latência no Neon aparecia só como "LAT".** A leitura usava o marcador de entrada do Reflex, que muitos jogos (e a prévia do overlay) não enviam. Agora usa o início do quadro do jogo, que sempre vem com o Reflex: na prévia, "LAT 23 ms". Sem Reflex aparece "LAT --" (o travessão "—" não aparecia na fonte do RivaTuner).
+- **Ligar ou desligar a latência agora vale na hora.** O RivaTuner só lê o desenho do overlay quando abre, por isso era preciso trocar de estilo e voltar. Agora, com o Neon em uso, a chave reabre o RivaTuner sozinha (o Windows pede permissão uma vez).
+
+## 2.0.8-beta "Lotus 1.0.8 Beta" (28/11/2026)
+
+### Melhorado
+- **"Desligar SCSKiller" agora fica em Otimizar este jogo,** logo abaixo dos cartões de modo, junto do resto do que ajuda o jogo a rodar liso (saiu da página do jogo).
+- **FrameGen explicado no cartão:** marcar a opção não liga o gerador no jogo; o texto diz o que o Lotus muda e, se um modo já está em uso, lembra de apertar "Aplicar de novo".
+- **O cartão em uso mostra o limitador que está salvo de verdade** para o jogo (um jogo configurado antes pode continuar na borda da frente).
+
+## 2.0.7-beta "Lotus 1.0.7 Beta" (28/11/2026)
+
+Correções e novidades tiradas do estudo de fluidez de 25 a 28/11/2026 (Stellar Blade, Wukong e Gothic 1 Remake).
+
+### Melhorado
+- **Limitador padrão do RivaTuner.** Com placa NVIDIA, o padrão passa a ser o modo Reflex do RivaTuner (foi o melhor no Wukong e no Gothic no estudo). Com outras placas, a borda da frente. A sincronia por linha da tela (Scanline) não é mais escolhida sozinha, só à mão. Jogos já configurados mantêm o limitador que tinham, e a medição por jogo ainda pode trocar.
+- **Mais ganchos encontrados na pasta do jogo.** O cartão que mostra arquivos como o do SCSKiller, ReShade e mods agora também procura `d3d9.dll` e `winmm.dll`. Cada vez que você desliga ou religa um deles, isso fica anotado no histórico de Ferramentas, com o arquivo e o resultado. O Lotus continua sem desligar nada sozinho.
+
+### Novo
+- **Tela "Otimizar este jogo" com cartões de modo.** No alto ficam as recomendações gráficas para o seu PC. Logo abaixo, em "Escolha seu tipo de jogo", há três cartões grandes: **Modo PC** (a taxa mais alta da tela, com o RivaTuner logo abaixo dela), **Modo Console** (60 Hz com 59,99) e **Personalizado** (abre os ajustes detalhados: taxa, limitador, linha reta ou menor latência e a latência máxima). Cada cartão diz exatamente o que vai mudar no seu monitor, e o que está em uso aparece marcado. A opção "Desejo usar FrameGen neste jogo" redesenha os cartões para o gerador de quadros. Escolher um modo pede confirmação, e nada muda antes disso. Os cartões têm fundo em degradê, ilustração própria (monitor, controle e controles deslizantes) e seguem as cores do tema que você usa, claro, escuro ou personalizado.
+- **Aviso de limite do jogo abaixo da taxa da tela.** O "Por que está travando?" agora percebe quando o jogo está preso num limite de FPS abaixo da taxa do monitor (como o Wukong a 60 numa tela de 75 Hz, que repetiu cerca de 2.000 quadros em 2 minutos) e mostra as duas saídas medidas: tirar o limite do jogo e deixar o RivaTuner logo abaixo da taxa da tela, ou usar o Modo Console a 60 Hz. Quando o tempo da placa por quadro foi medido, o Lotus indica uma das duas: 75 Hz só quando cada quadro leva menos de cerca de 13 ms. Quando não foi medido, mostra as duas. O tempo do processador por quadro não aparece nas medições feitas pelo RivaTuner, por isso a escolha olha só a placa.
+- **Limitador escolhido para cada jogo, por medição.** Nenhum limitador serve para todos os jogos: o Reflex do RivaTuner foi o pior no Stellar Blade e o melhor no Wukong e no Gothic. Com o Modo Console ligado, o Lotus mede o limitador em uso uma vez, em silêncio, durante a partida (pelos contadores do RivaTuner, sem pedir administrador e sem mudar nada). Quando o jogo fecha, ele oferece testar o outro na próxima partida e, depois de medir os dois, mostra o resultado e oferece o que deu menos quadros fora do ritmo e, se empatar, menor latência. Trocar só acontece quando você aperta o botão.
+- **"Linha reta" ou "Menor latência" no Modo Console.** Em cada jogo dá para escolher entre a linha mais reta (padrão: RivaTuner logo abaixo da taxa da tela) e a menor latência (o limitador do próprio jogo, com o RivaTuner sem limite). No Gothic, neste PC, a menor latência deu 36 ms em vez de 46, com alguns quadros dobrados a mais. A latência medida de cada opção aparece ao lado, quando já foi medida.
+- **Latência por quadro no Medir FPS e no "Por que está travando?".** Nos jogos com Reflex, o resultado agora mostra a latência típica (mediana) e a dos piores momentos (p95). As gravações pela PresentMon passam a ler a latência de cada quadro. Você pode definir a latência máxima que aceita (no cartão do Modo Console): o Lotus avisa quando a medição passa dela e não sugere limitadores nem presets acima desse valor.
+- **Latência no overlay Neon (opcional).** Em Meus Jogos › Overlay, a opção "Mostrar a latência no estilo Neon" acrescenta ao cartão Neon uma linha "LAT 46 ms", logo abaixo do tempo de quadro, no mesmo estilo do resto. O valor vem do Reflex do jogo lido pelo próprio RivaTuner, sem nenhum custo para o PC. Ele mede da leitura do controle até a placa terminar o quadro, sem a espera pela tela, por isso fica alguns ms abaixo do que a PresentMon mede. Jogo sem Reflex mostra "LAT —", nunca um número inventado. A opção vem desligada, e desligada o Neon fica exatamente como era. A linha aparece da próxima vez que o RivaTuner abrir.
+- **Causa de cada travada pelo próprio quadro.** Nas gravações pela PresentMon, cada quadro acima de 50 ms agora é cruzado com o tempo que o processador e a placa gastaram nele, além da memória e do disco naquele segundo. Assim a divisão entre "processador/jogo" e "placa de vídeo" fica mais certa.
+
+### Corrigido
+- **Jogo "aberto" depois de travar.** Quando um jogo travava e deixava só a janela de erro aberta (como o `CrashReportClient` do Gothic 1 Remake), o Lotus achava que o jogo continuava rodando: mostrava "Jogando agora", mantinha o Perfil Jogo e o ajuste da placa ligados e gravava no diário uma sessão com horas a mais. Agora o Lotus reconhece o jogo pelo executável de verdade e ignora os programas auxiliares da pasta (janela de erro, navegador embutido, anti-cheat e o lançador pequeno que só abre o jogo). Quando só a janela de erro fica, a sessão termina na hora em que o jogo fechou, tudo volta ao normal e o ícone do Lotus perto do relógio mostra que o jogo travou. O tempo da janela de erro não conta no diário.
+- **Modo Console que às vezes não entrava.** Em 2 aberturas do Gothic a tela ficou em 74 Hz em vez de 60 e o jogo repetia 1 quadro a cada 4, sem nenhum registro do que aconteceu. Agora cada troca de taxa fica anotada no registro do Lotus (pedida, conseguida ou desfeita, com o motivo e o Hz exato). Depois que o jogo aparece, o Lotus confere a taxa real por 10 segundos e pede de novo se ela não pegou ou voltou, no máximo 3 vezes. Se outro programa insistir em mudar, o Lotus para (sem brigar) e avisa. A taxa só volta ao normal quando o jogo fecha: trocar de janela com Alt+Tab ou uma janela de erro na frente não mexem mais nela. Quando o Modo Console deveria estar ligado e não está, o ícone do Lotus perto do relógio mostra o motivo, sem balão por cima do jogo.
+- **RivaTuner fechado depois de reiniciar o PC.** Depois de reiniciar, o MSI Afterburner pode abrir sem o RivaTuner, e aí o limite de FPS e o Modo Console não funcionam. Agora, quando o Lotus vê um jogo abrir (até pela Steam ou pelo atalho) que depende do RivaTuner, ele abre o RivaTuner, confere que abriu e pede para você fechar e abrir o jogo de novo (o RivaTuner só funciona em jogos abertos depois dele). Se o Windows não deixar abrir, o Lotus avisa e não pergunta de novo nos próximos 30 minutos.
+- **Avisos por cima do jogo.** O aviso "Sessão registrada no diário" de uma partida podia ficar na tela durante a partida seguinte. Agora, com um jogo aberto, o Lotus não mostra nenhum balão do Windows: os avisos esperam o jogo fechar e aparecem juntos num balão só. Ao abrir um jogo, um balão que ainda estivesse na tela some.
+- **Gravação de quadros que parava sem avisar.** Gravações que ficavam presas no Windows (de um Lotus ou de uma medição fechada no meio) esgotavam o limite de gravações e as próximas não gravavam nada. Agora, quando a última gravação não recebeu quadros ou perdeu eventos, ou quando sobrou uma gravação aberta, o Lotus encerra antes as gravações presas que levam o nome dele (só as dele; a do RivaTuner e as de outros programas ficam). Só nessas vezes o Windows pede uma permissão de administrador a mais. O aviso de "nenhum quadro em 10 segundos" continua. O horário das gravações feitas com `--date_time` da PresentMon 2.6, que vinha com o fuso trocado, agora é corrigido na leitura (as gravações do próprio Lotus não usam esse horário).
+- **Gerador de quadros presumido ligado.** No Gothic, ligar o gerador pelo arquivo de configuração não liga de verdade, e mesmo assim o Lotus confiava só na opção "Uso o gerador de quadros neste jogo". Agora cada medição (Medir FPS e "Por que está travando?") compara os quadros mostrados na tela com os quadros que a placa desenhou de verdade (pelo Reflex do jogo). Se a opção e a medição não batem, o resultado e a tela do Modo Console avisam e dizem o que fazer. Quando o jogo não tem Reflex, o Lotus não arrisca palpite.
+
+## 2.0.6-beta "Lotus 1.0.6 Beta" (27/11/2026)
+
+Uma atualização focada em deixar os jogos mais lisos, com menos travadas e menos surpresas na hora de jogar.
+
+### Novo
+- **Botão "Desligar SCSKiller" na página do jogo.** O SCSKiller ajuda a evitar travadas preparando os shaders com antecedência, mas deixa um arquivo próprio na pasta do jogo que, em alguns jogos, pode causar pequenas travadas. Agora dá para desligar esse arquivo só no jogo que você quiser, com um toque, e deixar o jogo falar direto com a placa de vídeo. É **opcional**: o cartão explica quando vale a pena, nada muda até você apertar, nada é apagado e apertar de novo volta como estava. Também funciona com ReShade, OptiScaler e mods que usam o mesmo tipo de arquivo.
+- **Fotos do jogo em tamanho grande.** Na página do jogo (em Meus Jogos e na Game list), clique numa foto para vê-la grande, em alta definição, ocupando a janela. Use as setas para ver as outras e Esc ou um clique fora para fechar.
+- **Compressão de memória em Ferramentas › Windows em dia.** Mostra se a compressão de memória do Windows e o serviço SysMain estão ligados (alguns "otimizadores" desligam os dois) e oferece ligar, com sua confirmação. Com eles ligados, o Windows aproveita melhor a RAM e precisa buscar menos coisas no disco no meio do jogo, o que ajuda principalmente em PCs com 16 GB ou menos. Desfazer volta exatamente como estava.
+- **A causa de cada travada no "Por que está travando?".** O Lotus agora mostra o que provavelmente causou cada travada: memória cheia, disco, placa de vídeo no limite ou processador. Assim você vê na hora onde está o problema e recebe a dica certa para resolver.
+- **Cache de shaders da NVIDIA em Ferramentas › Drivers.** Mostra o tamanho do cache de shaders do driver e avisa se estiver desligado ou pequeno. Um cache bom evita que o jogo prepare os mesmos shaders de novo, o que reduz travadas. Só leitura: o Lotus não muda nada.
+
+### Melhorado
+- **RivaTuner pronto antes do jogo.** Agora o Lotus abre o RivaTuner assim que ele próprio inicia, se você usa o overlay, o Modo Console ou o limite de FPS. Assim esses recursos funcionam mesmo quando você abre o jogo pela Steam ou por outro lugar. E se um jogo abrir antes do RivaTuner, o Lotus avisa e mostra o que fazer.
+- **Medição de quadros mais confiável.** A medição de FPS fica mais estável e, se algo impedir a leitura dos quadros, o Lotus avisa o motivo em vez de mostrar um resultado vazio.
+
+## 2.0.5-beta "Lotus 1.0.5 Beta" (23/11/2026)
+
+### Novo
+- **Atalho do overlay no Lotus.** Em Meus Jogos › Overlay, escolha a tecla que mostra e esconde o overlay no jogo (Scroll Lock, Pause, Ctrl + F10, Ctrl + F11, Ctrl + Alt + F10, Ctrl + Alt + F11 ou Ctrl + Shift + O), sem abrir o RivaTuner nem o MSI Afterburner. O atalho fica guardado no próprio RivaTuner, então funciona mesmo com o Lotus fechado. Se o MSI Afterburner já usa uma tecla para isso, o Lotus mostra qual é e não deixa repetir a mesma, porque um programa desfaria o que o outro fez. "Nenhum" devolve o que o RivaTuner tinha antes.
+
+### Corrigido
+- **Overlay num PC com RivaTuner recém-instalado.** Num computador em que o RivaTuner foi instalado e ainda não tinha sido aberto, "Usar" em qualquer estilo de overlay dava "Não deu para trocar o estilo". O RivaTuner só cria a pasta de perfis e a lista de plugins na primeira vez que abre, e o Lotus não esperava por isso. Agora o Lotus cria o que falta e o estilo funciona de primeira. Testado num RivaTuner 7.3.7 recém-instalado e nunca aberto.
+
+### Melhorado
+- **Um clique deixa tudo pronto.** Ao clicar em "Usar" em qualquer estilo (não só nos premium), o Lotus ativa o editor de overlay do RivaTuner, liga a exibição do overlay, coloca o estilo e abre o RivaTuner (ou reabre, se já estava aberto). Tudo com **um único aviso do Windows**; antes, num PC comum, podiam aparecer dois (um do Lotus e outro do RivaTuner). Desfazer devolve as configurações que você tinha.
+- **Mensagens mais claras.** Se a permissão do Windows for recusada (ao usar ou ao desfazer um estilo), o Lotus diz isso e explica o que fazer, inclusive quando a conta precisa da senha de um administrador. Se o RivaTuner for antigo e não tiver o editor de overlay, o Lotus pede para atualizá-lo, sem pedir permissão à toa.
+
+## 2.0.4-beta "Lotus 1.0.4 Beta" (22/11/2026)
+
+### Melhorado
+- **FPS real no overlay Lotus Neon.** O número grande de FPS agora mostra quantos quadros **aparecem na tela** (PresentMon do próprio RivaTuner), e não quantos o jogo envia. Com o gerador de quadros, o envio sai em rajadas e o número e o gráfico antigos podiam enganar. O gráfico do Framepacer e os outros números continuam medidos quadro a quadro, para manter a fluidez. Com o gerador de quadros, o gráfico ainda pode virar um bloco cheio às vezes. Isso é do jeito que o RivaTuner mede, e a imagem na tela continua lisa.
+- **Aviso na escolha do overlay.** Em Meus Jogos › Overlay, o quadro do Lotus Neon avisa que ele é o ideal para quem joga com gerador de quadros.
+
+## 2.0.3-beta "Lotus 1.0.3 Beta" (22/11/2026)
+
+### Novo
+- **Gerador de quadros sem G-Sync/FreeSync.** Marque "Uso o gerador de quadros neste jogo" e salve no modo Automático. Com placa NVIDIA e monitor sem G-Sync/FreeSync, o Lotus liga o **V-Sync do driver NVIDIA só naquele jogo** e o **limitador Reflex do RivaTuner logo abaixo da taxa real do monitor**. Com o gerador ligado, os jogos travam o próprio V-Sync, e sem ele os quadros chegavam em pares e com rasgo (na prática pareciam a metade do FPS). Antes de mudar, o Lotus guarda como estava. Restaurar ou Desligar devolve o RivaTuner e o V-Sync do driver exatamente ao original.
+- Medido no Gothic 1 Remake (RTX 5060, monitor de 75 Hz sem G-Sync, andando e girando a câmera): **sem rasgo, linha do frametime reta (pior 1% em 13,6 ms) e 59 ms de atraso do PC**. Comparações do mesmo teste: o modo antigo (Reflex sem V-Sync) dava quadros em pares com rasgo. O Scanline Sync (rasgo fora da tela) ficava liso, mas com 105 ms de atraso. A 60 Hz com gerador, as travadas ficaram iguais e o atraso subiu para 67 ms.
+
+### Melhorado
+- **Ao marcar o gerador de quadros** no cartão de apresentação do jogo, o ritmo volta sozinho para Automático (o único que funciona com o gerador numa placa NVIDIA), em vez de dar erro ao salvar.
+- O "Rasgo fora da tela" (Resposta sem V-Sync / Scanline Sync) continua sendo usado **sem** gerador de quadros, quando sobra GPU.
+## 2.0.2-beta "Lotus 1.0.2 Beta" (21/11/2026)
+
+### Novo
+- **Liberar memória ao abrir um jogo** (perfil Jogo, ligado por padrão, interruptor em "Ajustar o perfil Jogo"). Uma vez, quando o jogo abre: a RAM dos programas parados volta para o Windows (o jogo, a janela da frente, o Windows, drivers, antitrapaça, Steam/launchers, Discord e OBS ficam como estão), o Wallpaper Engine pausa e só os programas que **você** pôs em "Fechar antes de jogar" fecham normalmente, como no X. Quando o jogo fecha, o Wallpaper Engine volta e esses programas reabrem minimizados. Sem administrador e sem limpar o cache do Windows. A memória liberada é medida de verdade e aparece num aviso dentro do próprio Lotus quando você volta a ele ("Na partida de Stellar Blade, o Lotus liberou 2,4 GB de RAM para o jogo"), além de ficar no histórico das Ferramentas.
+- **Nunca encolher.** Em Ferramentas › Liberar memória para jogar, o escudo ao lado de cada programa o deixa fora da liberação de memória: ele não é encolhido, fechado nem pausado (por exemplo, o app de música que você ouve jogando).
+- **Dica de memória nos jogos (16 GB ou menos).** Em "Otimizar este jogo", PCs com 16 GB de RAM ou menos ganham uma dica para liberar memória antes de jogar, dizendo se o perfil Jogo já faz isso sozinho. Ela sobe na lista quando o jogo recomenda mais RAM do que o PC tem. No teste com Stellar Blade em 16 GB de RAM, as travadas acompanhavam a RAM livre perto de zero.
+- **Lotus mais leve na bandeja.** Ao ir para a bandeja, o Lotus devolve ao Windows a memória que não está usando. Medido no PC de teste: de 337 MB para 27 MB em uso na RAM logo depois (cerca de 80 MB depois de 30 s). Tudo volta ao abrir a janela.
+
+### Melhorado
+- **Modo Console mais estável.** Sem FreeSync/G-Sync, o RivaTuner volta a ficar logo abaixo dos 60 Hz reais (59,99). Com o limite exatamente igual à taxa do monitor, os quadros faziam fila no V-Sync e a linha do framepacer oscilava. No teste com Stellar Blade, em 59,99 a linha ficou reta (1% low 60, 0,1% low 55).
+- **Um limitador só.** Quando o RivaTuner já cuida do ritmo de um jogo Unreal, aplicar as configurações do Lotus agora desliga o limite de FPS do próprio jogo (Ilimitado), em vez de colocar o mesmo valor nos dois.
+
+## 2.0.1-beta "Lotus 1.0.1 Beta" (21/11/2026)
+
+### Melhorado
+- **Modo Console.** O botão "60" do cartão Limite de FPS agora se chama Modo Console (com o ícone de controle). Ligado, coloca 60 FPS no jogo **e no RivaTuner** (antes o RivaTuner ficava em 59,99) e volta o ritmo para Fluidez, como num console: cada quadro fica na tela pelo mesmo tempo. Sem FreeSync/G-Sync, o monitor continua passando para 60 Hz só enquanto o jogo está na frente. Desligar volta ao que estava antes. Se você usa o gerador de quadros no jogo, o Lotus mantém o modo que funciona com ele.
+
+## 2.0.0-beta "Lotus 1.0 Beta" (20/11/2026)
+
+### Anúncio importante
+- **O Lotus saiu da alpha: esta é a Lotus 1.0 Beta.** Tudo o que foi construído nas alphas (otimização reversível, Meus Jogos, ajustes gráficos por jogo, Lotus Score, Ferramentas, Backup de saves e o diário) agora está maduro para o dia a dia. Obrigado a todo mundo que testou!
+- **Atualizações mais espaçadas.** A partir de agora as versões saem com mais tempo entre uma e outra: cada uma mais completa e mais testada. Correções importantes continuam saindo logo que precisar.
+- **Seu Lotus atualiza sozinho para a beta**, como nas outras versões: seus jogos, diário, conquistas e configurações continuam como estão.
+
+### Novo
+- **Abertura animada.** Uma flor de lótus desenhada no próprio app se abre pétala por pétala, com brilho dourado e a marca. Completa (cerca de 3 s) na primeira vez e depois de cada atualização, curta (cerca de 1,4 s) nas outras. Clique ou Esc pula; Configurações › "Animação de abertura" desliga.
+- **Conheça o Lotus.** Um guia com uma página para cada parte do app (Otimizar, Meus Jogos, Lotus Score, Ferramentas, Backup de saves e Meu diário), cada uma com uma animação curta, texto simples e o botão para experimentar na hora.
+- **Primeira abertura num lugar só.** No mesmo guia você escolhe o idioma (Português ou English), conecta sua conta Steam ou escolhe nome e foto, escolhe tema e cor (com prévia ao vivo) e, se quiser, conecta o Google Drive para os backups de saves.
+- **Novidades.** Depois de cada atualização, o Lotus mostra o que mudou na versão (sem internet). Dá para rever em Configurações › "Conheça o Lotus".
+
+### Corrigido
+- O aviso amarelo sobre a troca de Hz não aparece mais sem motivo: nem quando uma janela de administrador (Gerenciador de Tarefas, instaladores) fica na frente, nem quando o jogo já está nos Hz certos.
+
 ## 1.9.0-alpha "Lotus" (19/11/2026)
 
 ### Novo

@@ -25,10 +25,11 @@ public static class FramePacing
 }
 
 // PacedCap: exact cap for a frame limiter (can be fractional, e.g. 37.5 on 75 Hz); AdaptiveSync: computed for a VRR monitor.
+// ExternalLimiter: RivaTuner paces this game (per-game plan saved), so the game's own limit should stay off.
 // EstimatedFps: what this game should reach with these settings on this PC (0 = no estimate for the game; never shown as measured).
 public sealed record SettingsRecommendation(QualityTier Tier, QualityTier TextureTier, Upscaler Upscaler, UpscaleMode Mode, int FpsCap, int TargetFps,
     int GpuScore, IReadOnlyList<string> ReasonKeys, double PacedCap = 0, bool AdaptiveSync = false, double EstimatedFps = 0, GameFpsCurve? Game = null,
-    bool CanPrefer60 = false, bool Prefer60 = false, Upscaler Available = Upscaler.None, string Why60 = "");
+    bool CanPrefer60 = false, bool Prefer60 = false, Upscaler Available = Upscaler.None, string Why60 = "", bool ExternalLimiter = false);
 
 // How one game runs on this PC at the display's resolution, per quality tier (Low → Ultra), without upscaling:
 // GpuFps = what the graphics card can draw, CpuFps = what the processor can feed (lighter graphics barely raise it),
@@ -209,6 +210,10 @@ public static class SettingsAdvisor
     public static string NoUpscaleKey(SettingsRecommendation r) =>
         r.Available == Upscaler.None ? "GsUpscaleNoneInGame" : r.Game is not null ? "GsUpscaleNotNeeded" : "GsLineNoUpscale";
 
+    // 16 GB or less installed (Windows reports a little under it, e.g. 16 253 MB for 16 GB): memory is the first thing
+    // a modern game runs out of, so the game tips explain how to free it.
+    public static bool LowRam(SystemProfile p) => p.RamMb is > 0 and <= 16 * 1024 + 512;
+
     private static int Refresh(SystemProfile p) => Math.Clamp(p.RefreshHz <= 0 ? 60 : p.RefreshHz, 50, 500);
 
     // Upscaler: the one the game ships that fits the card; none when a scan found none; the card's own when not scanned.
@@ -286,8 +291,11 @@ public interface IGameProcessCheck
     bool IsRunning(GameEntry game);
     RunningGame? Find(GameEntry game) => null; // main game process, used by the measurement loop
     // First library game with a process running; one pass over the process list when the implementation can.
-    GameEntry? FirstRunning(IReadOnlyList<GameEntry> games) => games.FirstOrDefault(IsRunning);
+    GameEntry? FirstRunning(IReadOnlyList<GameEntry> games) => Scan(games).Running;
+    // Same pass, also naming a game whose only process left is its crash reporter (the game crashed; not play time).
+    GameScan Scan(IReadOnlyList<GameEntry> games) => new(games.FirstOrDefault(IsRunning), null);
 }
+public sealed record GameScan(GameEntry? Running, GameEntry? Crashed);
 
 // ---- Measurement loop ----
 // One adjustment per measurement: lower quality only when the GPU is the bottleneck, raise it only with clear headroom.

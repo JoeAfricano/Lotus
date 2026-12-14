@@ -23,9 +23,9 @@ public sealed partial class GamesViewModel
         var current=await Task.Run(()=>DisplayControl.Current(prefs.Device));
         var modes=await DisplayModesAsync(); var hz=PresentationPlan.ResolveHz(prefs,modes);
         if(current is null || current.Width!=prefs.Width || current.Height!=prefs.Height || hz==0) return Finish(false,"GpUnsupported");
-        var mode=PresentationPlan.ResolveLimiter(prefs,info.Nvidia,info.Api,info.UsesFrameGen);
-        if(mode=="responsive" && (!info.Nvidia || !info.ReflexFits)) return Finish(false,"GpReflexUnavailable");
-        if(info.UsesFrameGen && info.Nvidia && mode!="responsive") return Finish(false,"GpFrameGenConflict");
+        var mode=PresentationPlan.ResolveLimiter(prefs,info.Nvidia,info.Api,info.UsesFrameGen,adaptiveSync);
+        if(mode is "responsive" or "fgvsync" && (!info.Nvidia || !info.ReflexFits)) return Finish(false,"GpReflexUnavailable");
+        if(info.UsesFrameGen && info.Nvidia && mode is not ("responsive" or "fgvsync")) return Finish(false,"GpFrameGenConflict");
         var selected=modes.First(m=>m.Device==prefs.Device&&m.Hz==hz&&m.Width==prefs.Width&&m.Height==prefs.Height);
         var rate=current.Hz==hz?current.Rate:selected.Rate;
         var cap=PresentationPlan.Cap(prefs,rate,adaptiveSync);
@@ -44,12 +44,18 @@ public sealed partial class GamesViewModel
             await Undo();
             return Finish(false,"GpSaveFailed");
         }
-        return Finish(true,"GpSaved");
+        Finish(true,"GpSaved");
+        // The plan follows the player's choice, checked against the last measurement of this game: a disagreement is said.
+        if(FrameGenCheck.Mismatch(info.UsesFrameGen,FrameGenMeasured(game)) is {} fgKey) PresentationStatus+=" "+Text[fgKey];
+        return true;
     }
 
-    // "60 estilo console" (José, 19/11/2026): the graphics for 60 FPS plus everything that keeps 60 steady. Without
-    // FreeSync/G-Sync the monitor runs at 60 Hz while the game is in front (when the output offers 60 Hz at this
-    // resolution) and RivaTuner caps just under the real 60 Hz; with FreeSync/G-Sync the rate stays and RivaTuner caps 60.
+    // "Modo Console" (José, 19/11/2026; 21/11/2026): the graphics for 60 FPS plus everything that keeps 60 steady, like a
+    // console. Without FreeSync/G-Sync the monitor runs at 60 Hz while the game is in front (when the output offers 60 Hz
+    // at this resolution) and RivaTuner caps just under the real 60 Hz (59.99 on an exact 60.000 Hz mode). A cap equal to
+    // the refresh rate made frames queue behind V-Sync: Stellar Blade on José's PC (21/11/2026) wobbled at 60 and ran flat
+    // at 59.99 (1% low 60, 0.1% low 55). With FreeSync/G-Sync the rate stays and RivaTuner caps 60. Pacing is Fluidez
+    // (front edge sync, console-like), or Reflex when the player keeps frame generation on (only Reflex fits).
     // Turning it off brings back the per-game plan that was there before. The graphics choice is kept even when the
     // RivaTuner/Hz part cannot be prepared (RivaTuner missing, game open): the status says why.
     public string Console60Status { get; private set; } = "";
@@ -78,8 +84,11 @@ public sealed partial class GamesViewModel
             if(await Task.Run(()=>DisplayControl.Current(device)) is {} c && c.Width==width && c.Height==height) {output=c;break;}
         if(output is null) {Console60Status=Text["GpUnsupported"];return true;}
         var has60=modes.Any(m=>m.SameOutput(output) && m.Hz==60);
-        var plan=new GamePresentationPrefs(true,output.Device,output.Width,output.Height,!adaptiveSync && has60 ? 60 : 0,"auto",adaptiveSync || !has60 ? 60 : 0);
+        var plan=new GamePresentationPrefs(true,output.Device,output.Width,output.Height,!adaptiveSync && has60 ? 60 : 0,ConsoleLimiter(info),adaptiveSync || !has60 ? ConsoleCap : 0);
         if(!await SavePresentationAsync(game,plan,info,adaptiveSync)) Console60Status=PresentationStatus;
         return true;
     }
+    public const double ConsoleCap=60;
+    // Automatic: front edge for everyone, Reflex only with frame generation on NVIDIA (PresentationPlan.ResolveLimiter).
+    public static string ConsoleLimiter(LowLatencyInfo? info)=>"auto";
 }

@@ -56,8 +56,15 @@ SOFTWARE.
 - **Ludusavi Manifest**, por Matthew T. Kennerly (mtkennerly), licença MIT: https://github.com/mtkennerly/ludusavi-manifest
   Baixado sob demanda (no máximo uma vez por semana) para saber onde ficam os saves de milhares de jogos. Os dados vêm da **PCGamingWiki** (CC BY-NC-SA 3.0), https://www.pcgamingwiki.com. O Lotus guarda só um índice das pastas de save do Windows.
 
-- **PresentMon** (Intel/GameTechDev, MIT): baixado sob demanda para medir FPS.
+- **PresentMon** (Intel/GameTechDev, MIT): baixado sob demanda para medir FPS e, com a opção de latência do overlay ligada, usado dentro da pasta do RivaTuner.
 - **RivaTuner Statistics Server** (Unwinder/Guru3D): integração opcional para o overlay; não é distribuído com o Lotus.
 - **HowLongToBeat** (howlongtobeat.com): tempos para zerar consultados no site (só o título do jogo é enviado), do mesmo jeito que o plugin de código aberto **playnite-howlongtobeat-plugin**, por Lacro59, licença MIT: https://github.com/Lacro59/playnite-howlongtobeat-plugin (referência, sem código copiado).
 - Dados públicos da **Steam**, **SteamSpy**, **GOG** e **mygamelist.club** para listas, requisitos e notas.
 - Estimativas de FPS inspiradas em **pc-builds.com**, **How Many FPS** e **3DMark**, citados como fontes no app.
+
+## Site do Lotus (pasta `site/`)
+
+- **GSAP** (com ScrollTrigger e SplitText), por GreenSock/Webflow, licença "Standard No Charge": https://gsap.com/standard-license
+  Animações do site. Os arquivos ficam em `site/vendor/`.
+- **Lenis**, por darkroom.engineering, licença MIT: https://github.com/darkroomengineering/lenis
+  Rolagem suave do site. Os arquivos ficam em `site/vendor/`.

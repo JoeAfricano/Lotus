@@ -31,7 +31,7 @@ public sealed partial class AppearancePicker : UserControl
     }
     private void OnVm(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(PreferencesViewModel.ThemeIndex) or nameof(PreferencesViewModel.Accent) or nameof(PreferencesViewModel.ThemeOptions) or nameof(PreferencesViewModel.IsCustom) or nameof(PreferencesViewModel.MyThemes) or nameof(PreferencesViewModel.ActiveCustom)) DispatcherQueue.TryEnqueue(Build);
+        if (e.PropertyName is nameof(PreferencesViewModel.ThemeIndex) or nameof(PreferencesViewModel.Accent) or nameof(PreferencesViewModel.ThemeOptions) or nameof(PreferencesViewModel.IsCustom) or nameof(PreferencesViewModel.MyThemes) or nameof(PreferencesViewModel.ActiveCustom)) DispatcherQueue.TryEnqueueSafe(Build);
     }
 
     private void Build()

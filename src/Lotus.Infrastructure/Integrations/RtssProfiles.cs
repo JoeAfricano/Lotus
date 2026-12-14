@@ -62,6 +62,8 @@ public static partial class RtssProfiles
     public static string ReadAnsi(string path) => File.ReadAllText(path, System.Text.Encoding.Latin1);
     public static void WriteAnsi(string path, string text)
     {
+        // A RivaTuner that was never opened has no Profiles folder yet (it creates it on first run).
+        if (Path.GetDirectoryName(Path.GetFullPath(path)) is { } folder) Directory.CreateDirectory(folder);
         var temp = path + ".lotus.tmp"; File.WriteAllText(temp, text, System.Text.Encoding.Latin1); File.Move(temp, path, overwrite: true);
     }
     // Backups are exact byte copies (or a marker when the file did not exist); restore writes those bytes back.
@@ -107,10 +109,12 @@ public static class RtssInstall
 
 // Closes RivaTuner and opens it again from its installed folder (elevated helper only, after the player's UAC "yes").
 // Only RTSS.exe is closed; its profiles (limits, Reflex) are files and stay as they are.
+// openIfClosed: also opens a closed RivaTuner, inside the same approved step (RTSS.exe itself needs administrator, so
+// opening it from the helper spares the player a second Windows prompt), and waits until it answers.
 [SupportedOSPlatform("windows")]
 public static class RtssRestart
 {
-    public static void Run()
+    public static void Run(bool openIfClosed = false)
     {
         var exe = Path.Combine(RtssInstall.Dir, "RTSS.exe");
         if (!File.Exists(exe)) return;
@@ -119,9 +123,34 @@ public static class RtssRestart
         {
             using (p) { was = true; try { p.Kill(); p.WaitForExit(5000); } catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception) { } }
         }
-        if (!was) return; // not open: nothing to reopen (the next game start opens it as usual)
-        Thread.Sleep(600);
+        // RivaTuner's plugin processes outlive a killed RTSS.exe. The PresentMon data provider left behind (found on José's PC on
+        // 28/11/2026, running since the day before) makes the new one abort with "already active", and every PresentMon source
+        // of the overlay stays empty (Neon's big FPS and DisplayLatency). Only processes from RivaTuner's own plugin folder.
+        KillPluginProcesses();
+        if (!was && !openIfClosed) return; // not open: nothing to reopen (the next game start opens it as usual)
+        if (was) Thread.Sleep(600);
         using var started = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe) { UseShellExecute = true, WorkingDirectory = RtssInstall.Dir });
+        for (var i = 0; i < 40 && !Games.RtssSharedMemory.IsAvailable(); i++) Thread.Sleep(250); // up to 10 s
+    }
+
+    public static bool IsPluginProcess(string? imagePath, string rtssDir) =>
+        imagePath is { Length: > 0 } && imagePath.StartsWith(Path.Combine(rtssDir, "Plugins", "Client") + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
+        && imagePath.EndsWith(".exe", StringComparison.OrdinalIgnoreCase);
+
+    internal static void KillPluginProcesses()
+    {
+        foreach (var p in System.Diagnostics.Process.GetProcesses())
+        {
+            using (p)
+            {
+                try
+                {
+                    if (!IsPluginProcess(p.MainModule?.FileName, RtssInstall.Dir)) continue;
+                    p.Kill(); p.WaitForExit(3000);
+                }
+                catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception or NotSupportedException) { }
+            }
+        }
     }
 }
 
@@ -150,7 +179,7 @@ public static class RtssElevatedHelper
 {
     public static int? TryRun(string[] args)
     {
-        var i = Array.FindIndex(args, a => a is "--rtss-apply" or "--rtss-restore" or "--rtss-layout" or "--rtss-layout-restore");
+        var i = Array.FindIndex(args, a => a is "--rtss-apply" or "--rtss-restore" or "--rtss-layout" or "--rtss-layout-restore" or "--rtss-hotkey");
         if (i < 0 || (args[i] != "--rtss-layout-restore" && i + 1 >= args.Length)) return null;
         // The invoking user's Lotus folder: UAC may elevate as another account, whose %LOCALAPPDATA% differs.
         var data = DataRoot(args);
@@ -159,13 +188,28 @@ public static class RtssElevatedHelper
         {
             if (args[i] == "--rtss-layout")
             {
+                // The layouts run on RivaTuner's OverlayEditor plugin (shipped since RTSS 7.3); without it nothing would show.
+                if (!File.Exists(Path.Combine(RtssInstall.Dir, "Plugins", "Client", "OverlayEditor.dll"))) return 6;
                 RtssOverlayPlugin.ActivateLayout(args[i + 1], LotusOverlayLayout.DefaultConfig, Path.Combine(RtssInstall.Dir, "Profiles", "Config"), backups, Path.Combine(data, "Overlays"), Path.Combine(RtssInstall.Dir,"Profiles","Global"));
-                if (args.Contains("--rtss-restart")) RtssRestart.Run(); // profiles and limiter live in files, untouched by a restart
+                var latency = Array.IndexOf(args, "--rtss-latency");
+                var latencyOk = latency < 0 || latency + 1 >= args.Length || Latency(args[latency + 1], data, backups);
+                if (args.Contains("--rtss-open")) RtssRestart.Run(openIfClosed: true); // ready to show: reopened, or opened when closed
+                else if (args.Contains("--rtss-restart")) RtssRestart.Run(); // profiles and limiter live in files, untouched by a restart
+                if (latency >= 0 && latency + 1 < args.Length && args[latency + 1] != "on") RtssLatencyConsole.DeleteFiles(RtssLatencyConsole.DefaultPluginDir);
+                if (!latencyOk) return 7; // the layout is in use and RivaTuner is open again; only the latency line has no source
+            }
+            else if (args[i] == "--rtss-hotkey")
+            {
+                RtssOverlayHotkey.Apply(args[i + 1], RtssOverlayHotkey.DefaultConfig, Path.Combine(RtssInstall.Dir, "Profiles", "Config"), backups);
+                if (args.Contains("--rtss-restart")) RtssRestart.Run(); // the plugin reads its keys when RivaTuner starts
+                return 0;
             }
             else if (args[i] == "--rtss-layout-restore")
             {
                 if (!RtssOverlayPlugin.RestoreLayout(LotusOverlayLayout.DefaultConfig, Path.Combine(RtssInstall.Dir, "Profiles", "Config"), backups, Path.Combine(RtssInstall.Dir,"Profiles","Global"))) return 4;
+                if (RtssLatencyConsole.ActiveConsole(RtssLatencyConsole.DefaultPluginDir) == RtssLatencyConsole.ConsoleName) Latency("off", data, backups); // RivaTuner gets its own PresentMon back too
                 if(args.Contains("--rtss-restart"))RtssRestart.Run();
+                RtssLatencyConsole.DeleteFiles(RtssLatencyConsole.DefaultPluginDir);
             }
             else if (args[i] == "--rtss-apply")
             {
@@ -177,9 +221,30 @@ public static class RtssElevatedHelper
             }
             else if (!RtssProfiles.Restore(args[i + 1], RtssProfiles.DefaultProfilesDir, backups)) return 4;
             RtssReload.TryUpdate();
+            // Frame generation preset without VRR: the NVIDIA driver's V-Sync for this game, with its own backup.
+            var nvOn = Array.IndexOf(args, "--nv-vsync-on"); var nvOff = Array.IndexOf(args, "--nv-vsync-restore");
+            if (nvOn >= 0 && (nvOn + 1 >= args.Length || !ValidExe(args[nvOn + 1]) || !NvidiaDriverVsync.ForceOnFor(args[nvOn + 1], backups))) return 5;
+            if (nvOff >= 0 && (nvOff + 1 >= args.Length || !ValidExe(args[nvOff + 1]) || !NvidiaDriverVsync.Restore(args[nvOff + 1], backups))) return 5;
             return 0;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or JsonException or InvalidDataException) { return 2; }
+    }
+
+    // The PC latency console of the Neon card, on or off, in the same approved step as the layout. RivaTuner reopens right after.
+    private static bool Latency(string state, string data, string backups)
+    {
+        RtssRestart.KillPluginProcesses(); // the files are free to write; RivaTuner starts its provider again when it reopens
+        if (state != "on") return RtssLatencyConsole.Remove(RtssLatencyConsole.DefaultPluginDir, backups);
+        var tool = Path.Combine(data, "Tools", "PresentMon", Benchmark.PresentMonCaptureProvider.Version, Path.GetFileName(Benchmark.PresentMonCaptureProvider.ToolPath));
+        if (!File.Exists(tool) || !Directory.Exists(RtssLatencyConsole.DefaultPluginDir)) return false;
+        RtssLatencyConsole.Install(RtssLatencyConsole.DefaultPluginDir, backups, File.ReadAllBytes(tool));
+        return true;
+    }
+
+    private static bool ValidExe(string exe)
+    {
+        try { RtssProfiles.Validate(new(exe, [])); return exe.EndsWith(".exe", StringComparison.OrdinalIgnoreCase); }
+        catch (InvalidOperationException) { return false; }
     }
 
     // Accepts only an existing folder named "Lotus"; otherwise uses this account's own %LOCALAPPDATA%\Lotus.
@@ -198,12 +263,19 @@ public static class RtssElevatedHelper
 // Lotus overlay preset for RivaTuner's Global profile: FPS + frametime graph, rose-gold text on a translucent dark box, top-left.
 [SupportedOSPlatform("windows")]
 public sealed class WindowsRtssIntegration(string? profilesDir = null, string? backupDir = null, Func<string[], Task<int>>? elevatedRunner = null,
-    string? overlayConfig = null, string? overlaysDir = null, string? sharedMemory = null) : Lotus.Core.Integrations.IRtssIntegration
+    string? overlayConfig = null, string? overlaysDir = null, string? sharedMemory = null, Func<Task<bool>>? ensurePresentMon = null) : Lotus.Core.Integrations.IRtssIntegration
 {
     private string Map => sharedMemory ?? RtssSharedMemory.DefaultMap;
     private string InstallDir => Path.GetDirectoryName(Profiles)!;
-    // Open = its shared memory exists. Nothing is started or changed by asking.
-    public bool? Running() => RtssSharedMemory.IsAvailable(Map);
+    // Open = its shared memory exists. Nothing is started or changed by asking. The map can outlive RTSS.exe while another
+    // program (Lotus's own readers included) still holds it, so the real one also needs the RTSS process.
+    public bool? Running() => RtssSharedMemory.IsAvailable(Map) && (sharedMemory is not null || RtssProcessOpen());
+    private static bool RtssProcessOpen()
+    {
+        var found = System.Diagnostics.Process.GetProcessesByName("RTSS");
+        foreach (var p in found) p.Dispose();
+        return found.Length > 0;
+    }
     // Opens RivaTuner (its own manifest asks Windows for administrator) and waits up to 10 s until it answers, so the
     // game started next is hooked. False when it is not installed, the player declined the prompt, or it did not come up.
     public async Task<bool> StartAsync()
@@ -233,10 +305,50 @@ public sealed class WindowsRtssIntegration(string? profilesDir = null, string? b
         .Any(v => string.Equals(Path.GetFullPath(active), Path.GetFullPath(Path.Combine(Overlays, LotusOverlayLayout.FileFor(v))), StringComparison.OrdinalIgnoreCase));
     public bool HasLayoutBackup() => File.Exists(Path.Combine(Backups, "OverlayEditor.cfg.original"));
     public string? ActiveLayoutName() => LotusOverlayLayout.ActiveLayout(OverlayConfig) is { Length: > 0 } p ? Path.GetFileNameWithoutExtension(p) : null;
-    // restart: RivaTuner is closed and opened again in the same approved step, so the new layout shows without the player doing it.
-    public async Task<bool> ActivateLayoutAsync(string variant = LotusOverlayLayout.Main, bool restart = false) =>
-        await RunElevated(restart ? ["--rtss-layout", ExportLayout(variant), "--rtss-restart"] : ["--rtss-layout", ExportLayout(variant)]) == 0 && LayoutActive();
-    public async Task<bool> RestoreLayoutAsync() => await RunElevated(Running()==true?["--rtss-layout-restore","--rtss-restart"]:["--rtss-layout-restore"]) == 0 && !HasLayoutBackup();
+    // restart: in the same approved step RivaTuner is reopened (or opened, when closed), so the new layout shows at once
+    // without the player doing anything and without a second Windows prompt.
+    public async Task<bool> ActivateLayoutAsync(string variant = LotusOverlayLayout.Main, bool restart = false)
+    {
+        // Checked here too, so a RivaTuner without OverlayEditor does not cost the player a Windows permission prompt.
+        if (!File.Exists(Path.Combine(InstallDir, "Plugins", "Client", "OverlayEditor.dll"))) { LastFailure = "plugin"; return false; }
+        var plugin = Path.Combine(InstallDir, "Plugins", "Client", "PresentMonDataProvider");
+        // The latency line needs the PC latency console; any other state gives RivaTuner its own back.
+        var wanted = LotusOverlayLayout.LatencyLine; // every Lotus style has the line
+        string[] latency = [];
+        if (wanted)
+        {
+            if (!await (ensurePresentMon?.Invoke() ?? RtssLatencyConsole.EnsurePresentMonAsync())) { LastFailure = "presentmon"; return false; }
+            if (!RtssLatencyConsole.Installed(plugin)) latency = ["--rtss-latency", "on"];
+        }
+        else if (string.Equals(RtssLatencyConsole.ActiveConsole(plugin), RtssLatencyConsole.ConsoleName, StringComparison.OrdinalIgnoreCase)) latency = ["--rtss-latency", "off"];
+        var code = await RunElevated([.. restart || latency.Length > 0 ? new[] { "--rtss-layout", ExportLayout(variant), "--rtss-open" } : ["--rtss-layout", ExportLayout(variant)], .. latency]);
+        LastFailure = code switch { 0 => LayoutActive() ? null : "other", 1223 => "uac", 6 => "plugin", 7 => "presentmon", _ => "other" };
+        return LastFailure is null;
+    }
+    public string? LastFailure { get; private set; }
+
+    // Overlay show/hide key: RivaTuner's HotkeyHandler plugin, and MSI Afterburner's own (read only).
+    private string HotkeyConfig => overlayConfig is null ? RtssOverlayHotkey.DefaultConfig : Path.Combine(Path.GetDirectoryName(overlayConfig)!, "HotkeyHandler.cfg");
+    public uint OverlayHotkey() => RtssOverlayHotkey.Read(HotkeyConfig, Path.Combine(Profiles, "Config"));
+    public uint? AfterburnerOverlayHotkey()
+    {
+        var cfg = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "MSI Afterburner", "Profiles", "MSIAfterburner.cfg");
+        try { return File.Exists(cfg) && RtssOverlayHotkey.Parse(new IniText(RtssProfiles.ReadAnsi(cfg)).Get("Settings", "OSDToggleHotkey")) is var k and > 0 ? k : null; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
+    }
+    public async Task<bool> SetOverlayHotkeyAsync(string choice)
+    {
+        if (!Lotus.Core.Integrations.OverlayHotkeys.Choices.Contains(choice)) return false;
+        var code = await RunElevated(Running() == true ? ["--rtss-hotkey", choice, "--rtss-restart"] : ["--rtss-hotkey", choice]);
+        LastFailure = code switch { 0 => null, 1223 => "uac", _ => "other" };
+        return LastFailure is null && (Lotus.Core.Integrations.OverlayHotkeys.Code(choice) is not { } want || OverlayHotkey() == want);
+    }
+    public async Task<bool> RestoreLayoutAsync()
+    {
+        var code = await RunElevated(Running()==true?["--rtss-layout-restore","--rtss-restart"]:["--rtss-layout-restore"]);
+        LastFailure = code switch { 0 => HasLayoutBackup() ? "other" : null, 1223 => "uac", _ => "other" };
+        return LastFailure is null;
+    }
 
     public static readonly IReadOnlyList<RtssChange> LotusOverlay =
     [
@@ -291,7 +403,8 @@ public sealed class WindowsRtssIntegration(string? profilesDir = null, string? b
         var ini = new IniText(raw);
         if (int.TryParse(ini.Get("Framerate", "SyncScanline0"), out var line) && line != 0) return "scanline";
         if (!int.TryParse(ini.Get("Framerate", "Limit"), out var limit) || limit <= 0) return null;
-        return ini.Get("Framerate", "SyncLimiter") switch { ReflexLimiter => "responsive", FrontEdgeLimiter => "fluid", "2" => "back", "0" => "async", _ => null };
+        // Reflex plus the NVIDIA driver's V-Sync set by Lotus for this game: the frame generation preset without VRR.
+        return ini.Get("Framerate", "SyncLimiter") switch { ReflexLimiter => NvidiaDriverVsync.OwnedByLotus(Backups, exe) && NvidiaDriverVsync.Read(exe) == NvidiaDriverVsync.ForceOn ? "fgvsync" : "responsive", FrontEdgeLimiter => "fluid", "2" => "back", "0" => "async", _ => null };
     }
     public double? LimiterCap(string exe)
     {
@@ -301,16 +414,17 @@ public sealed class WindowsRtssIntegration(string? profilesDir = null, string? b
     // The cap may be fractional (37.5 on 75 Hz): RTSS stores Limit / LimitDenominator.
     public async Task<bool> EnableLimiterAsync(string exe, double fpsCap, string mode)
     {
-        if (mode is not ("fluid" or "responsive" or "scanline" or "async" or "back") || !double.IsFinite(fpsCap) || (mode != "scanline" && fpsCap is < 20 or > 1000)) return false;
+        var uncapped = mode is "scanline";
+        if (mode is not ("fluid" or "responsive" or "scanline" or "fgvsync" or "async" or "back") || !double.IsFinite(fpsCap) || (!uncapped && fpsCap is < 20 or > 1000)) return false;
         RtssChange[] changes;
-        if (mode == "scanline")
+        if (uncapped)
             changes = [new("Framerate", "Limit", "0"), new("Framerate", "LimitDenominator", "1"), new("Framerate", "SyncLimiter", "0"), new("Framerate", "SyncScanline0", DefaultScanline)];
         else
         {
             var whole = Math.Abs(fpsCap - Math.Round(fpsCap)) < 0.001;
             var limit = whole ? (int)Math.Round(fpsCap) : (int)Math.Round(fpsCap * 100);
             changes = [new("Framerate", "Limit", limit.ToString(System.Globalization.CultureInfo.InvariantCulture)), new("Framerate", "LimitDenominator", whole ? "1" : "100"),
-                new("Framerate", "SyncLimiter", mode switch { "fluid" => FrontEdgeLimiter, "responsive" => ReflexLimiter, "back" => "2", _ => "0" }), new("Framerate", "SyncScanline0", "0")];
+                new("Framerate", "SyncLimiter", mode switch { "fluid" => FrontEdgeLimiter, "responsive" or "fgvsync" => ReflexLimiter, "back" => "2", _ => "0" }), new("Framerate", "SyncScanline0", "0")];
         }
         // Match the diagnostic time point to the pacing strategy; never smooth or discard hitch samples.
         // Front edge controls presentation; the other modes prioritize frame-start/return timing.
@@ -320,8 +434,11 @@ public sealed class WindowsRtssIntegration(string? profilesDir = null, string? b
         Directory.CreateDirectory(dir);
         var request = Path.Combine(dir, "rtss-" + Guid.NewGuid().ToString("N") + ".json");
         await File.WriteAllTextAsync(request, JsonSerializer.Serialize(new RtssRequest(exe, changes)));
-        try { return await RunElevated(["--rtss-apply", request]) == 0 && LimiterMode(exe) == mode
-            && (mode == "scanline" || (LimiterCap(exe) is { } read && Math.Abs(read-fpsCap)<0.011))
+        // "fgvsync": frame generation on a fixed-refresh monitor. RivaTuner's Reflex limiter at the paced cap plus the NVIDIA
+        // driver's V-Sync for this game (games lock their own V-Sync with DLSS FG). Any other mode gives a V-Sync Lotus set back.
+        string[] driver = mode == "fgvsync" ? ["--nv-vsync-on", exe] : ["--nv-vsync-restore", exe];
+        try { return await RunElevated(["--rtss-apply", request, ..driver]) == 0 && LimiterMode(exe) == mode
+            && (uncapped || (LimiterCap(exe) is { } read && Math.Abs(read-fpsCap)<0.011))
             && RtssProfiles.Read(exe,Profiles) is {} applied && new IniText(applied).Get("Statistics","FrametimeCalc")==framePoint; }
         finally { File.Delete(request); }
     }
@@ -331,7 +448,7 @@ public sealed class WindowsRtssIntegration(string? profilesDir = null, string? b
         var backup=Path.Combine(Backups,exe+".original");
         if(!File.Exists(backup)) return false;
         var expected=await File.ReadAllBytesAsync(backup);
-        if(await RunElevated(["--rtss-restore", exe])!=0) return false;
+        if(await RunElevated(["--rtss-restore", exe, "--nv-vsync-restore", exe])!=0 || NvidiaDriverVsync.OwnedByLotus(Backups, exe)) return false;
         var target=Path.Combine(Profiles,RtssProfiles.FileName(exe));
         if(expected.AsSpan().SequenceEqual("<absent>"u8)) return !File.Exists(target);
         if(!File.Exists(target)) return false;
@@ -393,7 +510,62 @@ public static class LotusOverlayLayout
     // Set by the app: the active theme's colors and RivaTuner's global FPS limit, read when Pulse is (re)generated.
     public static LotusPulseLayout.Colors PulseColors { get; set; } = LotusPulseLayout.Default;
     public static Func<double?>? PulseCap { get; set; }
-    private static byte[] Bytes(string variant)
+    // ---- Latency line, all styles (opt-in, Settings of the overlay) ----
+    // PC Latency as the NVIDIA App counts it (PresentMon's value plus one game frame, see LatencyColumns), read by PresentMon 2.6.0 from the
+    // markers the game itself publishes (Reflex games) and shown through RivaTuner's own PresentMon provider (RtssLatencyConsole).
+    // RivaTuner's formulas measured less (Wukong, 28/11/2026: 31-34 ms against 43-47 ms of PC latency): the time before the frame
+    // starts is not in them. One text in the Neon's style (Segoe UI, white, size 18) in the free space under the frame time;
+    // "LAT --" when the game publishes no markers, never a made-up number. Off = the shipped layout byte for byte. The player's file is never edited: the line is added on export.
+    public static bool LatencyLine { get; set; }
+    public const string LatencySource = "LotusLatency", LatencyOk = "Lotus Latency Ok", LatencyMissing = "Lotus Latency Missing";
+    // Where the latency goes in each style: free space of the layout, in its own font scale (Size is a % of the master font).
+    // Label: a separate text in the style's label color, when its rows are written that way.
+    private sealed record LatencySpot(int X, int Y, int W, int H, int Size, string Color = "FFFFFF", (int X, string Color)? Label = null);
+    private static LatencySpot? SpotFor(string variant) => variant switch
+    {
+        PremiumNeon => new(1789, 101, 70, 15, 18),
+        PremiumTop => new(830, 131, 76, 15, 18),
+        PremiumPulse => new(156, 101, 70, 15, 18),
+        Main => new(634, 148, 76, 17, 50),
+        Neon => new(178, 178, 90, 18, 85, "FFF5FA"),
+        Lateral => new(76, 340, 132, 18, 85, "FFF5FA", (24, "EEC1A8")),
+        Pulse => new(184, 284, 56, 18, 85, "FFF5FA", (140, "EEC1A8")),
+        _ => null,
+    };
+    // The three sources every style needs: the reading, "there is one" and "there is none".
+    private static string LatencySources(int first) => string.Concat(new[]
+    {
+        (LatencySource, "x", "PresentMon", "ClickToPhotonLatency"), // PC latency under the name RivaTuner shows (RtssLatencyConsole); 0 = no reading
+        (LatencyOk, $"if(validate({LatencySource}),{LatencySource} > 0,0)", "HAL", "Stub"),
+        (LatencyMissing, $"if(validate({LatencySource}),{LatencySource} <= 0,1)", "HAL", "Stub"),
+    }.Select((s, n) => $"[Source{first + n}]\r\nName={s.Item1}\r\nUnits=\r\nFormat=%.0f\r\nFormula={s.Item2}\r\nProvider={s.Item3}\r\nID={s.Item4}\r\n"));
+    public static string WithLatency(string ovl, string variant = PremiumNeon)
+    {
+        var spot = SpotFor(variant);
+        if (spot is null && variant != Window) return ovl;
+        var ini = new IniText(ovl);
+        int sources = int.Parse(ini.Get("General", "Sources") ?? "0", System.Globalization.CultureInfo.InvariantCulture);
+        int layers = int.Parse(ini.Get("General", "Layers") ?? "0", System.Globalization.CultureInfo.InvariantCulture);
+        var text = new System.Text.StringBuilder(ovl.TrimEnd('\r', '\n')).Append("\r\n").Append(LatencySources(sources));
+        var added = 0;
+        void Layer(string name, string content, string visibility, int x, string color)
+        {
+            text.Append($"[Layer{layers + added++}]\r\nName={name}\r\n{(visibility.Length > 0 ? $"VisibilitySource={visibility}\r\n" : "")}Text={content}\r\nPositionX={x}\r\nPositionY={spot!.Y}\r\nExtentX={spot.W}\r\nExtentY={spot.H}\r\nExtentOrigin=0\r\nFixedAlignment=1\r\nSize={spot.Size}\r\nTextColor={color}\r\n");
+        }
+        if (spot is not null) // the Lotus window draws its own text: it only needs RivaTuner to keep the reading alive
+        {
+            var prefix = spot.Label is null ? "LAT " : "";
+            if (spot.Label is { } label) Layer("Latency label", "LAT", "", label.X, label.Color);
+            Layer("Latency", $"{prefix}%{LatencySource}% ms", LatencyOk, spot.X, spot.Color);
+            Layer("Latency unavailable", prefix + "--", LatencyMissing, spot.X, spot.Color); // ASCII: RivaTuner's font drew nothing for the em dash (0x97), tested 28/11/2026
+        }
+        // Only the two counters change in the original text; every other byte stays as the player drew it.
+        var result = text.ToString();
+        result = new System.Text.RegularExpressions.Regex($@"(?m)^Sources={sources}(?=\r?$)").Replace(result, $"Sources={sources + 3}", 1);
+        return new System.Text.RegularExpressions.Regex($@"(?m)^Layers={layers}(?=\r?$)").Replace(result, $"Layers={layers + added}", 1);
+    }
+    private static byte[] Bytes(string variant) => LatencyLine ? System.Text.Encoding.Latin1.GetBytes(WithLatency(System.Text.Encoding.Latin1.GetString(Shipped(variant)), variant)) : Shipped(variant);
+    private static byte[] Shipped(string variant)
     {
         if (variant is not (Pulse or Window)) return Resource(FileFor(variant));
         var neon = System.Text.Encoding.Latin1.GetString(Resource(FileFor(Neon)));

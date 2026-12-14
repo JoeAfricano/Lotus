@@ -8,8 +8,8 @@ namespace Lotus.Infrastructure.Games;
 // Manual games persisted as JSON; written to a temp file and moved so a crash never leaves a half-written list.
 public sealed class JsonManualGameStore(string path) : IManualGameStore
 {
-    // ExePath is optional: a game added only by name (and cover) keeps an Id; Launch is a store link (steam://run/…).
-    private sealed record Item(string? ExePath, string Name, string? Args, string? Id = null, string? Cover = null, string? Launch = null);
+    // Id: kept for games added only by name (no ExePath) and for games whose .exe moved since they were added; Launch is a store link (steam://run/…).
+    private sealed record Item(string? ExePath, string Name, string? Args, string? Id = null, string? Cover = null, string? Launch = null, GameFingerprint? Fingerprint = null);
     private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
 
     public IReadOnlyList<GameEntry> Load()
@@ -20,7 +20,7 @@ public sealed class JsonManualGameStore(string path) : IManualGameStore
         foreach (var i in items.Where(i => !string.IsNullOrWhiteSpace(i.Name) || !string.IsNullOrWhiteSpace(i.ExePath)))
         {
             if (i.ExePath is { Length: > 0 } exe && exe.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
-                list.Add(new GameEntry(GameStores.Manual, exe.ToLowerInvariant(), i.Name, Path.GetDirectoryName(exe), exe, i.Launch, i.Args, i.Cover));
+                list.Add(new GameEntry(GameStores.Manual, i.Id is { Length: > 0 } first ? first : exe.ToLowerInvariant(), i.Name, Path.GetDirectoryName(exe), exe, i.Launch, i.Args, i.Cover, Fingerprint: i.Fingerprint));
             else if (i.Id is { Length: > 0 } id)
                 list.Add(new GameEntry(GameStores.Manual, id, i.Name, null, null, i.Launch, i.Args, i.Cover));
         }
@@ -28,7 +28,7 @@ public sealed class JsonManualGameStore(string path) : IManualGameStore
     }
 
     public void Save(IReadOnlyList<GameEntry> games) =>
-        Write(path, games.Select(g => new Item(g.ExePath, g.Name, g.Args, g.ExePath is null ? g.Id : null, g.CoverPath, g.LaunchUri)).ToList());
+        Write(path, games.Select(g => new Item(g.ExePath, g.Name, g.Args, string.Equals(g.Id, g.ExePath, StringComparison.OrdinalIgnoreCase) ? null : g.Id, g.CoverPath, g.LaunchUri, g.Fingerprint)).ToList());
 
     private string HiddenPath => Path.Combine(Path.GetDirectoryName(path)!, "games-hidden.json");
     public IReadOnlyList<string> LoadHidden() => File.Exists(HiddenPath) ? JsonSerializer.Deserialize<List<string>>(File.ReadAllText(HiddenPath)) ?? [] : [];

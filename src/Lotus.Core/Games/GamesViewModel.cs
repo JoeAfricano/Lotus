@@ -78,7 +78,7 @@ public sealed partial class GamesViewModel : ObservableObject
         busy = true; Notify();
         try
         {
-            var (loadedManual, result) = await Task.Run(() => { var m = manualStore.Load().ToList(); return (m, library.Scan(m)); });
+            var (loadedManual, result) = await Task.Run(() => { var m = KeepFingerprints(manualStore.Load().ToList()); return (m, library.Scan(m)); });
             // Fields change on the UI thread only; hidden is read after the scan so a removal made meanwhile is kept.
             manual = loadedManual;
             hidden = new(manualStore.LoadHidden(), StringComparer.OrdinalIgnoreCase);
@@ -151,12 +151,15 @@ public sealed partial class GamesViewModel : ObservableObject
         var full = exePath is { Length: > 0 } ? Path.GetFullPath(exePath) : null;
         var title = string.IsNullOrWhiteSpace(name) ? Path.GetFileNameWithoutExtension(full!) : name.Trim();
         var launch = full is null && steamAppId is { Length: > 0 } ? $"steam://run/{steamAppId}" : null;
-        var entry = full is not null
-            ? new GameEntry(GameStores.Manual, full.ToLowerInvariant(), title, Path.GetDirectoryName(full), full, launch)
+        var (known, moved) = full is not null ? await IdentifyAsync(full) : (null, false);
+        // A game that came back keeps the name, cover and options it had, unless the player typed something else.
+        var typed = full is null || (!string.IsNullOrWhiteSpace(name) && name.Trim() != Path.GetFileNameWithoutExtension(full));
+        var entry = known is not null
+            ? known with { Name = typed || known.Name.Length == 0 ? title : known.Name }
             : new GameEntry(GameStores.Manual, steamAppId is { Length: > 0 } ? "steam-" + steamAppId : "custom-" + Guid.NewGuid().ToString("N")[..12], title, LaunchUri: launch);
         try
         {
-            string? coverPath = cover;
+            string? coverPath = cover ?? known?.CoverPath;
             if (cover is { Length: > 0 } && !cover.StartsWith("http", StringComparison.OrdinalIgnoreCase)) coverPath = await Task.Run(() => manualStore.ImportCover(entry.Key, cover));
             entry = entry with { CoverPath = coverPath };
             manual.RemoveAll(g => g.Id == entry.Id); manual.Add(entry); hidden.Remove(entry.Key);
@@ -164,7 +167,7 @@ public sealed partial class GamesViewModel : ObservableObject
         }
         catch (Exception ex) { log(ex); status = Text["GamesSaveFailed"]; Notify(); return null; }
         await RefreshAsync();
-        status = Text.Format("GamesAdded", entry.Name); Notify();
+        status = Text.Format(moved ? "GamesRecognized" : "GamesAdded", entry.Name); Notify();
         return entry;
     }
 
@@ -197,13 +200,14 @@ public sealed partial class GamesViewModel : ObservableObject
         if (string.IsNullOrWhiteSpace(exePath) || !exePath.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) || !File.Exists(exePath))
         { status = Text["GamesInvalidExe"]; Notify(); return false; }
         var full = Path.GetFullPath(exePath);
-        // Manual games are identified by their executable path; adding an existing (even removed) one brings it back.
-        var entry = new GameEntry(GameStores.Manual, full.ToLowerInvariant(), Path.GetFileNameWithoutExtension(full), Path.GetDirectoryName(full), full);
+        // Adding an existing (even removed or moved) game brings it back, with everything Lotus knows about it.
+        var (entry, moved) = await IdentifyAsync(full);
+        if (entry.Name.Length == 0) entry = entry with { Name = Path.GetFileNameWithoutExtension(full) };
         manual.RemoveAll(g => g.Id == entry.Id); manual.Add(entry); hidden.Remove(entry.Key);
         try { await Task.Run(() => { manualStore.Save(manual); manualStore.SaveHidden(hidden.ToList()); }); }
         catch (Exception ex) { log(ex); status = Text["GamesSaveFailed"]; Notify(); return false; }
         await RefreshAsync();
-        status = Text.Format("GamesAdded", entry.Name); Notify();
+        status = Text.Format(moved ? "GamesRecognized" : "GamesAdded", entry.Name); Notify();
         return true;
     }
 
@@ -268,13 +272,22 @@ public sealed partial class GamesViewModel : ObservableObject
     // Installed games (not hidden), for the Game list "you have it" marks and the game page Play button.
     public IReadOnlyList<GameEntry> InstalledGames() => [.. all.Where(g => !hidden.Contains(g.Key))];
     public void Play(GameEntry game) => Launch(Card(game));
+    public GameCard CardFor(GameEntry game) => Card(game); // big-screen mode: the same card the library uses
     public event EventHandler<string>? LaunchFailed;
     public event EventHandler<GameEntry>? Launched; // the launcher accepted the game (it may still take a while to appear)
     // "Continue playing": the most recently played game (Steam keeps the date), else the first one in the library.
     public GameEntry? LastPlayed() => InstalledGames().OrderByDescending(g => g.LastPlayed ?? DateTimeOffset.MinValue).FirstOrDefault();
     public bool HasFeatured => Featured.Count > 0;
     // The library game that is running now (used by the in-game hotkey), or null.
-    public GameEntry? RunningGame() => processCheck?.FirstRunning([.. all.Where(g => !hidden.Contains(g.Key))]);
+    public GameEntry? RunningGame() => ScanGames().Running;
+    // The latest check's game left with only its crash reporter open (see GameProcessRules), or null.
+    public GameEntry? CrashedGame { get; private set; }
+    public GameScan ScanGames()
+    {
+        var scan = processCheck?.Scan([.. all.Where(g => !hidden.Contains(g.Key))]) ?? new(null, null);
+        CrashedGame = scan.Crashed;
+        return scan;
+    }
     public RunningGame? GameProcess(GameEntry game) => processCheck?.Find(game);
     private GameCard Card(GameEntry g)
     {
@@ -300,6 +313,8 @@ public sealed partial class GamesViewModel : ObservableObject
 
     // The game's FPS curve on this PC (Lotus Score table, Steam requirements, the player's own measurement); set by the window.
     public Func<GameEntry, SystemProfile, Task<GameFpsCurve?>>? Curve { get; set; }
+    // Perfil Jogo on and "Liberar memória ao abrir um jogo" on (set by the window).
+    public Func<bool>? MemoryReliefOn { get; set; }
     private async Task<SettingsRecommendation> RecommendFor(GameEntry game, SystemProfile p, GameTech? tech = null)
     {
         GameFpsCurve? curve = null;
@@ -332,6 +347,9 @@ public sealed partial class GamesViewModel : ObservableObject
                 // Uncertain estimate: Lotus finds out by itself the next time the game is measured on this PC.
                 if (r.Game is not { Basis: "measured" }) lines.Add(Text["GsLineMeasureToLearn"]);
                 lines.AddRange(r.ReasonKeys.Select(k => Text[k]));
+                // 16 GB or less (José, 21/11/2026): how Lotus frees memory for the game, and whether that switch is on.
+                if (SettingsAdvisor.LowRam(p))
+                    lines.Add(Text.Format("GsLineRamRelief", Text[MemoryReliefOn?.Invoke() == true ? "GsRamReliefOn" : "GsRamReliefOff"]));
                 var hardware = Text.Format("GsHardware", string.IsNullOrWhiteSpace(p.GpuName) ? "?" : p.GpuName, p.VramMb / 1024.0, p.Width, p.Height, p.RefreshHz);
                 if (!string.IsNullOrWhiteSpace(p.CpuName)) hardware += " · " + p.CpuName.Trim();
                 return new GameSettingsAnalysis(r, lines, hardware, support, settingsStore?.LoadOriginal(game.Key) is not null, pendingSteps.TryGetValue(game.Key, out var step) ? step : null);
@@ -356,7 +374,8 @@ public sealed partial class GamesViewModel : ObservableObject
             if (processCheck?.IsRunning(game) == true) return "GsCloseGame";
             var raw = recipe.ReadRaw(game);
             if (raw is null) return "GsNotSupported";
-            var updated = recipe.Transform(raw, recommendation);
+            // RivaTuner already paces this game: a second limit in the game itself makes the two fight (Stellar Blade, 21/11/2026).
+            var updated = recipe.Transform(raw, PrefsFor(game).Presentation.Enabled ? recommendation with { ExternalLimiter = true } : recommendation);
             if (updated == raw) return "GsAlready";
             settingsStore.SaveOriginalOnce(game.Key, raw);
             recipe.WriteRaw(game, updated);
@@ -401,7 +420,7 @@ public sealed partial class GamesViewModel : ObservableObject
             // With frame generation the Reflex markers cover only the real frames: the generator's delay is missing, so
             // the number would look better than it feels. Not shown then.
             var latencyMs = PrefsFor(game).UseFrameGen ? null : session.Extras?.PcLatencyMs;
-            if (session.Data?.Statistics is not { } s) { status = Text["GsMeasureFailed"]; Notify(); return null; }
+            if (session.Data?.Statistics is not { } s) { status = Text[session.Status == "NoFrames" ? "GsMeasureNoFrames" : "GsMeasureFailed"]; Notify(); return null; }
             var (recipe, support) = Recipe(game);
             var raw = support is { CanApply: true } ? recipe!.ReadRaw(game) : null;
             var canRaise = raw is not null && recipe!.StepQuality(raw, +1) is not null;
@@ -410,9 +429,11 @@ public sealed partial class GamesViewModel : ObservableObject
             var target = (await RecommendFor(game, pc)).TargetFps;
             var decision = QualityTuner.Decide(s.AverageFps, s.Low1Fps, target, gpuBusy, canRaise, canLower);
             if (decision.Step != 0) pendingSteps[game.Key] = decision.Step; else pendingSteps.Remove(game.Key);
-            var summary = Text.Format("GsMeasureSummary", s.AverageFps, s.Low1Fps, gpuBusy is { } g ? $"{g:0}%" : "?", target);
+            var summary = Text.Format("GsMeasureSummary", s.AverageFps, s.Low1Fps, gpuBusy is { } g ? $"{g:0}%" : "?", target) + LatencyText(latencyMs, session.Extras?.PcLatencyP95Ms);
             // Kept as this game's last measurement (findings of an earlier analysis stay): it calibrates the per-game estimate.
-            SaveReport(game.Key, new StutterReport(summary, LastReport(game)?.Findings ?? [], s.AverageFps, s.Low1Fps, s.SpikeCount, DateTimeOffset.Now, gpuBusy, latencyMs));
+            var fgSeen = FrameGenCheck.Seen(s.AverageFps, session.Extras?.RealFps, session.Data?.FrameTypes);
+            if (FrameGenNote(game, fgSeen) is { } fgNote) summary += " · " + fgNote;
+            SaveReport(game.Key, new StutterReport(summary, LastReport(game)?.Findings ?? [], s.AverageFps, s.Low1Fps, s.SpikeCount, DateTimeOffset.Now, gpuBusy, latencyMs, fgSeen));
             status = summary; Notify();
             return new(summary, decision, Text[decision.ReasonKey], decision.Step != 0);
         }
@@ -505,7 +526,7 @@ public sealed partial class GamesViewModel : ObservableObject
                 var last = LastReport(game);
                 var monitor = MonitorSync();
                 var useFrameGen = tech.FrameGen && PrefsFor(game).UseFrameGen;
-                var advice = InGameAdvisor.Advise(tech, settings.Recommendation, profileSource!.Read(), last?.Findings, Goal?.Invoke() ?? "balanced").ToList();
+                var advice = InGameAdvisor.Advise(tech, settings.Recommendation, profileSource!.Read(), last?.Findings, Goal?.Invoke() ?? "balanced", MemoryReliefOn?.Invoke() == true).ToList();
                 if (useFrameGen) advice.RemoveAll(t => t.Key == "IgFrameGenOff"); // the player chose it: no nagging
                 // The last measurement held the target with the GPU partly idle: there is room for a prettier image.
                 // (Wukong on an RTX 5060 at 75 Hz: High + DLSS Balanced held 75 with the GPU at 82%.)
@@ -538,6 +559,18 @@ public sealed partial class GamesViewModel : ObservableObject
         return info with { Recommended = mode, Why = why };
     }
 
+    // "Uso o gerador de quadros" checked against the measurement (FrameGenCheck): said in the result when they disagree.
+    // " · latência 46 ms (p95 52 ms)" when the game gave Reflex markers, plus a note above the player's ceiling; "" otherwise.
+    public string LatencyText(double? median, double? p95)
+    {
+        if (median is not { } m) return "";
+        var line = " · " + Text.Format("GsLatencyP95", Math.Round(m), Math.Round(p95 ?? m));
+        return CeilingMs > 0 && m > CeilingMs ? line + " · " + Text.Format("GsLatencyOverCeiling", CeilingMs) : line;
+    }
+    private string? FrameGenNote(GameEntry game, bool? seen) =>
+        FrameGenCheck.Mismatch(PrefsFor(game).UseFrameGen, seen) is { } key ? Text[key] : null;
+    // The latest measurement of this game, when it could tell (null = not measured or unknown).
+    public bool? FrameGenMeasured(GameEntry game) => LastReport(game)?.FrameGenSeen;
     // mode: "fluid" | "responsive" turns the limiter on (cap = exact paced cap), null restores that game's profile.
     // Frame generation is the player's call ("Uso o gerador de quadros"): Lotus only advises. When on, the limiter
     // recommendation follows it (Reflex on NVIDIA, the game's own limit elsewhere).
@@ -557,7 +590,7 @@ public sealed partial class GamesViewModel : ObservableObject
         try
         {
             var ok = mode is null ? await Rtss.DisableLowLatencyAsync(exe) : await Rtss.EnableLimiterAsync(exe, fpsCap, mode);
-            status = Text[ok ? mode switch { "fluid" => "LlFluidOn", "responsive" => "LlOn", "scanline" => "LlScanlineOn", _ => "LlOff" } : "LlFailed"]; Notify();
+            status = Text[ok ? mode switch { "fluid" => "LlFluidOn", "responsive" => "LlOn", "scanline" => "LlScanlineOn", "fgvsync" => "LlFgVsyncOn", _ => "LlOff" } : "LlFailed"]; Notify();
             if (ok) ClearLater(status);
             return ok;
         }
@@ -567,14 +600,19 @@ public sealed partial class GamesViewModel : ObservableObject
     // ---- Optional shader pre-compilation (SCSKiller) ----
     public const string ScsKillerReleases = "https://github.com/BlueHeisenberg/SCSKiller/releases/latest";
     public bool ShaderToolInstalled => shaders?.IsAvailable == true;
-    public bool ShowShaderToolOffer => shaders is not null && !ShaderToolInstalled && loaded && all.Count > 0;
+    // Settings › "Mostrar o SCSKiller nas otimizações": off hides every SCSKiller offer (install, pre-compile, turn off).
+    public Func<bool>? ScsKillerVisible { get; set; }
+    public bool ShowScsKiller => ScsKillerVisible?.Invoke() ?? true;
+    public bool ShowShaderToolOffer => ShowScsKiller && shaders is not null && !ShaderToolInstalled && loaded && all.Count > 0;
+    public void RefreshScsKillerVisibility() => OnPropertyChanged(nameof(ShowShaderToolOffer));
 
     // ---- Por que está travando? ----
     public IMemoryPressure? Memory { get; set; }
+    public IHitchContextSampler? HitchContext { get; set; } // per-second page-file reads, game reads and GPU load (cause of each hitch)
     public ICpuHeatSampler? Heat { get; set; } // processor held back by heat or power during the measurement
     // GpuBusy (%) and LatencyMs come from RivaTuner's Reflex timings when the game gives them; null = not measured.
     public sealed record StutterReport(string Summary, IReadOnlyList<StutterFinding> Findings, double AverageFps = 0, double Low1Fps = 0, int Spikes = 0, DateTimeOffset? When = null,
-        double? GpuBusy = null, double? LatencyMs = null);
+        double? GpuBusy = null, double? LatencyMs = null, bool? FrameGenSeen = null);
 
     // Measures the running game, then ranks likely causes. Changes nothing; fixes are offered separately.
     public async Task<StutterReport?> DiagnoseAsync(GameEntry game, int seconds = 30, int startDelaySeconds = 5, CancellationToken token = default)
@@ -586,13 +624,15 @@ public sealed partial class GamesViewModel : ObservableObject
             status = Text.Format("WhyMeasuring", seconds); Notify();
             var gpu = gpuSampler?.AverageAsync(TimeSpan.FromSeconds(seconds), token) ?? Task.FromResult<double?>(null);
             var heat = Heat?.MeasureAsync(TimeSpan.FromSeconds(seconds), token) ?? Task.FromResult<CpuHeat?>(null);
+            var context = HitchContext?.SampleAsync(run.Pid, TimeSpan.FromSeconds(seconds), token) ?? Task.FromResult<IReadOnlyList<HitchSecond>>([]);
             var session = await capture!.CaptureAsync(new(new(run.Pid, run.Executable, run.StartedUtc), seconds, Elevated: true, "Lotus: " + game.Name, "{}"), token);
             var gpuBusy = session.Extras?.GpuBusyPercent ?? await gpu; // the game's own GPU share (RivaTuner/Reflex) beats the whole-GPU load
             // With frame generation the Reflex markers cover only the real frames: the generator's delay is missing, so
             // the number would look better than it feels. Not shown then.
             var latencyMs = PrefsFor(game).UseFrameGen ? null : session.Extras?.PcLatencyMs;
             CpuHeat? cpuHeat = null; try { cpuHeat = await heat; } catch (Exception ex) when (ex is not OperationCanceledException) { log(ex); }
-            if (session.Data?.Statistics is not { } s) { status = Text["GsMeasureFailed"]; Notify(); return null; }
+            IReadOnlyList<HitchSecond> perSecond = []; try { perSecond = await context; } catch (Exception ex) when (ex is not OperationCanceledException) { log(ex); }
+            if (session.Data?.Statistics is not { } s) { status = Text[session.Status == "NoFrames" ? "GsMeasureNoFrames" : "GsMeasureFailed"]; Notify(); return null; }
             var (recipe, support) = Recipe(game);
             var raw = support is { CanApply: true } ? recipe!.ReadRaw(game) : null;
             var canLower = raw is not null && recipe!.StepQuality(raw, -1) is not null;
@@ -602,19 +642,33 @@ public sealed partial class GamesViewModel : ObservableObject
             var pending = GameProfile is null ? 0 : (await GameProfile.PreviewAsync()).Count(p => !p.AlreadyApplied);
             var (load, apps) = Memory is null ? (0d, (IReadOnlyList<string>)[]) : await Task.Run(() => Memory.Read(game), token);
             IReadOnlyList<string> overlays = Overlays is null ? [] : await Task.Run(() => (IReadOnlyList<string>)[.. Overlays.Scan().Where(o => o.Heavy).Select(o => o.Name)], token);
+            var hitches = session.Data?.Frames is { Count: > 0 } frames ? HitchCauses.Classify(frames, perSecond, session.Data?.Busy) : null;
             var findings = StutterDiagnosis.Analyze(new(s.AverageFps, s.Low1Fps, s.SpikeCount, s.DurationSeconds, gpuBusy, target,
                 ScsKillerOutput.Match(shaderStatuses, game)?.State, pending, load, apps, canLower, overlays, cpuHeat, await Task.Run(() => RtssCapFor(run.Executable), token),
-                FramePacing.RealRefresh(pc.RefreshHz, pc.ExactRefreshHz), vrr));
+                FramePacing.RealRefresh(pc.RefreshHz, pc.ExactRefreshHz), vrr, hitches,
+                gpuBusy is { } gb && s.AverageFps > 0 ? gb / 100 * 1000 / s.AverageFps : null, PrefsFor(game).Presentation.Enabled));
+            findings = [.. findings.Select(f => f.Key.StartsWith("WhyHitch", StringComparison.Ordinal) && hitches is { } h ? f with { Detail = HitchSplit(h, f.Fix == StutterFix.CloseApps ? apps : []) } : f)];
             if (findings.Any(f => f.Fix == StutterFix.LowerQuality)) pendingSteps[game.Key] = -1; // ready for "Otimizar configurações" after closing
             var summary = Text.Format("WhySummary", s.AverageFps, s.Low1Fps, s.SpikeCount, s.DurationSeconds)
-                + (latencyMs is { } ms ? " · " + Text.Format("WhyLatency", ms) : "");
-            var report = new StutterReport(summary, findings, s.AverageFps, s.Low1Fps, s.SpikeCount, DateTimeOffset.Now, gpuBusy, latencyMs);
+                + LatencyText(latencyMs, session.Extras?.PcLatencyP95Ms);
+            var fgSeen = FrameGenCheck.Seen(s.AverageFps, session.Extras?.RealFps, session.Data?.FrameTypes);
+            if (FrameGenNote(game, fgSeen) is { } fgNote) summary += " · " + fgNote;
+            var report = new StutterReport(summary, findings, s.AverageFps, s.Low1Fps, s.SpikeCount, DateTimeOffset.Now, gpuBusy, latencyMs, fgSeen);
             SaveReport(game.Key, report);
             status = summary; Notify();
             return report;
         }
         catch (OperationCanceledException) { status = ""; Notify(); return null; }
         catch (Exception ex) { log(ex); status = Text["GsMeasureFailed"]; Notify(); return null; }
+    }
+
+    // "12 travadas: processador 9 · memória 3" (only the causes that appeared, biggest first), plus who uses the RAM.
+    private string HitchSplit(HitchBreakdown h, IReadOnlyList<string> apps)
+    {
+        var parts = new[] { HitchCause.Cpu, HitchCause.Memory, HitchCause.Disk, HitchCause.Gpu }.Where(c => h.Count(c) > 0).OrderByDescending(h.Count)
+            .Select(c => Text.Format("WhyHitchPart", Text["WhyHitchName" + c], h.Count(c)));
+        var line = Text.Format("WhyHitchSplit", h.Total, string.Join(" · ", parts));
+        return apps.Count > 0 ? line + " " + Text.Format("WhyHitchApps", string.Join(", ", apps.Take(3))) : line;
     }
 
     // The only fix applied while the game runs: the Game profile (journaled, reversible).
@@ -648,7 +702,7 @@ public sealed partial class GamesViewModel : ObservableObject
             var steps = await GameProfile.PreviewAsync();
             var shader = ScsKillerOutput.Match(shaderStatuses, card.Game);
             status = ""; Notify();
-            return new(card, steps, card.CanPrecompile && ShaderToolInstalled, shader?.State == ShaderState.Stale);
+            return new(card, steps, ShowScsKiller && card.CanPrecompile && ShaderToolInstalled, shader?.State == ShaderState.Stale);
         }
         catch (Exception ex) { log(ex); status = Text["PlayFailed"]; Notify(); return null; }
     }

@@ -192,3 +192,12 @@ Atualização visual a partir do pacote "Conceito Premium" (Rosé Quartz):
 
   O contador fica em 75 com o gerador, mas a placa desenha ~37 quadros reais e o atraso sobe ~60%.
 - Teste ao vivo (`RtssLatencyTests.LiveCapture`, RivaTuner aberto): `LOTUS_LIVE=1` e `LOTUS_LIVE_EXE=<Lotus.App.exe>` com `LOTUS_LIVE_ARGS=--overlay-preview`, ou `LOTUS_LIVE_PROCESS=<nome do processo>` para esperar um jogo aberto depois do início do teste; `LOTUS_LIVE_SECONDS` ajusta a medição.
+
+## Identidade dos jogos manuais (12/12/2026)
+
+- A chave do jogo é o local onde ele foi adicionado pela primeira vez e não muda mais, mesmo se o jogo mudar de pasta.
+- `GameFingerprint` guarda em `games.json` como o jogo é: nome, tamanho e começo do `.exe`, produto e empresa do `.exe`, nome da pasta do jogo e nomes dos arquivos em dois níveis. Só leitura.
+- Ao adicionar um `.exe`, `GamesViewModel.Identity` procura um jogo conhecido cujo `.exe` antigo não existe mais e que combine. Se achar só um, o jogo volta com a mesma chave: diário, preferências e backups de saves continuam.
+- Jogos antigos sem essa identificação são reconhecidos pelo mesmo `.exe` dentro de uma pasta com o mesmo nome. Vale também para chaves que só existem no diário ou nos backups de saves (PC formatado).
+- Nunca adivinha: com dois candidatos, com o `.exe` antigo ainda no lugar ou com nome genérico em pasta diferente, entra como jogo novo.
+- Limite: o Lotus não procura o jogo no disco; o jogador adiciona o `.exe` no lugar novo.

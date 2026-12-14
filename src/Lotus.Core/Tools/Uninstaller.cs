@@ -90,6 +90,8 @@ public sealed class UninstallerViewModel(IAppUninstaller uninstaller, ITextCatal
     public TaskState Job { get; } = new();
     public string Status { get; private set; } = "";
     public string Summary { get; private set; } = "";
+    // Installed programs as a bare number for the Tools list badge; empty until the list was read.
+    public string CountBadge { get; private set; } = "";
     public InstalledApp? Removed { get; private set; }
     public bool HasLeftovers => Leftovers.Count > 0;
     public bool Busy { get; private set; }
@@ -111,7 +113,8 @@ public sealed class UninstallerViewModel(IAppUninstaller uninstaller, ITextCatal
     {
         try { all = [.. (await System.Threading.Tasks.Task.Run(uninstaller.List)).OrderBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase)]; }
         catch (Exception ex) { log(ex); all = []; }
-        Summary = Text.Format("UninCount", all.Count); OnPropertyChanged(nameof(Summary));
+        Summary = Text.Format("UninCount", all.Count); CountBadge = all.Count.ToString(Culture);
+        OnPropertyChanged(nameof(Summary)); OnPropertyChanged(nameof(CountBadge));
         Filter();
     }
 

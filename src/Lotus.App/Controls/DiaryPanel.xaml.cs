@@ -21,10 +21,10 @@ public sealed partial class DiaryPanel : UserControl
 
     private void OnVm(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(DiaryViewModel.LevelPercent) or nameof(DiaryViewModel.Progress)) DispatcherQueue.TryEnqueue(Render);
-        if (e.PropertyName is nameof(DiaryViewModel.Section)) DispatcherQueue.TryEnqueue(() => ShowSection(animate: true));
-        if (e.PropertyName is nameof(DiaryViewModel.GenreOptions) or nameof(DiaryViewModel.ActiveFilters) or nameof(DiaryViewModel.Tab)) DispatcherQueue.TryEnqueue(BuildChips);
-        if (e.PropertyName is nameof(DiaryViewModel.ViewMode)) DispatcherQueue.TryEnqueue(PaintView);
+        if (e.PropertyName is nameof(DiaryViewModel.LevelPercent) or nameof(DiaryViewModel.Progress)) DispatcherQueue.TryEnqueueSafe(Render);
+        if (e.PropertyName is nameof(DiaryViewModel.Section)) DispatcherQueue.TryEnqueueSafe(() => ShowSection(animate: true));
+        if (e.PropertyName is nameof(DiaryViewModel.GenreOptions) or nameof(DiaryViewModel.ActiveFilters) or nameof(DiaryViewModel.Tab)) DispatcherQueue.TryEnqueueSafe(BuildChips);
+        if (e.PropertyName is nameof(DiaryViewModel.ViewMode)) DispatcherQueue.TryEnqueueSafe(PaintView);
     }
 
     // Games, achievements or Steam. The bar follows the view model (a toast can open "Conquistas" directly).
@@ -42,7 +42,7 @@ public sealed partial class DiaryPanel : UserControl
         if (target == TrophiesArea) TrophiesArea.Celebrate();
         // Opened on one game (from a game page): bring that game into view.
         if (target == SteamArea && vm.Achievements?.HasSelected == true)
-            DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () => SteamArea.StartBringIntoView(new BringIntoViewOptions { AnimationDesired = Motion.Active, VerticalAlignmentRatio = 0 }));
+            DispatcherQueue.TryEnqueueSafe(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () => SteamArea.StartBringIntoView(new BringIntoViewOptions { AnimationDesired = Motion.Active, VerticalAlignmentRatio = 0 }));
     }
     private void OnRecap(object? sender, int year) => MainWindow.Shell?.OpenDiaryRecap(year);
     private void OnSection(SelectorBar sender, SelectorBarSelectionChangedEventArgs args)
@@ -78,7 +78,7 @@ public sealed partial class DiaryPanel : UserControl
     private void PaintTabs()
     {
         if (Vm is not { } vm) return;
-        DispatcherQueue.TryEnqueue(() =>
+        DispatcherQueue.TryEnqueueSafe(() =>
         {
             painting = true;
             try
@@ -196,7 +196,7 @@ public sealed partial class DiaryPanel : UserControl
     }
 
     // ---- Top 4 empty: a single invitation (it opens the first slot's list) ----
-    private void OnShowcaseChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e) => DispatcherQueue.TryEnqueue(PaintShowcase);
+    private void OnShowcaseChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e) => DispatcherQueue.TryEnqueueSafe(PaintShowcase);
     private void PaintShowcase()
     {
         if (Vm is not { } vm) return;

@@ -16,8 +16,9 @@ public sealed partial class DiaryStatsView : UserControl
         SizeChanged += (_, e) => Arrange(e.NewSize.Width);
         DataContextChanged += (_, _) => { if (Vm is { } vm) { vm.PropertyChanged -= OnVm; vm.PropertyChanged += OnVm; SyncYear(); } };
         Loaded += (_, _) => SyncYear();
+        WhileShown.Hook(this, () => { if (Vm is { } vm) vm.PropertyChanged += OnVm; }, () => { if (Vm is { } vm) vm.PropertyChanged -= OnVm; });
     }
-    private void OnVm(object? sender, System.ComponentModel.PropertyChangedEventArgs e) { if (e.PropertyName is nameof(DiaryStatsViewModel.Years)) DispatcherQueue.TryEnqueue(SyncYear); }
+    private void OnVm(object? sender, System.ComponentModel.PropertyChangedEventArgs e) { if (e.PropertyName is nameof(DiaryStatsViewModel.Years)) DispatcherQueue.TryEnqueueSafe(SyncYear); }
     private void SyncYear() { if (Vm is { } vm) { syncing = true; YearBox.SelectedItem = vm.Year; syncing = false; } }
     private void OnYear(object sender, SelectionChangedEventArgs e) { if (!syncing && Vm is { } vm && YearBox.SelectedItem is int y) vm.Year = y; }
     private void OnRecap(object sender, RoutedEventArgs e) { if (Vm is { } vm) RecapRequested?.Invoke(this, vm.Year); }

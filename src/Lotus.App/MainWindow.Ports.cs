@@ -9,8 +9,8 @@ public sealed partial class MainWindow
 {
     public void AttachPortsSessions(Lotus.Infrastructure.PortsLink.LotusIntegrationHandler handler)
     {
-        handler.SessionStarted += s => DispatcherQueue.TryEnqueue(() => PutAwayForGame(s.GameTitle));
-        handler.SessionEnded += (s, start, seconds) => DispatcherQueue.TryEnqueue(() =>
+        handler.SessionStarted += s => DispatcherQueue.TryEnqueueSafe(() => PutAwayForGame(s.GameTitle));
+        handler.SessionEnded += (s, start, seconds) => DispatcherQueue.TryEnqueueSafe(() =>
         {
             RestoreAfterGame(s.GameTitle);
             RecordPortsSession(s.LotusGameKey, s.GameTitle, start, seconds);
@@ -25,7 +25,7 @@ public sealed partial class MainWindow
         {
             diary.RecordSession(DiaryGames.FromGame(new GameEntry(GameStores.LotusPorts, key, title)), start.LocalDateTime, minutes);
             Serilog.Log.Information("Play session (Lotus Ports): {Game} {Minutes} min", title, minutes);
-            tray?.Notify(text["SessionSavedTitle"], text.Format("SessionSaved", DiaryText.Hours(minutes), title));
+            TrayNotify(text["SessionSavedTitle"], text.Format("SessionSaved", DiaryText.Hours(minutes), title));
         }
         catch (Exception ex) { Serilog.Log.Warning(ex, "Lotus Ports play session"); }
     }

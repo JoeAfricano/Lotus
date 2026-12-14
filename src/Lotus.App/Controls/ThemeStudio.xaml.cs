@@ -14,6 +14,8 @@ namespace Lotus.App.Controls;
 public sealed partial class ThemeStudio : UserControl
 {
     private PreferencesViewModel? prefs;
+    private bool windowsMotionSync;
+    private void OnWindowsMotion(object sender, RoutedEventArgs e) { if (!windowsMotionSync && prefs is not null) prefs.AnimateDespiteWindows = WindowsMotionSwitch.IsOn; }
     private ThemePalette? palette;
     private Action? revert;
     private ITextCatalog? text;
@@ -70,6 +72,7 @@ public sealed partial class ThemeStudio : UserControl
         ColorsTitle.Text = T("TsColors"); GlassTitle.Text = T("TsGlass"); GlassHint.Text = T("TsGlassHint");
         BackdropTitle.Text = T("TsBackdrop"); BackdropColorsTitle.Text = T("TsBackdropColors");
         SpeedTitle.Text = T("TsSpeed"); IntensityTitle.Text = T("TsIntensity"); GrainTitle.Text = T("TsGrain"); GrainHint.Text = T("TsGrainHint");
+        WindowsMotionTitle.Text = T("TsAnimateAnyway"); WindowsMotionHint.Text = T("TsAnimateAnywayHint");
         CancelButton.Content = T("TsCancel"); CopyLabel.Text = T("TsCopy"); SaveLabel.Text = T("TsSave");
     }
 
@@ -211,6 +214,10 @@ public sealed partial class ThemeStudio : UserControl
         var animated = spec.Backdrop.Kind is not ("none" or "lotus");
         BackdropOptions.Visibility = animated ? Visibility.Visible : Visibility.Collapsed;
         BackdropNote.Text = spec.Backdrop.Kind switch { "none" => T("TsKindNoneNote"), "lotus" => T("TsKindLotusNote"), _ => T("TsBackdropNote") };
+        // Windows "Animation effects" off: say why the background stands still and offer to animate it anyway (Lotus only).
+        var windowsOff = !new Windows.UI.ViewManagement.UISettings().AnimationsEnabled;
+        WindowsMotionRow.Visibility = animated && windowsOff ? Visibility.Visible : Visibility.Collapsed;
+        windowsMotionSync = true; WindowsMotionSwitch.IsOn = prefs?.AnimateDespiteWindows == true; windowsMotionSync = false;
     }
     private void BuildBackdropColors()
     {

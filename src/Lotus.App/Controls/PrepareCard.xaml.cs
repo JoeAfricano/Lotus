@@ -23,7 +23,7 @@ public sealed partial class PrepareCard : UserControl
         };
         Unloaded += (_, _) => { if (page is not null) page.PropertyChanged -= OnPage; };
     }
-    private void OnPage(object? sender, System.ComponentModel.PropertyChangedEventArgs e) { if (e.PropertyName is nameof(GameDetailsViewModel.Installed) or null or "") DispatcherQueue.TryEnqueue(Build); }
+    private void OnPage(object? sender, System.ComponentModel.PropertyChangedEventArgs e) { if (e.PropertyName is nameof(GameDetailsViewModel.Installed) or null or "") DispatcherQueue.TryEnqueueSafe(Build); }
 
     private void Build()
     {

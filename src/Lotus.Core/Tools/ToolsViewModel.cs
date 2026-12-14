@@ -78,6 +78,15 @@ public sealed class ToolsViewModel(IAppCloser apps, ITempCleaner temp, IConnecti
     public string TempStatus { get; private set; } = "";
     public string NetStatus { get; private set; } = "";
     public string DriverStatus { get; private set; } = "";
+    // Short form for the Tools highlight card, e.g. "RTX 5060 · v621.40" (read from the installed driver).
+    public string DriverShort { get; private set; } = "";
+    // "NVIDIA GeForce RTX 5060" -> "RTX 5060"; "AMD Radeon RX 7800 XT" -> "RX 7800 XT". Unknown names stay whole.
+    public static string ShortGpuName(string name)
+    {
+        foreach (var prefix in new[] { "NVIDIA GeForce ", "NVIDIA ", "AMD Radeon(TM) ", "AMD Radeon ", "AMD ", "Intel(R) ", "Intel " })
+            if (name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) && name.Length > prefix.Length) return name[prefix.Length..].Trim();
+        return name.Trim();
+    }
     public string? DriverUrl { get; private set; }
     public bool HasTemp { get; private set; }
     public long TempBytes => tempScan?.Bytes ?? 0;
@@ -114,6 +123,7 @@ public sealed class ToolsViewModel(IAppCloser apps, ITempCleaner temp, IConnecti
                 if (free < 15) DiskTip = Text.Format("ToolDiskLow", x.Letter);
             }
             var g = await Task.Run(driver.Read);
+            DriverShort = g is null ? "" : $"{ShortGpuName(g.Name)} · v{g.FriendlyVersion}";
             DriverStatus = g is null ? Text["ToolDriverNone"] : Text.Format("ToolDriverLine", g.Name, g.FriendlyVersion == g.Version ? g.Version : $"{g.FriendlyVersion} ({g.Version})", g.Date?.ToString("d", Culture) ?? "?");
             DriverUrl = g?.Vendor switch
             {
@@ -187,6 +197,21 @@ public sealed class ToolsViewModel(IAppCloser apps, ITempCleaner temp, IConnecti
         foreach (var e in Journal.Recent(200).Where(e => e.Tool == "network").Take(8))
             NetHistory.Add(new(e.At.LocalDateTime.ToString("g", Culture), e.Summary, !e.Success));
         OnPropertyChanged(nameof(HasNetHistory));
+    }
+
+    // ---- NVIDIA shader cache size (read only, when the drivers card opens; null reader = not an NVIDIA PC) ----
+    public Func<ShaderCacheSize?>? ShaderCacheReader { get; set; }
+    public string ShaderCacheText { get; private set; } = "";
+    public bool ShaderCacheWarning { get; private set; }
+    public async Task LoadShaderCacheAsync()
+    {
+        if (ShaderCacheReader is not { } read || ShaderCacheText.Length > 0) return;
+        ShaderCacheSize? size = null;
+        try { size = await Task.Run(read); } catch (Exception ex) { log(ex); }
+        if (size is null) return; // not an NVIDIA card, or the driver did not answer: nothing shown
+        ShaderCacheWarning = size is { Value: 0, DriverDefault: false } || size is { } v && ShaderCacheRules.Small(v);
+        ShaderCacheText = ShaderCacheRules.Describe(size, Text, Culture) + " " + Text["ScDriverNote"];
+        OnPropertyChanged(nameof(ShaderCacheText)); OnPropertyChanged(nameof(ShaderCacheWarning));
     }
 
     // ---- Outdated drivers: NVIDIA's service for the graphics card, Windows Update for the rest ----
@@ -329,7 +354,7 @@ public sealed class ToolsViewModel(IAppCloser apps, ITempCleaner temp, IConnecti
     }
     private void Notify()
     {
-        foreach (var p in new[] { nameof(MemoryStatus), nameof(TempStatus), nameof(NetStatus), nameof(DriverStatus), nameof(DriverUrl), nameof(HasTemp), nameof(Busy), nameof(Message), nameof(DiskTip), nameof(DiskTileStatus), nameof(NetTileStatus) }) OnPropertyChanged(p);
+        foreach (var p in new[] { nameof(MemoryStatus), nameof(TempStatus), nameof(NetStatus), nameof(DriverStatus), nameof(DriverShort), nameof(DriverUrl), nameof(HasTemp), nameof(Busy), nameof(Message), nameof(DiskTip), nameof(DiskTileStatus), nameof(NetTileStatus) }) OnPropertyChanged(p);
     }
     public void RefreshLanguage() => _ = RefreshAsync();
 }

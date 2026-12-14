@@ -25,8 +25,8 @@ public sealed partial class MainWindow
         games.PrepareByDefault = () => preferences.Current.PreparePlay;
         games.AskBeforePlay = AskBeforePlayAsync;
         games.Trace = m => Serilog.Log.Information(m);
-        games.Prepared += (_, e) => DispatcherQueue.TryEnqueue(() => ShowPrepared(e.Game, e.Result, e.Quiet));
-        sessionHub.Stopped += (_, e) => DispatcherQueue.TryEnqueue(() => _ = RestoreAfterAsync(e.Game.Key, e.Game.Name));
+        games.Prepared += (_, e) => DispatcherQueue.TryEnqueueSafe(() => ShowPrepared(e.Game, e.Result, e.Quiet));
+        sessionHub.Stopped += (_, e) => DispatcherQueue.TryEnqueueSafe(() => _ = RestoreAfterAsync(e.Game.Key, e.Game.Name));
         // Restores left from a crash of Lotus (or of the game) are finished a little after start, if the game is closed.
         var timer = DispatcherQueue.CreateTimer(); timer.Interval = TimeSpan.FromSeconds(15); timer.IsRepeating = false;
         timer.Tick += async (_, _) =>

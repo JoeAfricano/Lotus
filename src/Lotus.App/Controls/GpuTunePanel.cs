@@ -18,6 +18,7 @@ public sealed class GpuTunePanel : UserControl
     private bool wideFlow = true;
     private ProgressBar? autoProgress;
     private readonly DispatcherTimer readinessTimer = new() { Interval = TimeSpan.FromSeconds(3) };
+    private void OnReadinessTick(object? sender, object e) => vm?.RefreshStatus();
     private readonly StackPanel root = new() { Spacing = 18 };
     private static Brush Res(string key) => (Brush)Application.Current.Resources[key];
 
@@ -27,7 +28,7 @@ public sealed class GpuTunePanel : UserControl
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(this, "gpu-tune");
         DataContextChanged += (_, _) => Attach(DataContext as GpuTuneViewModel);
         SizeChanged += (_, e) => { var wide = e.NewSize.Width >= 820; if (wide != wideFlow) { wideFlow = wide; QueueRender(); } };
-        readinessTimer.Tick += (_, _) => vm?.RefreshStatus();
+        WhileShown.Hook(this, () => readinessTimer.Tick += OnReadinessTick, () => readinessTimer.Tick -= OnReadinessTick); // timer Tick hooked only while shown: a timer whose handler reaches back to it is a cycle the GC can't see
         Loaded += (_, _) => { Subscribe(); vm?.Refresh(); readinessTimer.Start(); QueueRender(); };
         Unloaded += (_, _) => { readinessTimer.Stop(); Unsubscribe(); };
     }
@@ -53,7 +54,7 @@ public sealed class GpuTunePanel : UserControl
     {
         if (e.PropertyName == nameof(GpuTuneViewModel.Progress))
         {
-            DispatcherQueue.TryEnqueue(() => { if (vm is null) return; if (autoProgress is not null) autoProgress.Value = vm.Progress; });
+            DispatcherQueue.TryEnqueueSafe(() => { if (vm is null) return; if (autoProgress is not null) autoProgress.Value = vm.Progress; });
             return;
         }
         QueueRender();
@@ -62,7 +63,7 @@ public sealed class GpuTunePanel : UserControl
     {
         if (renderQueued || !IsLoaded) return;
         renderQueued = true;
-        if (!DispatcherQueue.TryEnqueue(() => { renderQueued = false; if (IsLoaded) Render(); })) renderQueued = false;
+        if (!DispatcherQueue.TryEnqueueSafe(() => { renderQueued = false; if (IsLoaded) Render(); })) renderQueued = false;
     }
 
     private static Border Card(UIElement child) => new() { Style = (Style)Application.Current.Resources["CardStyle"], Child = child };

@@ -1,3 +1,4 @@
+using Lotus.Core.Saves;
 using System.IO.Compression;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -10,8 +11,9 @@ namespace Lotus.Infrastructure.Backup;
 public sealed class LotusBackupArchive(string? root = null, string appVersion = "") : IBackupArchive
 {
     // resume-notes.json, save-protection.json (settings only, never the save files) and game-prefs.json are new in 0.6;
-    // older backups simply do not have them and still restore.
-    private static readonly string[] Files = ["preferences.json", "player.json", "diary.json", "achievements.json", "games-hidden.json", "score-history.json", "benchmarks.db", "resume-notes.json", "save-protection.json", "game-prefs.json"];
+    // older backups simply do not have them and still restore. games.json and games-custom.json (games added by hand,
+    // names and covers) came later: after formatting, they tell which game each save and diary entry belongs to.
+    private static readonly string[] Files = ["preferences.json", "player.json", "diary.json", "achievements.json", "games-hidden.json", "games.json", "games-custom.json", "score-history.json", "benchmarks.db", "resume-notes.json", "save-protection.json", "game-prefs.json"];
     private static readonly string[] Folders = ["Profiles", "Library", "Overlays", "Profile", "Benchmarks"];
     private const string ManifestName = "manifest.json", AvatarPrefix = "external/avatar";
     // Save protection: the newest valid copy of each game's saves travels in the backup (SaveBackups/<game>/<id>/...).
@@ -39,7 +41,8 @@ public sealed class LotusBackupArchive(string? root = null, string appVersion = 
         return list;
     }
 
-    // The newest verified copy of each protected game (by its manifest date); unfinished or damaged copies never go in.
+    // The newest verified copy of each protected game (by its manifest date), plus the last much fuller one when the saves
+    // shrank (save lost, new game); unfinished or damaged copies never go in.
     private List<string> LatestSaves()
     {
         var list = new List<string>();
@@ -47,19 +50,11 @@ public sealed class LotusBackupArchive(string? root = null, string appVersion = 
         if (!Directory.Exists(saves)) return list;
         foreach (var game in Directory.EnumerateDirectories(saves))
         {
-            string? best = null; var bestDate = DateTimeOffset.MinValue;
-            foreach (var snap in Directory.EnumerateDirectories(game).Where(d => !d.EndsWith(".partial", StringComparison.OrdinalIgnoreCase)))
-            {
-                try
-                {
-                    var node = JsonNode.Parse(File.ReadAllText(Path.Combine(snap, ManifestName)));
-                    if (node?["Validation"]?.GetValue<string>() != "valid" || node["Created"]?.GetValue<DateTimeOffset>() is not { } created) continue;
-                    if (created > bestDate) { bestDate = created; best = snap; }
-                }
-                catch (Exception ex) when (ex is IOException or JsonException or InvalidOperationException or FormatException or UnauthorizedAccessException) { }
-            }
-            if (best is null) continue;
-            list.AddRange(Directory.EnumerateFiles(best, "*", SearchOption.AllDirectories)
+            var copies = Directory.EnumerateDirectories(game).Where(d => !d.EndsWith(".partial", StringComparison.OrdinalIgnoreCase))
+                .Select(d => (Dir: d, Manifest: SaveVault.ReadManifest(d))).Where(c => c.Manifest is { IsValid: true }).OrderByDescending(c => c.Manifest!.Created).ToList();
+            if (copies.Count == 0) continue;
+            var chosen = copies.Skip(1).Where(c => SaveRetention.LooksRestarted(copies[0].Manifest!, c.Manifest!)).Take(1).Prepend(copies[0]);
+            list.AddRange(chosen.SelectMany(c => Directory.EnumerateFiles(c.Dir, "*", SearchOption.AllDirectories))
                 .Where(f => new FileInfo(f).LinkTarget is null)
                 .Select(f => Path.GetRelativePath(root, f).Replace('\\', '/'))
                 .Where(Allowed));

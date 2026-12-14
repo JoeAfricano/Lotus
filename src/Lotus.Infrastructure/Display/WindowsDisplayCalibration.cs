@@ -45,6 +45,26 @@ public sealed class WindowsDisplayCalibration : IDisplayCalibration
         if (unique && output.AdvancedColor == false) { using var nv = WindowsMonitorColors.Nvidia.Open(); vibrance = nv?.Read(output.Device); }
         return new(output.Identity, output.Device, output.Name, output.AdvancedColor, brightness, contrast, ramp, vibrance);
     }
+    public bool DriverColorLayerActive()
+    {
+        try
+        {
+            using var devices = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\NVIDIA Corporation\Global\NVTweak\Devices");
+            if (devices is null) return false;
+            foreach (var name in devices.GetSubKeyNames().Take(32))
+            {
+                using var color = devices.OpenSubKey(name + @"\Color");
+                if (color is null) continue;
+                var values = color.GetValueNames().Take(64)
+                    .Select(v => (Name: v, Value: color.GetValue(v)))
+                    .Where(v => v.Value is int).Select(v => new KeyValuePair<string, int>(v.Name, (int)v.Value!));
+                if (DisplayColorLayers.NvidiaCustom(values)) return true;
+            }
+        }
+        catch (Exception ex) when (ex is System.Security.SecurityException or IOException or UnauthorizedAccessException)
+        { Serilog.Log.Debug(ex, "NVIDIA desktop color read"); }
+        return false;
+    }
     private static MonitorLevel? Level(uint min, uint current, uint max)
     { var value = new MonitorLevel((int)current, (int)min, (int)max); return value.Valid ? value : null; }
     public bool TryApply(CalibrationState expected, CalibrationState target)

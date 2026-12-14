@@ -14,6 +14,8 @@
  </Style>
  <!-- Settings-style row: icon, title/description, control on the right. -->
  <Style x:Key="SettingRowStyle" TargetType="Border" BasedOn="{StaticResource CardStyle}"><Setter Property="Padding" Value="16,12"/><Setter Property="CornerRadius" Value="{StaticResource CardRadius}"/></Style>
+ <!-- A setting inside a grouped panel: flat, divided by a hairline (premium 3.0 Settings) -->
+ <Style x:Key="PanelRowStyle" TargetType="Border"><Setter Property="Padding" Value="16,12"/><Setter Property="Background" Value="Transparent"/><Setter Property="BorderBrush" Value="{ThemeResource DividerBrush}"/><Setter Property="BorderThickness" Value="0,1,0,0"/></Style>
  <Style x:Key="IconBadgeStyle" TargetType="Border"><Setter Property="Width" Value="32"/><Setter Property="Height" Value="40"/><Setter Property="CornerRadius" Value="0"/><Setter Property="Background" Value="Transparent"/><Setter Property="VerticalAlignment" Value="Top"/></Style>
  <Style x:Key="BadgeIconStyle" TargetType="FontIcon"><Setter Property="FontSize" Value="24"/><Setter Property="Foreground" Value="{ThemeResource RoseBrush}"/><Setter Property="HorizontalAlignment" Value="Center"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
  <Style x:Key="StatusBadgeStyle" TargetType="ContentControl">
@@ -41,6 +43,25 @@
     </VisualStateGroup></VisualStateManager.VisualStateGroups>
     <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
     <Border x:Name="Hover" Opacity="0" CornerRadius="{StaticResource CardRadius}" Background="{ThemeResource SubtleBrush}" IsHitTestVisible="False"/>
+   </Grid>
+  </ControlTemplate></Setter.Value></Setter>
+ </Style>
+ <!-- Square quick-action tile (Settings banner): icon over label, soft card, rosé edge on hover -->
+ <Style x:Key="SettingsTileStyle" TargetType="Button">
+  <Setter Property="HorizontalAlignment" Value="Stretch"/><Setter Property="VerticalAlignment" Value="Stretch"/>
+  <Setter Property="HorizontalContentAlignment" Value="Center"/><Setter Property="VerticalContentAlignment" Value="Center"/>
+  <Setter Property="MinHeight" Value="92"/><Setter Property="Padding" Value="10,14"/><Setter Property="UseSystemFocusVisuals" Value="True"/>
+  <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+   <Grid x:Name="Root">
+    <VisualStateManager.VisualStateGroups><VisualStateGroup x:Name="CommonStates">
+     <VisualState x:Name="Normal"/>
+     <VisualState x:Name="PointerOver"><VisualState.Setters><Setter Target="Hover.Opacity" Value="1"/><Setter Target="Frame.BorderBrush" Value="{ThemeResource RoseBrush}"/></VisualState.Setters></VisualState>
+     <VisualState x:Name="Pressed"><VisualState.Setters><Setter Target="Hover.Opacity" Value="1"/><Setter Target="Root.Opacity" Value="0.86"/></VisualState.Setters></VisualState>
+     <VisualState x:Name="Disabled"><VisualState.Setters><Setter Target="Root.Opacity" Value="0.5"/></VisualState.Setters></VisualState>
+    </VisualStateGroup></VisualStateManager.VisualStateGroups>
+    <Border x:Name="Frame" CornerRadius="14" Background="{ThemeResource CardBrush}" BorderBrush="{ThemeResource CardBorderBrush}" BorderThickness="1"/>
+    <Border x:Name="Hover" Opacity="0" CornerRadius="14" Background="{ThemeResource SubtleBrush}" IsHitTestVisible="False"/>
+    <ContentPresenter Margin="{TemplateBinding Padding}" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
    </Grid>
   </ControlTemplate></Setter.Value></Setter>
  </Style>

@@ -108,7 +108,7 @@ public static class Motion
         element.TranslationTransition = null; element.OpacityTransition = null;
         if (!On) { element.Translation = Vector3.Zero; element.Opacity = 1; element.TranslationTransition = translation; return; }
         element.Translation = new Vector3(0, distance, 0); element.Opacity = fromOpacity;
-        element.DispatcherQueue.TryEnqueue(() =>
+        element.DispatcherQueue.TryEnqueueSafe(() =>
         {
             element.TranslationTransition = new Vector3Transition { Duration = duration };
             element.OpacityTransition = new ScalarTransition { Duration = duration };

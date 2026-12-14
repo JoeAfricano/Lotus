@@ -36,7 +36,36 @@ public sealed partial class SectionPage : Page
     public bool ShowFaq { get; private set; }
     public bool ShowBackup { get; private set; }
     public bool ShowUpdates { get; private set; }
-    public SectionPage() => InitializeComponent();
+    public SectionPage()
+    {
+        InitializeComponent();
+        // Light mode drops the frame's content without a navigation, so OnNavigatedFrom never runs for that page:
+        // stop listening to the shell when the page leaves the screen too, or the shell keeps the old page alive.
+        Unloaded += (_, _) => { if (!IsLoaded) { StopRouteWatch(); if (!kept) UnhookLists(this); } };
+#if DEBUG
+        lock (Live) { Live.RemoveAll(w => !w.TryGetTarget(out _)); Live.Add(new(this)); }
+#endif
+    }
+#if DEBUG
+    // Debug-only leak check (tools\Test-LotusLeak.ps1): how many pages are still alive after a full GC.
+    private static readonly List<WeakReference<SectionPage>> Live = [];
+    public static int LivePages() { lock (Live) { Live.RemoveAll(w => !w.TryGetTarget(out _)); return Live.Count; } }
+#endif
+
+    // The window keeps one page per section (MainWindow.ShowRoute) and shows it again on each visit: a new page per
+    // visit kept growing native memory even with every managed leak fixed. A kept page unbinds nothing when it leaves.
+    private bool kept;
+    public void Show(SectionViewModel vm)
+    {
+        kept = true;
+        if (!ReferenceEquals(DataContext, vm)) { DataContext = vm; Language = vm.Text.Language; }
+        StopRouteWatch(); shell = vm.Shell;
+        if (shell is not null) shell.PropertyChanged += OnRouteChanged;
+        BackToList(); PageScroll.ChangeView(null, 0, null, true); // each visit starts at the top, as before
+        SyncRoute();
+    }
+    // Dropped by the window (language, theme or light mode): free its lists like any page that leaves.
+    public void Release() { kept = false; if (!IsLoaded) UnhookLists(this); }
     private void OnEditProfile(object sender, RoutedEventArgs e) => MainWindow.Shell?.OpenOnboarding(edit: true);
     // Home game shortcuts: the cover opens My Games (Play on the cover starts the game itself).
     private void OnOpenGames(object sender, RoutedEventArgs e) => shell?.NavigateCommand.Execute("games");
@@ -51,10 +80,16 @@ public sealed partial class SectionPage : Page
         {
             // The library may still be scanning (startup): redraw when it fills in.
             var redraw = DispatcherQueue.CreateTimer(); redraw.Interval = TimeSpan.FromMilliseconds(400); redraw.IsRepeating = false;
-            redraw.Tick += (_, _) => ContinueCard?.Show(vm);
-            void OnLibrary(object? s, System.Collections.Specialized.NotifyCollectionChangedEventArgs a) => DispatcherQueue.TryEnqueue(() => { redraw.Stop(); redraw.Start(); });
+            Windows.Foundation.TypedEventHandler<Microsoft.UI.Dispatching.DispatcherQueueTimer, object> tick = (_, _) => ContinueCard?.Show(vm);
+            redraw.Tick += tick;
+            void OnLibrary(object? s, System.Collections.Specialized.NotifyCollectionChangedEventArgs a) => DispatcherQueue.TryEnqueueSafe(() => { redraw.Stop(); redraw.Start(); });
             games.Games.CollectionChanged += OnLibrary;
-            ContinueCard.Unloaded += (_, _) => { games.Games.CollectionChanged -= OnLibrary; redraw.Stop(); }; // the library outlives this page
+            // The library outlives this page. The timer's handler shares a closure with the timer itself: a native<->managed
+            // cycle the GC cannot see, which kept every old Home page alive. Detaching the handler breaks it.
+            // One-shot: the window keeps this page and shows it again, so each visit adds and removes its own handler.
+            RoutedEventHandler? off = null;
+            off = (_, _) => { games.Games.CollectionChanged -= OnLibrary; redraw.Stop(); redraw.Tick -= tick; ContinueCard.Unloaded -= off; };
+            ContinueCard.Unloaded += off;
             await games.EnsureLoadedAsync();
         }
         ContinueCard?.Show(vm);
@@ -173,9 +208,11 @@ public sealed partial class SectionPage : Page
     {
         if (MainWindow.Shell is not { } s) return;
         paint();
-        EventHandler h = (_, _) => DispatcherQueue.TryEnqueue(() => paint());
+        EventHandler h = (_, _) => DispatcherQueue.TryEnqueueSafe(() => paint());
         s.Diary.Changed += h;
-        owner.Unloaded += (_, _) => s.Diary.Changed -= h;
+        RoutedEventHandler? off = null;
+        off = (_, _) => { s.Diary.Changed -= h; owner.Unloaded -= off; };
+        owner.Unloaded += off;
     }
     private void OnHomeShelfLoaded(object sender, RoutedEventArgs e) => WatchDiary((FrameworkElement)sender, PaintHomeShelf);
     private void PaintHomeShelf()
@@ -321,7 +358,9 @@ public sealed partial class SectionPage : Page
         if (volumeSample is null) { volumeSample = DispatcherQueue.CreateTimer(); volumeSample.Interval = TimeSpan.FromMilliseconds(350); volumeSample.IsRepeating = false; volumeSample.Tick += (_, _) => UiSound.Play(UiSound.Cue.Done); }
         volumeSample.Stop(); volumeSample.Start();
     }
-    private void OnReplayWelcome(object sender, RoutedEventArgs e) => MainWindow.Shell?.OpenOnboarding(edit: false);
+    private void OnReplayWelcome(object sender, RoutedEventArgs e) => MainWindow.Shell?.OpenTour(Lotus.Core.Welcome.WelcomeOpening.Tour, firstRun: true);
+    private void OnOpenTour(object sender, RoutedEventArgs e) => MainWindow.Shell?.OpenTour(Lotus.Core.Welcome.WelcomeOpening.Tour);
+    private void OnOpenWhatsNew(object sender, RoutedEventArgs e) => MainWindow.Shell?.OpenTour(Lotus.Core.Welcome.WelcomeOpening.WhatsNew);
     private void OnRedoGuided(object sender, RoutedEventArgs e) { if (DataContext is SectionViewModel { Guided: { } g }) { g.Restart(); shell?.NavigateCommand.Execute("home"); } }
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
@@ -333,8 +372,22 @@ public sealed partial class SectionPage : Page
     }
     protected override void OnNavigatedFrom(NavigationEventArgs e)
     {
+        StopRouteWatch(); base.OnNavigatedFrom(e);
+    }
+    // Lists bound to collections owned by long-lived view models (Guided.Questions, Games.Featured, GameList.Items...):
+    // WinUI registers a native handler on the managed collection, and that handler keeps the old page's native tree
+    // alive (seen in a dump: ObservableCollection -> NotifyCollectionChangedEventHandler+NativeDelegateWrapper, 61 of
+    // them after ten menu loops; 4 with this). Unbinding the lists of a page that left drops those handlers.
+    private static void UnhookLists(DependencyObject o)
+    {
+        if (o is ItemsControl list) list.ItemsSource = null;
+        else if (o is ItemsRepeater repeater) repeater.ItemsSource = null;
+        for (int i = 0, n = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChildrenCount(o); i < n; i++) UnhookLists(Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChild(o, i));
+    }
+    private void StopRouteWatch()
+    {
         if (shell is not null) shell.PropertyChanged -= OnRouteChanged;
-        shell = null; base.OnNavigatedFrom(e);
+        shell = null;
     }
     private void OnRouteChanged(object? sender, PropertyChangedEventArgs args)
     {
@@ -369,16 +422,57 @@ public sealed partial class SectionPage : Page
         }
         finally { synchronizing = false; }
     }
+    // Settings categories as pills (same look as the Tools filters); the shell index stays the single source.
     private void SyncSettingsTabs(ShellViewModel current)
     {
         var categories = current.SettingsCategories;
-        if (SettingsTabs.Items.Count != categories.Count)
+        if (SettingsPills.Children.Count != categories.Count || SettingsPills.Children.OfType<Microsoft.UI.Xaml.Controls.Primitives.ToggleButton>().Select(b => b.Content as string).Where((t, i) => t != categories[i]).Any())
         {
-            SettingsTabs.Items.Clear();
-            foreach (var title in categories) SettingsTabs.Items.Add(new SelectorBarItem { Text = title });
+            SettingsPills.Children.Clear();
+            for (var i = 0; i < categories.Count; i++)
+            {
+                var index = i;
+                var pill = new Microsoft.UI.Xaml.Controls.Primitives.ToggleButton { Content = categories[i], FontSize = 12, Padding = new Thickness(14, 6, 14, 6), CornerRadius = new CornerRadius(14), MinWidth = 0 };
+                Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(pill, "settings-category-" + i);
+                pill.Click += (_, _) =>
+                {
+                    if (shell is null) return;
+                    shell.SettingsCategoryIndex = index;
+                    foreach (var (b, n) in SettingsPills.Children.OfType<Microsoft.UI.Xaml.Controls.Primitives.ToggleButton>().Select((b, n) => (b, n))) b.IsChecked = n == shell.SettingsCategoryIndex;
+                };
+                SettingsPills.Children.Add(pill);
+            }
         }
-        var index = Math.Clamp(current.SettingsCategoryIndex, 0, SettingsTabs.Items.Count - 1);
-        SettingsTabs.SelectedItem = SettingsTabs.Items[index];
+        var selected = Math.Clamp(current.SettingsCategoryIndex, 0, SettingsPills.Children.Count - 1);
+        foreach (var (b, n) in SettingsPills.Children.OfType<Microsoft.UI.Xaml.Controls.Primitives.ToggleButton>().Select((b, n) => (b, n))) b.IsChecked = n == selected;
+    }
+    // Banner: identity beside six action tiles (one row) when wide; identity above, tiles in rows of three when narrow.
+    // Panels 50/50 on wide windows; one column when narrow.
+    private void OnSettingsSizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (SettingsBanner is null || SettingsActions is null || SettingsPanels is null) return;
+        var wide = e.NewSize.Width >= 1000;
+        SettingsBanner.ColumnDefinitions[1].Width = wide ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+        SettingsBanner.ColumnSpacing = wide ? 24 : 0;
+        Grid.SetColumn(SettingsActions, wide ? 1 : 0); Grid.SetRow(SettingsActions, wide ? 0 : 1);
+        var columns = wide || e.NewSize.Width >= 640 ? 6 : 3;
+        if (SettingsActions.ColumnDefinitions.Count != columns)
+        {
+            SettingsActions.ColumnDefinitions.Clear(); SettingsActions.RowDefinitions.Clear();
+            for (var c = 0; c < columns; c++) SettingsActions.ColumnDefinitions.Add(new ColumnDefinition());
+            for (var r = 0; r < 6 / columns; r++) SettingsActions.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            for (var i = 0; i < SettingsActions.Children.Count; i++)
+            { var tile = (FrameworkElement)SettingsActions.Children[i]; Grid.SetColumn(tile, i % columns); Grid.SetRow(tile, i / columns); }
+        }
+        wide = e.NewSize.Width >= 900;
+        SettingsPanels.ColumnDefinitions[1].Width = wide ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+        SettingsPanels.ColumnSpacing = wide ? 16 : 0;
+        Grid.SetColumn(SettingsPanelGames, wide ? 1 : 0); Grid.SetRow(SettingsPanelGames, wide ? 0 : 1);
+    }
+    private void OnOpenUpdatesTab(object sender, RoutedEventArgs e)
+    {
+        if (shell is null) return;
+        shell.SettingsCategoryIndex = shell.SettingsCategories.Count - 1; // "Atualizações" is the last category
     }
     // Staggered entrance and smooth reflow; disabled when the user or Windows asks for reduced motion.
     private void ApplyMotion(SectionViewModel vm)
@@ -403,12 +497,6 @@ public sealed partial class SectionPage : Page
         if (synchronizing || shell is null || sender.SelectedItem is null) return;
         var index = sender.Items.IndexOf(sender.SelectedItem);
         if (index is >= 0 and <= 2) shell.NavigateCommand.Execute(new[] { "monitoring", "benchmark", "history" }[index]);
-    }
-    private void OnSettingsTabChanged(SelectorBar sender, SelectorBarSelectionChangedEventArgs args)
-    {
-        if (synchronizing || shell is null || sender.SelectedItem is null) return;
-        var index = sender.Items.IndexOf(sender.SelectedItem);
-        if (index >= 0) shell.SettingsCategoryIndex = index;
     }
     // Runs the read-only hardware check once, the first time Home is shown.
     private async void OnHardwareCardLoaded(object sender, RoutedEventArgs e)

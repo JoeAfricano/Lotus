@@ -32,6 +32,17 @@ public sealed class GamePresentationTests
         public void Save(DisplayRecovery? value) {if(Fail)throw new IOException("disk full");Value=value;}
     }
     [Fact] public void DefaultIsOff()=>Assert.False(new GamePlayPrefs().Presentation.Enabled);
+    // A kept game ("Guardar jogo") and "Desligar guardando": the screen stays in the game's mode the whole time; after the
+    // PC wakes, the rate is asked again only when it was lost; only the game closing puts the desktop rate back.
+    [Fact] public void KeptGameKeepsItsModeAndWakeReappliesOnlyWhenLost()
+    {
+        var d=new Display();var session=new FocusDisplaySession(d,new Store());
+        Assert.True(session.Update("game",Prefs()));Assert.Equal(new[]{60},d.Writes);
+        Assert.True(session.Reassert());Assert.Equal(new[]{60},d.Writes);   // woke at 60 Hz: nothing written
+        d.Mode=Original;                                                       // woke at the desktop rate
+        Assert.True(session.Reassert());Assert.Equal(new[]{60,60},d.Writes);Assert.Equal(60,d.Mode!.Hz);
+        Assert.True(session.Update(null,null,"the game closed"));Assert.Equal(new[]{60,60,75},d.Writes);Assert.Equal(75,d.Mode!.Hz);
+    }
     [Fact] public async Task TransientLossOfFocusDoesNotFlipHzBackAndForth()
     {
         var wait=new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -103,13 +114,17 @@ public sealed class GamePresentationTests
         Assert.True(new FocusDisplaySession(d,s).Recover());Assert.Equal(75,d.Mode!.Hz);Assert.Null(s.Value);
     }
     [Theory]
-    [InlineData(false,null,false,"fluid")]
-    [InlineData(true,null,false,"fluid")]
-    [InlineData(true,"Direct3D 12",true,"responsive")]
-    [InlineData(true,"Vulkan",true,"fluid")]
-    [InlineData(false,"Direct3D 12",true,"fluid")]
-    public void AutomaticModeHonorsGpuApiAndFrameGeneration(bool nvidia,string? api,bool fg,string expected)
-        =>Assert.Equal(expected,PresentationPlan.ResolveLimiter(Prefs(),nvidia,api,fg));
+    [InlineData(false,null,false,false,"fluid")]
+    [InlineData(true,null,false,false,"fluid")] // front edge by default, NVIDIA too (29/11/2026)
+    [InlineData(true,"Direct3D 11",false,false,"fluid")]
+    [InlineData(true,"Direct3D 12",false,true,"fluid")]
+    [InlineData(true,"OpenGL",false,false,"fluid")]
+    [InlineData(true,"Direct3D 12",true,true,"responsive")]
+    [InlineData(true,"Direct3D 12",true,false,"fgvsync")]
+    [InlineData(true,"Vulkan",true,false,"fluid")]
+    [InlineData(false,"Direct3D 12",true,false,"fluid")]
+    public void AutomaticModeHonorsGpuApiAndFrameGeneration(bool nvidia,string? api,bool fg,bool vrr,string expected)
+        =>Assert.Equal(expected,PresentationPlan.ResolveLimiter(Prefs(),nvidia,api,fg,vrr));
     [Fact] public void ManualChoiceIsPreserved()=>Assert.Equal("back",PresentationPlan.ResolveLimiter(Prefs() with {Limiter="back"},true,"Direct3D 12",false));
     [Fact] public void FractionalHzAndVrrCapsAreNotRoundedUp()
     {
@@ -151,4 +166,53 @@ public sealed class GamePresentationTests
         }
         finally {if(Directory.Exists(root))Directory.Delete(root,true);}
     }
+
+    // ---- Modo Console: log, check of the real rate, no fight (Gothic, 27-28/11/2026) ----
+    [Fact] public void EverySwitchIsLoggedWithTheExactHz()
+    {
+        var lines=new List<string>(); var d=new Display(); var session=new FocusDisplaySession(d,new Store(),lines.Add);
+        Assert.True(session.Update("Gothic",Prefs()));
+        Assert.True(session.Restore("the game closed"));
+        Assert.Contains(lines,l=>l.Contains("requested 60 Hz") && l.Contains("74.973 Hz"));
+        Assert.Contains(lines,l=>l.Contains("screen now at 59.94 Hz"));
+        Assert.Contains(lines,l=>l.Contains("restored to 74.973 Hz (the game closed)"));
+    }
+    [Fact] public void ARateThatWentBackIsAskedAgain()
+    {
+        var lines=new List<string>(); var d=new Display(); var session=new FocusDisplaySession(d,new Store(),lines.Add);
+        Assert.True(session.Update("Gothic",Prefs()));
+        d.Mode=Original; // something put 75 Hz back
+        Assert.True(session.Reassert());
+        Assert.Equal(60,d.Mode!.Hz); Assert.Equal(new[]{60,60},d.Writes);
+        Assert.Contains(lines,l=>l.Contains("rate is 74.973 Hz, expected 59.94 Hz"));
+        Assert.True(session.Reassert()); Assert.Equal(2,d.Writes.Count); // holding: nothing written
+    }
+    [Fact] public void GivingUpLeavesTheScreenAsItIs()
+    {
+        var d=new Display(); var s=new Store(); var session=new FocusDisplaySession(d,s);
+        Assert.True(session.Update("Gothic",Prefs()));
+        d.Mode=Original; session.Release("contested");
+        Assert.False(session.Active); Assert.Null(s.Value); Assert.Equal("contested",session.Status);
+        Assert.False(session.Update("Gothic",Prefs())); // same game and plan: no new fight until focus changes
+        Assert.Single(d.Writes);
+    }
+    [Fact] public void RateGuardWaitsTenSecondsAndRetriesAtMostThreeTimes()
+    {
+        var t0=DateTimeOffset.UnixEpoch; var target=Original with {Hz=60,ExactHz=59.94};
+        var guard=new RateGuard(); guard.Start(target,t0);
+        Assert.Equal(RateCheck.Wait,guard.Check(target,t0.AddSeconds(5)));
+        Assert.Equal(RateCheck.Done,guard.Check(target,t0.AddSeconds(10)));
+        guard.Start(target,t0);
+        for(var i=1;i<=RateGuard.MaxRetries;i++) Assert.Equal(RateCheck.Retry,guard.Check(Original,t0.AddSeconds(i)));
+        Assert.Equal(RateCheck.GiveUp,guard.Check(Original,t0.AddSeconds(5)));
+        Assert.False(guard.Watching);
+        guard.Start(target,t0);
+        Assert.Equal(RateCheck.Retry,guard.Check(null,t0.AddSeconds(1))); // display briefly gone counts as not holding
+        Assert.Equal(RateCheck.Wait,guard.Check(target,t0.AddSeconds(10))); // the window restarted at the retry
+        Assert.Equal(RateCheck.Done,guard.Check(target,t0.AddSeconds(11)));
+    }
+    [Theory]
+    [InlineData("contested",false,true)][InlineData("rtss-closed",false,true)][InlineData("failed",true,true)]
+    [InlineData("failed",false,false)][InlineData("prepare-again",true,true)][InlineData("active",true,false)][InlineData("already",false,false)]
+    public void TrayLineOnlyWhenModoConsoleShouldBeOn(string state,bool needed,bool expected)=>Assert.Equal(expected,PresentationPlan.ConsoleModeShouldBeOn(state,needed));
 }

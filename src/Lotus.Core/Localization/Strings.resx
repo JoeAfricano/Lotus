@@ -674,6 +674,7 @@ Condições atuais: {1}</value></data>
   <data name="GamesScanFailed" xml:space="preserve"><value>Não foi possível procurar os jogos. Detalhes no log.</value></data>
   <data name="GamesInvalidExe" xml:space="preserve"><value>Escolha um arquivo .exe existente.</value></data>
   <data name="GamesSaveFailed" xml:space="preserve"><value>Não foi possível salvar a lista de jogos.</value></data>
+  <data name="GamesRecognized" xml:space="preserve"><value>{0} reconhecido: é o mesmo jogo em outra pasta. Diário, preferências e backups de saves continuam com ele.</value></data>
   <data name="GamesAdded" xml:space="preserve"><value>{0} adicionado.</value></data>
   <data name="GamesRemoved" xml:space="preserve"><value>{0} removido da lista (nada foi desinstalado).</value></data>
   <data name="GamesLaunching" xml:space="preserve"><value>Abrindo {0}...</value></data>
@@ -706,6 +707,7 @@ Condições atuais: {1}</value></data>
   <data name="PfActReverting" xml:space="preserve"><value>Desfazendo</value></data>
   <data name="PfActReverted" xml:space="preserve"><value>Desfeito</value></data>
   <data name="PfActConflict" xml:space="preserve"><value>Precisa de revisão</value></data>
+  <data name="PfUndoWhen" xml:space="preserve"><value>Desfaz o ajuste aplicado em {0}.</value></data>
   <data name="PfUndoTitle" xml:space="preserve"><value>Desfazer as alterações do perfil?</value></data>
   <data name="PfUndoBody" xml:space="preserve"><value>O Lotus restaura o estado anterior de cada item que ele alterou, somente se ninguém tiver mudado depois.</value></data>
   <data name="PfUndone" xml:space="preserve"><value>{0} itens restaurados e verificados.</value></data>
@@ -1170,6 +1172,125 @@ Condições atuais: {1}</value></data>
   <data name="SetStartWithWindowsHint" xml:space="preserve"><value>O Lotus abre minimizado perto do relógio quando você liga o PC.</value></data>
   <data name="SetCloseToTray" xml:space="preserve"><value>Ao fechar, deixar em segundo plano</value></data>
   <data name="SetCloseToTrayHint" xml:space="preserve"><value>O Lotus fica no ícone perto do relógio e o atalho **Ctrl + Shift + L** continua funcionando nos jogos. Para sair de vez, clique com o botão direito no ícone e escolha Sair.</value></data>
+  <data name="SetPlayIntro" xml:space="preserve"><value>Animação de abertura</value></data>
+  <data name="SetPlayIntroHint" xml:space="preserve"><value>A intro completa toca na primeira vez e depois de cada atualização; nas outras vezes, só um trecho curto. Clique ou Esc para pular.</value></data>
+  <data name="IntroSkip" xml:space="preserve"><value>Clique ou Esc para pular</value></data>
+  <data name="WtKicker" xml:space="preserve"><value>CONHEÇA O LOTUS</value></data>
+  <data name="WtHow" xml:space="preserve"><value>O que você ganha</value></data>
+  <data name="WtStart" xml:space="preserve"><value>Bora começar</value></data>
+  <data name="WtNext" xml:space="preserve"><value>Próximo</value></data>
+  <data name="WtBack" xml:space="preserve"><value>Voltar</value></data>
+  <data name="WtFinish" xml:space="preserve"><value>Partiu jogar!</value></data>
+  <data name="WtClose" xml:space="preserve"><value>Fechar</value></data>
+  <data name="WtTryHint" xml:space="preserve"><value>O guia fecha e você cai direto nessa tela.</value></data>
+  <data name="WtNewsVersion" xml:space="preserve"><value>Novidades do {0}</value></data>
+  <data name="WtNewsNone" xml:space="preserve"><value>As notas desta versão não foram encontradas neste PC.</value></data>
+  <data name="WtNewsAll" xml:space="preserve"><value>Ver todas as versões</value></data>
+  <data name="WtWelcome" xml:space="preserve"><value>Bem-vindo ao Lotus</value></data>
+  <data name="WtWelcomeLead" xml:space="preserve"><value>O Lotus cuida da parte chata do PC pra você só apertar Jogar. Dá uma olhada rápida no que ele faz: leva um minutinho.</value></data>
+  <data name="WtWelcomeP1" xml:space="preserve"><value>Você no controle: nada muda no Windows sem o seu **ok**.</value></data>
+  <data name="WtWelcomeP2" xml:space="preserve"><value>Não curtiu? Um clique em **Desfazer** e tudo volta como era.</value></data>
+  <data name="WtWelcomeP3" xml:space="preserve"><value>Papo reto: o que o Lotus não mediu aparece como **não verificado**, nada de chute.</value></data>
+  <data name="WtWelcomeTry" xml:space="preserve"><value>Bora!</value></data>
+  <data name="WtOptimize" xml:space="preserve"><value>Otimizar meu PC</value></data>
+  <data name="WtOptimizeLead" xml:space="preserve"><value>Escolha o perfil e o Lotus ajeita energia, Modo de Jogo e taxa do monitor pra você entrar na partida com o PC no ponto.</value></data>
+  <data name="WtOptimizeP1" xml:space="preserve"><value>**Jogo** pra jogatina, **Diário** pro dia a dia e **Personalizado** pra quem gosta de escolher cada detalhe.</value></data>
+  <data name="WtOptimizeP2" xml:space="preserve"><value>Antes de mexer, o Lotus mostra tudo o que vai mudar e espera o seu ok.</value></data>
+  <data name="WtOptimizeP3" xml:space="preserve"><value>Se arrependeu? **Desfazer** e pronto, tudo volta como estava.</value></data>
+  <data name="WtOptimizeTry" xml:space="preserve"><value>Quero otimizar</value></data>
+  <data name="WtGames" xml:space="preserve"><value>Meus Jogos</value></data>
+  <data name="WtGamesLead" xml:space="preserve"><value>Steam, Epic, GOG, EA, Ubisoft e Xbox juntos, com capa bonita e o botão Jogar sempre à mão.</value></data>
+  <data name="WtGamesP1" xml:space="preserve"><value>**Preparar e jogar**: o Lotus deixa o PC pronto e já abre o jogo.</value></data>
+  <data name="WtGamesP2" xml:space="preserve"><value>Sugestões de gráficos pensadas pro seu PC, jogo por jogo.</value></data>
+  <data name="WtGamesP3" xml:space="preserve"><value>Travou no meio da partida? **Ctrl + Shift + L** mostra o que está pesando.</value></data>
+  <data name="WtGamesTry" xml:space="preserve"><value>Ver meus jogos</value></data>
+  <data name="WtScore" xml:space="preserve"><value>Lotus Score</value></data>
+  <data name="WtScoreLead" xml:space="preserve"><value>Um teste rápido no processador e na placa de vídeo mostra até onde a sua máquina vai.</value></data>
+  <data name="WtScoreP1" xml:space="preserve"><value>Veja quanto FPS esperar em qualquer jogo, sempre com a fonte da estimativa.</value></data>
+  <data name="WtScoreP2" xml:space="preserve"><value>Encontre o **gargalo**: processador, placa de vídeo ou memória.</value></data>
+  <data name="WtScoreP3" xml:space="preserve"><value>Pensando em upgrade? Compare as peças antes de gastar.</value></data>
+  <data name="WtScoreTry" xml:space="preserve"><value>Medir meu PC</value></data>
+  <data name="WtTools" xml:space="preserve"><value>Ferramentas</value></data>
+  <data name="WtToolsLead" xml:space="preserve"><value>Uma caixa de ferramentas completa, explicada sem tecniquês.</value></data>
+  <data name="WtToolsP1" xml:space="preserve"><value>**Check-up do PC** num clique: ele só dá uma olhada, não mexe em nada.</value></data>
+  <data name="WtToolsP2" xml:space="preserve"><value>Limpeza, programas que abrem com o Windows, saúde do disco, drivers e internet.</value></data>
+  <data name="WtToolsP3" xml:space="preserve"><value>O jogo fechou do nada? **Por que meu jogo fechou?** vai atrás da causa.</value></data>
+  <data name="WtToolsTry" xml:space="preserve"><value>Abrir Ferramentas</value></data>
+  <data name="WtSaves" xml:space="preserve"><value>Backup de saves</value></data>
+  <data name="WtSavesLead" xml:space="preserve"><value>Horas de jogo não podem sumir por causa de um arquivo estragado. O Lotus copia seus saves antes que algo dê errado.</value></data>
+  <data name="WtSavesP1" xml:space="preserve"><value>Cada cópia é conferida, pra nunca guardar save corrompido.</value></data>
+  <data name="WtSavesP2" xml:space="preserve"><value>Quer ainda mais garantia? Mande pro **seu Google Drive**: na hora, toda semana ou todo mês.</value></data>
+  <data name="WtSavesP3" xml:space="preserve"><value>Precisou voltar? Escolha a cópia, confirme e pronto.</value></data>
+  <data name="WtSavesTry" xml:space="preserve"><value>Proteger meus saves</value></data>
+  <data name="WtDiary" xml:space="preserve"><value>Meu diário</value></data>
+  <data name="WtDiaryLead" xml:space="preserve"><value>Cada sessão, nota e conquista vira um capítulo do seu diário.</value></data>
+  <data name="WtDiaryP1" xml:space="preserve"><value>As **sessões entram sozinhas** enquanto você joga.</value></data>
+  <data name="WtDiaryP2" xml:space="preserve"><value>Ganhe medalhas e suba de nível jogando.</value></data>
+  <data name="WtDiaryP3" xml:space="preserve"><value>Sem ideia do que jogar? **O que jogar agora?** sugere pelo seu gosto.</value></data>
+  <data name="WtDiaryTry" xml:space="preserve"><value>Abrir meu diário</value></data>
+  <data name="WtNews" xml:space="preserve"><value>Novidades</value></data>
+  <data name="WtNewsLead" xml:space="preserve"><value>Olha só o que chegou nesta versão.</value></data>
+  <data name="WtNewsP1" xml:space="preserve"><value>Esta página aparece sozinha sempre que o Lotus atualiza.</value></data>
+  <data name="WtNewsP2" xml:space="preserve"><value>Para rever, vá em Configurações › Conheça o Lotus.</value></data>
+  <data name="WtNewsP3" xml:space="preserve"><value>O histórico completo fica na página de versões do Lotus no GitHub.</value></data>
+  <data name="WtNewsTry" xml:space="preserve"><value>Ver todas as versões</value></data>
+  <data name="WtWelcomeHeadline" xml:space="preserve"><value>Bora deixar o PC no jeito pra jogar?</value></data>
+  <data name="WtOptimizeHeadline" xml:space="preserve"><value>Modo jogo ligado em um clique</value></data>
+  <data name="WtGamesHeadline" xml:space="preserve"><value>Toda a sua biblioteca num lugar só</value></data>
+  <data name="WtScoreHeadline" xml:space="preserve"><value>Descubra do que o seu PC é capaz</value></data>
+  <data name="WtToolsHeadline" xml:space="preserve"><value>PC em dia, sem dor de cabeça</value></data>
+  <data name="WtSavesHeadline" xml:space="preserve"><value>Seu progresso guardado a sete chaves</value></data>
+  <data name="WtDiaryHeadline" xml:space="preserve"><value>Sua história de jogador, registrada</value></data>
+  <data name="WtNewsHeadline" xml:space="preserve"><value>Tem novidade no Lotus!</value></data>
+  <data name="WtProfile" xml:space="preserve"><value>Seu perfil</value></data>
+  <data name="WtProfileHeadline" xml:space="preserve"><value>Quem vai jogar hoje?</value></data>
+  <data name="WtProfileLead" xml:space="preserve"><value>Conecte sua conta Steam ou escolha um nome e uma foto. É assim que o Lotus vai te chamar.</value></data>
+  <data name="WtProfileP1" xml:space="preserve"><value>Nada de login nem senha: o Lotus só lê a conta Steam que já está neste PC.</value></data>
+  <data name="WtProfileP2" xml:space="preserve"><value>Prefere outro nome? Escolha o seu e uma foto.</value></data>
+  <data name="WtProfileP3" xml:space="preserve"><value>Dá pra mudar depois em Configurações › Editar perfil.</value></data>
+  <data name="WtProfileTry" xml:space="preserve"><value>Escolher perfil</value></data>
+  <data name="WtProfileSteam" xml:space="preserve"><value>Usar minha conta Steam</value></data>
+  <data name="WtProfileOwn" xml:space="preserve"><value>Usar outro nome</value></data>
+  <data name="WtProfileName" xml:space="preserve"><value>Seu nome de jogador</value></data>
+  <data name="WtProfilePhoto" xml:space="preserve"><value>Escolher foto</value></data>
+  <data name="WtProfileNoSteam" xml:space="preserve"><value>Não achamos uma conta Steam neste PC. Entre na Steam e ela aparece aqui sozinha, ou use outro nome.</value></data>
+  <data name="WtTheme" xml:space="preserve"><value>Seu visual</value></data>
+  <data name="WtThemeHeadline" xml:space="preserve"><value>Deixe o Lotus com a sua cara</value></data>
+  <data name="WtThemeLead" xml:space="preserve"><value>Escolha o modo, um tema pronto ou a sua cor favorita. Você já vê a mudança na hora.</value></data>
+  <data name="WtThemeP1" xml:space="preserve"><value>Dá pra trocar quando quiser em Configurações › Aparência.</value></data>
+  <data name="WtThemeP2" xml:space="preserve"><value>Os temas prontos têm cores próprias; a cor de destaque vale para os modos.</value></data>
+  <data name="WtThemeP3" xml:space="preserve"><value>Veja na hora e mude quantas vezes quiser: tudo é salvo quando você fecha o guia.</value></data>
+  <data name="WtThemeTry" xml:space="preserve"><value>Escolher visual</value></data>
+  <data name="WtThemeMode" xml:space="preserve"><value>Modo</value></data>
+  <data name="WtThemeReady" xml:space="preserve"><value>Temas prontos</value></data>
+  <data name="WtThemeAccent" xml:space="preserve"><value>Cor de destaque</value></data>
+  <data name="WtSavesDrive" xml:space="preserve"><value>Conectar</value></data>
+  <data name="WtSavesDriveTitle" xml:space="preserve"><value>Quer guardar também no Google Drive?</value></data>
+  <data name="WtSavesDriveHint" xml:space="preserve"><value>Conecte sua conta e suas cópias ficam seguras na nuvem, na pasta Lotus/Backups. O Lotus só enxerga os arquivos que ele mesmo cria.</value></data>
+  <data name="WtSavesDriveDone" xml:space="preserve"><value>Tudo certo! Escolha em Backup de saves se o envio é na hora, toda semana ou todo mês.</value></data>
+  <data name="WtLanguage" xml:space="preserve"><value>Idioma · Language</value></data>
+  <data name="WtScConfirm" xml:space="preserve"><value>Você no controle</value></data>
+  <data name="WtScUndo" xml:space="preserve"><value>Desfazer</value></data>
+  <data name="WtScHonest" xml:space="preserve"><value>Sem chute</value></data>
+  <data name="WtScPower" xml:space="preserve"><value>Plano de energia</value></data>
+  <data name="WtScGameMode" xml:space="preserve"><value>Modo de Jogo</value></data>
+  <data name="WtScRefresh" xml:space="preserve"><value>Taxa do monitor</value></data>
+  <data name="WtScPlay" xml:space="preserve"><value>Jogar</value></data>
+  <data name="WtScCpu" xml:space="preserve"><value>Processador</value></data>
+  <data name="WtScGpu" xml:space="preserve"><value>Placa de vídeo</value></data>
+  <data name="WtScBottleneck" xml:space="preserve"><value>Gargalo</value></data>
+  <data name="WtScCleanup" xml:space="preserve"><value>Limpeza</value></data>
+  <data name="WtScStartup" xml:space="preserve"><value>Inicialização</value></data>
+  <data name="WtScDisk" xml:space="preserve"><value>Saúde do disco</value></data>
+  <data name="WtScDrivers" xml:space="preserve"><value>Drivers</value></data>
+  <data name="WtScSaveCopy" xml:space="preserve"><value>Cópia conferida</value></data>
+  <data name="WtScSession" xml:space="preserve"><value>Sessão registrada</value></data>
+  <data name="WtScMedal" xml:space="preserve"><value>Nova medalha</value></data>
+  <data name="WtScExample" xml:space="preserve"><value>Ilustração</value></data>
+  <data name="SetTour" xml:space="preserve"><value>Conheça o Lotus</value></data>
+  <data name="SetTourHint" xml:space="preserve"><value>Rever o guia dos recursos ou as novidades desta versão.</value></data>
+  <data name="SetTourOpen" xml:space="preserve"><value>Ver o guia</value></data>
+  <data name="SetWhatsNewOpen" xml:space="preserve"><value>Novidades</value></data>
   <data name="SetUiSounds" xml:space="preserve"><value>Sons da interface</value></data>
   <data name="SetUiSoundsHint" xml:space="preserve"><value>Sons curtos e suaves ao concluir tarefas e navegar.</value></data>
   <data name="TrayOpen" xml:space="preserve"><value>Abrir o Lotus</value></data>
@@ -1285,6 +1406,9 @@ Não foi possível medir agora. Tente de novo em alguns segundos.</value></data>
   <data name="GdRedoTitle" xml:space="preserve"><value>Análise guiada</value></data>
   <data name="GdRedoHint" xml:space="preserve"><value>Analisa o PC de novo e pergunta o que mudar, como na primeira vez.</value></data>
   <data name="GdRedo" xml:space="preserve"><value>Rodar de novo</value></data>
+  <data name="GiShotClose" xml:space="preserve"><value>Fechar</value></data>
+  <data name="GiShotPrev" xml:space="preserve"><value>Foto anterior</value></data>
+  <data name="GiShotNext" xml:space="preserve"><value>Próxima foto</value></data>
   <data name="GiNoSynopsis" xml:space="preserve"><value>Sem sinopse disponível para este jogo.</value></data>
   <data name="GiRelease" xml:space="preserve"><value>Lançado em {0}</value></data>
   <data name="GiReleaseSoon" xml:space="preserve"><value>Previsto para {0}</value></data>
@@ -1939,6 +2063,8 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="DriverOldBody" xml:space="preserve"><value>Seu driver {0} da {1} tem mais de seis meses. Vale conferir se há um mais novo no site do fabricante.</value></data>
   <data name="DriverOpenPage" xml:space="preserve"><value>Abrir a página do driver</value></data>
   <data name="DriverLater" xml:space="preserve"><value>Agora não</value></data>
+  <data name="SetShowScsKiller" xml:space="preserve"><value>Mostrar o SCSKiller nas otimizações</value></data>
+  <data name="SetShowScsKillerHint" xml:space="preserve"><value>Desligado, o Lotus esconde o botão "Desligar SCSKiller", o "Preparar shaders" e o convite para instalar o SCSKiller. Nada muda nos seus jogos: o que já estava ligado ou desligado continua igual.</value></data>
   <data name="SetDriverNotices" xml:space="preserve"><value>Avisar quando sair driver de vídeo novo</value></data>
   <data name="SetDriverNoticesHint" xml:space="preserve"><value>Uma consulta por semana no site da NVIDIA (AMD e Intel: aviso de driver com mais de seis meses). O Lotus nunca baixa nem instala drivers.</value></data>
   <data name="WhyUnknownStutterTip" xml:space="preserve"><value>Dica: atualize o driver de vídeo e verifique os arquivos do jogo.</value></data>
@@ -2021,6 +2147,10 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="GsReasonHalfRate" xml:space="preserve"><value>O seu PC não sustenta a taxa do monitor, então o limite fica numa fração exata dela: menos FPS, mas cravado e liso, como em console.</value></data>
   <data name="IgVsyncTitle" xml:space="preserve"><value>Ligue o V-Sync e trave em {0} FPS</value></data>
   <data name="IgVsyncBody" xml:space="preserve"><value>Sem FreeSync/G-Sync, o segredo da fluidez de console é o FPS cravado na taxa do monitor (ou na metade). Ligue o V-Sync no jogo e use o botão Ligar do RivaTuner abaixo: o Lotus escolhe o modo certo e a linha do framepacer fica reta. O limite do próprio jogo fica igual ou acima do RivaTuner (ou desligado), nunca abaixo: um limitador manda.</value></data>
+  <data name="IgRamOnTitle" xml:space="preserve"><value>Memória livre para o jogo</value></data>
+  <data name="IgRamOnBody" xml:space="preserve"><value>Seu PC tem 16 GB de RAM ou menos, e jogos atuais usam boa parte disso. O perfil Jogo já libera memória quando o jogo abre. Ajude fechando o navegador e programas pesados, e marque com a estrela os que podem fechar sozinhos em Ferramentas › Liberar memória para jogar.</value></data>
+  <data name="IgRamOffTitle" xml:space="preserve"><value>Libere memória antes de jogar</value></data>
+  <data name="IgRamOffBody" xml:space="preserve"><value>Seu PC tem 16 GB de RAM ou menos, e jogos atuais usam boa parte disso: quando a RAM acaba, o jogo trava. Feche o navegador e programas pesados antes de jogar, ou ligue Liberar memória ao abrir um jogo no perfil Jogo (Otimizar meu PC) para o Lotus fazer isso sozinho. Os programas que podem fechar ficam em Ferramentas › Liberar memória para jogar.</value></data>
   <data name="IgVrrVsyncTitle" xml:space="preserve"><value>Com FreeSync/G-Sync: V-Sync no driver, não no jogo</value></data>
   <data name="IgVrrVsyncBody" xml:space="preserve"><value>Deixe o V-Sync ligado no painel da placa de vídeo e desligado no jogo. Com o limite 3 FPS abaixo da taxa do monitor, a tela acompanha cada quadro sem tearing e sem o atraso do V-Sync.</value></data>
   <data name="IgEnableVrrTitle" xml:space="preserve"><value>Ative o FreeSync/G-Sync do seu monitor</value></data>
@@ -2297,6 +2427,8 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="TsKindNoneNote" xml:space="preserve"><value>Só a cor de fundo, sem animação.</value></data>
   <data name="TsKindLotusNote" xml:space="preserve"><value>A arte original do Lotus, com a flor e as linhas em movimento.</value></data>
   <data name="TsBackdropNote" xml:space="preserve"><value>O fundo pausa sozinho com a janela minimizada ou com um jogo aberto, e fica parado com &quot;Reduzir animações&quot;.</value></data>
+  <data name="TsAnimateAnyway" xml:space="preserve"><value>Animar mesmo assim</value></data>
+  <data name="TsAnimateAnywayHint" xml:space="preserve"><value>Os “Efeitos de animação” do Windows estão desligados, por isso o fundo fica parado. Ligue aqui para o Lotus animar o fundo mesmo assim. Nada muda no Windows, e o fundo continua pausando com a janela minimizada ou com um jogo aberto.</value></data>
   <data name="TsAddColor" xml:space="preserve"><value>Adicionar cor</value></data>
   <data name="TsRemoveColor" xml:space="preserve"><value>Remover a última cor</value></data>
   <data name="TsReadGood" xml:space="preserve"><value>Leitura ótima</value></data>
@@ -2413,6 +2545,10 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="SpTurnOff" xml:space="preserve"><value>Desativar</value></data>
   <data name="SpAuto" xml:space="preserve"><value>Backup automático depois de jogar</value></data>
   <data name="SpKeep" xml:space="preserve"><value>Guardar</value></data>
+  <data name="SpKeepNote" xml:space="preserve"><value>Além delas, o Lotus guarda a última cópia de até duas semanas anteriores e, se o save encolher muito, a última cópia completa.</value></data>
+  <data name="SpShrankTitle" xml:space="preserve"><value>O save de {0} ficou bem menor</value></data>
+  <data name="SpShrankBody" xml:space="preserve"><value>Se você não começou um jogo novo nem apagou saves, seu progresso pode ter sumido. A cópia de {0} está guardada e pode ser restaurada.</value></data>
+  <data name="SpShrankOpen" xml:space="preserve"><value>Ver cópias</value></data>
   <data name="SpKeepItem" xml:space="preserve"><value>últimas {0} cópias</value></data>
   <data name="SpManage" xml:space="preserve"><value>Backups guardados</value></data>
   <data name="SpNoBackups" xml:space="preserve"><value>Nenhum backup ainda.</value></data>
@@ -2445,11 +2581,21 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="SpEnableBody" xml:space="preserve"><value>O Lotus vai copiar esta pasta para o seu PC e conferir a cópia. Os arquivos originais não são alterados.</value></data>
   <data name="SpRestoreTitle" xml:space="preserve"><value>Restaurar o backup de {0}?</value></data>
   <data name="SpRestoreBody" xml:space="preserve"><value>Antes de trocar qualquer arquivo, o Lotus guarda uma cópia de como seus saves estão agora. Se algo falhar, tudo volta como estava.</value></data>
+  <data name="SpNewerTitle" xml:space="preserve"><value>Há saves mais novos que este backup</value></data>
+  <data name="SpNewerBody" xml:space="preserve"><value>{0} arquivo(s) de save foram criados depois deste backup. Se ficarem na pasta, o jogo pode abrir um deles em vez do progresso restaurado.</value></data>
+  <data name="SpNewerFolders" xml:space="preserve"><value>Alguns estão em pastas novas e podem ser de outro mundo ou personagem. Confira a lista antes de marcar.</value></data>
+  <data name="SpNewerCheck" xml:space="preserve"><value>Retirar da pasta os saves mais novos (ficam guardados na cópia "Antes de restaurar")</value></data>
+  <data name="SpRestoreRemove" xml:space="preserve"><value>Serão retirados da pasta ({0}):</value></data>
   <data name="SpRestoreReplace" xml:space="preserve"><value>Serão substituídos ({0}):</value></data>
   <data name="SpRestoreCreate" xml:space="preserve"><value>Serão recriados ({0}):</value></data>
   <data name="SpRestoreKeep" xml:space="preserve"><value>Ficam como estão ({0}):</value></data>
   <data name="SpRestoreMore" xml:space="preserve"><value>… e mais {0}</value></data>
   <data name="SpRestoreRunning" xml:space="preserve"><value>O jogo parece estar aberto. Feche-o antes de restaurar.</value></data>
+  <data name="SpMoveTitle" xml:space="preserve"><value>O jogo agora usa outra pasta de usuário</value></data>
+  <data name="SpMoveBody" xml:space="preserve"><value>Este backup é do usuário Steam {0}, mas o jogo está salvando na pasta do usuário {1}. Sem colocar o save nela, o jogo pode continuar mostrando "Novo jogo".</value></data>
+  <data name="SpMoveCheck" xml:space="preserve"><value>Colocar o save na pasta que o jogo usa agora</value></data>
+  <data name="SpMoveOther" xml:space="preserve"><value>Marque só se os dois usuários forem você: os saves que já estão nessa pasta podem ser substituídos.</value></data>
+  <data name="SpRestoredMoved" xml:space="preserve"><value>Progresso colocado na pasta que o jogo usa agora. Abra o jogo para conferir: alguns jogos só aceitam o save do usuário que o criou. A cópia de antes também foi guardada.</value></data>
   <data name="SpRestoreConfirm" xml:space="preserve"><value>Restaurar</value></data>
   <data name="SpDeleteTitle" xml:space="preserve"><value>Excluir este backup?</value></data>
   <data name="SpDeleteBody" xml:space="preserve"><value>Esta cópia será apagada do seu PC. Seus saves atuais não são alterados.</value></data>
@@ -3174,8 +3320,8 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="LlWhyVrrReflex" xml:space="preserve"><value>Com G-Sync/FreeSync, o Reflex com limite de {0} FPS dá a resposta mais rápida sem perder a fluidez.</value></data>
   <data name="LlWhyVrrFluid" xml:space="preserve"><value>Com FreeSync/G-Sync, o ritmo cravado em {0} FPS mantém a imagem estável.</value></data>
   <data name="LlWhyScanline" xml:space="preserve"><value>A última análise mostrou que sobra força na placa. Sem o V-Sync, o RivaTuner sincroniza cada quadro com o monitor: fica fluido e com bem menos atraso.</value></data>
-  <data name="LlWhyFluid" xml:space="preserve"><value>O jogo não tem folga para o modo sem V-Sync. O ritmo cravado em {0} FPS com V-Sync deixa a imagem estável como em console.</value></data>
-  <data name="LlWhyFluidMeasure" xml:space="preserve"><value>Ritmo cravado em {0} FPS com V-Sync, estável como em console. Faça a análise em jogo (Ctrl + Shift + L): se sobrar força, o Lotus passa a recomendar a Resposta sem V-Sync, com menos atraso.</value></data>
+  <data name="LlWhyFluid" xml:space="preserve"><value>Ritmo cravado em {0} FPS com V-Sync: cada quadro fica na tela pelo mesmo tempo, estável como em console.</value></data>
+  <data name="LlWhyFluidMeasure" xml:space="preserve"><value>Ritmo cravado em {0} FPS com V-Sync, estável como em console. Com placa NVIDIA, o Reflex fica como opção em Personalizado.</value></data>
   <data name="LlNoteScanline" xml:space="preserve"><value>Perfil do RivaTuner: {0}. Desligue o V-Sync no jogo. Modo experimental: se aparecer uma linha cortando a imagem ou o jogo tremer, clique em Desligar. O Windows pede permissão porque o RivaTuner fica em Arquivos de Programas.</value></data>
   <data name="LlNoteReflexFixed" xml:space="preserve"><value>Perfil do RivaTuner: {0}. Ligue o V-Sync no jogo para a imagem não cortar. O Windows pede permissão porque o RivaTuner fica em Arquivos de Programas.</value></data>
   <data name="LlScanlineOn" xml:space="preserve"><value>Resposta sem V-Sync ligada neste jogo. Desligue o V-Sync no jogo.</value></data>
@@ -3277,7 +3423,10 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="OsPendingGame" xml:space="preserve"><value>Um jogo está aberto: o estilo novo entra quando ele fechar (o jogo não é interrompido).</value></data>
   <data name="OsPendingName" xml:space="preserve"><value>Vai entrar quando o jogo fechar: {0}.</value></data>
   <data name="OsAppliedReopened" xml:space="preserve"><value>Estilo ativado e RivaTuner reaberto. Seus limites de FPS e perfis continuam iguais.</value></data>
-  <data name="OsFailed" xml:space="preserve"><value>Não deu para trocar o estilo. Se o Windows pediu permissão e foi negado, tente de novo; se o RivaTuner não reabrir, abra-o pelo menu Iniciar.</value></data>
+  <data name="OsFailed" xml:space="preserve"><value>Não deu para trocar o estilo e nada foi mudado. Abra o RivaTuner uma vez pelo menu Iniciar, feche-o e tente de novo; se continuar, reinstale o RivaTuner.</value></data>
+  <data name="OsAppliedOpened" xml:space="preserve"><value>Estilo ativado e RivaTuner aberto. Abra o jogo para ver o overlay; seus limites de FPS e perfis continuam iguais.</value></data>
+  <data name="OsFailedUac" xml:space="preserve"><value>O Windows não deu permissão de administrador, então nada foi mudado. Clique de novo e responda &quot;Sim&quot; no aviso do Windows. Se o Windows pedir a senha de um administrador e você não tiver, peça para quem administra o computador aprovar: o RivaTuner só funciona com essa permissão.</value></data>
+  <data name="OsFailedPlugin" xml:space="preserve"><value>Este RivaTuner não tem o editor de overlay (OverlayEditor), que os estilos do Lotus usam. Atualize o RivaTuner para a versão mais nova (gratuito, no site oficial da Guru3D) e tente de novo.</value></data>
   <data name="ScorePickFromReq" xml:space="preserve"><value>Requisitos recomendados da Steam</value></data>
   <data name="ScoreConfHigh" xml:space="preserve"><value>Confiança alta · 2+ laboratórios</value></data>
   <data name="ScoreConfMid" xml:space="preserve"><value>Confiança média · 1 laboratório</value></data>
@@ -3301,6 +3450,17 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="BoNotificationsHint" xml:space="preserve"><value>O Windows só aplica esta chave depois de sair e entrar na conta, então ela pode não valer na mesma sessão. Para silenciar já, use o &quot;Não incomodar&quot; automático do Windows ao jogar (Configurações › Sistema › Notificações).</value></data>
   <data name="BoRecording" xml:space="preserve"><value>Desligar a gravação em segundo plano do Xbox</value></data>
   <data name="BoRecordingHint" xml:space="preserve"><value>A Game Bar para de gravar os últimos minutos enquanto você joga; volta quando o jogo fecha.</value></data>
+  <data name="BoCloseHeavy" xml:space="preserve"><value>Fechar programas pesados que você não usa no jogo</value></data>
+  <data name="BoCloseHeavyHint" xml:space="preserve"><value>Quando o jogo abre, o Lotus fecha normalmente, como no X, os programas abertos que estão usando mais de 250 MB, como navegadores e apps de anotação, e desliga o Subsistema Android. Eles reabrem minimizados quando o jogo fecha. Nunca fecha Steam e outras lojas, Discord, OBS, música, controle, overlays, o Claude nem o que estiver marcado como "Nunca encolher".</value></data>
+  <data name="BoCloseBrowsers" xml:space="preserve"><value>Fechar também os navegadores</value></data>
+  <data name="BoCloseBrowsersHint" xml:space="preserve"><value>Chrome, Edge, Opera, Firefox e outros navegadores entram na limpeza quando estão pesados. Desligue se você usa o navegador junto com o jogo, como um guia, uma live ou uma chamada.</value></data>
+  <data name="BoMemory" xml:space="preserve"><value>Liberar memória ao abrir um jogo</value></data>
+  <data name="BoMemoryHint" xml:space="preserve"><value>Os programas parados devolvem a RAM ao Windows, o Wallpaper Engine pausa e os programas da sua lista &quot;Fechar antes de jogar&quot; fecham normalmente. Tudo volta quando o jogo fecha. Para proteger um programa, marque o escudo &quot;Nunca encolher&quot; em Ferramentas › Liberar memória para jogar.</value></data>
+  <data name="PfWhyMemory" xml:space="preserve"><value>Uma vez, ao abrir o jogo: a RAM dos programas parados volta para o Windows e o jogo carrega com mais memória livre. Só fecham os programas que você pôs em "Fechar antes de jogar", e eles reabrem depois.</value></data>
+  <data name="BoMemoryFreedTitle" xml:space="preserve"><value>Memória liberada para o jogo</value></data>
+  <data name="BoMemoryNoticeBody" xml:space="preserve"><value>Na partida de {0} ({1}), o Lotus liberou {2} de RAM para o jogo.</value></data>
+  <data name="BoMemoryNoticeOk" xml:space="preserve"><value>Entendi</value></data>
+  <data name="PrKeepTip" xml:space="preserve"><value>Nunca encolher (o Lotus deixa este programa como está ao abrir um jogo)</value></data>
   <data name="BoPriority" xml:space="preserve"><value>Prioridade para o jogo</value></data>
   <data name="BoPriorityHint" xml:space="preserve"><value>Apps como navegador continuam abertos, só com prioridade menor enquanto você joga.</value></data>
   <data name="OpTabProfiles" xml:space="preserve"><value>Perfis</value></data>
@@ -3482,7 +3642,7 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="OwMoveDown" xml:space="preserve"><value>Descer {0}</value></data>
   <data name="OwHotkey" xml:space="preserve"><value>Ctrl+Alt+O muda o canto. O atalho escolhido acima mostra ou oculta a janela. Se outra aplicação usar a mesma combinação, escolha outra tecla.</value></data>
   <data name="OsPremiumNeon" xml:space="preserve"><value>Lotus Neon</value></data>
-  <data name="OsPremiumNeonShort" xml:space="preserve"><value>Cartão à direita, FPS grande e gráfico na base.</value></data>
+  <data name="OsPremiumNeonShort" xml:space="preserve"><value>Cartão à direita, FPS grande e gráfico na base. Ideal para quem joga com gerador de quadros: o FPS grande mostra os quadros que aparecem na tela.</value></data>
   <data name="OsPremiumNeonWhat" xml:space="preserve"><value>Cartão compacto com números brancos, GPU e CPU em linhas, memória e FRAMEPACER na base. Usa somente os sensores do RivaTuner. Posição preparada para 1920 × 1080; leituras sem suporte podem ficar indisponíveis.</value></data>
   <data name="OsPremiumPulse" xml:space="preserve"><value>Lotus Pulse Premium</value></data>
   <data name="OsPremiumPulseShort" xml:space="preserve"><value>Coluna à esquerda com gráfico central.</value></data>
@@ -3575,7 +3735,7 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="ScoreRequiresRelease" xml:space="preserve"><value>Para obter uma nota comparável, use a versão Release do Lotus. A compilação Debug serve apenas para diagnóstico.</value></data>
   <data name="GpTitle" xml:space="preserve"><value>Fluidez por jogo · opcional</value></data>
   <data name="GpIntro" xml:space="preserve"><value>Ajuste Hz e RivaTuner só para este jogo, mantendo a resolução.</value></data>
-  <data name="GpBeforeLaunch" xml:space="preserve"><value>Salve antes de abrir o jogo. O Hz muda com o jogo em primeiro plano e volta ao anterior no Alt+Tab ou ao fechar. Mantenha o Lotus aberto.</value></data>
+  <data name="GpBeforeLaunch" xml:space="preserve"><value>Aplique o preset antes de abrir o jogo. O Hz muda quando o jogo vem para a frente e só volta ao anterior quando o jogo fecha (Alt+Tab não mexe). Mantenha o Lotus aberto.</value></data>
   <data name="GpEnable" xml:space="preserve"><value>Usar Hz e RivaTuner personalizados neste jogo</value></data>
   <data name="GpMonitor" xml:space="preserve"><value>Monitor do jogo · resolução preservada</value></data>
   <data name="GpHz" xml:space="preserve"><value>Taxa de atualização durante o jogo</value></data>
@@ -3587,11 +3747,13 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="GpMode_back" xml:space="preserve"><value>Back Edge Sync · início do próximo quadro</value></data>
   <data name="GpMode_async" xml:space="preserve"><value>Async · limite sem compensação após atrasos</value></data>
   <data name="GpMode_responsive" xml:space="preserve"><value>NVIDIA Reflex · limitador do RivaTuner</value></data>
-  <data name="GpWhy_auto" xml:space="preserve"><value>Prioriza cadência regular sem ignorar a resposta. Front Edge é a base; com geração de quadros NVIDIA, prefere Reflex.</value></data>
+  <data name="GpWhy_auto" xml:space="preserve"><value>Borda da frente (Front Edge) para qualquer placa: cada quadro fica na tela pelo mesmo tempo e a linha fica reta. Com gerador de quadros na NVIDIA, usa o Reflex do RivaTuner, o único que funciona junto (sem G-Sync/FreeSync, com o V-Sync do driver).</value></data>
   <data name="GpWhy_fluid" xml:space="preserve"><value>Prioriza intervalos regulares entre chamadas Present. Não é V-Sync nem garante o menor atraso.</value></data>
   <data name="GpWhy_back" xml:space="preserve"><value>Sincroniza o fim de Present e o início do próximo quadro. Alternativa para comparar regularidade e resposta.</value></data>
   <data name="GpWhy_async" xml:space="preserve"><value>Mantém um intervalo mínimo entre quadros, sem compensar atrasos. Pode favorecer a resposta.</value></data>
   <data name="GpWhy_responsive" xml:space="preserve"><value>Limitador NVIDIA para Direct3D 11/12. Não substitui Reflex nativo do jogo; em APIs incompatíveis, pode voltar a Async.</value></data>
+  <data name="GpReflexSuggest" xml:space="preserve"><value>Sugestão para placa NVIDIA: os modos PC e Console usam a borda da frente, que deixa a linha mais reta. Se você prefere menos atraso, escolha o NVIDIA Reflex aqui e toque em &quot;Aplicar preset&quot;. Ligue o V-Sync no jogo.</value></data>
+  <data name="GpUseReflex" xml:space="preserve"><value>Escolher o Reflex</value></data>
   <data name="GpNvidia" xml:space="preserve"><value>GPU NVIDIA identificada. Reflex é oferecido conforme a API; os outros modos também estão disponíveis.</value></data>
   <data name="GpOtherGpu" xml:space="preserve"><value>Em AMD e outras GPUs, use Front Edge, Back Edge ou Async. O limitador NVIDIA Reflex não é oferecido.</value></data>
   <data name="GpApiUnknown" xml:space="preserve"><value>A API ainda não foi confirmada pelo RivaTuner. Reflex requer NVIDIA e Direct3D 11/12; compatibilidade só pode ser confirmada quando o jogo for detectado.</value></data>
@@ -3625,7 +3787,7 @@ Seus jogos e o Windows não são alterados.</value></data>
 <data name="TunePrepareShaders" xml:space="preserve"><value>Preparar shaders</value></data>
 <data name="TunePrepareShadersHint" xml:space="preserve"><value>Prepara o cache pelo SCSKiller. Use antes de jogar; não é necessário repetir a cada abertura.</value></data>
 <data name="GpGraphNote" xml:space="preserve"><value>O gráfico acompanha o ponto de medição do modo escolhido. Picos reais continuam visíveis; uma linha reta não mede sozinha a latência.</value></data>
-<data name="GpUnsaved" xml:space="preserve"><value>Opções alteradas. Salve antes de iniciar o jogo.</value></data>
+<data name="GpUnsaved" xml:space="preserve"><value>Opções alteradas. Toque em &quot;Aplicar preset&quot; antes de iniciar o jogo.</value></data>
 <data name="McTitle" xml:space="preserve"><value>Estúdio visual do monitor</value></data>
 <data name="McIntro" xml:space="preserve"><value>Escolha cores naturais ou um visual mais vivo. Teste antes de manter.</value></data>
 <data name="McMonitor" xml:space="preserve"><value>Monitor</value></data>
@@ -3728,6 +3890,24 @@ Seus jogos e o Windows não são alterados.</value></data>
 <data name="VsResultPending" xml:space="preserve"><value>Monitor não identificado. Reconecte-o para tentar restaurar; backup preservado.</value></data>
 <data name="VsResultInvalid" xml:space="preserve"><value>Conclua o teste atual ou confira os valores escolhidos.</value></data>
 <data name="ToolsAll" xml:space="preserve"><value>Todas as ferramentas</value></data>
+<data name="SetSavedPill" xml:space="preserve"><value>Salvo na hora</value></data>
+<data name="SetYouTitle" xml:space="preserve"><value>Você e o Lotus</value></data>
+<data name="SetYouHint" xml:space="preserve"><value>Seu perfil, as boas-vindas, o tour e o que há de novo.</value></data>
+<data name="SetUpdatesHint" xml:space="preserve"><value>Veja se há versão nova e como o Lotus se atualiza.</value></data>
+<data name="SetPanelApp" xml:space="preserve"><value>LOTUS E WINDOWS</value></data>
+<data name="SetPanelGames" xml:space="preserve"><value>JOGOS E AVISOS</value></data>
+<data name="ToolsAllShort" xml:space="preserve"><value>Todas</value></data>
+<data name="ToolSafePill" xml:space="preserve"><value>Nada muda sem você confirmar</value></data>
+<data name="ToolBadgeReadOnly" xml:space="preserve"><value>Somente leitura</value></data>
+<data name="ToolBadgeBonus" xml:space="preserve"><value>Bônus</value></data>
+<data name="ToolBadgeLowRisk" xml:space="preserve"><value>Baixo risco</value></data>
+<data name="ToolBadgeLive" xml:space="preserve"><value>Tempo real</value></data>
+<data name="ToolPanelSystem" xml:space="preserve"><value>Sistema, espaço &amp; rede</value></data>
+<data name="ToolPanelGames" xml:space="preserve"><value>Jogos, tela &amp; diagnóstico</value></data>
+<data name="ToolPanelCount" xml:space="preserve"><value>{0} utilitários</value></data>
+<data name="ToolPanelCountOne" xml:space="preserve"><value>1 utilitário</value></data>
+<data name="McCardHint" xml:space="preserve"><value>4 etapas com cenas medievais e ajuste completo.</value></data>
+<data name="CkRingTip" xml:space="preserve"><value>{0} de {1} itens conferidos estão em dia.</value></data>
 <data name="VsSuggestTitle" xml:space="preserve"><value>O Lotus prepara o ponto de partida</value></data>
 <data name="VsSuggestIntro" xml:space="preserve"><value>1. Escolha uso e iluminação → 2. Compare e refine na imagem → 3. Teste no monitor e confirme.</value></data>
 <data name="VsPurpose" xml:space="preserve"><value>Para que você usa o monitor?</value></data>
@@ -3782,6 +3962,23 @@ Seus jogos e o Windows não são alterados.</value></data>
 <data name="VsTileCurve" xml:space="preserve"><value>Curva de cor</value></data>
 <data name="VsTileGamma" xml:space="preserve"><value>Gamma</value></data>
 <data name="VsTileIntensity" xml:space="preserve"><value>Intensidade</value></data>
+<data name="VsTileMonitorBrightness" xml:space="preserve"><value>Brilho do monitor</value></data>
+<data name="VsTileMonitorContrast" xml:space="preserve"><value>Contraste do monitor</value></data>
+<data name="VsTileVibrance" xml:space="preserve"><value>Vibração digital</value></data>
+<data name="VsLayersMonitor" xml:space="preserve"><value>Brilho e contraste aqui são os do próprio monitor, os mesmos do menu nos botões dele. A vibração digital é a mesma do painel da placa de vídeo.</value></data>
+<data name="VsLayersNvidia" xml:space="preserve"><value>O Painel de controle NVIDIA também está ajustando as cores (brilho, contraste e gama próprios dele). Por isso os números de lá não batem com os daqui: o Lotus mostra o brilho e o contraste do próprio monitor e aplica a curva por cima do ajuste da NVIDIA. A vibração digital é a mesma nos dois. Para deixar as cores num lugar só sem mudar a imagem, use "Trazer o ajuste da NVIDIA para o Lotus" logo abaixo.</value></data>
+<data name="VsReplaced" xml:space="preserve"><value>Seu ajuste do Lotus não está mais na tela: o Painel NVIDIA, o driver de vídeo, um jogo ou o menu do monitor trocou as cores depois. Para aplicar outra vez, abra a prévia da sugestão e toque em "Aplicar no monitor".</value></data>
+<data name="VsLayersLotusOnly" xml:space="preserve"><value>✓ Ativo: as cores deste monitor estão só no Lotus. O Painel NVIDIA está neutro (lá deve mostrar brilho 50%, contraste 50% e gama 1,00, e é assim que fica). A gama do Lotus é contada a partir da imagem que você tinha antes. Brilho e contraste são os do próprio monitor.</value></data>
+<data name="VsAdopt" xml:space="preserve"><value>Trazer o ajuste da NVIDIA para o Lotus</value></data>
+<data name="VsAdoptRemembered" xml:space="preserve"><value>O Lotus guardou a imagem que você vê agora. Nada foi mudado.</value></data>
+<data name="VsAdoptSteps" xml:space="preserve"><value>1. Abra o Painel NVIDIA → Ajustar as configurações de cor da área de trabalho e toque em "Restaurar padrões". A tela vai mudar um pouco, é normal.
+2. Volte aqui e toque em "Continuar". O Lotus devolve a mesma imagem de antes, agora só por ele, e pergunta se você quer manter. Se você não fizer nada, volta sozinho.</value></data>
+<data name="VsAdoptOpenNvidia" xml:space="preserve"><value>Abrir Painel NVIDIA</value></data>
+<data name="VsAdoptContinue" xml:space="preserve"><value>Continuar</value></data>
+<data name="VsAdoptCancel" xml:space="preserve"><value>Cancelar</value></data>
+<data name="VsAdoptNoChange" xml:space="preserve"><value>A imagem ainda é a mesma: o Painel NVIDIA não foi restaurado. Toque em "Restaurar padrões" lá e depois em "Continuar" aqui.</value></data>
+<data name="VsAdoptForeign" xml:space="preserve"><value>A imagem guardada não era a do seu ajuste do Lotus, então o Lotus não consegue refazê-la com segurança. Use "Restaurar tudo antes do Lotus" e comece de novo.</value></data>
+<data name="VsAdoptPreview" xml:space="preserve"><value>Pronto: é a mesma imagem de antes, agora só pelo Lotus. Toque em "Manter estas cores" para confirmar.</value></data>
 <data name="VsTileSame" xml:space="preserve"><value>Igual ao atual</value></data>
 <data name="VsTileNow" xml:space="preserve"><value>Agora: {0}</value></data>
 <data name="VsTileMissing" xml:space="preserve"><value>Indisponível</value></data>
@@ -3816,14 +4013,432 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="GsBasisRequirements" xml:space="preserve"><value>requisitos recomendados da Steam</value></data>
   <data name="TuneGameLine" xml:space="preserve"><value>Com estes ajustes, este jogo deve rodar a cerca de {0} FPS no seu PC. Estimativa: {1}.</value></data>
   <data name="GsReasonTargetLower" xml:space="preserve"><value>Meta abaixo da taxa do monitor, numa fração exata dela (ou no que o PC sustenta com FreeSync/G-Sync): imagem estável em vez de oscilar.</value></data>
-  <data name="GsReasonPrefer60" xml:space="preserve"><value>Você ligou o 60 estilo console neste jogo: limite fixo em 60 FPS.</value></data>
-  <data name="Gs60Choice" xml:space="preserve"><value>60 estilo console, com gráficos melhores</value></data>
+  <data name="GsReasonPrefer60" xml:space="preserve"><value>Você ligou o Modo Console neste jogo: limite fixo em 60 FPS.</value></data>
+  <data name="Gs60Choice" xml:space="preserve"><value>Modo Console: 60 FPS com gráficos melhores</value></data>
   <data name="Gs60ChoiceHint" xml:space="preserve"><value>Por padrão o Lotus baixa os gráficos para acompanhar a taxa do monitor. Em 60 a imagem fica mais bonita; sem FreeSync/G-Sync, um quadro se repete de vez em quando e o movimento pode tremer um pouco.</value></data>
   <data name="Gs60ChoiceHintVrr" xml:space="preserve"><value>Por padrão o Lotus baixa os gráficos para acompanhar a taxa do monitor. Em 60, com FreeSync/G-Sync, a imagem fica mais bonita e continua fluida.</value></data>
   <data name="Gs60ChoiceHintCantHold" xml:space="preserve"><value>Seu PC não alcança a taxa do monitor neste jogo, então por padrão o Lotus trava numa fração exata dela, para a imagem ficar estável. Em 60 o jogo fica mais fluido; sem FreeSync/G-Sync, um quadro se repete de vez em quando.</value></data>
-  <data name="Gs60ChoicePlain" xml:space="preserve"><value>60 estilo console</value></data>
+  <data name="Gs60ChoicePlain" xml:space="preserve"><value>Modo Console: 60 FPS</value></data>
   <data name="Gs60ChoiceHintLighter" xml:space="preserve"><value>Seu PC já segura a taxa do monitor neste jogo. Em 60 a imagem fica igual e o jogo pesa menos (menos calor e consumo); sem FreeSync/G-Sync, um quadro se repete de vez em quando.</value></data>
-  <data name="Gs60Partial" xml:space="preserve"><value>60 estilo console: os gráficos ficaram em 60, mas a parte do RivaTuner/Hz não foi preparada. {0}</value></data>
+  <data name="Gs60Badge" xml:space="preserve"><value>Modo Console</value></data>
+  <data name="Gs60ChoiceWhat" xml:space="preserve"><value>Coloca 60 FPS no jogo e o RivaTuner logo abaixo dos 60 Hz reais, com o ritmo Fluidez (cada quadro na tela pelo mesmo tempo, como num console). Desligar volta ao que estava antes.</value></data>
+  <data name="Gs60Partial" xml:space="preserve"><value>Modo Console: os gráficos ficaram em 60, mas a parte do RivaTuner/Hz não foi preparada. {0}</value></data>
   <data name="GsReasonRamGame" xml:space="preserve"><value>Seu PC tem menos memória RAM do que este jogo recomenda: feche navegador e outros programas antes de jogar.</value></data>
+  <data name="GsLineRamRelief" xml:space="preserve"><value>Com 16 GB de RAM ou menos, memória livre faz diferença: feche navegador e programas pesados antes de jogar e marque com a estrela os que podem fechar em Ferramentas › Liberar memória para jogar. {0}</value></data>
+  <data name="GsRamReliefOn" xml:space="preserve"><value>O perfil Jogo já libera memória quando este jogo abre.</value></data>
+  <data name="GsRamReliefOff" xml:space="preserve"><value>Ligue &quot;Liberar memória ao abrir um jogo&quot; no perfil Jogo (Otimizar meu PC) para o Lotus fazer isso sozinho.</value></data>
   <data name="GsLineMeasureToLearn" xml:space="preserve"><value>Estimativa ainda incerta: com o jogo aberto, use &quot;Medir e ajustar&quot; ou &quot;Por que está travando?&quot;. O Lotus aprende quanto este jogo rende no seu PC e ajusta a sugestão sozinho.</value></data>
+  <data name="LlMode_fgvsync" xml:space="preserve"><value>Gerador de quadros sem G-Sync (V-Sync do driver)</value></data>
+  <data name="LlStateFgVsync" xml:space="preserve"><value>Gerador de quadros sem G-Sync ligado em {0} FPS</value></data>
+  <data name="LlWhyFrameGenVsync" xml:space="preserve"><value>Você usa o gerador de quadros num monitor sem G-Sync/FreeSync. O Lotus liga o V-Sync do driver NVIDIA só neste jogo e usa o limitador Reflex do RivaTuner em {0} FPS: a imagem fica lisa, sem rasgo, e a linha do frametime fica reta mesmo andando.</value></data>
+  <data name="LlNoteFgVsync" xml:space="preserve"><value>Perfil do RivaTuner: {0}, limitador Reflex. O V-Sync vem do driver NVIDIA só para este jogo. Deixe o gerador de quadros e o Reflex ligados no jogo e reabra o jogo se ele já estiver aberto. Desligar volta o perfil do RivaTuner e o V-Sync do driver como estavam.</value></data>
+  <data name="LlFgVsyncOn" xml:space="preserve"><value>Gerador de quadros sem G-Sync ligado neste jogo: V-Sync do driver NVIDIA ligado e limitador Reflex do RivaTuner.</value></data>
+  <data name="GpFrameGenFixedHint" xml:space="preserve"><value>Sem G-Sync/FreeSync: com o modo Automático, ao aplicar este preset o Lotus liga o V-Sync do driver NVIDIA só neste jogo, junto com o limitador Reflex do RivaTuner. Restaurar desfaz os dois.</value></data>
+  <data name="GpPreparedFgVsync" xml:space="preserve"><value>Preparado: gerador de quadros com V-Sync do driver NVIDIA e RivaTuner Reflex em {0} FPS; monitor em {1} Hz quando o jogo estiver em primeiro plano. Salvo não significa ativo.</value></data>
+  <data name="OsHotkeyTitle" xml:space="preserve"><value>Atalho para mostrar e esconder o overlay</value></data>
+  <data name="OsHotkeyHint" xml:space="preserve"><value>Fica guardado no próprio RivaTuner e funciona mesmo com o Lotus fechado. O Windows pede permissão uma vez para salvar.</value></data>
+  <data name="OsHotkeyNone" xml:space="preserve"><value>Nenhum (devolve o que o RivaTuner tinha)</value></data>
+  <data name="OsHotkeyCustom" xml:space="preserve"><value>{0} (definido no RivaTuner)</value></data>
+  <data name="OsHotkeySave" xml:space="preserve"><value>Usar este atalho</value></data>
+  <data name="OsHotkeyAfterburner" xml:space="preserve"><value>O MSI Afterburner também mostra e esconde o overlay com {0}.</value></data>
+  <data name="OsHotkeySaved" xml:space="preserve"><value>Pronto: {0} agora mostra e esconde o overlay no jogo.</value></data>
+  <data name="OsHotkeyRemoved" xml:space="preserve"><value>Atalho removido; o RivaTuner voltou ao que tinha antes.</value></data>
+  <data name="OsHotkeyFailed" xml:space="preserve"><value>Não deu para salvar o atalho e nada foi mudado. Tente de novo; se continuar, abra o RivaTuner uma vez e feche.</value></data>
+  <data name="OsHotkeyCloseGame" xml:space="preserve"><value>Feche o jogo antes de trocar o atalho (o RivaTuner precisa reabrir para usar a tecla nova).</value></data>
+  <data name="OsHotkeyAfterburnerSame" xml:space="preserve"><value>{0} já mostra e esconde o overlay pelo MSI Afterburner. Escolha outra tecla: se os dois usarem a mesma, um desfaz o outro.</value></data>
+  <data name="HkSummaryOn" xml:space="preserve"><value>O arquivo {1} na pasta do jogo é do {0}. O jogo carrega esse arquivo no lugar do arquivo do Windows.</value></data>
+  <data name="HkSummaryOff" xml:space="preserve"><value>O arquivo {1} do {0} está guardado com outro nome. O jogo usa o arquivo do próprio Windows.</value></data>
+  <data name="HkWhyTitle" xml:space="preserve"><value>Por que isso pode travar? (opcional)</value></data>
+  <data name="HkWhyScs" xml:space="preserve"><value>O SCSKiller ajuda a evitar travadas preparando os shaders do jogo com antecedência. Para isso, ele deixa um arquivo próprio (d3d12.dll) na pasta do jogo, que fica entre o jogo e a placa de vídeo enquanto você joga. Na maioria dos jogos isso não atrapalha, mas em alguns pode causar pequenas travadas. Desligar deixa o jogo falar direto com a placa de vídeo, o que pode deixar a imagem mais lisa nesses casos. É opcional: só vale a pena se o jogo estiver travando. Nada é apagado, e apertar de novo volta como estava.</value></data>
+  <data name="HkWhyOther" xml:space="preserve"><value>Programas como ReShade, OptiScaler ou mods deixam um arquivo com nome do Windows na pasta do jogo, que fica entre o jogo e o Windows enquanto você joga. Na maioria dos jogos isso não atrapalha, mas em alguns pode causar pequenas travadas. Desligar deixa o jogo usar o arquivo do próprio Windows, o que pode deixar a imagem mais lisa nesses casos. É opcional: só vale a pena se o jogo estiver travando, e enquanto estiver desligado o programa ou mod não funciona. Nada é apagado, e apertar de novo volta como estava.</value></data>
+  <data name="HkOff" xml:space="preserve"><value>Desligar {0}</value></data>
+  <data name="HkDoneOff" xml:space="preserve"><value>Desligado. Jogue um pouco e veja se ficou mais liso. Para voltar, aperte o botão de novo.</value></data>
+  <data name="HkDoneOn" xml:space="preserve"><value>Voltou como estava. O jogo volta a carregar o {0}.</value></data>
+  <data name="HkRunning" xml:space="preserve"><value>Feche o jogo antes: o arquivo está em uso. Nada foi alterado.</value></data>
+  <data name="HkNoAccess" xml:space="preserve"><value>O Windows não deixou mudar esse arquivo (pasta protegida). Nada foi alterado.</value></data>
+  <data name="HkConflict" xml:space="preserve"><value>Já existe nessa pasta uma cópia guardada diferente do {0} (talvez de outra versão do programa). Para não perder nenhum dos dois, nada foi alterado.</value></data>
+  <data name="HkMissing" xml:space="preserve"><value>O arquivo não está mais lá. Nada foi alterado.</value></data>
+  <data name="MzTitle" xml:space="preserve"><value>Compressão de memória</value></data>
+  <data name="MzWhat" xml:space="preserve"><value>Quando a RAM enche, o Windows guarda parte dela comprimida na própria memória em vez de mandar para o disco, que é bem mais lento. O serviço SysMain ajuda nisso. Alguns "otimizadores" desligam os dois.</value></data>
+  <data name="MzOn" xml:space="preserve"><value>Ligada. Compressão: {0} · SysMain: {1}</value></data>
+  <data name="MzOff" xml:space="preserve"><value>Desligada. Compressão: {0} · SysMain: {1}</value></data>
+  <data name="MzStateOn" xml:space="preserve"><value>ativa</value></data>
+  <data name="MzStateOff" xml:space="preserve"><value>desligada</value></data>
+  <data name="MzSysMainAutomatic" xml:space="preserve"><value>automático</value></data>
+  <data name="MzSysMainManual" xml:space="preserve"><value>manual</value></data>
+  <data name="MzSysMainDisabled" xml:space="preserve"><value>desativado</value></data>
+  <data name="MzSysMainUnknown" xml:space="preserve"><value>não verificado</value></data>
+  <data name="MzStopped" xml:space="preserve"><value>(parado)</value></data>
+  <data name="MzOnAdvice" xml:space="preserve"><value>Está como o Windows vem de fábrica. Nada a fazer.</value></data>
+  <data name="MzOffAdvice" xml:space="preserve"><value>Com bastante RAM a diferença tende a ser menor. Ligar é opcional.</value></data>
+  <data name="MzOffAdviceSmall" xml:space="preserve"><value>Recomendado para PCs com até 16 GB. No PC do estudo do Stellar Blade (16 GB), ligar os dois e reiniciar reduziu as travadas acima de 50 ms de uma mediana de 14,5 para 3,5 a cada 5 minutos. A melhora veio junto com o reinício, e o resultado pode ser outro no seu PC.</value></data>
+  <data name="MzRestartPending" xml:space="preserve"><value>Mudança feita. Reinicie o PC para ela valer.</value></data>
+  <data name="MzEnable" xml:space="preserve"><value>Ligar compressão de memória</value></data>
+  <data name="MzUndo" xml:space="preserve"><value>Desfazer</value></data>
+  <data name="MzConfirmTitle" xml:space="preserve"><value>Ligar a compressão de memória?</value></data>
+  <data name="MzConfirmBody" xml:space="preserve"><value>O Lotus vai ligar o serviço SysMain (automático) e a compressão de memória do Windows. O Windows vai pedir permissão de administrador. Depois é preciso reiniciar o PC para valer. O estado de agora fica guardado, e Desfazer volta como estava.</value></data>
+  <data name="MzUndoConfirmTitle" xml:space="preserve"><value>Voltar como estava?</value></data>
+  <data name="MzUndoConfirmBody" xml:space="preserve"><value>O Lotus vai devolver a compressão de memória e o SysMain ao estado de antes da mudança. O Windows vai pedir permissão de administrador, e depois é preciso reiniciar o PC.</value></data>
+  <data name="MzWorking" xml:space="preserve"><value>Aguardando a permissão do Windows…</value></data>
+  <data name="MzDeclined" xml:space="preserve"><value>A permissão de administrador não foi dada. Nada foi alterado.</value></data>
+  <data name="MzEnabled" xml:space="preserve"><value>Ligado. Reinicie o PC para valer.</value></data>
+  <data name="MzUndone" xml:space="preserve"><value>Voltou como estava. Reinicie o PC para valer.</value></data>
+  <data name="MzError" xml:space="preserve"><value>O Windows não concluiu a mudança: {0}</value></data>
+  <data name="MzDone" xml:space="preserve"><value>Pronto</value></data>
+  <data name="HkTitle" xml:space="preserve"><value>{0} neste jogo</value></data>
+  <data name="HkPressHint" xml:space="preserve"><value>Apertar desliga só neste jogo. Apertar de novo volta como estava.</value></data>
+  <data name="HkPressedHint" xml:space="preserve"><value>Apertado: está desligado neste jogo. Aperte de novo para voltar como estava.</value></data>
+  <data name="RtssNotOpenedStart" xml:space="preserve"><value>O RivaTuner está fechado e não abriu junto com o Lotus. Abra o RivaTuner antes de jogar: sem ele, o Modo Console, o limite de FPS e o overlay do Lotus não funcionam.</value></data>
+  <data name="GpSession_rtss-closed" xml:space="preserve"><value>O RivaTuner estava fechado, então o limite de FPS e a troca de Hz deste jogo não valeram agora. O Lotus já abriu o RivaTuner: feche o jogo e abra de novo para valer.</value></data>
+  <data name="WhyHitchPart" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="WhyHitchSplit" xml:space="preserve"><value>Das **{0} travadas** acima de 50 ms, a causa provável de cada uma foi: {1}.</value></data>
+  <data name="WhyHitchApps" xml:space="preserve"><value>Quem mais usava a RAM: {0}.</value></data>
+  <data name="WhyHitchNameCpu" xml:space="preserve"><value>processador/jogo</value></data>
+  <data name="WhyHitchNameMemory" xml:space="preserve"><value>memória</value></data>
+  <data name="WhyHitchNameDisk" xml:space="preserve"><value>disco</value></data>
+  <data name="WhyHitchNameGpu" xml:space="preserve"><value>placa de vídeo</value></data>
+  <data name="WhyHitchCpuTitle" xml:space="preserve"><value>As travadas vêm do processador e do próprio jogo</value></data>
+  <data name="WhyHitchCpuBody" xml:space="preserve"><value>{0} Nesses momentos a placa de vídeo estava folgada, sem leitura de disco nem de memória a mais: o jogo travou fazendo alguma tarefa própria (como preparar shaders ou carregar uma área). Pré-compilar os shaders, baixar opções que pesam no processador (multidão, distância de visão, sombras) e fechar programas abertos costuma ajudar. Em processadores com pouco cache, parte disso não some só com ajustes.</value></data>
+  <data name="WhyHitchCpuTip" xml:space="preserve"><value>Dica: baixe multidão, distância de visão e sombras.</value></data>
+  <data name="WhyHitchMemoryTitle" xml:space="preserve"><value>As travadas vêm da memória RAM cheia</value></data>
+  <data name="WhyHitchMemoryBody" xml:space="preserve"><value>{0} Nesses momentos o Windows estava buscando de volta no disco partes da memória que não cabiam na RAM. Feche programas pesados antes de jogar e confira se a compressão de memória está ligada (Ferramentas › Windows em dia). Mais RAM resolve de vez.</value></data>
+  <data name="WhyHitchMemoryTip" xml:space="preserve"><value>Dica: feche programas pesados e confira a compressão de memória.</value></data>
+  <data name="WhyHitchDiskTitle" xml:space="preserve"><value>As travadas vêm de leitura de disco</value></data>
+  <data name="WhyHitchDiskBody" xml:space="preserve"><value>{0} Nesses momentos o jogo estava lendo muitos arquivos. Isso é comum ao entrar numa área nova. Instalar o jogo num SSD (de preferência NVMe) e deixar espaço livre no disco ajuda.</value></data>
+  <data name="WhyHitchDiskTip" xml:space="preserve"><value>Dica: instale o jogo num SSD.</value></data>
+  <data name="WhyHitchGpuTitle" xml:space="preserve"><value>As travadas vêm da placa de vídeo no limite</value></data>
+  <data name="WhyHitchGpuBody" xml:space="preserve"><value>{0} Nesses momentos a placa de vídeo estava 100% ocupada. Baixar resolução, texturas ou usar DLSS/FSR num modo mais leve dá folga para os picos.</value></data>
+  <data name="WhyHitchGpuTip" xml:space="preserve"><value>Dica: use DLSS/FSR num modo mais leve.</value></data>
+  <data name="GsMeasureNoFrames" xml:space="preserve"><value>Nenhum quadro do jogo chegou nos primeiros 10 segundos, então a medição parou. O jogo precisa estar na tela e rodando (não no menu de pausa nem minimizado). Se estava, tente de novo: o Lotus fecha sozinho gravações antigas que tenham ficado presas.</value></data>
+  <data name="ScNotRead" xml:space="preserve"><value>Cache de shaders da NVIDIA: não verificado.</value></data>
+  <data name="ScDefault" xml:space="preserve"><value>Cache de shaders da NVIDIA: tamanho padrão do driver.</value></data>
+  <data name="ScUnlimited" xml:space="preserve"><value>Cache de shaders da NVIDIA: Ilimitado. Bom para jogos que preparam shaders durante o jogo.</value></data>
+  <data name="ScOff" xml:space="preserve"><value>Cache de shaders da NVIDIA: desligado. Assim o jogo prepara os shaders de novo toda vez e trava mais. Para ligar: Painel de Controle da NVIDIA › Gerenciar configurações 3D › Tamanho do cache do shader (escolha 10 GB ou Ilimitado).</value></data>
+  <data name="ScSmall" xml:space="preserve"><value>Cache de shaders da NVIDIA: {0}. É pouco para jogos atuais. No Painel de Controle da NVIDIA › Gerenciar configurações 3D › Tamanho do cache do shader, escolha 10 GB ou Ilimitado.</value></data>
+  <data name="ScSize" xml:space="preserve"><value>Cache de shaders da NVIDIA: {0}.</value></data>
+  <data name="ScDriverNote" xml:space="preserve"><value>Cada atualização do driver de vídeo zera esse cache: nas primeiras partidas depois dela, o jogo pode travar mais ao passar por cada área pela primeira vez.</value></data>
+  <data name="TrayGameCrashedTitle" xml:space="preserve"><value>O jogo travou</value></data>
+  <data name="TrayGameCrashed" xml:space="preserve"><value>{0} travou e só a janela de erro ficou aberta. O tempo dela não conta no diário.</value></data>
+  <data name="TrayConsoleOff_contested" xml:space="preserve"><value>Modo Console parado: outro programa insistia em mudar a taxa da tela.</value></data>
+  <data name="TrayConsoleOff_rtss-closed" xml:space="preserve"><value>Modo Console não está ativo: o RivaTuner estava fechado. Feche e abra o jogo de novo.</value></data>
+  <data name="TrayConsoleOff_other" xml:space="preserve"><value>Modo Console não está ativo neste jogo. Abra o Lotus para ver o motivo.</value></data>
+  <data name="RtssOpenedReopen" xml:space="preserve"><value>RivaTuner aberto agora. Feche e abra o jogo para o limite e o overlay funcionarem.</value></data>
+  <data name="FgChosenButOff" xml:space="preserve"><value>Você marcou que usa o gerador de quadros, mas na medição o jogo não estava gerando quadros. Se quer o gerador, ligue pelo menu do jogo (editar o arquivo de configuração não liga). Se não quer, pode deixar como está: o limitador escolhido continua valendo.</value></data>
+  <data name="FgOnButNotChosen" xml:space="preserve"><value>Na medição o jogo estava gerando quadros, mas a opção &quot;Uso o gerador de quadros neste jogo&quot; está desmarcada. Marque-a para o Lotus escolher o limitador certo.</value></data>
+  <data name="WhyGameCapUncapTitle" xml:space="preserve"><value>O limite do jogo está abaixo da taxa da tela</value></data>
+  <data name="WhyGameCapUncapBody" xml:space="preserve"><value>O jogo está preso em **{0}** sem FreeSync/G-Sync, então a tela repete quadros e a imagem dá trancos. A placa sobra para a taxa da tela: tire o limite de FPS no menu do jogo e, em Otimizar este jogo, ligue o limite do RivaTuner logo abaixo da taxa real. No Wukong, neste PC, isso levou de 75% para 99,8% dos quadros no ritmo. Se o FPS não segurar, use o Modo Console a 60 Hz.</value></data>
+  <data name="WhyGameCapUncapTip" xml:space="preserve"><value>Dica: sem limite no jogo e RivaTuner logo abaixo da taxa da tela.</value></data>
+  <data name="WhyGameCapConsoleTitle" xml:space="preserve"><value>O limite do jogo está abaixo da taxa da tela</value></data>
+  <data name="WhyGameCapConsoleBody" xml:space="preserve"><value>O jogo está preso em **{0}** sem FreeSync/G-Sync, então a tela repete quadros e a imagem dá trancos. A placa não tem folga para a taxa da tela, então o melhor é o **Modo Console**: a tela vai para 60 Hz enquanto você joga e os quadros ficam no ritmo. Ligue em Otimizar este jogo › Modo Console.</value></data>
+  <data name="WhyGameCapConsoleTip" xml:space="preserve"><value>Dica: Modo Console a 60 Hz.</value></data>
+  <data name="WhyGameCapBothTitle" xml:space="preserve"><value>O limite do jogo está abaixo da taxa da tela</value></data>
+  <data name="WhyGameCapBothBody" xml:space="preserve"><value>O jogo está preso em **{0}** sem FreeSync/G-Sync, então a tela repete quadros e a imagem dá trancos. Há duas saídas: tirar o limite no menu do jogo e ligar o limite do RivaTuner logo abaixo da taxa real (se o PC segurar), ou usar o **Modo Console** a 60 Hz. O tempo da placa por quadro não foi medido neste jogo, por isso o Lotus não escolhe uma delas.</value></data>
+  <data name="WhyGameCapBothTip" xml:space="preserve"><value>Dica: sem limite no jogo, ou Modo Console a 60 Hz.</value></data>
+  <data name="LtMode_responsive" xml:space="preserve"><value>Reflex do RivaTuner</value></data>
+  <data name="LtMode_fluid" xml:space="preserve"><value>Borda da frente do RivaTuner</value></data>
+  <data name="LtMode_game" xml:space="preserve"><value>Limitador do próprio jogo</value></data>
+  <data name="LtEyebrow" xml:space="preserve"><value>Limitador do RivaTuner</value></data>
+  <data name="LtResultLine" xml:space="preserve"><value>• {0}: {1} quadros fora do ritmo por minuto · {2}</value></data>
+  <data name="LtLatency" xml:space="preserve"><value>latência {0} ms (p95 {1} ms)</value></data>
+  <data name="LtNoLatency" xml:space="preserve"><value>latência não medida (o jogo não tem Reflex)</value></data>
+  <data name="LtNextTitle" xml:space="preserve"><value>Testar o {0} na próxima partida?</value></data>
+  <data name="LtNextBody" xml:space="preserve"><value>Sua placa NVIDIA também aceita o Reflex do RivaTuner, que costuma responder mais rápido. O Lotus mediu a borda da frente durante a partida, sem mudar nada. Este aviso não aparece de novo; dá para trocar quando quiser em Personalizado.</value></data>
+  <data name="LtBestTitle" xml:space="preserve"><value>{0} ficou melhor em {1}</value></data>
+  <data name="LtBestBody" xml:space="preserve"><value>Medido nas suas partidas: menos quadros fora do ritmo e, quando empata, menor latência. Usar este a partir da próxima partida?</value></data>
+  <data name="LtUseBest" xml:space="preserve"><value>Usar este</value></data>
+  <data name="LtTryNext" xml:space="preserve"><value>Testar na próxima</value></data>
+  <data name="LtLater" xml:space="preserve"><value>Agora não</value></data>
+  <data name="PpTitle" xml:space="preserve"><value>Linha reta ou menor latência</value></data>
+  <data name="PpChoose" xml:space="preserve"><value>Como o Modo Console limita este jogo</value></data>
+  <data name="PpStraight" xml:space="preserve"><value>Linha reta (padrão): RivaTuner logo abaixo da taxa da tela</value></data>
+  <data name="PpLatency" xml:space="preserve"><value>Menor latência: limitador do próprio jogo, RivaTuner sem limite</value></data>
+  <data name="PpMeasured" xml:space="preserve"><value>medida aqui: {0} ms (p95 {1} ms)</value></data>
+  <data name="PpNotMeasured" xml:space="preserve"><value>latência ainda não medida</value></data>
+  <data name="PpLatencyHint" xml:space="preserve"><value>Em &quot;Menor latência&quot;, ponha o limite de FPS do jogo em {0} no menu do jogo. No Gothic, neste PC, foi 36 ms em vez de 46, com alguns quadros dobrados a mais.</value></data>
+  <data name="PpSetLatency" xml:space="preserve"><value>Pronto: o RivaTuner não limita mais este jogo. Ponha o limite no menu do jogo.</value></data>
+  <data name="PpSetStraight" xml:space="preserve"><value>Pronto: o RivaTuner volta a limitar este jogo logo abaixo da taxa da tela.</value></data>
+  <data name="PpTrials" xml:space="preserve"><value>Medido nas suas partidas (uma vez por limitador):</value></data>
+  <data name="PpCeiling" xml:space="preserve"><value>Latência máxima que você aceita (ms)</value></data>
+  <data name="PpCeilingNone" xml:space="preserve"><value>sem teto</value></data>
+  <data name="PpCeilingHint" xml:space="preserve"><value>O Lotus não sugere limitadores nem presets que passem desse valor. 0 = sem teto. Vale para todos os jogos.</value></data>
+  <data name="GsLatencyP95" xml:space="preserve"><value>latência {0} ms (p95 {1} ms)</value></data>
+  <data name="GsLatencyOverCeiling" xml:space="preserve"><value>acima do seu teto de {0} ms</value></data>
+  <data name="OvLatencyTitle" xml:space="preserve"><value>Mostrar a latência nos overlays do Lotus (linha LAT)</value></data>
+  <data name="OvLatencyHint" xml:space="preserve"><value>Mostra a PC Latency contada como no NVIDIA App: do comando chegar ao PC até o quadro ir para a tela, na média dos últimos 3 segundos. Só funciona em jogos com NVIDIA Reflex; nos outros, mostra &quot;LAT --&quot;. Ao ligar, o Lotus baixa a PresentMon oficial (1 MB, uma vez) e a coloca na pasta do RivaTuner, com sua permissão; ao desligar com um estilo do Lotus em uso, tudo volta como era.</value></data>
+  <data name="OsFailedPresentMon" xml:space="preserve"><value>A linha de latência não ficou pronta: o Lotus não conseguiu baixar ou conferir a PresentMon oficial, ou o RivaTuner não a aceitou. Confira a internet e tente de novo, ou desligue a linha LAT para usar o overlay sem ela.</value></data>
+  <data name="OvLatencyRestart" xml:space="preserve"><value>Pronto. A linha aparece (ou some) da próxima vez que o RivaTuner abrir.</value></data>
+  <data name="PmHeading" xml:space="preserve"><value>Escolha seu tipo de jogo</value></data>
+  <data name="PmIntro" xml:space="preserve"><value>Cada modo prepara o RivaTuner para este jogo agora e troca a taxa da tela só enquanto o jogo estiver na frente. Nada muda até você escolher.</value></data>
+  <data name="PmTitle_pc" xml:space="preserve"><value>Modo PC</value></data>
+  <data name="PmTitle_console" xml:space="preserve"><value>Modo Console</value></data>
+  <data name="PmTitle_custom" xml:space="preserve"><value>Personalizado</value></data>
+  <data name="PmWhat_pc" xml:space="preserve"><value>A maior fluidez possível: a tela na taxa mais alta que ela tem.</value></data>
+  <data name="PmWhat_console" xml:space="preserve"><value>Como num console: 60 quadros sempre iguais, com a imagem estável e mais folga para o PC.</value></data>
+  <data name="PmWhat_custom" xml:space="preserve"><value>Você escolhe cada detalhe da fluidez deste jogo.</value></data>
+  <data name="PmLineHz" xml:space="preserve"><value>Tela em {0} Hz enquanto o jogo estiver na frente</value></data>
+  <data name="PmLineHzVrr" xml:space="preserve"><value>Tela em {0} Hz com G-Sync/FreeSync</value></data>
+  <data name="PmLineHzUnknown" xml:space="preserve"><value>Taxa da tela não encontrada nesta resolução</value></data>
+  <data name="PmLineFrontEdge" xml:space="preserve"><value>RivaTuner em {0} FPS, sincronia pela borda da frente</value></data>
+  <data name="PmLineReflex" xml:space="preserve"><value>RivaTuner em {0} FPS no modo Reflex</value></data>
+  <data name="PmLineFgVsync" xml:space="preserve"><value>V-Sync do driver NVIDIA e Reflex do RivaTuner, só neste jogo</value></data>
+  <data name="PmLineFrameGen" xml:space="preserve"><value>Gerador de quadros ligado no menu do jogo: mais fluidez, um pouco mais de atraso</value></data>
+  <data name="PmLineConsoleGraphics" xml:space="preserve"><value>Gráficos pensados para 60 FPS firmes</value></data>
+  <data name="PmLinePcGraphics" xml:space="preserve"><value>Exige mais do processador e da placa de vídeo</value></data>
+  <data name="PmCustom1" xml:space="preserve"><value>Taxa da tela e limite de FPS</value></data>
+  <data name="PmCustom2" xml:space="preserve"><value>Tipo de limitador do RivaTuner</value></data>
+  <data name="PmCustom3" xml:space="preserve"><value>Linha reta ou menor latência, e a latência máxima</value></data>
+  <data name="PmSelected" xml:space="preserve"><value>Em uso</value></data>
+  <data name="PmChoose" xml:space="preserve"><value>Usar este modo</value></data>
+  <data name="PmApplyAgain" xml:space="preserve"><value>Aplicar de novo</value></data>
+  <data name="PmOpenCustom" xml:space="preserve"><value>Personalizar</value></data>
+  <data name="PmBack" xml:space="preserve"><value>Voltar aos modos</value></data>
+  <data name="PmUseFrameGen" xml:space="preserve"><value>Desejo usar FrameGen (gerador de quadros) neste jogo</value></data>
+  <data name="PmFrameGenHint" xml:space="preserve"><value>Marcar não liga o gerador: ligue no menu do próprio jogo. Aqui o Lotus só ajusta o que os cartões preparam (V-Sync do driver + Reflex do RivaTuner na NVIDIA sem G-Sync/FreeSync) e deixa de mostrar a latência nas medições, porque com o gerador ela não reflete o atraso real.</value></data>
+  <data name="PmConfirmTitle_pc" xml:space="preserve"><value>Usar o Modo PC neste jogo?</value></data>
+  <data name="PmConfirmTitle_console" xml:space="preserve"><value>Usar o Modo Console neste jogo?</value></data>
+  <data name="PmConfirmTitle_custom" xml:space="preserve"><value>Usar o seu Personalizado neste jogo?</value></data>
+  <data name="PmCustomNothingSaved" xml:space="preserve"><value>Abra Personalizar e toque em &quot;Aplicar preset&quot; uma vez para usar este modo.</value></data>
+  <data name="PmCustomCleared" xml:space="preserve"><value>Preset do Personalizado apagado. Nada mudou no RivaTuner.</value></data>
+  <data name="PmApplyPreset" xml:space="preserve"><value>Aplicar preset</value></data>
+  <data name="PmConfirmBody" xml:space="preserve"><value>O Lotus vai preparar o perfil deste jogo no RivaTuner (o Windows pede permissão) e trocar a taxa da tela só enquanto o jogo estiver na frente. Dá para voltar escolhendo outro modo.</value></data>
+  <data name="PmLastMeasured" xml:space="preserve"><value>Última medição: {0} FPS de média, 1% low {1}</value></data>
+  <data name="PmEyebrow_pc" xml:space="preserve"><value>Máxima fluidez</value></data>
+  <data name="PmEyebrow_console" xml:space="preserve"><value>Estabilidade</value></data>
+  <data name="PmEyebrow_custom" xml:space="preserve"><value>Do seu jeito</value></data>
+  <data name="PmHeroSub" xml:space="preserve"><value>RivaTuner em {0} FPS</value></data>
+  <data name="PmHeroCustom" xml:space="preserve"><value>Você decide</value></data>
+  <data name="PmHeroCustomSub" xml:space="preserve"><value>Taxa, limitador e latência</value></data>
+  <data name="PmFrameGenReapply" xml:space="preserve"><value>Para valer no modo em uso, aperte &quot;Aplicar de novo&quot; no cartão dele.</value></data>
+  <data name="PmHeaderEyebrow" xml:space="preserve"><value>Perfil de desempenho</value></data>
+  <data name="PmHeroInUse" xml:space="preserve"><value>Em uso agora · {0}</value></data>
+  <data name="PmHeroPreview" xml:space="preserve"><value>Só olhando · nada muda até você escolher</value></data>
+  <data name="PmScreen" xml:space="preserve"><value>Tela</value></data>
+  <data name="PmAuto" xml:space="preserve"><value>Automático</value></data>
+  <data name="PmFree" xml:space="preserve"><value>Livre</value></data>
+  <data name="PmFps" xml:space="preserve"><value>{0} FPS</value></data>
+  <data name="PmTailored" xml:space="preserve"><value>Sob medida</value></data>
+  <data name="PmPaceTitle" xml:space="preserve"><value>Prévia de frame-time</value></data>
+  <data name="PmPaceTag" xml:space="preserve"><value>{0} ms por quadro</value></data>
+  <data name="PmPaceManual" xml:space="preserve"><value>Ajuste manual</value></data>
+  <data name="PmPreviewBadge" xml:space="preserve"><value>Prévia · não é medição</value></data>
+  <data name="PmPreviewNote" xml:space="preserve"><value>Prévia ilustrativa do que cada modo busca, não é uma medição do seu PC. Para medir de verdade, use Por que está travando? com o jogo aberto.</value></data>
+  <data name="PmBarFluency" xml:space="preserve"><value>Fluidez</value></data>
+  <data name="PmBarStability" xml:space="preserve"><value>Estabilidade</value></data>
+  <data name="PmBarHeadroom" xml:space="preserve"><value>Folga CPU/GPU</value></data>
+  <data name="PmLevel_max" xml:space="preserve"><value>Máxima</value></data>
+  <data name="PmLevel_good" xml:space="preserve"><value>Boa</value></data>
+  <data name="PmLevel_moderate" xml:space="preserve"><value>Moderada</value></data>
+  <data name="PmLevel_high" xml:space="preserve"><value>Alta</value></data>
+  <data name="PmLevel_great" xml:space="preserve"><value>Ótima</value></data>
+  <data name="PmLevel_yours" xml:space="preserve"><value>Do seu jeito</value></data>
+  <data name="PmSync_fluid" xml:space="preserve"><value>Sincronia pela borda da frente</value></data>
+  <data name="PmSync_responsive" xml:space="preserve"><value>Modo Reflex · menor atraso</value></data>
+  <data name="PmSync_fgvsync" xml:space="preserve"><value>V-Sync do driver + Reflex</value></data>
+  <data name="PmLim_auto" xml:space="preserve"><value>Automático</value></data>
+  <data name="PmLim_fluid" xml:space="preserve"><value>Sincronia pela borda da frente</value></data>
+  <data name="PmLim_back" xml:space="preserve"><value>Borda de trás</value></data>
+  <data name="PmLim_async" xml:space="preserve"><value>Async</value></data>
+  <data name="PmLim_responsive" xml:space="preserve"><value>Reflex</value></data>
+  <data name="PmAdvanced" xml:space="preserve"><value>Avançado</value></data>
+  <data name="PmParamRate" xml:space="preserve"><value>Taxa e limite</value></data>
+  <data name="PmParamRateAny" xml:space="preserve"><value>Hz + FPS</value></data>
+  <data name="PmParamLimiter" xml:space="preserve"><value>Limitador do RivaTuner</value></data>
+  <data name="PmParamLimiterAny" xml:space="preserve"><value>Reflex / Borda</value></data>
+  <data name="PmParamLatency" xml:space="preserve"><value>Latência</value></data>
+  <data name="PmParamLatencyAny" xml:space="preserve"><value>Linha reta / Menor</value></data>
+  <data name="PmParamLatencyLow" xml:space="preserve"><value>Menor latência</value></data>
+  <data name="PmParamLatencyStraight" xml:space="preserve"><value>Linha reta</value></data>
+  <data name="OvLatencyNextUse" xml:space="preserve"><value>Pronto. A linha aparece quando você usar um estilo do Lotus.</value></data>
+  <data name="BsOpen" xml:space="preserve"><value>Modo Lotus</value></data>
+  <data name="BsOpenHint" xml:space="preserve"><value>Abrir o Modo Lotus, feito para jogar com controle (F11)</value></data>
+  <data name="BsHome" xml:space="preserve"><value>Início</value></data>
+  <data name="BsLibrary" xml:space="preserve"><value>Biblioteca</value></data>
+  <data name="BsPadOn" xml:space="preserve"><value>Controle conectado</value></data>
+  <data name="BsPadOff" xml:space="preserve"><value>Sem controle</value></data>
+  <data name="BsYourGames" xml:space="preserve"><value>Seus jogos</value></data>
+  <data name="BsContinueEyebrow" xml:space="preserve"><value>Continuar de onde parou</value></data>
+  <data name="BsLastEyebrow" xml:space="preserve"><value>Jogado por último</value></data>
+  <data name="BsPausedFor" xml:space="preserve"><value>Guardado há {0}</value></data>
+  <data name="BsMemoryUsed" xml:space="preserve"><value>{0} GB de memória em uso</value></data>
+  <data name="BsPausedBody" xml:space="preserve"><value>O jogo está guardado na cena exata: fora da tela e com a memória liberada. Continue quando quiser. Para desligar o PC sem perder a cena, use Desligar guardando.</value></data>
+  <data name="BsContinue" xml:space="preserve"><value>Continuar</value></data>
+  <data name="BsCloseGame" xml:space="preserve"><value>Fechar o jogo</value></data>
+  <data name="BsPlaying" xml:space="preserve"><value>Jogando agora</value></data>
+  <data name="BsSession" xml:space="preserve"><value>{0} nesta sessão</value></data>
+  <data name="BsBackToGame" xml:space="preserve"><value>Voltar ao jogo</value></data>
+  <data name="BsPauseHere" xml:space="preserve"><value>Guardar jogo</value></data>
+  <data name="BsRunningBody" xml:space="preserve"><value>Guarde o jogo para tirar ele da tela e liberar a memória. Ele volta na mesma cena.</value></data>
+  <data name="BsRunningNoPause" xml:space="preserve"><value>Este jogo não pode ser pausado pelo Lotus (jogo online ou com proteção contra trapaça).</value></data>
+  <data name="BsPrepare" xml:space="preserve"><value>Preparar e jogar</value></data>
+  <data name="BsPlay" xml:space="preserve"><value>Jogar</value></data>
+  <data name="BsDetails" xml:space="preserve"><value>Detalhes</value></data>
+  <data name="BsLastPlayed" xml:space="preserve"><value>Última vez: {0}</value></data>
+  <data name="BsComboHint" xml:space="preserve"><value>Durante o jogo, segure os dois botões do meio do controle por 1 segundo para abrir o Lotus.</value></data>
+  <data name="BsEmptyTitle" xml:space="preserve"><value>Nenhum jogo ainda</value></data>
+  <data name="BsEmpty" xml:space="preserve"><value>Os jogos das suas lojas (Steam, Epic, GOG, EA, Ubisoft, Xbox) aparecem aqui assim que o Lotus os encontrar.</value></data>
+  <data name="BsAll" xml:space="preserve"><value>Todos · {0}</value></data>
+  <data name="BsPausedFilter" xml:space="preserve"><value>Guardados</value></data>
+  <data name="BsPausedChip" xml:space="preserve"><value>Guardado</value></data>
+  <data name="BsResumeWorks" xml:space="preserve"><value>✓ Volta bem da pausa</value></data>
+  <data name="BsResumeBad" xml:space="preserve"><value>Não voltou bem da pausa</value></data>
+  <data name="BsOpenOnly" xml:space="preserve"><value>Só abrir</value></data>
+  <data name="BsWillDo" xml:space="preserve"><value>Ao jogar, o Lotus vai</value></data>
+  <data name="BsChecking" xml:space="preserve"><value>Conferindo o PC…</value></data>
+  <data name="BsPlanUnavailable" xml:space="preserve"><value>Não foi possível conferir o PC agora. O jogo abre normalmente.</value></data>
+  <data name="BsReady" xml:space="preserve"><value>O PC já está pronto para jogar. Nada precisa mudar.</value></data>
+  <data name="BsWillUndo" xml:space="preserve"><value>Tudo pode ser desfeito depois.</value></data>
+  <data name="BsQuickResume" xml:space="preserve"><value>Guardar jogo</value></data>
+  <data name="BsPauseYes" xml:space="preserve"><value>Pode ser guardado. Durante o jogo, segure os dois botões do meio do controle e escolha Guardar jogo. Ele volta na mesma cena, também depois de Desligar guardando.</value></data>
+  <data name="BsPauseWarnBad" xml:space="preserve"><value>Pode ser guardado, mas da última vez ele não voltou bem. Salve no jogo antes de guardar.</value></data>
+  <data name="BsPauseNoAntiCheat" xml:space="preserve"><value>Não pode ser pausado: usa proteção contra trapaça ({0}). Congelar pode desconectar você ou parecer trapaça.</value></data>
+  <data name="BsPauseNoOnline" xml:space="preserve"><value>Não pode ser pausado: é um jogo online. Congelar pode desconectar você da partida.</value></data>
+  <data name="BsAnotherPausedTitle" xml:space="preserve"><value>{0} está pausado</value></data>
+  <data name="BsAnotherPausedBody" xml:space="preserve"><value>Ele ainda ocupa {1} GB de memória. Fechar {0} antes de abrir {2} deixa mais memória para o jogo novo. O que não foi salvo em {0} será perdido.</value></data>
+  <data name="BsClosePausedAndPlay" xml:space="preserve"><value>Fechar e jogar</value></data>
+  <data name="BsPlayAnyway" xml:space="preserve"><value>Jogar mesmo assim</value></data>
+  <data name="BsCancel" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="BsOk" xml:space="preserve"><value>Entendi</value></data>
+  <data name="BsGoneTitle" xml:space="preserve"><value>O jogo guardado não está mais aberto</value></data>
+  <data name="BsGone" xml:space="preserve"><value>O jogo foi fechado ou o PC foi desligado sem hibernar. Abra o jogo de novo e carregue o último save.</value></data>
+  <data name="BsCloseTitle" xml:space="preserve"><value>Fechar {0}?</value></data>
+  <data name="BsCloseBody" xml:space="preserve"><value>O que não foi salvo no jogo será perdido.</value></data>
+  <data name="BsPauseFailedTitle" xml:space="preserve"><value>Não foi possível pausar</value></data>
+  <data name="BsPauseFailed" xml:space="preserve"><value>O jogo não foi pausado e nada foi alterado. Ele continua rodando normalmente.</value></data>
+  <data name="BsPauseAdmin" xml:space="preserve"><value>O jogo foi aberto como administrador e o Lotus não tem permissão para pausá-lo. Nada foi alterado.</value></data>
+  <data name="BsBlockedTitle" xml:space="preserve"><value>Este jogo não pode ser pausado</value></data>
+  <data name="BsBlockedAntiCheat" xml:space="preserve"><value>Ele usa proteção contra trapaça ({0}). Congelar um jogo assim pode desconectar você ou ser visto como trapaça. Por segurança, o Lotus não pausa este jogo.</value></data>
+  <data name="BsBlockedOnline" xml:space="preserve"><value>É um jogo online. Congelar pode desconectar você da partida. Por segurança, o Lotus não pausa este jogo.</value></data>
+  <data name="BsBlockedAnother" xml:space="preserve"><value>{0} já está pausado. Continue ou feche ele antes de pausar outro jogo.</value></data>
+  <data name="BsVerdictTitle" xml:space="preserve"><value>{0} voltou bem da pausa?</value></data>
+  <data name="BsVerdictBody" xml:space="preserve"><value>Som, imagem e controle funcionando? O Lotus guarda a resposta para avisar da próxima vez.</value></data>
+  <data name="BsVerdictGood" xml:space="preserve"><value>Voltou bem</value></data>
+  <data name="BsVerdictBad" xml:space="preserve"><value>Teve problema</value></data>
+  <data name="BsLater" xml:space="preserve"><value>Depois</value></data>
+  <data name="BsPcMemory" xml:space="preserve"><value>Memória do PC</value></data>
+  <data name="BsMemoryOf" xml:space="preserve"><value>{0} de {1} GB em uso</value></data>
+  <data name="BsMemoryFree" xml:space="preserve"><value>sobram {0} GB</value></data>
+  <data name="BsBeforePause" xml:space="preserve"><value>Antes de guardar</value></data>
+  <data name="BsBeforePauseBody" xml:space="preserve"><value>Para desligar o PC sem perder a cena, use Desligar guardando: o PC hiberna e o jogo volta no mesmo ponto. Desligar ou reiniciar de outro jeito perde a cena.</value></data>
+  <data name="BsBeforePauseBad" xml:space="preserve"><value>Da última vez este jogo não voltou bem. Salve no jogo antes de guardar.</value></data>
+  <data name="BsPauseAndBack" xml:space="preserve"><value>Guardar jogo</value></data>
+  <data name="BsSeeLotus" xml:space="preserve"><value>Ver o Lotus</value></data>
+  <data name="BsHintSelect" xml:space="preserve"><value>Selecionar</value></data>
+  <data name="BsHintBack" xml:space="preserve"><value>Voltar</value></data>
+  <data name="BsHintExit" xml:space="preserve"><value>Sair do Modo Lotus</value></data>
+  <data name="BsHintTabs" xml:space="preserve"><value>Trocar de aba</value></data>
+  <data name="BsMomentAgo" xml:space="preserve"><value>instantes</value></data>
+  <data name="BsMinutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="BsHours" xml:space="preserve"><value>{0} h {1} min</value></data>
+  <data name="BsToday" xml:space="preserve"><value>hoje</value></data>
+  <data name="BsYesterday" xml:space="preserve"><value>ontem</value></data>
+  <data name="BsDaysAgo" xml:space="preserve"><value>há {0} dias</value></data>
+  <data name="BsAddedOn" xml:space="preserve"><value>Na lista desde {0}</value></data>
+  <data name="BsClearSearch" xml:space="preserve"><value>Limpar pesquisa</value></data>
+  <data name="BsCloseDetail" xml:space="preserve"><value>O que não foi salvo no jogo será perdido.</value></data>
+  <data name="BsComboHintOff" xml:space="preserve"><value>Durante o jogo, segure os dois botões do meio do controle por 1 segundo para voltar ao Lotus.</value></data>
+  <data name="BsDifficulty" xml:space="preserve"><value>Dificuldade</value></data>
+  <data name="BsDifficultyNote" xml:space="preserve"><value>Estimada pelas tags que os jogadores da Steam usam.</value></data>
+  <data name="BsDiscover" xml:space="preserve"><value>Descobrir</value></data>
+  <data name="BsDiscoverHint" xml:space="preserve"><value>Jogos da Steam</value></data>
+  <data name="BsDiscoverSub" xml:space="preserve"><value>Veja, pesquise e guarde jogos para baixar depois</value></data>
+  <data name="BsExit" xml:space="preserve"><value>Sair do Modo Lotus</value></data>
+  <data name="BsExitBody" xml:space="preserve"><value>O Lotus volta para a janela normal. Nada muda nos seus jogos.</value></data>
+  <data name="BsExitTitle" xml:space="preserve"><value>Opções</value></data>
+  <data name="BsGamesCount" xml:space="preserve"><value>{0} jogos</value></data>
+  <data name="BsHintClose" xml:space="preserve"><value>Fechar</value></data>
+  <data name="BsHintMenu" xml:space="preserve"><value>Opções</value></data>
+  <data name="BsHintOpen" xml:space="preserve"><value>Abrir</value></data>
+  <data name="BsHintOpenOnly" xml:space="preserve"><value>Só abrir</value></data>
+  <data name="BsHintSearch" xml:space="preserve"><value>Pesquisar</value></data>
+  <data name="BsHintSteam" xml:space="preserve"><value>Ver na Steam</value></data>
+  <data name="BsHintType" xml:space="preserve"><value>Escrever</value></data>
+  <data name="BsInstalled" xml:space="preserve"><value>Na biblioteca</value></data>
+  <data name="BsKeyClear" xml:space="preserve"><value>Limpar</value></data>
+  <data name="BsKeyDelete" xml:space="preserve"><value>Apagar</value></data>
+  <data name="BsKeyDone" xml:space="preserve"><value>Pronto</value></data>
+  <data name="BsKeySpace" xml:space="preserve"><value>Espaço</value></data>
+  <data name="BsLength" xml:space="preserve"><value>Tempo para zerar</value></data>
+  <data name="BsListed" xml:space="preserve"><value>Na sua lista</value></data>
+  <data name="BsListedAction" xml:space="preserve"><value>Na sua lista</value></data>
+  <data name="BsModeChoose" xml:space="preserve"><value>Escolher este modo</value></data>
+  <data name="BsModeCustomNow" xml:space="preserve"><value>Este jogo usa um modo Personalizado. Escolher Modo PC ou Modo Console troca por ele.</value></data>
+  <data name="BsModeFailed" xml:space="preserve"><value>Não foi possível trocar o modo agora. Tente em Otimizar este jogo.</value></data>
+  <data name="BsModeFailedTitle" xml:space="preserve"><value>O modo não mudou</value></data>
+  <data name="BsModeInUse" xml:space="preserve"><value>Em uso</value></data>
+  <data name="BsModeLine" xml:space="preserve"><value>{0} Hz  •  limite de {1} FPS</value></data>
+  <data name="BsModesHint" xml:space="preserve"><value>Vale ao abrir o jogo pelo Lotus. Ao fechar o jogo, a tela volta ao normal.</value></data>
+  <data name="BsModesRunning" xml:space="preserve"><value>Feche o jogo para trocar o modo.</value></data>
+  <data name="BsModesRunningTitle" xml:space="preserve"><value>O jogo está aberto</value></data>
+  <data name="BsModesUnavailable" xml:space="preserve"><value>Os modos não estão disponíveis para este jogo agora.</value></data>
+  <data name="BsMyList" xml:space="preserve"><value>Minha lista · {0}</value></data>
+  <data name="BsMyListEmpty" xml:space="preserve"><value>Sua lista está vazia</value></data>
+  <data name="BsMyListEmptyBody" xml:space="preserve"><value>Abra um jogo em Descobrir e escolha Quero jogar. Ele fica guardado aqui e no seu diário para baixar depois.</value></data>
+  <data name="BsNoData" xml:space="preserve"><value>Sem dados para este jogo.</value></data>
+  <data name="BsOff" xml:space="preserve"><value>Desligada</value></data>
+  <data name="BsOn" xml:space="preserve"><value>Ligada</value></data>
+  <data name="BsOpenSteam" xml:space="preserve"><value>Ver na Steam</value></data>
+  <data name="BsOpeningSub" xml:space="preserve"><value>Modo Lotus</value></data>
+  <data name="BsPauseAndBackDetail" xml:space="preserve"><value>Sai da tela, libera a memória e volta na mesma cena quando você continuar.</value></data>
+  <data name="BsPlayMode" xml:space="preserve"><value>Modo de jogo</value></data>
+  <data name="BsPlayedTime" xml:space="preserve"><value>{0} jogadas</value></data>
+  <data name="BsQuickOffBody" xml:space="preserve"><value>Guardar jogo está desligado: o Lotus não guarda nenhum jogo.</value></data>
+  <data name="BsQuickOnNote" xml:space="preserve"><value>Durante o jogo, segure os dois botões do meio do controle para guardar o jogo.</value></data>
+  <data name="BsQuickSwitch" xml:space="preserve"><value>Guardar jogo (continuar de onde parou)</value></data>
+  <data name="BsReviews" xml:space="preserve"><value>Avaliações</value></data>
+  <data name="BsSearch" xml:space="preserve"><value>Pesquisar</value></data>
+  <data name="BsSearchHint" xml:space="preserve"><value>Escreva o nome de um jogo da Steam</value></data>
+  <data name="BsSearchPlaceholder" xml:space="preserve"><value>Pesquisar jogos</value></data>
+  <data name="BsSeeLibrary" xml:space="preserve"><value>Biblioteca</value></data>
+  <data name="BsShowMore" xml:space="preserve"><value>Mostrar mais</value></data>
+  <data name="BsStay" xml:space="preserve"><value>Ficar</value></data>
+  <data name="BsWant" xml:space="preserve"><value>Quero jogar</value></data>
+  <data name="BsKeptFreed" xml:space="preserve"><value>{0} GB de memória liberada</value></data>
+  <data name="BsShutdownKeep" xml:space="preserve"><value>Desligar guardando</value></data>
+  <data name="BsShutdownKeepDetail" xml:space="preserve"><value>O PC hiberna. Ao ligar, o jogo volta nesta cena.</value></data>
+  <data name="BsShutdownKeepTitle" xml:space="preserve"><value>Desligar guardando {0}?</value></data>
+  <data name="BsShutdownKeepBody" xml:space="preserve"><value>O PC vai hibernar: tudo o que está aberto fica salvo no disco e o PC desliga. Ao ligar de novo, {0} volta exatamente nesta cena. Ligue pelo botão do PC, como sempre.</value></data>
+  <data name="BsShutdownKeepGo" xml:space="preserve"><value>Hibernar agora</value></data>
+  <data name="BsNoHibernate" xml:space="preserve"><value>Este PC não oferece hibernar, então o Lotus não consegue desligar guardando. Salve no jogo antes de desligar.</value></data>
+  <data name="BsHibernateFailed" xml:space="preserve"><value>O Windows não hibernou. O jogo continua guardado; salve no jogo antes de desligar.</value></data>
+  <data name="BsCloseKeptTitle" xml:space="preserve"><value>Fechar sem hibernar?</value></data>
+  <data name="BsCloseKeptBody" xml:space="preserve"><value>Se você fechar o jogo agora, a cena guardada se perde. Na próxima vez o jogo abre pelo último save dele, não neste ponto exato.</value></data>
+  <data name="BsCloseAnyway" xml:space="preserve"><value>Fechar mesmo assim</value></data>
+  <data name="BsGoBack" xml:space="preserve"><value>Voltar</value></data>
+  <data name="BsShutdownReason" xml:space="preserve"><value>{0} está guardado. Desligar agora perde a cena; o jogo volta pelo último save.</value></data>
+  <data name="BsContinueFailedTitle" xml:space="preserve"><value>O jogo continua guardado</value></data>
+  <data name="BsContinueFailed" xml:space="preserve"><value>O Windows não deixou o jogo voltar agora. Ele segue guardado; tente Continuar de novo.</value></data>
+  <data name="BsMiddleButtons" xml:space="preserve"><value>Para pausar, segure os dois botões do meio por 1 segundo</value></data>
+  <data name="BsMiddleButtonsShort" xml:space="preserve"><value>Segure os dois botões do meio</value></data>
+  <data name="BsLaunching" xml:space="preserve"><value>Abrindo {0}</value></data>
+  <data name="BsLaunchingSub" xml:space="preserve"><value>O jogo aparece em instantes.</value></data>
+  <data name="BsDiary" xml:space="preserve"><value>Seu diário</value></data>
+  <data name="BsDiaryPlayed" xml:space="preserve"><value>{0} jogadas</value></data>
+  <data name="BsDiarySessions" xml:space="preserve"><value>{0} sessões</value></data>
+  <data name="BsDiaryOneSession" xml:space="preserve"><value>1 sessão</value></data>
+  <data name="BsDiaryLast" xml:space="preserve"><value>Última sessão: {0}, {1}</value></data>
+  <data name="BsDiaryNone" xml:space="preserve"><value>Ainda sem sessões no diário. O Lotus anota cada vez que você joga.</value></data>
+  <data name="BsDiaryRating" xml:space="preserve"><value>Sua nota: {0}</value></data>
+  <data name="BsDiaryOpen" xml:space="preserve"><value>Ver sessões</value></data>
+  <data name="BsDiaryRecent" xml:space="preserve"><value>Diário</value></data>
+  <data name="BsDiaryRecentHint" xml:space="preserve"><value>Suas últimas sessões</value></data>
+  <data name="BsDiaryReview" xml:space="preserve"><value>Sua anotação</value></data>
+  <data name="BsScreenshots" xml:space="preserve"><value>Imagens do jogo</value></data>
+  <data name="BsScreenshotHint" xml:space="preserve"><value>A para ver em tela cheia</value></data>
+  <data name="BsShotNext" xml:space="preserve"><value>Próxima imagem</value></data>
+  <data name="BsShotOf" xml:space="preserve"><value>{0} de {1}</value></data>
+  <data name="BsDiaryTab" xml:space="preserve"><value>Diário</value></data>
+  <data name="BsTimeline" xml:space="preserve"><value>Linha do tempo</value></data>
+  <data name="BsTimelineHint" xml:space="preserve"><value>Os jogos que você jogou por último</value></data>
+  <data name="BsTimelineLast" xml:space="preserve"><value>Última vez: {0}</value></data>
+  <data name="BsDiaryAll" xml:space="preserve"><value>Todos</value></data>
+  <data name="BsDiaryEmptyTitle" xml:space="preserve"><value>Seu diário ainda está vazio</value></data>
+  <data name="BsDiaryEmptyBody" xml:space="preserve"><value>Adicione jogos e escreva sobre eles em Meu diário, no Lotus normal. Aqui você vê tudo com o controle.</value></data>
+  <data name="BsDiaryReadOnly" xml:space="preserve"><value>Só para ver. Para escrever ou mudar, use Meu diário no Lotus normal.</value></data>
+  <data name="BsDiaryDone" xml:space="preserve"><value>{0} concluídos</value></data>
+  <data name="BsDiaryFeatsCount" xml:space="preserve"><value>{0} conquistas</value></data>
+  <data name="BsDiaryNoReview" xml:space="preserve"><value>Você ainda não escreveu sobre este jogo.</value></data>
+  <data name="BsDiarySeeEntry" xml:space="preserve"><value>Ver no diário</value></data>
+  <data name="BsDiaryDates" xml:space="preserve"><value>{0} → {1}</value></data>
+  <data name="BsDiaryScrollHint" xml:space="preserve"><value>Role o texto com o analógico</value></data>
+  <data name="BsCloseAskingGame" xml:space="preserve"><value>Fechando {0}</value></data>
 </root>

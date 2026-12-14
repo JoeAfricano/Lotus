@@ -20,6 +20,7 @@ public sealed partial class MainWindow : Window
     private readonly ThemePalette palette;
     private readonly Lotus.Core.Profile.OnboardingViewModel onboarding;
     public static MainWindow? Shell { get; private set; }
+    public bool ShowScsKiller => preferences.Current.ShowScsKiller; // Settings › "Mostrar o SCSKiller nas otimizações"
     private bool initialized;
     private bool updatingLayout;
     private bool? narrow;
@@ -40,6 +41,9 @@ public sealed partial class MainWindow : Window
     private Lotus.Infrastructure.Catalog.SteamCatalog catalog = null!;
     public Lotus.Core.Catalog.IGameCatalog Catalog => catalog;
     public Lotus.Core.Games.GamesViewModel Games => games; // Steam store data shared by every page (one cache, one request gate)
+    public Lotus.Core.Games.IGameHookStore Hooks { get; } = new Lotus.Infrastructure.Games.WindowsGameHooks(); // hook DLLs in game folders (off/on by rename)
+    public Lotus.Core.Maintenance.IMaintenanceJournal ToolsJournal => tools.Journal; // history of what the player changed
+    public PreferencesViewModel PreferencesModel => preferencesViewModel; // latency ceiling from the Modo Console card
     private Lotus.Core.Games.PlayerPanelViewModel? player;
     private Lotus.Core.Diary.GameDiary diary = null!;
     private Lotus.Core.Diary.GameLengthLookup? pageLengths;
@@ -99,8 +103,8 @@ public sealed partial class MainWindow : Window
         diaryPage.Deals = new Lotus.Core.Diary.DiaryDealsViewModel(diary, catalog, text, ex => Serilog.Log.Warning(ex, "Diary deals"));
         diaryEditor = new Lotus.Core.Diary.DiaryEditorViewModel(diary, text);
         diaryEditor.Resume = resume;
-        diary.Changed += (_, _) => DispatcherQueue.TryEnqueue(ShowDiaryLevel);
-        diary.ProgressChanged += (_, _) => DispatcherQueue.TryEnqueue(ShowDiaryLevel);
+        diary.Changed += (_, _) => DispatcherQueue.TryEnqueueSafe(ShowDiaryLevel);
+        diary.ProgressChanged += (_, _) => DispatcherQueue.TryEnqueueSafe(ShowDiaryLevel);
         // Achievements: Lotus ones, Steam ones read from this PC, all feeding the diary level.
         trophies = new Lotus.Core.Achievements.TrophyCenter(diary, new Lotus.Infrastructure.Games.SteamAchievementReader(preferences.Current.Language),
             new Lotus.Infrastructure.Games.SteamRarityClient(), new Lotus.Infrastructure.Games.JsonTrophyLedgerStore(),
@@ -136,13 +140,17 @@ public sealed partial class MainWindow : Window
         // Preparar e jogar: same Game profile and journal as Otimizar; the game is followed until it closes.
         games.GameProfile = new Lotus.Core.Optimization.GameProfileAdapter(powerProfiles);
         games.Watch = sessionHub; // the light-mode check, shared (no second polling loop)
+        games.LatencyCeiling = () => preferences.Current.LatencyCeilingMs;
+        Lotus.Infrastructure.Integrations.LotusOverlayLayout.LatencyLine = preferences.Current.OverlayLatency;
+        sessionHub.Stopped += (_, e) => DispatcherQueue.TryEnqueueSafe(() => OfferLimiterAdvice(e.Game));
         games.Memory = new Lotus.Infrastructure.Games.WindowsMemoryPressure();
+        games.HitchContext = new Lotus.Infrastructure.Games.PdhHitchContextSampler(); // cause of each hitch in "Por que está travando?"
         games.Heat = cpuHeat;
         WatchCpuHeat();
         RecoverGpuTune(); // undo a GPU tune left unfinished by a crash
         Lotus.Infrastructure.Integrations.LotusOverlayLayout.PulseCap = () => integrations.Rtss.GlobalCap();
         RefreshGeneratedOverlays();
-        _ = Task.Run(() => { var mpo = Lotus.Infrastructure.Benchmark.MpoProbe.Query(); Serilog.Log.Information("Display MPO {Status}", mpo); DispatcherQueue.TryEnqueue(() => { benchmark.Mpo = mpo; integrations.DisplayMpo = mpo; }); });
+        _ = Task.Run(() => { var mpo = Lotus.Infrastructure.Benchmark.MpoProbe.Query(); Serilog.Log.Information("Display MPO {Status}", mpo); DispatcherQueue.TryEnqueueSafe(() => { benchmark.Mpo = mpo; integrations.DisplayMpo = mpo; }); });
         SetUpPreparation();
         SetUpSaves();
         SetUpUpdates();
@@ -160,7 +168,7 @@ public sealed partial class MainWindow : Window
         IReadOnlyCollection<string> GameExes() => [.. games.InstalledGames().Select(g => g.ExePath).OfType<string>()];
         tools.Processes = new Lotus.Core.Maintenance.ProcessesViewModel(new Lotus.Infrastructure.Maintenance.WindowsProcessSampler(GameExes),
             new Lotus.Infrastructure.Maintenance.JsonCloseList(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Lotus", "Maintenance", "close-before-play.json")),
-            text, tools.Journal, ex => Serilog.Log.Warning(ex, "Processes"));
+            text, tools.Journal, ex => Serilog.Log.Warning(ex, "Processes"), new Lotus.Infrastructure.Maintenance.JsonCloseList(KeepListFile));
         // Startup: same inventory and the same journaled toggle as Otimizar (exact undo of what Lotus turned off).
         tools.Startup = new Lotus.Core.Maintenance.StartupToolViewModel(new Lotus.Infrastructure.Optimization.WindowsStartupInventory(), new Lotus.Infrastructure.Maintenance.WindowsStartupDetails(),
             async entry => { await powerProfiles.ToggleStartupAsync(new Lotus.Core.Optimization.StartupRow(entry.Name, entry.Location, "", entry.Enabled == false, entry, true)); return true; },
@@ -173,7 +181,8 @@ public sealed partial class MainWindow : Window
             new Lotus.Core.Maintenance.FeatureActions(id => powerProfiles.ApplyFeatureAsync(id, confirmed: true), id => powerProfiles.UndoFeatureAsync(id, confirmed: true),
                 powerProfiles.HasFeatureAction, powerProfiles.IsFeatureApplied, powerProfiles.RefreshFeaturesAsync, () => powerProfiles.FeatureMessage),
             text, tools.Journal, ex => Serilog.Log.Warning(ex, "Gaming setup"));
-        tools.Upkeep = new Lotus.Core.Maintenance.WindowsUpkeepViewModel(new Lotus.Infrastructure.Maintenance.WindowsUpkeepService(), text, tools.Journal, ex => Serilog.Log.Warning(ex, "Windows upkeep"));
+        tools.ShaderCacheReader = () => Lotus.Infrastructure.Games.NvidiaDriverVsync.ReadShaderCache() is { } c ? new Lotus.Core.Tools.ShaderCacheSize(c.Value, c.Predefined) : null;
+        tools.Upkeep = new Lotus.Core.Maintenance.WindowsUpkeepViewModel(new Lotus.Infrastructure.Maintenance.WindowsUpkeepService(), text, tools.Journal, ex => Serilog.Log.Warning(ex, "Windows upkeep"), new Lotus.Infrastructure.Maintenance.WindowsMemoryCompression());
         tools.Crashes = new Lotus.Core.Maintenance.GameCrashViewModel(new Lotus.Infrastructure.Maintenance.WindowsCrashLog(), text, ex => Serilog.Log.Warning(ex, "Game crashes"))
         {
             GameExes = GameExes,
@@ -184,8 +193,10 @@ public sealed partial class MainWindow : Window
         tools.Storage = new Lotus.Core.Maintenance.StorageViewModel(new Lotus.Core.Maintenance.StorageScanner(places.Resolve), new Lotus.Infrastructure.Maintenance.ShellFileRecycler(),
             new Lotus.Infrastructure.Maintenance.ExplorerRevealer(), Lotus.Infrastructure.Maintenance.LocalDrives.Read, places.Resolve, text, tools.Journal, ex => Serilog.Log.Warning(ex, "Storage"));
         games.Rtss = integrations.Rtss;
+        games.ScsKillerVisible = () => preferences.Current.ShowScsKiller;
+        preferencesViewModel.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(PreferencesViewModel.ShowScsKiller)) games.RefreshScsKillerVisibility(); };
         // Perfil Jogo is for game sessions: applying it turns on the boost and the game priority; Diário turns both off.
-        powerProfiles.BoostState = () => (preferences.Current.GameBoost, preferences.Current.BoostPower, preferences.Current.BoostNotifications, preferences.Current.BoostRecording, preferences.Current.GamePriority);
+        powerProfiles.BoostState = () => (preferences.Current.GameBoost, preferences.Current.BoostPower, preferences.Current.BoostNotifications, preferences.Current.BoostRecording, preferences.Current.GamePriority, preferences.Current.BoostMemory);
         powerProfiles.PlayingGame = () => lightGame?.Name;
         powerProfiles.ProfileApplied = id =>
         {
@@ -204,10 +215,11 @@ public sealed partial class MainWindow : Window
         integrations.ChangeWindowSettings = UpdateOverlaySettings; // the picker redraws itself
         integrations.WindowProfile = () => Math.Clamp(preferences.Current.OverlayProfile, 0, 2);
         integrations.UseWindowProfile = UseOverlayProfile;
-        sessionHub.Stopped += (_, _) => DispatcherQueue.TryEnqueue(async () => { try { await integrations.OnGameClosedAsync(); } catch (Exception ex) { Serilog.Log.Warning(ex, "Overlay style after game"); } });
+        sessionHub.Stopped += (_, _) => DispatcherQueue.TryEnqueueSafe(async () => { try { await integrations.OnGameClosedAsync(); } catch (Exception ex) { Serilog.Log.Warning(ex, "Overlay style after game"); } });
         games.AdaptiveSync = () => preferences.Current.AdaptiveSync;
         games.Display = new Lotus.Infrastructure.Games.WindowsDisplaySync();
         // Per-game settings: the game's FPS curve from the Lotus Score (table, Steam requirements, own measurement).
+        games.MemoryReliefOn = () => preferences.Current.GameBoost && preferences.Current.BoostMemory;
         games.Curve = (g, pc) => score.CurveForAsync(g.Name, g.Store == Lotus.Core.Games.GameStores.Steam ? g.Id : null, pc.Height, pc.GpuName, pc.CpuName);
         games.ScoreLine = (g, r, pc) =>
         {
@@ -225,8 +237,8 @@ public sealed partial class MainWindow : Window
         SetUpBackground();
         try { experience.QuickFacts = Lotus.Infrastructure.Tools.QuickHardwareFacts.Read(); } catch (Exception ex) { Serilog.Log.Warning(ex, "Quick hardware facts"); }
         games.SessionEnded += OnGameSessionEnded;
-        games.LaunchFailed += (_, message) => DispatcherQueue.TryEnqueue(() => { UiSound.Play(UiSound.Cue.Fail); ShowWarning(message); });
-        games.RtssWarning += (_, message) => DispatcherQueue.TryEnqueue(() => ShowWarning(message));
+        games.LaunchFailed += (_, message) => DispatcherQueue.TryEnqueueSafe(() => { UiSound.Play(UiSound.Cue.Fail); ShowWarning(message); });
+        games.RtssWarning += (_, message) => DispatcherQueue.TryEnqueueSafe(() => ShowWarning(message));
         // Lotus Score: sensors during the tests (3DMark-style) and the player's games for the FPS estimates.
         score.Sensors = () => { var s = monitoring.Snapshot; var g = s?.Gpu.Devices.FirstOrDefault(); return (s?.Cpu.TotalUtilizationPercent.Value, g?.Get(Lotus.Core.Telemetry.GpuSensor.Temperature)?.Value, g?.Get(Lotus.Core.Telemetry.GpuSensor.Power)?.Value); };
         score.FindGame = (q, t) => catalog.RequirementsAsync(q, t);
@@ -237,13 +249,15 @@ public sealed partial class MainWindow : Window
             return entry is not null && games.LastReport(entry) is { AverageFps: > 0 } r ? (r.AverageFps, r.Low1Fps, r.When) : null;
         };
         score.InstalledGames = () => games.InstalledGames().Select(g => (g.Name, g.Store == Lotus.Core.Games.GameStores.Steam ? (string?)g.Id : null));
-        score.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(score.Busy)) DispatcherQueue.TryEnqueue(() => { UpdateMonitoringDemand(); UpdateLightMode(); }); };
+        score.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(score.Busy)) DispatcherQueue.TryEnqueueSafe(() => { UpdateMonitoringDemand(); UpdateLightMode(); }); };
         InitializeComponent();
+        Controls.LotusMark.Fill(BrandFlower); Controls.LotusMark.Fill(CompactBrandFlower); // one master mark (Controls\LotusMark.cs)
         Shell = this;
         ShellRoot.DataContext = ViewModel;
         ShellRoot.Language = text.Language;
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(DragRegion);
+        SetUpBigScreen(); // needs the XAML fields (BigScreen, BigScreenButton, ShellRoot)
         var icon = Path.Combine(AppContext.BaseDirectory, "Assets", "Lotus.ico");
         if (File.Exists(icon)) AppWindow.SetIcon(icon);
         AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
@@ -305,8 +319,7 @@ public sealed partial class MainWindow : Window
         palette.ApplyAccent(preferences.Current.Accent);
         UiSound.Volume = preferences.Current.UiSoundVolume / 100.0; UiSound.Enabled = preferences.Current.UiSounds;
         ShowProfile();
-        if (onboarding.NeedsWelcome) DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () => OpenOnboarding(edit: false));
-        else DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () => { if (AppWindow.IsVisible) UiSound.Play(UiSound.Cue.Startup); }); // soft hello (not when starting in the tray)
+        StartWelcome(); // first-run profile setup → feature guide, or Novidades after an update (after the intro)
         ShowRoute();
         StartAchievements();
         StartDealsCheck();
@@ -333,7 +346,7 @@ public sealed partial class MainWindow : Window
             UpdateAmbientState();
             // Deactivation alone does not interrupt an explicit analysis.
             UpdateBrandMotion();
-            DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, UpdateMonitoringDemand);
+            DispatcherQueue.TryEnqueueSafe(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, UpdateMonitoringDemand);
         };
         AppWindow.Changed += (_, _) => { UpdateMonitoringDemand(); UpdateBrandMotion(); UpdateAmbientState(); UpdateLightMode(); };
         TitleLogo.SizeChanged += (_, _) => UpdateBrandMotion();
@@ -351,7 +364,7 @@ public sealed partial class MainWindow : Window
             if (brandProofRequested && !brandProofShown)
             {
                 brandProofShown = true;
-                DispatcherQueue.TryEnqueue(async () =>
+                DispatcherQueue.TryEnqueueSafe(async () =>
                 {
                     try
                     {
@@ -410,7 +423,7 @@ public sealed partial class MainWindow : Window
         if (ShellRoot.IsLoaded) UpdateNavigationMode(ShellRoot.ActualWidth); // keep icon-only menu when narrow
         UpdatePaneChrome();
         // Replace only the current visual page, retaining the same destination and preferences VM.
-        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+        DispatcherQueue.TryEnqueueSafe(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
         {
             ShowRoute(force: true);
         });
@@ -465,14 +478,15 @@ public sealed partial class MainWindow : Window
         ShowDiaryLevel();
         UpdateToggleAccessibility(Navigation, text[open ? "CloseNavigation" : "OpenNavigation"]);
         UpdateBrandMotion();
-        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, UpdateBrandMotion);
+        DispatcherQueue.TryEnqueueSafe(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, UpdateBrandMotion);
     }
     private void UpdateAmbientState()
     {
         if (!initialized) return;
         var visible = AppWindow.IsVisible && AppWindow.Presenter is not OverlappedPresenter { State: OverlappedPresenterState.Minimized };
-        AmbientBackground.SetWindowState(windowActive, visible && AmbientBackground.Visibility == Visibility.Visible, preferences.Current.ReduceMotion); // hidden by a custom background: it stops drawing
-        ThemeScene.SetState(visible && windowActive, preferences.Current.ReduceMotion || !new Windows.UI.ViewManagement.UISettings().AnimationsEnabled);
+        var despiteWindows = preferences.Current.AnimateDespiteWindows; // the player chose to animate even with Windows animation effects off
+        AmbientBackground.SetWindowState(windowActive, visible && AmbientBackground.Visibility == Visibility.Visible, preferences.Current.ReduceMotion, despiteWindows); // hidden by a custom background: it stops drawing
+        ThemeScene.SetState(visible && windowActive, preferences.Current.ReduceMotion || (!despiteWindows && !new Windows.UI.ViewManagement.UISettings().AnimationsEnabled));
     }
     private void UpdateBrandMotion()
     {
@@ -561,12 +575,24 @@ public sealed partial class MainWindow : Window
         updatingNavigation = false;
         if (force || displayedSectionId != group)
         {
-            ContentFrame.Navigate(typeof(SectionPage), new SectionViewModel(ViewModel.SelectedSection, text, preferencesViewModel,
-                !preferences.Current.ReduceMotion, monitoring, memoryAnalysis, ViewModel, experience, benchmark, optimizer, powerProfiles, hardware, games, integrations, score, tools) { Guided = guided, GameList = gameList, Saves = saveLibrary, GameDetails = gameDetails, Diary = diaryPage, Backup = backup, Updates = updates, GpuTune = GpuTune }, new SuppressNavigationTransitionInfo());
-            ContentFrame.BackStack.Clear(); displayedSectionId = group;
+            if (force) ReleasePages(); // language, theme, welcome or light mode: build the pages again
+            // One page per section, shown again on each visit (a new page per visit kept growing native memory).
+            if (!pages.TryGetValue(group, out var kept))
+            {
+                pages[group] = kept = (new SectionPage(), new SectionViewModel(ViewModel.SelectedSection, text, preferencesViewModel,
+                    !preferences.Current.ReduceMotion, monitoring, memoryAnalysis, ViewModel, experience, benchmark, optimizer, powerProfiles, hardware, games, integrations, score, tools) { Guided = guided, GameList = gameList, Saves = saveLibrary, GameDetails = gameDetails, Diary = diaryPage, Backup = backup, Updates = updates, GpuTune = GpuTune });
+            }
+            kept.Page.Show(kept.Vm);
+            ContentFrame.Content = kept.Page; ContentFrame.BackStack.Clear(); displayedSectionId = group;
             Motion.EnterPage(ContentFrame); // new section rises and fades in
         }
         UpdateMonitoringDemand();
+    }
+    private readonly Dictionary<string, (SectionPage Page, SectionViewModel Vm)> pages = [];
+    private void ReleasePages()
+    {
+        foreach (var (page, _) in pages.Values) page.Release();
+        pages.Clear();
     }
     private void OnExperienceDemandChanged(object? sender, EventArgs args) => UpdateMonitoringDemand();
 
@@ -586,9 +612,10 @@ public sealed partial class MainWindow : Window
     private void SetUpBackground()
     {
         tray = new TrayIcon("Lotus", text["TrayOpen"], text["TrayExit"]);
-        tray.Open += (_, _) => DispatcherQueue.TryEnqueue(ShowFromTray);
-        tray.Exit += (_, _) => DispatcherQueue.TryEnqueue(() => { exiting = true; Close(); });
-        tray.Hotkey += (_, _) => DispatcherQueue.TryEnqueue(() => _ = AnalyseRunningGameAsync());
+        trayStatus.Changed += (_, line) => DispatcherQueue.TryEnqueueSafe(() => tray?.SetStatus(line));
+        tray.Open +=(_, _) => DispatcherQueue.TryEnqueueSafe(ShowFromTray);
+        tray.Exit += (_, _) => DispatcherQueue.TryEnqueueSafe(() => { exiting = true; Close(); });
+        tray.Hotkey += (_, _) => DispatcherQueue.TryEnqueueSafe(() => _ = AnalyseRunningGameAsync());
         tray.Show();
         AppWindow.Closing += (_, args) =>
         {
@@ -603,7 +630,7 @@ public sealed partial class MainWindow : Window
     public void HideToTray(bool firstTime)
     {
         AppWindow.Hide();
-        if (firstTime) { toldAboutTray = true; tray?.Notify(text["TrayTitle"], text["TrayBody"]); }
+        if (firstTime) { toldAboutTray = true; TrayNotify(text["TrayTitle"], text["TrayBody"]); }
     }
     public void BringBack() => ShowFromTray(); // another launch asked for the window
     private void ShowFromTray()
@@ -613,6 +640,7 @@ public sealed partial class MainWindow : Window
         if (AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized } presenter) presenter.Restore();
         Activate();
         if (pendingReport is { } r && pendingGame is { } g) { pendingReport = null; _ = ShowReportAsync(g, r); }
+        ShowPendingRelief(); ShowPendingAdvice();
     }
     private void ApplyStartup()
     {
@@ -655,7 +683,7 @@ public sealed partial class MainWindow : Window
                 if (report.LatencyMs is { } latency) numbers += string.Format(System.Globalization.CultureInfo.GetCultureInfo(text.Language), text["OsdLatency"], latency); // only when measured
                 osd.Show(string.Format(text["OsdResult"], text[top.Key + "Title"], numbers, text[top.Key + "Tip"])); UiSound.Play(UiSound.Cue.Done);
                 pendingGame = game; pendingReport = report;
-                tray?.Notify(text["TrayReportTitle"], text[top.Key + "Title"]);
+                TrayNotify(text["TrayReportTitle"], text[top.Key + "Title"]);
             }
             await Task.Delay(9000);
         }
@@ -747,7 +775,7 @@ public sealed partial class MainWindow : Window
     // Achievements: toasts for anything new, a first look at Steam a few seconds after start, then every 10 minutes.
     private void StartAchievements()
     {
-        trophies.News += (_, news) => DispatcherQueue.TryEnqueue(() => Toast.Show(news, text));
+        trophies.News += (_, news) => DispatcherQueue.TryEnqueueSafe(() => Toast.Show(news, text));
         trophies.Evaluate();
         if (DateTime.Now.Hour == 0) Lotus.Core.Achievements.Activity.Record(Lotus.Core.Achievements.Activity.Midnight);
         steamTimer = DispatcherQueue.CreateTimer();
@@ -803,6 +831,8 @@ public sealed partial class MainWindow : Window
     private async void OnGameSessionEnded(object? sender, Lotus.Core.Games.PlaySessionEnded session)
     {
         if (!session.ProfileApplied || ShellRoot.XamlRoot is null) return;
+        // In Modo Lotus the Jogo profile simply stays (the player plays the next game from there): no question over the big screen.
+        if (BigScreen.IsOpen) { BigScreen.Reveal(); Serilog.Log.Information("Modo Lotus: {Game} closed, Jogo profile kept", session.Game.Name); return; }
         var dialog = new ContentDialog
         {
             XamlRoot = ShellRoot.XamlRoot, RequestedTheme = ThemePalette.Element, DefaultButton = ContentDialogButton.Primary,
@@ -823,6 +853,7 @@ public sealed partial class MainWindow : Window
     }
     public void PrepareForClose()
     {
+        ReleasePausedGame();
         StopLightMode();
         overlayWindow?.Dispose(); overlayWindow = null;
         initialized = false;

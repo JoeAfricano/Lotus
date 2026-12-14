@@ -35,17 +35,11 @@ foreach ($s in 100, 150, 200, 250) {
     $b.Save((Join-Path $out "wizard-$s.png"), [System.Drawing.Imaging.ImageFormat]::Png); $g.Dispose(); $b.Dispose()
 }
 
-# Small image (top-right of inner pages): the Lotus icon, 55x55 at 100%.
-# The 256 px frame of the .ico is stored as PNG: read the icon directory and load the largest frame directly.
-$ico = [IO.File]::ReadAllBytes((Join-Path $Root "src\Lotus.App\Assets\Lotus.ico")); $count = [BitConverter]::ToUInt16($ico, 4); $best = $null; $bestSize = 0
-for ($i = 0; $i -lt $count; $i++) { $e = 6 + 16 * $i; $sz = if ($ico[$e] -eq 0) { 256 } else { $ico[$e] }; if ($sz -gt $bestSize) { $bestSize = $sz; $best = $e } }
-$len = [BitConverter]::ToInt32($ico, $best + 8); $off = [BitConverter]::ToInt32($ico, $best + 12)
-$logo = [System.Drawing.Image]::FromStream((New-Object IO.MemoryStream (,[byte[]]$ico[$off..($off + $len - 1)])))
-$icon = $logo
+# Small image (top-right of inner pages): the Lotus icon, 55x55 at 100%, drawn by the master mark at each size.
+. (Join-Path $Root "tools\LotusMark.ps1")
 foreach ($s in 100, 150, 200, 250) {
-    $n = [int](55 * $s / 100); $b, $g = New-Canvas $n $n
-    $g.Clear([System.Drawing.Color]::Transparent); $g.DrawImage($logo, 0, 0, $n, $n)
-    $b.Save((Join-Path $out "small-$s.png"), [System.Drawing.Imaging.ImageFormat]::Png); $g.Dispose(); $b.Dispose()
+    $b = New-LotusMarkBitmap ([int](55 * $s / 100)) -Tile
+    $b.Save((Join-Path $out "small-$s.png"), [System.Drawing.Imaging.ImageFormat]::Png); $b.Dispose()
 }
 
 # Page background: the ambient art, darkened towards the left where the text sits.
@@ -55,5 +49,5 @@ $r = New-Object System.Drawing.Rectangle 0, 0, $w, $h
 $br = New-Object System.Drawing.Drawing2D.LinearGradientBrush $r, ([System.Drawing.Color]::FromArgb(245, $plum)), ([System.Drawing.Color]::FromArgb(150, $plum)), 0
 $g.FillRectangle($br, $r)
 $b.Save((Join-Path $out "background.png"), [System.Drawing.Imaging.ImageFormat]::Png); $g.Dispose(); $b.Dispose()
-$sculpture.Dispose(); $ambient.Dispose(); $logo.Dispose(); $icon.Dispose()
+$sculpture.Dispose(); $ambient.Dispose()
 Get-ChildItem $out | ForEach-Object { "{0} {1:N0} KB" -f $_.Name, ($_.Length / 1KB) }

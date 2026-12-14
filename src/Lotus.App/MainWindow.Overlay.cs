@@ -22,8 +22,8 @@ public sealed partial class MainWindow
         {
             if (Lotus.Infrastructure.Integrations.LotusOverlayLayout.WindowActive())
                 window = new(process.Id, OverlaySensors, OverlayLook,
-                    () => DispatcherQueue.TryEnqueue(() => UpdateOverlaySettings(s => s.NextPosition())),
-                    () => DispatcherQueue.TryEnqueue(() => UpdateOverlaySettings(s => s with { Visible = !s.Visible })));
+                    () => DispatcherQueue.TryEnqueueSafe(() => UpdateOverlaySettings(s => s.NextPosition())),
+                    () => DispatcherQueue.TryEnqueueSafe(() => UpdateOverlaySettings(s => s with { Visible = !s.Visible })));
             var ownedWindow = window;
             var disposed = 0;
             void Cleanup()
@@ -53,8 +53,8 @@ public sealed partial class MainWindow
             if (want)
             {
                 overlayWindowPid = process!.Pid;
-                overlayWindow = new(process.Pid, OverlaySensors, OverlayLook, () => DispatcherQueue.TryEnqueue(() => UpdateOverlaySettings(s => s.NextPosition())),
-                    () => DispatcherQueue.TryEnqueue(() => UpdateOverlaySettings(s => s with { Visible = !s.Visible })));
+                overlayWindow = new(process.Pid, OverlaySensors, OverlayLook, () => DispatcherQueue.TryEnqueueSafe(() => UpdateOverlaySettings(s => s.NextPosition())),
+                    () => DispatcherQueue.TryEnqueueSafe(() => UpdateOverlaySettings(s => s with { Visible = !s.Visible })));
                 Serilog.Log.Information("Overlay window for {Game} (pid {Pid}), frames {Frames}", running!.Name, process.Pid, overlayWindow.ReceivingFrames);
             }
             UpdateMonitoringDemand();
@@ -78,7 +78,7 @@ public sealed partial class MainWindow
         var c = Lotus.Infrastructure.Integrations.LotusOverlayLayout.PulseColors;
         System.Drawing.Color Col(string hex) => System.Drawing.Color.FromArgb(255, Convert.ToInt32(hex[..2], 16), Convert.ToInt32(hex[2..4], 16), Convert.ToInt32(hex[4..6], 16));
         double? cap = null; try { cap = integrations.Rtss.GlobalCap(); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
-        return overlayLook = new(Col(c.Accent), Col(c.Detail), cap, text["OwAverage"], "—", preferences.Current.OverlayWindow, Path.Combine(AppContext.BaseDirectory, "Assets", "Lotus.ico"));
+        return overlayLook = new(Col(c.Accent), Col(c.Detail), cap, text["OwAverage"], "—", preferences.Current.OverlayWindow, Path.Combine(AppContext.BaseDirectory, "Assets", "Lotus.ico"), preferences.Current.OverlayLatency);
     }
 
     // Changes the profile in use (the picker's controls and the Ctrl+Alt+O hotkey); the window redraws with it.

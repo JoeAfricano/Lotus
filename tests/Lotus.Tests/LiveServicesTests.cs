@@ -53,4 +53,18 @@ public sealed class LiveServicesTests(ITestOutputHelper output)
         output.WriteLine($"CPU heat: {measured}");
         output.WriteLine($"XInput batteries: {string.Join(", ", XInputBattery.Read())}");
     }
+
+    // What "Fechar programas pesados" would pick right now on this PC (nothing is closed, trimmed or shut down).
+    [Fact] public void HeavyProgramsProbe()
+    {
+        if (!Live) return;
+        var system = new WindowsMemoryRelief();
+        var all = system.Processes();
+        var foreground = system.ForegroundPid();
+        output.WriteLine($"foreground pid {foreground}; {all.Count} processes in this session");
+        foreach (var g in all.GroupBy(p => p.ExeName, StringComparer.OrdinalIgnoreCase).Select(g => (Name: g.Key, MB: g.Sum(p => p.Bytes) >> 20, Window: g.Any(p => p.HasWindow), Kind: g.First().Kind)).Where(g => g.MB >= 150).OrderByDescending(g => g.MB))
+            output.WriteLine($"{g.Name}: {g.MB} MB, window {g.Window}, {g.Kind}");
+        output.WriteLine("heavy picked: " + string.Join(", ", MemoryRelief.HeavyPrograms(all, -1, foreground)));
+        output.WriteLine("Android running: " + string.Join(", ", MemoryRelief.AndroidExes.Where(system.IsRunning)));
+    }
 }

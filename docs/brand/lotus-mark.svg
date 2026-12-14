@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 64 64">
+  <!-- The Lotus mark (master). Same geometry and colors as src/Lotus.App/Controls/LotusMark.cs and tools/LotusMark.ps1.
+       Depth: one light from the top left; each petal folds along its middle, casts a shadow, the core has a glint. -->
+  <defs>
+    <linearGradient id="back" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B8185A"/><stop offset="0.6" stop-color="#7E0E3E"/><stop offset="1" stop-color="#4A0824"/></linearGradient>
+    <linearGradient id="mid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E0408C"/><stop offset="0.6" stop-color="#A8155A"/><stop offset="1" stop-color="#650B33"/></linearGradient>
+    <linearGradient id="front" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF7DB7"/><stop offset="0.3" stop-color="#F0479A"/><stop offset="0.72" stop-color="#C2185B"/><stop offset="1" stop-color="#7A0E3B"/></linearGradient>
+    <linearGradient id="fold" x1="0" y1="0.3" x2="1" y2="0.7"><stop offset="0" stop-color="#FF8CC4" stop-opacity="0.28"/><stop offset="0.47" stop-color="#FFFFFF" stop-opacity="0.02"/><stop offset="0.5" stop-color="#200010" stop-opacity="0.22"/><stop offset="1" stop-color="#200010" stop-opacity="0.36"/></linearGradient>
+    <linearGradient id="foldDown" x1="0.3" y1="0" x2="0.7" y2="1"><stop offset="0" stop-color="#FF8CC4" stop-opacity="0.19"/><stop offset="0.45" stop-color="#FFFFFF" stop-opacity="0.02"/><stop offset="0.5" stop-color="#200010" stop-opacity="0.22"/><stop offset="1" stop-color="#200010" stop-opacity="0.38"/></linearGradient>
+    <linearGradient id="light" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE6F1" stop-opacity="0.8"/><stop offset="1" stop-color="#FFE6F1" stop-opacity="0"/></linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#FFF8EF"/><stop offset="0.25" stop-color="#F4D2B8"/><stop offset="0.5" stop-color="#D49276"/><stop offset="0.72" stop-color="#F6D8C2"/><stop offset="1" stop-color="#A9684F"/></linearGradient>
+    <radialGradient id="core" cx="0.5" cy="0.35" fx="0.5" fy="0.3" r="0.7"><stop offset="0" stop-color="#FFF3E6"/><stop offset="0.5" stop-color="#F0C3A6"/><stop offset="1" stop-color="#C98468"/></radialGradient>
+    <radialGradient id="ground"><stop offset="0" stop-color="#000" stop-opacity="0.6"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <path id="bl" d="M31,50 C18,50 7,43 2,31 C14,30 25,37 31,50 Z"/><path id="br" d="M33,50 C46,50 57,43 62,31 C50,30 39,37 33,50 Z"/>
+    <path id="ml" d="M30,48 C19,42 13,30 16,17 C25,23 30,34 30,48 Z"/><path id="mr" d="M34,48 C45,42 51,30 48,17 C39,23 34,34 34,48 Z"/>
+    <path id="f" d="M32,7 C41,17 44,32 32,48 C20,32 23,17 32,7 Z"/>
+  </defs>
+  <path fill="url(#ground)" d="M14,52 C22,48.5 42,48.5 50,52 C42,55.5 22,55.5 14,52 Z"/>
+  <g stroke-linejoin="round">
+    <use href="#bl" fill="#2A0412" opacity="0.5" transform="rotate(-2.5 31 50)"/><use href="#bl" fill="url(#back)"/><use href="#bl" fill="url(#foldDown)"/><use href="#bl" fill="none" stroke="url(#rim)" stroke-width="2.2"/>
+    <use href="#br" fill="#2A0412" opacity="0.5" transform="rotate(2.5 33 50)"/><use href="#br" fill="url(#back)"/><use href="#br" fill="url(#foldDown)"/><use href="#br" fill="none" stroke="url(#rim)" stroke-width="2.2"/>
+    <use href="#ml" fill="#2A0412" opacity="0.5" transform="rotate(2.5 30 48)"/><use href="#ml" fill="url(#mid)"/><use href="#ml" fill="url(#fold)"/><use href="#ml" fill="none" stroke="url(#rim)" stroke-width="2.2"/>
+    <use href="#mr" fill="#2A0412" opacity="0.5" transform="rotate(2.5 34 48)"/><use href="#mr" fill="url(#mid)"/><use href="#mr" fill="url(#fold)"/><use href="#mr" fill="none" stroke="url(#rim)" stroke-width="2.2"/>
+    <use href="#f" fill="#2A0412" opacity="0.5" transform="rotate(2.5 32 48)"/><use href="#f" fill="url(#front)"/><use href="#f" fill="url(#fold)"/><use href="#f" fill="none" stroke="url(#rim)" stroke-width="2.2"/>
+  </g>
+  <path fill="url(#light)" d="M32,11.5 C36.5,17.5 38,24 35.5,31 C34,26 33,20 32,11.5 Z"/>
+  <path fill="url(#core)" d="M32,19 C35.6,24.5 36.2,31 32,37.5 C27.8,31 28.4,24.5 32,19 Z"/>
+  <path fill="#FFFFFF" opacity="0.7" d="M30.9,21.8 C31.8,22.6 32,25 31.1,27 C30.2,25.5 30.2,23.2 30.9,21.8 Z"/>
+  <path fill="url(#rim)" d="M32,0.5 L33.6,3.6 L32,6 L30.4,3.6 Z M32,51 L34,55 L32,62.5 L30,55 Z M9,14 L10.4,16.5 L9,19 L7.6,16.5 Z M55,14 L56.4,16.5 L55,19 L53.6,16.5 Z"/>
+</svg>

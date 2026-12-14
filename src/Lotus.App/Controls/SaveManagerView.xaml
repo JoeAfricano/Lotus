@@ -54,6 +54,7 @@
     <StackPanel Spacing="6">
      <ToggleSwitch x:Name="AutoSwitch" Header="{Binding Text[SpAuto]}" Toggled="OnAuto" AutomationProperties.AutomationId="saves-auto"/>
      <ComboBox x:Name="KeepBox" Header="{Binding Text[SpKeep]}" SelectionChanged="OnKeep" MinWidth="220" AutomationProperties.AutomationId="saves-keep"/>
+     <TextBlock Text="{Binding Text[SpKeepNote]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap" FontSize="12"/>
     </StackPanel>
    </Border>
    <TextBlock Text="{Binding Text[SpWhere]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap" FontSize="12"/>

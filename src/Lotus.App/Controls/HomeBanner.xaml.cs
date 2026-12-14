@@ -33,8 +33,9 @@ public sealed partial class HomeBanner : UserControl
             var shape = c.CreateRoundedRectangleGeometry(); shape.Size = new Vector2((float)e.NewSize.Width, (float)e.NewSize.Height); shape.CornerRadius = new Vector2(22, 22);
             v.Clip = c.CreateGeometricClip(shape);
         };
-        Loaded += (_, _) => { timer?.Start(); };
-        Unloaded += (_, _) => timer?.Stop();
+        Loaded += (_, _) => { if (timer is not null) { timer.Tick -= OnTick; timer.Tick += OnTick; timer.Start(); } };
+        // A timer whose Tick reaches back to it is a native-managed cycle the GC can't see: unhook it off screen.
+        Unloaded += (_, _) => { if (!IsLoaded && timer is not null) { timer.Stop(); timer.Tick -= OnTick; } };
     }
 
     public void SetSlides(IEnumerable<Slide> list)

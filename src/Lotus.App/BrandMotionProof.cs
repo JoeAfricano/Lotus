@@ -27,7 +27,7 @@ internal sealed class BrandMotionProof : IDisposable
         this.sidebarFlower = sidebarFlower; this.allowed = allowed; this.text = text;
         // The existing BrandPulse factory draws the same pixel geometry below.
         // XAML Geometry objects cannot be reparented between two Path controls.
-        var canvas = new Canvas { Width = 64, Height = 64 };
+        var canvas = Controls.LotusMark.Build();
         preview = new Viewbox { Name = "BrandScalePreview", Width = 228, Height = 228, Child = canvas,
             HorizontalAlignment = HorizontalAlignment.Center };
         status = new TextBlock { TextWrapping = TextWrapping.Wrap };

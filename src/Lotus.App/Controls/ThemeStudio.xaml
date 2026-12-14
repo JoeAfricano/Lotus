@@ -68,6 +68,13 @@
         </Grid>
        </StackPanel>
        <TextBlock x:Name="BackdropNote" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
+       <!-- Windows "Animation effects" off pauses the background; the player can let Lotus animate anyway (Lotus only, Windows unchanged) -->
+       <Border x:Name="WindowsMotionRow" Visibility="Collapsed" CornerRadius="12" Padding="14,10" Background="{ThemeResource SubtleBrush}" BorderBrush="{ThemeResource CardBorderBrush}" BorderThickness="1">
+        <Grid ColumnSpacing="12"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+         <StackPanel Spacing="2" VerticalAlignment="Center"><TextBlock x:Name="WindowsMotionTitle" FontSize="14" TextWrapping="Wrap"/><TextBlock x:Name="WindowsMotionHint" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
+         <ToggleSwitch x:Name="WindowsMotionSwitch" Grid.Column="1" OnContent="" OffContent="" MinWidth="0" Toggled="OnWindowsMotion" AutomationProperties.AutomationId="theme-studio-animate-anyway"/>
+        </Grid>
+       </Border>
       </StackPanel>
 
       <!-- Readability: what the engine checked or adjusted -->

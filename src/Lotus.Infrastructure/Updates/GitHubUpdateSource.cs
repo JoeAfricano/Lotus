@@ -6,9 +6,12 @@ namespace Lotus.Infrastructure.Updates;
 
 // Lotus releases on GitHub (public API, no sign-in). Only the installer published with a release is downloaded, only
 // over https from GitHub, and only when the release also publishes its SHA-256.
-public sealed class GitHubUpdateSource(string owner = "JoeAfricano", string repo = "Lotus", HttpClient? http = null) : IUpdateSource
+public sealed class GitHubUpdateSource(string owner = "JoeAfricano", string repo = "Lotus", HttpClient? http = null, string? cacheFile = null) : IUpdateSource
 {
     private readonly HttpClient http = http ?? Create();
+    // Last answer and its ETag, kept between launches: GitHub answers "304 Not Modified" to a matching If-None-Match, and
+    // that answer doesn't count against the 60-per-hour limit for anonymous calls (each launch checks once).
+    private readonly string? cacheFile = cacheFile ?? (http is null ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Lotus", "Cache", $"releases-{owner}-{repo}.json") : null);
     private static readonly string[] Hosts = ["github.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com", "api.github.com"];
 
     private static HttpClient Create()
@@ -21,9 +24,7 @@ public sealed class GitHubUpdateSource(string owner = "JoeAfricano", string repo
 
     public async Task<UpdateRelease?> LatestAsync(CancellationToken token)
     {
-        using var response = await http.GetAsync($"https://api.github.com/repos/{owner}/{repo}/releases?per_page=15", token);
-        response.EnsureSuccessStatusCode();
-        using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync(token));
+        using var doc = JsonDocument.Parse(await ReleasesJsonAsync(token));
         UpdateRelease? best = null;
         foreach (var r in doc.RootElement.EnumerateArray())
         {
@@ -44,6 +45,41 @@ public sealed class GitHubUpdateSource(string owner = "JoeAfricano", string repo
                 r.TryGetProperty("html_url", out var page) ? page.GetString() ?? "" : "");
         }
         return best;
+    }
+
+    private sealed record CachedReleases(string ETag, string Json);
+
+    private async Task<string> ReleasesJsonAsync(CancellationToken token)
+    {
+        var cached = ReadCache();
+        using var request = new HttpRequestMessage(HttpMethod.Get, $"https://api.github.com/repos/{owner}/{repo}/releases?per_page=15");
+        if (cached is not null && EntityTagHeaderValue.TryParse(cached.ETag, out var tag)) request.Headers.IfNoneMatch.Add(tag);
+        using var response = await http.SendAsync(request, token);
+        if (response.StatusCode == System.Net.HttpStatusCode.NotModified && cached is not null) return cached.Json;
+        response.EnsureSuccessStatusCode();
+        var json = await response.Content.ReadAsStringAsync(token);
+        if (response.Headers.ETag is { } etag) WriteCache(new CachedReleases(etag.ToString(), json));
+        return json;
+    }
+
+    private CachedReleases? ReadCache()
+    {
+        if (cacheFile is null) return null;
+        try { return File.Exists(cacheFile) ? JsonSerializer.Deserialize<CachedReleases>(File.ReadAllText(cacheFile)) : null; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException) { return null; } // a broken cache just means a full check
+    }
+
+    private void WriteCache(CachedReleases value)
+    {
+        if (cacheFile is null) return;
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(cacheFile)!);
+            var temp = cacheFile + ".tmp";
+            File.WriteAllText(temp, JsonSerializer.Serialize(value));
+            File.Move(temp, cacheFile, overwrite: true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } // next check simply asks again in full
     }
 
     public async Task DownloadAsync(UpdateRelease release, Stream target, IProgress<long> progress, CancellationToken token)

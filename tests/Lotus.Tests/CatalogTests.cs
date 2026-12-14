@@ -29,6 +29,19 @@ public sealed class CatalogTests
         Assert.Null(SteamCatalog.ParseSteam("1", JsonNode.Parse("""{"1":{"success":false}}"""), JsonNode.Parse("{}")));
     }
 
+    [Fact] public void StoreArtUsesTheHashedPathsAndTheSharperFilesFirst()
+    {
+        var assets = JsonNode.Parse("""{"asset_url_format":"steam/apps/3420540/${FILENAME}?t=1","main_capsule":"9a/capsule_616x353.jpg","main_capsule_2x":"9a/capsule_616x353_2x.jpg","header":"d6/header.jpg","library_capsule":"72/library_capsule.jpg","library_capsule_2x":"72/library_capsule_2x.jpg","library_hero":"5c/library_hero.jpg","library_hero_2x":"5c/library_hero_2x.jpg"}""");
+        var a = SteamCatalog.ParseAssets(assets);
+        const string Cdn = "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3420540/";
+        Assert.Equal(Cdn + "72/library_capsule_2x.jpg?t=1", a.Portrait);
+        Assert.Equal(Cdn + "9a/capsule_616x353_2x.jpg?t=1", a.Wide);
+        Assert.Equal(Cdn + "5c/library_hero_2x.jpg?t=1", a.Hero);
+        Assert.Equal(Cdn + "5c/library_hero.jpg?t=1", a.HeroSmall);
+        var none = SteamCatalog.ParseAssets(JsonNode.Parse("""{"header":"h.jpg"}"""));
+        Assert.Null(none.Portrait); Assert.Null(none.Wide); Assert.Null(none.Hero);
+    }
+
     [Fact] public void ChartsDropSoftwareAndBundles()
     {
         var spy = JsonNode.Parse("""{"730":{"appid":730,"name":"Counter-Strike 2","positive":9,"negative":1,"ccu":900},"431960":{"appid":431960,"name":"Wallpaper Engine","ccu":5000},"570":{"appid":570,"name":"Dota 2","positive":8,"negative":2,"ccu":800}}""");

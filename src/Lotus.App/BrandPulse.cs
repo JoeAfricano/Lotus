@@ -30,7 +30,7 @@ internal sealed class BrandPulse : IDisposable
         CompositionBrush mask;
         if (flower)
         {
-            var path = (element as Viewbox)?.Child is Canvas canvas ? canvas.Children.OfType<Path>().LastOrDefault() : null;
+            var path = (element as Viewbox)?.Child is Canvas canvas ? canvas.Children.OfType<Path>().FirstOrDefault(p => p.Tag as string == "glow") ?? canvas.Children.OfType<Path>().LastOrDefault() : null;
             if (path is null) throw new ArgumentException("Flower mark requires a Viewbox > Canvas > Path.");
             host = path; mask = path.GetAlphaMask();
         }

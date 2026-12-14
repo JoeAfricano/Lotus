@@ -18,14 +18,37 @@ public sealed partial class MainWindow
         new Lotus.Core.Games.PowerBoostStep(new Lotus.Infrastructure.Optimization.WindowsPowerSchemes()),
         new Lotus.Infrastructure.Games.NotificationsBoostStep(),
         new Lotus.Infrastructure.Games.RecordingBoostStep(),
+        new Lotus.Core.Games.MemoryReliefStep(
+            new Lotus.Infrastructure.Games.WindowsMemoryRelief(() => [.. games.InstalledGames().Select(g => g.ExePath).OfType<string>()]),
+            () => new Lotus.Infrastructure.Maintenance.JsonCloseList(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Lotus", "Maintenance", "close-before-play.json")).Load(),
+            r => lastRelief = r, keepList: () => new Lotus.Infrastructure.Maintenance.JsonCloseList(KeepListFile).Load(), closeHeavy: () => preferences.Current.BoostCloseHeavy,
+            closeBrowsers: () => preferences.Current.BoostCloseBrowsers),
     ], new Lotus.Infrastructure.Games.FileBoostJournal(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Lotus", "game-boost.json")));
+
+    // Balloons wait while a game is open; quiet lines (crash, Modo Console) live in the tray icon's tooltip and menu.
+    private readonly TrayStatus trayStatus = new();
+    private NoticeQueue? notices;
+    private NoticeQueue Notices => notices ??= new((t, b) => tray?.Notify(t, b));
+    private void TrayNotify(string title, string body) => DispatcherQueue.TryEnqueueSafe(() => { if (!BigScreen.IsOpen) Notices.Notify(title, body); }); // nothing over the big screen
+    private string? crashReported;
 
     private async Task OnGameCheckAsync(GameEntry? running)
     {
         if (!initialized) return;
+        if (Notices.SetGameOpen(running is not null)) tray?.ClearBalloon(); // a game just opened: nothing stays over it
         sessionHub.Observe(running, DateTimeOffset.Now); // shared with "Preparar e jogar" (no second polling loop)
-        if (sessions.Update(running, DateTimeOffset.Now) is { } done) OnSessionFinished(done);
-        if (running is null) ShowPendingResumePrompt();
+        OnBigScreenGameCheck(running);
+        var crashed = running is null ? games.CrashedGame : null;
+        if (sessions.Update(running, DateTimeOffset.Now) is { } done)
+        {
+            // Ended by a crash: the play time up to the crash counts, the "Onde eu parei?" prompt does not come.
+            if (crashed is not null && string.Equals(crashed.Key, done.Game.Key, StringComparison.OrdinalIgnoreCase)) done = done with { End = SessionEnd.Crashed };
+            OnSessionFinished(done);
+        }
+        ReportCrash(crashed, running);
+        if (running is null) { trayStatus.Clear("console"); trayStatus.Clear("rtss"); } // no game open: nothing for Modo Console to do
+        if (running is null) { ShowPendingResumePrompt(); ShowPendingRelief(); ShowPendingAdvice(); }
+        StartLimiterTrial(running);
         await UpdateBoostAsync(running);
         await UpdateGameTuneAsync(running);
         await UpdateOverlayWindowAsync(running);
@@ -40,6 +63,22 @@ public sealed partial class MainWindow
             else if (priorityActive) { priorityActive = false; var back = await Task.Run(priority.Restore); Serilog.Log.Information("Game priority: {Count} processes restored", back); }
         }
         catch (Exception ex) { Serilog.Log.Warning(ex, "Game priority"); }
+    }
+
+    // The game's crash reporter is the only thing left: said once in the tray (no game is open then), the line stays in the
+    // icon until the error window closes or a game opens.
+    private void ReportCrash(GameEntry? crashed, GameEntry? running)
+    {
+        if (crashed is null || running is not null)
+        {
+            if (crashReported is not null) { crashReported = null; trayStatus.Clear("crash"); }
+            return;
+        }
+        if (crashReported == crashed.Key) return;
+        crashReported = crashed.Key;
+        Serilog.Log.Warning("Game crashed: {Game} (only its crash reporter is open; not counted as play time)", crashed.Name);
+        trayStatus.Set("crash", text.Format("TrayGameCrashed", crashed.Name));
+        TrayNotify(text["TrayGameCrashedTitle"], text.Format("TrayGameCrashed", crashed.Name));
     }
 
     private async Task UpdateBoostAsync(GameEntry? running)
@@ -58,18 +97,51 @@ public sealed partial class MainWindow
                 var process = await Task.Run(() => games.GameProcess(running!));
                 if (process is null) return;
                 var options = preferences.Current.BoostOptions;
+                lastRelief = null;
                 var result = await Task.Run(() => Boost.Start(process, options));
                 Serilog.Log.Information("Perfil Jogo on for {Game}: {Applied} (failed: {Failed})", running!.Name, string.Join(", ", result.Applied), string.Join(", ", result.Failed));
+                if (lastRelief is { } relief) ReportRelief(relief, running.Name);
             }
             else if (!want && Boost.IsActive)
             {
                 var back = await Task.Run(Boost.Stop);
                 Serilog.Log.Information("Perfil Jogo off: {Steps} restored", string.Join(", ", back));
+                if (pendingReliefNote is { } note) { pendingReliefNote = null; TrayNotify(note.Title, note.Body); }
             }
         }
         catch (Exception ex) { Serilog.Log.Warning(ex, "Perfil Jogo"); }
     }
 
+    // "Liberar memória ao abrir um jogo": the measured result goes to the log and the Tools history, and is shown inside
+    // Lotus (not a Windows balloon over the game) the next time its window is on screen, usually when the game closes.
+    internal static string KeepListFile => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Lotus", "Maintenance", "never-trim.json");
+    private volatile Lotus.Core.Games.MemoryReliefReport? lastRelief;
+    private (string Title, string Body)? pendingReliefNote;
+    private void ReportRelief(Lotus.Core.Games.MemoryReliefReport r, string game)
+    {
+        Serilog.Log.Information("Memory relief for {Game}: {Freed} MB available more, {Trimmed} MB trimmed from {Count} programs, closed [{Closed}], heavy picked [{Heavy}], wallpaper paused {Wallpaper}, Android subsystem stopped {Android}",
+            game, r.FreedBytes >> 20, r.TrimmedBytes >> 20, r.Trimmed, string.Join(", ", r.Closed.Select(Path.GetFileName)), string.Join(", ", r.Heavy ?? []), r.WallpaperPaused, r.AndroidStopped);
+        try { tools.Journal.Add(new(DateTimeOffset.Now, "processes", "game-memory", $"{game}: {r.FreedBytes} bytes available more; {r.TrimmedBytes} bytes trimmed from {r.Trimmed} programs; closed {r.Closed.Count}; wallpaper paused {r.WallpaperPaused}; Android subsystem stopped {r.AndroidStopped}", true)); }
+        catch (Exception ex) { Serilog.Log.Warning(ex, "Memory relief history"); }
+        if (r.FreedBytes < Lotus.Core.Games.MemoryRelief.ShownFrom) return; // only a measured, meaningful number is shown
+        var size = (r.FreedBytes / (double)(1L << 30)).ToString(r.FreedBytes >= 1L << 30 ? "0.0" : "0.00", System.Globalization.CultureInfo.GetCultureInfo(text.Language)) + " GB";
+        pendingReliefNote = (text["BoMemoryFreedTitle"], text.Format("BoMemoryNoticeBody", game, DateTime.Now.ToString("HH:mm"), size));
+        ShowPendingRelief();
+    }
+    private void ShowPendingRelief()
+    {
+        // Development preview of the notice (prints only): nothing measured, nothing recorded.
+        if (Environment.GetCommandLineArgs().Contains("--dev-instance") && Environment.GetEnvironmentVariable("LOTUS_PREVIEW_MEMORY_NOTICE") is { Length: > 0 } preview)
+        {
+            Environment.SetEnvironmentVariable("LOTUS_PREVIEW_MEMORY_NOTICE", null);
+            pendingReliefNote = (text["BoMemoryFreedTitle"], text.Format("BoMemoryNoticeBody", preview, DateTime.Now.ToString("HH:mm"), "2.4 GB"));
+        }
+        if (pendingReliefNote is not { } note || !initialized) return;
+        var visible = AppWindow.IsVisible && AppWindow.Presenter is not Microsoft.UI.Windowing.OverlappedPresenter { State: Microsoft.UI.Windowing.OverlappedPresenterState.Minimized };
+        if (!visible) return;
+        pendingReliefNote = null;
+        Notice.Show(new(text["BoMemory"], note.Title, note.Body, "\uE964", null, [new(text["BoMemoryNoticeOk"], () => Notice.Hide(), Primary: true)], Seconds: 20));
+    }
     // A development build (--dev-instance) next to a running installed Lotus leaves the game to the installed one:
     // both changed the same processes' priority and wrote the same diary.
     private static bool DevBesideInstalled()
@@ -97,7 +169,7 @@ public sealed partial class MainWindow
         {
             diary.RecordSession(DiaryGames.FromGame(s.Game), s.Start.LocalDateTime, s.Minutes);
             Serilog.Log.Information("Play session: {Game} {Minutes} min", s.Game.Name, s.Minutes);
-            tray?.Notify(text["SessionSavedTitle"], text.Format("SessionSaved", DiaryText.Hours(s.Minutes), s.Game.Name));
+            TrayNotify(text["SessionSavedTitle"], text.Format("SessionSaved", DiaryText.Hours(s.Minutes), s.Game.Name));
         }
         catch (Exception ex) { Serilog.Log.Warning(ex, "Play session"); }
     }
@@ -195,8 +267,8 @@ public sealed partial class MainWindow
         {
             if (!initialized || diaryPage.Deals is not { } deals) return;
             var fresh = await deals.RefreshAsync();
-            if (fresh.Count == 1) tray?.Notify(text["DlNotifyTitle"], text.Format("DlNotifyOne", fresh[0].Name, fresh[0].DiscountText, fresh[0].Final));
-            else if (fresh.Count > 1) tray?.Notify(text["DlNotifyTitle"], text.Format("DlNotifyMany", fresh.Count, fresh[0].Name, fresh[0].DiscountText));
+            if (fresh.Count == 1) TrayNotify(text["DlNotifyTitle"], text.Format("DlNotifyOne", fresh[0].Name, fresh[0].DiscountText, fresh[0].Final));
+            else if (fresh.Count > 1) TrayNotify(text["DlNotifyTitle"], text.Format("DlNotifyMany", fresh.Count, fresh[0].Name, fresh[0].DiscountText));
         };
         timer.Start();
     }

@@ -13,7 +13,7 @@ public sealed partial class MainWindow
     private void SetUpGameWindow()
     {
         // Clicked Jogar in Lotus: out of the way right away (the game check below also catches games opened elsewhere).
-        games.Launched += (_, game) => DispatcherQueue.TryEnqueue(async () =>
+        games.Launched += (_, game) => DispatcherQueue.TryEnqueueSafe(async () =>
         {
             await Task.Delay(1200); // the launcher window comes up first
             PutAwayForGame(game.Name);
@@ -22,8 +22,8 @@ public sealed partial class MainWindow
             try { played = await sessionHub.WaitForSessionAsync(game, TimeSpan.FromMinutes(3), CancellationToken.None); } catch (OperationCanceledException) { return; }
             if (played is null) RestoreAfterGame(game.Name);
         });
-        sessionHub.Started += (_, game) => DispatcherQueue.TryEnqueue(() => PutAwayForGame(game.Name));
-        sessionHub.Stopped += (_, e) => DispatcherQueue.TryEnqueue(() => RestoreAfterGame(e.Game.Name));
+        sessionHub.Started += (_, game) => DispatcherQueue.TryEnqueueSafe(() => PutAwayForGame(game.Name));
+        sessionHub.Stopped += (_, e) => DispatcherQueue.TryEnqueueSafe(() => RestoreAfterGame(e.Game.Name));
     }
 
     private void RestoreAfterGame(string name)

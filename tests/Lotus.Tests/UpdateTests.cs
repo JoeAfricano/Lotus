@@ -39,6 +39,33 @@ public sealed class UpdateTests : IDisposable
         Assert.Null(UpdateVersions.Parse("nightly"));
     }
 
+    // Name and number are separate: the beta is 2.0.0 inside (newer than every alpha) and "1.0 Beta" on screen.
+    [Theory]
+    [InlineData("2.0.0-beta", "1.0 Beta")] [InlineData("v2.1.0-beta", "1.1 Beta")] [InlineData("2.1.2", "1.1.2 Beta")] [InlineData("1.9.0-alpha", "1.9.0 alpha")]
+    public void NumbersHaveFriendlyNames(string tag, string expected) => Assert.Equal(expected, UpdateVersions.Display(tag));
+
+    [Fact] public void ReleasesShowTheirTitleNotTheTag()
+    {
+        Assert.Equal("1.0.1 Beta", UpdateVersions.Display(Release("v2.0.1-beta", [1]) with { Title = "Lotus 1.0.1 Beta" }));
+        Assert.Equal("1.0.1 Beta", UpdateVersions.Display(Release("v2.0.1-beta", [1]) with { Title = "v2.0.1-beta" }));
+    }
+
+    [Fact] public void BetaReachesAlphaInstalls() => Assert.True(UpdateVersions.IsNewer(UpdateVersions.Parse("v2.0.0-beta")!, UpdateVersions.Parse("1.10.0")!));
+
+    [Fact] public void ConfiguredNameWinsOverTheNumber()
+    {
+        Assert.Equal("1.0 Beta", AppEdition.NameFrom([new System.Reflection.AssemblyMetadataAttribute("LotusDisplayVersion", "1.0 Beta")], "2.0.0-beta"));
+        Assert.Equal("1.0 Beta", AppEdition.NameFrom([], "2.0.0-beta"));
+    }
+
+    [Fact] public void ShippedBuildHasADisplayName()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "Directory.Build.props"))) dir = dir.Parent;
+        Assert.NotNull(dir);
+        Assert.Matches("<LotusDisplayVersion>[^<]+</LotusDisplayVersion>", File.ReadAllText(Path.Combine(dir!.FullName, "Directory.Build.props")));
+    }
+
     [Fact] public async Task NewVersionIsFoundDownloadedCheckedAndHandedToTheInstaller()
     {
         var payload = Encoding.UTF8.GetBytes(new string('x', 5000));
@@ -104,5 +131,31 @@ public sealed class UpdateTests : IDisposable
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token) =>
             Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(reply(request.RequestUri!.ToString())), RequestMessage = request });
+    }
+
+    // The releases list is cached with its ETag: the next launch sends If-None-Match and a 304 reuses the saved list.
+    [Fact] public async Task ReleasesListIsReusedWhenGitHubSaysNotModified()
+    {
+        const string json = """[{"tag_name":"v0.7.0","draft":false,"name":"x","assets":[{"name":"Lotus-Setup-0.7.0.exe","browser_download_url":"https://github.com/a/b/releases/download/v0.7.0/Lotus-Setup-0.7.0.exe","size":5}]}]""";
+        var cache = Path.Combine(Path.GetTempPath(), "lotus-etag-" + Guid.NewGuid().ToString("N"), "releases.json");
+        string? sentTag = null;
+        var http = new HttpClient(new EtagHandler(request =>
+        {
+            sentTag = request.Headers.IfNoneMatch.FirstOrDefault()?.ToString();
+            var r = sentTag == "\"v1\"" ? new HttpResponseMessage(HttpStatusCode.NotModified) : new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(json) };
+            r.Headers.ETag = new System.Net.Http.Headers.EntityTagHeaderValue("\"v1\""); r.RequestMessage = request; return r;
+        }));
+        try
+        {
+            Assert.Equal(new Version(0, 7, 0), (await new GitHubUpdateSource("a", "b", http, cache).LatestAsync(CancellationToken.None))!.Version);
+            Assert.Null(sentTag);                                                       // first launch: full request
+            Assert.Equal(new Version(0, 7, 0), (await new GitHubUpdateSource("a", "b", http, cache).LatestAsync(CancellationToken.None))!.Version);
+            Assert.Equal("\"v1\"", sentTag);                                           // next launch: 304, saved list used
+        }
+        finally { Directory.Delete(Path.GetDirectoryName(cache)!, true); }
+    }
+    private sealed class EtagHandler(Func<HttpRequestMessage, HttpResponseMessage> reply) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token) => Task.FromResult(reply(request));
     }
 }
