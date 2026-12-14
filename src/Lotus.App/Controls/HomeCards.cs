@@ -27,12 +27,18 @@ public sealed partial class ContinueCard : UserControl
     private bool tight;
     private StackPanel? heroText;
     private Thickness TextMargin() => Bleed ? new Thickness(40, 0, 40, tight ? 28 : 64) : new Thickness(32, 0, 32, 28);
-    public ContinueCard() { Content = root; root.Background = (Brush)Application.Current.Resources["HeroBrush"]; RequestedTheme = ElementTheme.Dark; } // photo hero: white text and dark buttons in both themes
+    public ContinueCard()
+    {
+        Content = root; root.Background = (Brush)Application.Current.Resources["HeroBrush"]; RequestedTheme = ElementTheme.Dark; // photo hero: white text and dark buttons in both themes
+        // The art's slow push-in (Drift, up to 8%) is a compositor scale that ignores layout bounds: without a
+        // clip the photo spills past the hero (Home's edge-to-edge hero has no rounded corners to clip it).
+        // A note written elsewhere (diary, end-of-session notice, player panel) shows up here right away.
+        WhileShown.Hook(this, () => { if (MainWindow.Shell?.Resume is { } n) n.Changed += OnNotes; }, () => { if (MainWindow.Shell?.Resume is { } n) n.Changed -= OnNotes; });
+        root.SizeChanged += (_, e) => root.Clip = new RectangleGeometry { Rect = new Windows.Foundation.Rect(0, 0, e.NewSize.Width, e.NewSize.Height) };
+    }
 
     public void Show(SectionViewModel vm)
     {
-        // A note written elsewhere (diary, end-of-session notice, player panel) shows up here right away.
-        if (!watching && MainWindow.Shell?.Resume is { } notes) { watching = true; notes.Changed += (_, _) => DispatcherQueue.TryEnqueueSafe(() => { if (shown is { } v && IsLoaded) Show(v); }); }
         shown = vm;
         root.Children.Clear();
         var t = vm.Text; var games = vm.Games;
@@ -106,8 +112,8 @@ public sealed partial class ContinueCard : UserControl
 
     // The opaque page color under Home (the theme canvas); SectionPage uses it as Home's background.
     public static Color PageColor() => Application.Current.Resources["WindowBrush"] is SolidColorBrush b ? Color.FromArgb(255, b.Color.R, b.Color.G, b.Color.B) : Color.FromArgb(255, 18, 9, 15);
-    private bool watching;
     private SectionViewModel? shown;
+    private void OnNotes(object? sender, string key) => DispatcherQueue.TryEnqueueSafe(() => { if (shown is { } v && IsLoaded) Show(v); });
 
     // Compact "Onde você parou" block on the photo hero: two lines at most, the full note in "Ver anotação".
     private static FrameworkElement ResumeBlock(ITextCatalog t, Lotus.Core.Diary.ResumeNote note)

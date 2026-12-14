@@ -13,12 +13,17 @@ public sealed partial class TaskProgressView : UserControl
         new PropertyMetadata(null, (d, e) => ((TaskProgressView)d).Attach(e.OldValue as TaskState, e.NewValue as TaskState)));
     public TaskState? State { get => (TaskState?)GetValue(StateProperty); set => SetValue(StateProperty, value); }
 
-    public TaskProgressView() => InitializeComponent();
+    public TaskProgressView()
+    {
+        InitializeComponent();
+        // Tasks live in view models that outlast the page: listen only while on screen, or the old page stays alive.
+        WhileShown.Hook(this, () => { if (State is { } s) { s.PropertyChanged += OnChanged; Render(animate: false); } }, () => { if (State is { } s) s.PropertyChanged -= OnChanged; });
+    }
 
     private void Attach(TaskState? old, TaskState? state)
     {
         if (old is not null) old.PropertyChanged -= OnChanged;
-        if (state is not null) state.PropertyChanged += OnChanged;
+        if (state is not null && IsLoaded) state.PropertyChanged += OnChanged;
         Render(animate: false);
     }
 

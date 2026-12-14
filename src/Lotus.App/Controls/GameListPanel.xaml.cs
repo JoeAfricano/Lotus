@@ -17,7 +17,10 @@ public sealed partial class GameListPanel : UserControl
         InitializeComponent();
         HeroArt.Source = new BitmapImage(new Uri(System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "Concept", "lotus-sculpture.png"))) { DecodePixelWidth = 1200 };
         Loaded += OnLoaded;
-        Unloaded += (_, _) => refresh?.Stop();
+        // Drop the timer when leaving: its handler reaches this panel, so a field holding the timer is a native<->managed
+        // cycle the GC cannot see (old Game list pages stayed alive). A new timer is made on the next Loaded.
+        Unloaded += (_, _) => { if (IsLoaded) return; refresh?.Stop(); refresh = null; };
+        WhileShown.Hook(this, () => { if (Vm is { } vm) vm.Items.CollectionChanged += OnItemsChanged; }, () => { if (Vm is { } vm) vm.Items.CollectionChanged -= OnItemsChanged; });
     }
     private GameListViewModel? Vm => DataContext as GameListViewModel;
 
@@ -90,19 +93,19 @@ public sealed partial class GameListPanel : UserControl
         }
         PeriodLabel.Text = vm.Text["GlPeriodLabel"];
         PaintChartTiles(vm); PaintPeriod(vm);
-        // One repaint per change (a list reset is a single event); the timing is logged to compare tab switches.
-        vm.Items.CollectionChanged += (_, _) =>
+    }
+    // One repaint per change (a list reset is a single event); the timing is logged to compare tab switches.
+    private void OnItemsChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
+    {
+        if (repaintQueued) return;
+        repaintQueued = true;
+        DispatcherQueue.TryEnqueueSafe(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
         {
-            if (repaintQueued) return;
-            repaintQueued = true;
-            DispatcherQueue.TryEnqueueSafe(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
-            {
-                repaintQueued = false;
-                if (Vm is not { } v) return;
-                PaintChartTiles(v); PaintFeatured(v); PaintPeriod(v);
-                if (switchClock.IsRunning) { Serilog.Log.Information("Game list switch {Chart}/{Period} shown in {Ms} ms ({Count} cards)", v.Chart, v.Period, switchClock.ElapsedMilliseconds, v.Items.Count); switchClock.Reset(); }
-            });
-        };
+            repaintQueued = false;
+            if (Vm is not { } v) return;
+            PaintChartTiles(v); PaintFeatured(v); PaintPeriod(v);
+            if (switchClock.IsRunning) { Serilog.Log.Information("Game list switch {Chart}/{Period} shown in {Ms} ms ({Count} cards)", v.Chart, v.Period, switchClock.ElapsedMilliseconds, v.Items.Count); switchClock.Reset(); }
+        });
     }
     private bool repaintQueued;
     private readonly System.Diagnostics.Stopwatch switchClock = new();

@@ -13,6 +13,7 @@ public sealed partial class TrophiesView : UserControl
     {
         InitializeComponent();
         DataContextChanged += (_, _) => { if (Vm is { } vm) { vm.Tabs.CollectionChanged -= OnTabs; vm.Tabs.CollectionChanged += OnTabs; FillTabs(); } };
+        WhileShown.Hook(this, () => { if (Vm is { } vm) vm.Tabs.CollectionChanged += OnTabs; }, () => { if (Vm is { } vm) vm.Tabs.CollectionChanged -= OnTabs; });
     }
 
     private void OnTabs(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e) => DispatcherQueue.TryEnqueueSafe(FillTabs);

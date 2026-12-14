@@ -36,7 +36,13 @@ public sealed partial class SectionPage : Page
     public bool ShowFaq { get; private set; }
     public bool ShowBackup { get; private set; }
     public bool ShowUpdates { get; private set; }
-    public SectionPage() => InitializeComponent();
+    public SectionPage()
+    {
+        InitializeComponent();
+        // Light mode drops the frame's content without a navigation, so OnNavigatedFrom never runs for that page:
+        // stop listening to the shell when the page leaves the screen too, or the shell keeps the old page alive.
+        Unloaded += (_, _) => { if (!IsLoaded) { StopRouteWatch(); UnhookLists(this); } };
+    }
     private void OnEditProfile(object sender, RoutedEventArgs e) => MainWindow.Shell?.OpenOnboarding(edit: true);
     // Home game shortcuts: the cover opens My Games (Play on the cover starts the game itself).
     private void OnOpenGames(object sender, RoutedEventArgs e) => shell?.NavigateCommand.Execute("games");
@@ -51,10 +57,13 @@ public sealed partial class SectionPage : Page
         {
             // The library may still be scanning (startup): redraw when it fills in.
             var redraw = DispatcherQueue.CreateTimer(); redraw.Interval = TimeSpan.FromMilliseconds(400); redraw.IsRepeating = false;
-            redraw.Tick += (_, _) => ContinueCard?.Show(vm);
+            Windows.Foundation.TypedEventHandler<Microsoft.UI.Dispatching.DispatcherQueueTimer, object> tick = (_, _) => ContinueCard?.Show(vm);
+            redraw.Tick += tick;
             void OnLibrary(object? s, System.Collections.Specialized.NotifyCollectionChangedEventArgs a) => DispatcherQueue.TryEnqueueSafe(() => { redraw.Stop(); redraw.Start(); });
             games.Games.CollectionChanged += OnLibrary;
-            ContinueCard.Unloaded += (_, _) => { games.Games.CollectionChanged -= OnLibrary; redraw.Stop(); }; // the library outlives this page
+            // The library outlives this page. The timer's handler shares a closure with the timer itself: a native<->managed
+            // cycle the GC cannot see, which kept every old Home page alive. Detaching the handler breaks it.
+            ContinueCard.Unloaded += (_, _) => { games.Games.CollectionChanged -= OnLibrary; redraw.Stop(); redraw.Tick -= tick; };
             await games.EnsureLoadedAsync();
         }
         ContinueCard?.Show(vm);
@@ -335,8 +344,22 @@ public sealed partial class SectionPage : Page
     }
     protected override void OnNavigatedFrom(NavigationEventArgs e)
     {
+        StopRouteWatch(); base.OnNavigatedFrom(e);
+    }
+    // Lists bound to collections owned by long-lived view models (Guided.Questions, Games.Featured, GameList.Items...):
+    // WinUI registers a native handler on the managed collection, and that handler keeps the old page's native tree
+    // alive (seen in a dump: ObservableCollection -> NotifyCollectionChangedEventHandler+NativeDelegateWrapper, 61 of
+    // them after ten menu loops; 4 with this). Unbinding the lists of a page that left drops those handlers.
+    private static void UnhookLists(DependencyObject o)
+    {
+        if (o is ItemsControl list) list.ItemsSource = null;
+        else if (o is ItemsRepeater repeater) repeater.ItemsSource = null;
+        for (int i = 0, n = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChildrenCount(o); i < n; i++) UnhookLists(Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChild(o, i));
+    }
+    private void StopRouteWatch()
+    {
         if (shell is not null) shell.PropertyChanged -= OnRouteChanged;
-        shell = null; base.OnNavigatedFrom(e);
+        shell = null;
     }
     private void OnRouteChanged(object? sender, PropertyChangedEventArgs args)
     {

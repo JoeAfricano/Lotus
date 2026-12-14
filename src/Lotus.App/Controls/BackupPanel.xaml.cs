@@ -13,6 +13,7 @@ public sealed partial class BackupPanel : UserControl
     public BackupPanel()
     {
         InitializeComponent();
+        WhileShown.Hook(this, () => { if (Vm is { } vm) vm.PropertyChanged += OnVm; }, () => { if (Vm is { } vm) vm.PropertyChanged -= OnVm; });
         DataContextChanged += (_, _) =>
         {
             if (Vm is not { } vm) return;
