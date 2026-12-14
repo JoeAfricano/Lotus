@@ -2,6 +2,14 @@
 
 Release notes in English, shown on the What's new page when Lotus is in English. The full history (in Portuguese) is in [CHANGELOG.md](CHANGELOG.md).
 
+## 2.1.6-beta "Lotus 2.0.6 Beta" (13/12/2026)
+
+### Improved
+- **Instant screens.** Each menu section is kept after your first visit, so going back to it is immediate. Its data still refreshes on every visit.
+- **Even less memory over time.** The glow on Home's readiness ring took a little more memory on every visit. That is fixed, and Lotus stays steady even after a long time open.
+- **Sharper Home art.** The game art at the top of Home now loads at a higher resolution.
+- **Lighter update check.** Lotus keeps GitHub's last answer and downloads the list again only when something changed. This avoids the "couldn't check" notice when the app is opened many times in a row.
+
 ## 2.1.5-beta "Lotus 2.0.5 Beta" (13/12/2026)
 
 ### Improved

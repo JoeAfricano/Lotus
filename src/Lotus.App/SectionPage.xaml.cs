@@ -41,8 +41,31 @@ public sealed partial class SectionPage : Page
         InitializeComponent();
         // Light mode drops the frame's content without a navigation, so OnNavigatedFrom never runs for that page:
         // stop listening to the shell when the page leaves the screen too, or the shell keeps the old page alive.
-        Unloaded += (_, _) => { if (!IsLoaded) { StopRouteWatch(); UnhookLists(this); } };
+        Unloaded += (_, _) => { if (!IsLoaded) { StopRouteWatch(); if (!kept) UnhookLists(this); } };
+#if DEBUG
+        lock (Live) { Live.RemoveAll(w => !w.TryGetTarget(out _)); Live.Add(new(this)); }
+#endif
     }
+#if DEBUG
+    // Debug-only leak check (tools\Test-LotusLeak.ps1): how many pages are still alive after a full GC.
+    private static readonly List<WeakReference<SectionPage>> Live = [];
+    public static int LivePages() { lock (Live) { Live.RemoveAll(w => !w.TryGetTarget(out _)); return Live.Count; } }
+#endif
+
+    // The window keeps one page per section (MainWindow.ShowRoute) and shows it again on each visit: a new page per
+    // visit kept growing native memory even with every managed leak fixed. A kept page unbinds nothing when it leaves.
+    private bool kept;
+    public void Show(SectionViewModel vm)
+    {
+        kept = true;
+        if (!ReferenceEquals(DataContext, vm)) { DataContext = vm; Language = vm.Text.Language; }
+        StopRouteWatch(); shell = vm.Shell;
+        if (shell is not null) shell.PropertyChanged += OnRouteChanged;
+        BackToList(); PageScroll.ChangeView(null, 0, null, true); // each visit starts at the top, as before
+        SyncRoute();
+    }
+    // Dropped by the window (language, theme or light mode): free its lists like any page that leaves.
+    public void Release() { kept = false; if (!IsLoaded) UnhookLists(this); }
     private void OnEditProfile(object sender, RoutedEventArgs e) => MainWindow.Shell?.OpenOnboarding(edit: true);
     // Home game shortcuts: the cover opens My Games (Play on the cover starts the game itself).
     private void OnOpenGames(object sender, RoutedEventArgs e) => shell?.NavigateCommand.Execute("games");
@@ -63,7 +86,10 @@ public sealed partial class SectionPage : Page
             games.Games.CollectionChanged += OnLibrary;
             // The library outlives this page. The timer's handler shares a closure with the timer itself: a native<->managed
             // cycle the GC cannot see, which kept every old Home page alive. Detaching the handler breaks it.
-            ContinueCard.Unloaded += (_, _) => { games.Games.CollectionChanged -= OnLibrary; redraw.Stop(); redraw.Tick -= tick; };
+            // One-shot: the window keeps this page and shows it again, so each visit adds and removes its own handler.
+            RoutedEventHandler? off = null;
+            off = (_, _) => { games.Games.CollectionChanged -= OnLibrary; redraw.Stop(); redraw.Tick -= tick; ContinueCard.Unloaded -= off; };
+            ContinueCard.Unloaded += off;
             await games.EnsureLoadedAsync();
         }
         ContinueCard?.Show(vm);
@@ -184,7 +210,9 @@ public sealed partial class SectionPage : Page
         paint();
         EventHandler h = (_, _) => DispatcherQueue.TryEnqueueSafe(() => paint());
         s.Diary.Changed += h;
-        owner.Unloaded += (_, _) => s.Diary.Changed -= h;
+        RoutedEventHandler? off = null;
+        off = (_, _) => { s.Diary.Changed -= h; owner.Unloaded -= off; };
+        owner.Unloaded += off;
     }
     private void OnHomeShelfLoaded(object sender, RoutedEventArgs e) => WatchDiary((FrameworkElement)sender, PaintHomeShelf);
     private void PaintHomeShelf()

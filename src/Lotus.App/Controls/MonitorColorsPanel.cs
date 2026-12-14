@@ -65,6 +65,7 @@ public sealed class MonitorColorsPanel : UserControl
     private readonly List<Grid> tileRows = [];
     private readonly bool[] completed = new bool[4];
     private readonly DispatcherTimer ticker = new() { Interval = TimeSpan.FromSeconds(1) };
+    private void OnTicker(object? sender, object e) => UpdateStatus();
     private readonly SemaphoreSlim operations = new(1, 1);
     private DisplayCalibrationController? controller;
     private CalibrationProfile profile = new();
@@ -134,7 +135,7 @@ public sealed class MonitorColorsPanel : UserControl
         previous.Click += (_, _) => { if (step > 0) { --step; RenderMission(); } };
         // Finishing a step is the confirmation itself; the stepper above stays free to jump around.
         next.Click += (_, _) => { completed[step] = true; if (step < 3) ++step; RenderMission(); };
-        ticker.Tick += (_, _) => UpdateStatus();
+        WhileShown.Hook(this, () => ticker.Tick += OnTicker, () => ticker.Tick -= OnTicker); // timer Tick hooked only while shown: a timer whose handler reaches back to it is a cycle the GC can't see
     }
     private async void OnLoaded(object sender, RoutedEventArgs e)
     {
