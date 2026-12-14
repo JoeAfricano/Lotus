@@ -103,7 +103,12 @@ public sealed class LotusAppFixture : IDisposable
     public bool IsRunning => App is { HasExited: false };
 
     /// <summary>Lines Lotus wrote to its own log during this run that point to a screen problem.</summary>
-    public IReadOnlyList<string> ScreenErrorsInLog()
+    public IReadOnlyList<string> ScreenErrorsInLog() => LogLines(line => line.Contains("UI error handled") || line.Contains("XAML/composition error"));
+
+    /// <summary>True when Lotus logged this message template during this run (e.g. "Big screen opened").</summary>
+    public bool Logged(string message) => LogLines(line => line.Contains($"\"MessageTemplate\":\"{message}\"")).Count > 0;
+
+    private IReadOnlyList<string> LogLines(Func<string, bool> match)
     {
         var logs = Path.Combine(dataFolder, "Logs");
         if (!Directory.Exists(logs)) return [];
@@ -114,7 +119,7 @@ public sealed class LotusAppFixture : IDisposable
             using var reader = new StreamReader(stream);
             while (reader.ReadLine() is { } line)
             {
-                if (!(line.Contains("UI error handled") || line.Contains("XAML/composition error"))) continue;
+                if (!match(line)) continue;
                 using var json = System.Text.Json.JsonDocument.Parse(line);
                 if (json.RootElement.TryGetProperty("Timestamp", out var stamp) && stamp.GetDateTimeOffset() >= StartedAt) found.Add(line);
             }
