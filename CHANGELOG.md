@@ -2,6 +2,14 @@
 
 Todas as versões estão em [Releases](../../releases). Para atualizar, rode o instalador novo por cima do atual: seus jogos, diário, conquistas e configurações continuam como estão.
 
+## 2.1.5-beta "Lotus 2.0.5 Beta" (13/12/2026)
+
+### Melhorado
+- **Trocar de tela ficou leve de novo.** Cada tela visitada ficava guardada na memória, mesmo depois que você saía dela. Com o tempo, o Lotus ia ocupando cada vez mais RAM e passava a travar por até 1,5 segundo ao trocar de tela. Agora as telas que você deixa são liberadas: o Lotus usa bem menos memória depois de muito uso, e a troca de tela continua rápida.
+
+### Corrigido
+- **Imagem do jogo vazando no Início.** Com as animações do Windows ligadas, a arte do jogo no topo do Início crescia além do cartão e aparecia como uma moldura maior em volta dele. Agora ela fica dentro do cartão.
+
 ## 2.1.4-beta "Lotus 2.0.4 Beta" (12/12/2026)
 
 ### Corrigido
