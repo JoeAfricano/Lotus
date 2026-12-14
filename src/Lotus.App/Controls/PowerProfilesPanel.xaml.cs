@@ -18,7 +18,10 @@ public sealed partial class PowerProfilesPanel : UserControl
         };
         // A timer whose Tick reaches back to it is a native-managed cycle the GC can't see: unhook it off screen.
         Unloaded += (_, _) => { if (!IsLoaded && live is not null) { live.Stop(); live.Tick -= OnLive; } };
-        DataContextChanged += (_, _) => Attach(DataContext as Lotus.Core.Optimization.PowerProfilesViewModel);
+        // The profiles view model lives as long as the window: listen to it only while on screen, or it keeps every old
+        // Otimizar page alive (seen in a dump: PowerProfilesViewModel.ResultShown -> PowerProfilesPanel).
+        DataContextChanged += (_, _) => { if (IsLoaded) Attach(DataContext as Lotus.Core.Optimization.PowerProfilesViewModel); };
+        WhileShown.Hook(this, () => Attach(DataContext as Lotus.Core.Optimization.PowerProfilesViewModel), () => Attach(null));
     }
 
     private Microsoft.UI.Dispatching.DispatcherQueueTimer? live;
