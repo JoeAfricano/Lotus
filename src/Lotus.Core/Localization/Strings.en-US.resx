@@ -4465,7 +4465,7 @@ Your games and Windows are not changed.</value></data>
   <data name="BsTvWhat1" xml:space="preserve"><value>Download the official installer from GitHub and check the file (SHA-256).</value></data>
   <data name="BsTvWhat2" xml:space="preserve"><value>Install it with Windows Installer: Windows asks for administrator once.</value></data>
   <data name="BsTvWhat3" xml:space="preserve"><value>Create a Lotus login for Sunshine, kept in the Windows password vault.</value></data>
-  <data name="BsTvWhat4" xml:space="preserve"><value>While you play on the TV, the PC screen uses the TV's resolution and refresh rate, and goes back afterwards. Everything can be undone.</value></data>
+  <data name="BsTvWhat4" xml:space="preserve"><value>While you play on the TV, the PC screen uses the TV's refresh rate, and goes back afterwards. Everything can be undone.</value></data>
   <data name="BsTvInstallGo" xml:space="preserve"><value>Install now</value></data>
   <data name="BsTvInstallDetail" xml:space="preserve"><value>About 1 minute on a normal connection</value></data>
   <data name="BsTvNoInstaller" xml:space="preserve"><value>I couldn't find Sunshine's official installer on GitHub right now. Try again later.</value></data>
@@ -4481,7 +4481,7 @@ Your games and Windows are not changed.</value></data>
   <data name="BsTvPadOk" xml:space="preserve"><value>Controller: the controller on the TV works on the PC.</value></data>
   <data name="BsTvPadMissing" xml:space="preserve"><value>Controller: Sunshine's virtual controller driver is missing. Reinstall Sunshine with the controller option.</value></data>
   <data name="BsTvPadUnknown" xml:space="preserve"><value>Controller: checked once Sunshine is on.</value></data>
-  <data name="BsTvScreen" xml:space="preserve"><value>Screen: while you play on the TV, the PC uses the resolution and refresh rate the TV asks for (usually 60 Hz) and goes back when you stop.</value></data>
+  <data name="BsTvScreen" xml:space="preserve"><value>Screen: while you play on the TV, the PC uses the refresh rate the TV asks for (usually 60 Hz) and goes back when you stop. The PC's resolution stays the same.</value></data>
   <data name="BsTvTipsTitle" xml:space="preserve"><value>In Moonlight on the TV</value></data>
   <data name="BsTvTipOpen" xml:space="preserve"><value>Pick the "Lotus" app: Lotus Mode opens and you choose the game with the controller.</value></data>
   <data name="BsTvTipRes" xml:space="preserve"><value>1080p resolution and 60 FPS (what the TV shows).</value></data>

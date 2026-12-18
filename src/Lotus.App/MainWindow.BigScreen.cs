@@ -70,6 +70,7 @@ public sealed partial class MainWindow
             Assets = id => catalog.AssetsAsync(id, CancellationToken.None),
             Details = id => catalog.SteamDetailsAsync(id, CancellationToken.None),
             Hibernate = HibernateKeepingGame,
+            TvStreaming = () => tvStreaming,
             Tv = tvHost ??= new Lotus.Infrastructure.TvStream.SunshineHost(new WindowsTokenVault("Lotus.Sunshine"), Serilog.Log.Logger),
         });
         Closed += (_, _) => tvHost?.Dispose();

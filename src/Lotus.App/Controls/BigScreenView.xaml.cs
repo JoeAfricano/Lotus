@@ -43,7 +43,8 @@ public sealed class BigScreenHost
     public Func<bool> Hibernate { get; init; } = () => false;          // the PC hibernates with the kept game
     public Func<string, Task<SteamAssets?>> Assets { get; init; } = _ => Task.FromResult<SteamAssets?>(null);   // exact Steam art (hashed paths)
     public Func<string, Task<GameInfo?>> Details { get; init; } = _ => Task.FromResult<GameInfo?>(null);       // Steam store facts (screenshots), cached
-    public Lotus.Infrastructure.TvStream.SunshineHost? Tv { get; init; }   // "Na TV" tab (Sunshine + Moonlight); null hides it
+    public Lotus.Infrastructure.TvStream.SunshineHost? Tv { get; init; }
+    public Func<bool> TvStreaming { get; init; } = () => false;         // the TV is playing now (opened by Sunshine)   // "Na TV" tab (Sunshine + Moonlight); null hides it
 }
 
 public sealed partial class BigScreenView : UserControl

@@ -240,7 +240,7 @@ public sealed partial class BigScreenView
             var before = (tvState, tvDevices.Count, tvPad, tvPending.Count);
             var state = await Task.Run(Tv.State, token);
             var ready = TvStreamPlan.Stage(state) == TvStage.Ready;
-            if (ready && !tvAppChecked) { tvAppChecked = true; await Tv.EnsureAppAsync(Environment.ProcessPath ?? "", DevArgument, token); }
+            if (ready && !tvAppChecked) { tvAppChecked = true; await Tv.EnsureAppAsync(Environment.ProcessPath ?? "", DevArgument, token, allowRestart: !H.TvStreaming()); }
             var devices = ready ? await Tv.DevicesAsync(token) : [];
             var pad = ready ? await Tv.ControllerReadyAsync(token) : null;
             var pending = ready ? await Tv.PendingAsync(token) : [];

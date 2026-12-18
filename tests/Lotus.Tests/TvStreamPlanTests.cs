@@ -24,6 +24,8 @@ public sealed class TvStreamPlanTests
         Assert.Equal("Sala", next["sunshine_name"]!.GetValue<string>());
         Assert.Equal("ensure_active", next["dd_configuration_option"]!.GetValue<string>());
         Assert.Equal("auto", next["dd_refresh_rate_option"]!.GetValue<string>());
+        Assert.Equal("disabled", next["dd_resolution_option"]!.GetValue<string>());
+        Assert.True(TvStreamPlan.HasSettings(next)); Assert.False(TvStreamPlan.HasSettings(current));
         Assert.Equal("pc", next["origin_web_ui_allowed"]!.GetValue<string>());
         Assert.Equal("disabled", current["dd_configuration_option"]!.GetValue<string>()); // the backup copy is untouched
     }

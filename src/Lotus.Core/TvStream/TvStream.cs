@@ -33,13 +33,13 @@ public static partial class TvStreamPlan
     public const string MoonlightStore = "https://play.google.com/store/apps/details?id=com.limelight";
 
     // The settings Lotus writes to sunshine.conf (only these keys; the player's other lines stay as they are):
-    // - the PC screen takes the resolution and refresh rate the TV asks for while it streams, and goes back after;
+    // - the PC screen takes the refresh rate the TV asks for while it streams (not its resolution), and goes back after;
     //   a stream at the TV's own 60 Hz is what keeps it smooth (a 75 Hz PC on a 60 Hz TV repeats frames);
     // - HDR follows the TV; the settings page only opens on this PC (not on the home network).
     public static readonly IReadOnlyList<(string Key, string Value)> Settings =
     [
         ("dd_configuration_option", "ensure_active"),
-        ("dd_resolution_option", "auto"),
+        ("dd_resolution_option", "disabled"), // the PC keeps its resolution (Lotus and the desktop stay laid out); Sunshine scales the picture to the TV
         ("dd_refresh_rate_option", "auto"),
         ("dd_hdr_option", "auto"),
         ("origin_web_ui_allowed", "pc"),
@@ -56,6 +56,7 @@ public static partial class TvStreamPlan
         foreach (var (k, v) in Settings) next[k] = v;
         return next;
     }
+    public static bool HasSettings(JsonObject current) => Settings.All(kv => current[kv.Key]?.ToString() == kv.Value);
     public static JsonObject Clean(JsonObject current)
     {
         var next = new JsonObject();

@@ -228,10 +228,17 @@ public sealed class SunshineHost : IDisposable
 
     // Keeps the "Lotus" app up to date (path after an update, the end-of-stream command). Apps need no restart, so a
     // stream in progress is never cut.
-    public async Task EnsureAppAsync(string lotusExe, string? extraArgument, CancellationToken token)
+    // allowRestart: no TV is playing now, so Sunshine may restart to take newer Lotus settings (after a Lotus update).
+    public async Task EnsureAppAsync(string lotusExe, string? extraArgument, CancellationToken token, bool allowRestart = false)
     {
         try
         {
+            if (allowRestart && JsonNode.Parse(await Get("/api/config", token)) is JsonObject current && !TvStreamPlan.HasSettings(current))
+            {
+                using (var c = await Send(HttpMethod.Post, "/api/config", TvStreamPlan.MergeSettings(current), token))
+                    log.Information("Sunshine settings updated ({Status})", (int)c.StatusCode);
+                await RestartAsync(token);
+            }
             var apps = JsonNode.Parse(await Get("/api/apps", token))?["apps"] as JsonArray ?? [];
             var index = TvStreamPlan.IndexOfLotusApp(apps);
             var wanted = TvStreamPlan.LotusApp(lotusExe, index, extraArgument);

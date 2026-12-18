@@ -4465,7 +4465,7 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="BsTvWhat1" xml:space="preserve"><value>Baixar o instalador oficial do GitHub e conferir o arquivo (SHA-256).</value></data>
   <data name="BsTvWhat2" xml:space="preserve"><value>Instalar com o Windows Installer: o Windows pede permissão de administrador uma vez.</value></data>
   <data name="BsTvWhat3" xml:space="preserve"><value>Criar um acesso do Lotus ao Sunshine, guardado no cofre de senhas do Windows.</value></data>
-  <data name="BsTvWhat4" xml:space="preserve"><value>Durante o jogo na TV, a tela do PC usa a resolução e os Hz da TV, e volta ao normal depois. Tudo pode ser desfeito.</value></data>
+  <data name="BsTvWhat4" xml:space="preserve"><value>Durante o jogo na TV, a tela do PC usa os Hz da TV, e volta ao normal depois. Tudo pode ser desfeito.</value></data>
   <data name="BsTvInstallGo" xml:space="preserve"><value>Instalar agora</value></data>
   <data name="BsTvInstallDetail" xml:space="preserve"><value>Cerca de 1 minuto, com a internet normal</value></data>
   <data name="BsTvNoInstaller" xml:space="preserve"><value>Não achei o instalador oficial do Sunshine no GitHub agora. Tente de novo mais tarde.</value></data>
@@ -4481,7 +4481,7 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="BsTvPadOk" xml:space="preserve"><value>Controle: o controle ligado na TV funciona no PC.</value></data>
   <data name="BsTvPadMissing" xml:space="preserve"><value>Controle: falta o driver de controle virtual do Sunshine. Reinstale o Sunshine marcando o controle.</value></data>
   <data name="BsTvPadUnknown" xml:space="preserve"><value>Controle: será conferido quando o Sunshine estiver ligado.</value></data>
-  <data name="BsTvScreen" xml:space="preserve"><value>Tela: enquanto você joga na TV, o PC usa a resolução e os Hz que a TV pedir (normalmente 60 Hz) e volta ao normal ao sair.</value></data>
+  <data name="BsTvScreen" xml:space="preserve"><value>Tela: enquanto você joga na TV, o PC usa os Hz que a TV pedir (normalmente 60 Hz) e volta ao normal ao sair. A resolução do PC não muda.</value></data>
   <data name="BsTvTipsTitle" xml:space="preserve"><value>No Moonlight da TV</value></data>
   <data name="BsTvTipOpen" xml:space="preserve"><value>Escolha o app "Lotus": o Modo Lotus abre e você escolhe o jogo com o controle.</value></data>
   <data name="BsTvTipRes" xml:space="preserve"><value>Resolução 1080p e 60 FPS (o mesmo que a TV mostra).</value></data>
