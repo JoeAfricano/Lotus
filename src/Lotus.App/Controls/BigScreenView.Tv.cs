@@ -182,7 +182,7 @@ public sealed partial class BigScreenView
             TvStreamPlan.NetAdvice.Wifi24 => (false, T["BsTvNetWifi24"]),
             _ => (false, T["BsTvNetWifi"]),
         }));
-        list.Children.Add(TvLine(tvPad switch { true => (true, T["BsTvPadOk"]), false => (false, T["BsTvPadMissing"]), _ => ((bool?)null, T["BsTvPadUnknown"]) }));
+        list.Children.Add(TvLine(tvPad switch { true => (true, T["BsTvPadOk"]), false => (false, T["BsTvPadMissing"]), _ => ((bool?)null, T[tvState is { } st2 && TvStreamPlan.Stage(st2) == TvStage.Ready ? "BsTvPadChecking" : "BsTvPadUnknown"]) }));
         list.Children.Add(TvLine((true, T["BsTvScreen"])));
         return list;
     }
@@ -231,6 +231,7 @@ public sealed partial class BigScreenView
     }
 
     private bool tvPolling;
+    private bool tvStale;
     private async Task PollTvAsync()
     {
         if (tvPolling || host is null || H.Tv is null || page != Page.Tv || !IsOpen) return;
@@ -247,7 +248,10 @@ public sealed partial class BigScreenView
             var pending = ready ? await Tv.PendingAsync(token) : [];
             if (page != Page.Tv || !IsOpen) return;
             tvState = state; tvDevices = devices; tvPad = pad; tvPending = pending;
-            if (before != (tvState, tvDevices.Count, tvPad, tvPending.Count) && !SheetOpen && tvBusy is null) Refresh();
+            // A change seen while a sheet is open or a step is busy is drawn as soon as the page is free again
+            // (the first load after Sunshine restarted stayed unticked until the player left the page).
+            if (before != (tvState, tvDevices.Count, tvPad, tvPending.Count)) tvStale = true;
+            if (tvStale && !SheetOpen && tvBusy is null) { tvStale = false; Refresh(); }
             var waiting = pending.FirstOrDefault(p => !tvAsked.Contains(p.Id));
             if (waiting.Id is { Length: > 0 } && !SheetOpen && tvBusy is null) { tvAsked.Add(waiting.Id); OpenPin(waiting.Id, waiting.Name); }
         }

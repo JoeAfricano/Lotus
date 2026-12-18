@@ -4480,6 +4480,7 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="BsTvNetWifi" xml:space="preserve"><value>PC no Wi-Fi: prefira a rede de 5 GHz ou o cabo, no PC e se der na TV também.</value></data>
   <data name="BsTvPadOk" xml:space="preserve"><value>Controle: o controle ligado na TV funciona no PC.</value></data>
   <data name="BsTvPadMissing" xml:space="preserve"><value>Controle: falta o driver de controle virtual do Sunshine. Reinstale o Sunshine marcando o controle.</value></data>
+  <data name="BsTvPadChecking" xml:space="preserve"><value>Controle: conferindo com o Sunshine…</value></data>
   <data name="BsTvPadUnknown" xml:space="preserve"><value>Controle: será conferido quando o Sunshine estiver ligado.</value></data>
   <data name="BsTvScreen" xml:space="preserve"><value>Tela: enquanto você joga na TV, o PC usa os Hz que a TV pedir (normalmente 60 Hz) e volta ao normal ao sair. A resolução do PC não muda.</value></data>
   <data name="BsTvTipsTitle" xml:space="preserve"><value>No Moonlight da TV</value></data>

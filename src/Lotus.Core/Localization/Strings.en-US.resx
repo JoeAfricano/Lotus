@@ -4480,6 +4480,7 @@ Your games and Windows are not changed.</value></data>
   <data name="BsTvNetWifi" xml:space="preserve"><value>PC on Wi-Fi: prefer the 5 GHz network or a cable, on the PC and on the TV if you can.</value></data>
   <data name="BsTvPadOk" xml:space="preserve"><value>Controller: the controller on the TV works on the PC.</value></data>
   <data name="BsTvPadMissing" xml:space="preserve"><value>Controller: Sunshine's virtual controller driver is missing. Reinstall Sunshine with the controller option.</value></data>
+  <data name="BsTvPadChecking" xml:space="preserve"><value>Controller: checking with Sunshine…</value></data>
   <data name="BsTvPadUnknown" xml:space="preserve"><value>Controller: checked once Sunshine is on.</value></data>
   <data name="BsTvScreen" xml:space="preserve"><value>Screen: while you play on the TV, the PC uses the refresh rate the TV asks for (usually 60 Hz) and goes back when you stop. The PC's resolution stays the same.</value></data>
   <data name="BsTvTipsTitle" xml:space="preserve"><value>In Moonlight on the TV</value></data>
