@@ -48,8 +48,8 @@ public sealed class SunshineHost : IDisposable
         var installed = File.Exists(Exe);
         string? version = null;
         if (installed) try { version = FileVersionInfo.GetVersionInfo(Exe).ProductVersion; } catch (Exception) { }
-        var (wired, band) = NetworkNow();
-        return new(installed, version, installed && Running(), Login() is not null, File.Exists(Marker), wired, band);
+        var (wired, band, mbps) = NetworkNow();
+        return new(installed, version, installed && Running(), Login() is not null, File.Exists(Marker), wired, band, mbps);
     }
     private string Marker => Path.Combine(data, "installed-by-lotus");
     private static bool Running()
@@ -59,17 +59,17 @@ public sealed class SunshineHost : IDisposable
     }
 
     // The PC's link to the router: cable or Wi-Fi (and the Wi-Fi band, from "netsh wlan show interfaces").
-    public static (bool Wired, string? Band) NetworkNow()
+    public static (bool Wired, string? Band, long Mbps) NetworkNow()
     {
         try
         {
             var up = NetworkInterface.GetAllNetworkInterfaces()
                 .Where(n => n.OperationalStatus == OperationalStatus.Up && n.GetIPProperties().GatewayAddresses.Any(g => !g.Address.Equals(System.Net.IPAddress.Any)))
                 .ToList();
-            if (up.Any(n => n.NetworkInterfaceType is NetworkInterfaceType.Ethernet or NetworkInterfaceType.GigabitEthernet)) return (true, null);
-            return (false, WifiBand());
+            if (up.FirstOrDefault(n => n.NetworkInterfaceType is NetworkInterfaceType.Ethernet or NetworkInterfaceType.GigabitEthernet) is { } cable) return (true, null, cable.Speed / 1_000_000);
+            return (false, WifiBand(), 0);
         }
-        catch (Exception) { return (false, null); }
+        catch (Exception) { return (false, null, 0); }
     }
     private static string? WifiBand()
     {

@@ -15,7 +15,7 @@ public enum TvStage
     Ready,          // configured and running: the TV can find this PC
 }
 
-public sealed record TvHostState(bool Installed, string? Version, bool Running, bool HasLogin, bool InstalledByLotus, bool Wired, string? WifiBand);
+public sealed record TvHostState(bool Installed, string? Version, bool Running, bool HasLogin, bool InstalledByLotus, bool Wired, string? WifiBand, long LinkMbps = 0);
 
 public sealed record TvDevice(string Name, string Id);
 
@@ -119,6 +119,12 @@ public static partial class TvStreamPlan
     }
 
     // Network advice for the TV page: cable on the PC is best; on Wi-Fi, 5 GHz (or 6 GHz) is required for a clean picture.
+    // Moonlight bitrate to suggest: the highest that leaves room on the PC's link (about 60 % of a 100 Mbps cable,
+    // since the link also carries the game's own traffic and Wi-Fi/TV overhead), capped at what 1080p60 HEVC needs.
+    public static int SuggestedBitrate(bool wired, long linkMbps, string? band) => wired
+        ? (linkMbps is > 0 and <= 100 ? 60 : 80)
+        : band is { } b && b.StartsWith("2.4", StringComparison.Ordinal) ? 15 : 30;
+
     public enum NetAdvice { Wired, Wifi5, Wifi24, WifiUnknown }
     public static NetAdvice Network(bool wired, string? band) => wired ? NetAdvice.Wired
         : band is null ? NetAdvice.WifiUnknown

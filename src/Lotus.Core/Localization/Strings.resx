@@ -4486,7 +4486,7 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="BsTvTipsTitle" xml:space="preserve"><value>No Moonlight da TV</value></data>
   <data name="BsTvTipOpen" xml:space="preserve"><value>Escolha o app "Lotus": o Modo Lotus abre e você escolhe o jogo com o controle.</value></data>
   <data name="BsTvTipRes" xml:space="preserve"><value>Resolução 1080p e 60 FPS (o mesmo que a TV mostra).</value></data>
-  <data name="BsTvTipBitrate" xml:space="preserve"><value>Taxa de bits: 20 a 30 Mbps no Wi-Fi, até 50 Mbps no cabo.</value></data>
+  <data name="BsTvTipBitrate" xml:space="preserve"><value>Taxa de bits (Video bitrate): {0} Mbps, o máximo que a sua rede aguenta com folga.</value></data>
   <data name="BsTvTipCodec" xml:space="preserve"><value>Codec de vídeo HEVC (H.265): imagem melhor com a mesma rede.</value></data>
   <data name="BsTvTipGameMode" xml:space="preserve"><value>Na TV, ligue o "Modo jogo" nas configurações de imagem.</value></data>
   <data name="BsTvOptions" xml:space="preserve"><value>Opções da TV</value></data>
@@ -4506,4 +4506,5 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="BsTvPairedTitle" xml:space="preserve"><value>TV conectada!</value></data>
   <data name="BsTvPairedBody" xml:space="preserve"><value>Na TV, abra "Lotus" no Moonlight. O Modo Lotus aparece lá e o controle da TV comanda o PC.</value></data>
   <data name="BsTvGotIt" xml:space="preserve"><value>Entendi</value></data>
+  <data name="BsTvNetSlowCable" xml:space="preserve"><value>PC no cabo, mas ligado a só {0} Mbps (cabo antigo ou mal encaixado). Funciona; o Lotus já sugere a taxa certa para ele.</value></data>
 </root>

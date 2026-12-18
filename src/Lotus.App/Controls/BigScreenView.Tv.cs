@@ -150,6 +150,7 @@ public sealed partial class BigScreenView
         var list = new StackPanel { Spacing = 4 };
         list.Children.Add(TvLine(TvStreamPlan.Network(s.Wired, s.WifiBand) switch
         {
+            TvStreamPlan.NetAdvice.Wired when s.LinkMbps is > 0 and <= 100 => (false, T.Format("BsTvNetSlowCable", s.LinkMbps)),
             TvStreamPlan.NetAdvice.Wired => (true, T["BsTvNetWired"]),
             TvStreamPlan.NetAdvice.Wifi5 => (true, T["BsTvNetWifi5"]),
             TvStreamPlan.NetAdvice.Wifi24 => (false, T["BsTvNetWifi24"]),
@@ -174,7 +175,9 @@ public sealed partial class BigScreenView
     private StackPanel Tips()
     {
         var list = new StackPanel { Spacing = 2 };
-        foreach (var key in new[] { "BsTvTipOpen", "BsTvTipRes", "BsTvTipBitrate", "BsTvTipCodec", "BsTvTipGameMode" }) list.Children.Add(CheckLine(T[key]));
+        var st = tvState;
+        var bitrate = TvStreamPlan.SuggestedBitrate(st?.Wired ?? false, st?.LinkMbps ?? 0, st?.WifiBand);
+        foreach (var line in new[] { T["BsTvTipOpen"], T["BsTvTipRes"], T.Format("BsTvTipBitrate", bitrate), T["BsTvTipCodec"], T["BsTvTipGameMode"] }) list.Children.Add(CheckLine(line));
         return list;
     }
 

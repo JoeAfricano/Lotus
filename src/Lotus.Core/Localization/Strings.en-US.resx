@@ -4486,7 +4486,7 @@ Your games and Windows are not changed.</value></data>
   <data name="BsTvTipsTitle" xml:space="preserve"><value>In Moonlight on the TV</value></data>
   <data name="BsTvTipOpen" xml:space="preserve"><value>Pick the "Lotus" app: Lotus Mode opens and you choose the game with the controller.</value></data>
   <data name="BsTvTipRes" xml:space="preserve"><value>1080p resolution and 60 FPS (what the TV shows).</value></data>
-  <data name="BsTvTipBitrate" xml:space="preserve"><value>Bitrate: 20 to 30 Mbps on Wi-Fi, up to 50 Mbps on a cable.</value></data>
+  <data name="BsTvTipBitrate" xml:space="preserve"><value>Video bitrate: {0} Mbps, the most your network carries with room to spare.</value></data>
   <data name="BsTvTipCodec" xml:space="preserve"><value>HEVC (H.265) video codec: a better picture on the same network.</value></data>
   <data name="BsTvTipGameMode" xml:space="preserve"><value>On the TV, turn on "Game mode" in the picture settings.</value></data>
   <data name="BsTvOptions" xml:space="preserve"><value>TV options</value></data>
@@ -4506,4 +4506,5 @@ Your games and Windows are not changed.</value></data>
   <data name="BsTvPairedTitle" xml:space="preserve"><value>TV connected!</value></data>
   <data name="BsTvPairedBody" xml:space="preserve"><value>On the TV, open "Lotus" in Moonlight. Lotus Mode shows up there and the TV's controller drives the PC.</value></data>
   <data name="BsTvGotIt" xml:space="preserve"><value>Got it</value></data>
+  <data name="BsTvNetSlowCable" xml:space="preserve"><value>PC on a cable, but linked at only {0} Mbps (old or loose cable). It works; Lotus already suggests the right bitrate for it.</value></data>
 </root>
