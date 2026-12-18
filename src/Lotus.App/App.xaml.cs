@@ -34,7 +34,8 @@ public partial class App : Application
         };
     }
     private Mutex? single;          // held for the life of the main instance
-    private EventWaitHandle showSignal = null!, lotusModeSignal = null!, tvEndSignal = null!;
+    private EventWaitHandle showSignal = null!, lotusModeSignal = null!, tvEndSignal = null!, tvStartSignal = null!;
+    private static bool FromSunshine => Environment.GetEnvironmentVariable("SUNSHINE_APP_ID") is { Length: > 0 };
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
         // Short-lived elevated helper for RivaTuner profile edits: no window, no services, fixed allow-list.
@@ -78,7 +79,9 @@ public partial class App : Application
         {
             // "--modo-lotus" (the "Lotus" app in Sunshine, started from the TV): the running Lotus opens Modo Lotus.
             var cmd = Environment.GetCommandLineArgs();
-            var signal = cmd.Contains(Lotus.Core.TvStream.TvStreamPlan.StreamEndArgument) ? ".TvEnd" : cmd.Contains(Lotus.Core.TvStream.TvStreamPlan.LotusModeArgument) ? ".LotusMode" : ".Show";
+            // Only a launch by Sunshine (it sets SUNSHINE_APP_ID for the apps it starts) counts as the TV playing.
+            var signal = cmd.Contains(Lotus.Core.TvStream.TvStreamPlan.StreamEndArgument) ? ".TvEnd"
+                : cmd.Contains(Lotus.Core.TvStream.TvStreamPlan.LotusModeArgument) ? (FromSunshine ? ".TvStart" : ".LotusMode") : ".Show";
             try { using var show = EventWaitHandle.OpenExisting(instance + signal); show.Set(); } catch (WaitHandleCannotBeOpenedException) { }
             Environment.Exit(0); return;
         }
@@ -90,6 +93,7 @@ public partial class App : Application
         }
         showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, instance + ".Show");
         tvEndSignal = new EventWaitHandle(false, EventResetMode.AutoReset, instance + ".TvEnd");
+        tvStartSignal = new EventWaitHandle(false, EventResetMode.AutoReset, instance + ".TvStart");
         lotusModeSignal = new EventWaitHandle(false, EventResetMode.AutoReset, instance + ".LotusMode");
         var logPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Lotus", "Logs", "lotus-.jsonl");
         Log.Logger = new LoggerConfiguration().WriteTo.File(new JsonFormatter(), logPath,
@@ -218,9 +222,10 @@ public partial class App : Application
         StartPortsIntegration(window);
         var main = (MainWindow)window;
         new Thread(() => { while (showSignal.WaitOne()) main.DispatcherQueue.TryEnqueueSafe(main.BringBack); }) { IsBackground = true, Name = "Lotus single instance" }.Start();
-        new Thread(() => { while (lotusModeSignal.WaitOne()) main.DispatcherQueue.TryEnqueueSafe(main.OpenLotusModeFromTv); }) { IsBackground = true, Name = "Lotus mode request" }.Start();
+        new Thread(() => { while (lotusModeSignal.WaitOne()) main.DispatcherQueue.TryEnqueueSafe(() => main.OpenLotusModeFromTv(false)); }) { IsBackground = true, Name = "Lotus mode request" }.Start();
         new Thread(() => { while (tvEndSignal.WaitOne()) main.DispatcherQueue.TryEnqueueSafe(main.TvStreamEnded); }) { IsBackground = true, Name = "TV stream end" }.Start();
-        if (Environment.GetCommandLineArgs().Contains(Lotus.Core.TvStream.TvStreamPlan.LotusModeArgument)) main.DispatcherQueue.TryEnqueueSafe(main.OpenLotusModeFromTv);
+        new Thread(() => { while (tvStartSignal.WaitOne()) main.DispatcherQueue.TryEnqueueSafe(() => main.OpenLotusModeFromTv(streaming: true)); }) { IsBackground = true, Name = "TV stream start" }.Start();
+        if (Environment.GetCommandLineArgs().Contains(Lotus.Core.TvStream.TvStreamPlan.LotusModeArgument)) { var tv = FromSunshine; main.DispatcherQueue.TryEnqueueSafe(() => main.OpenLotusModeFromTv(tv)); }
         else main.DispatcherQueue.TryEnqueueSafe(main.TvStreamEnded); // a stream that ended while Lotus was closed: monitor back to normal
         // Started with Windows: go straight to the tray (the hotkey and background features keep working).
         if (Environment.GetCommandLineArgs().Contains(Lotus.Infrastructure.Setup.WindowsStartup.MinimizedArgument)) (window as MainWindow)?.HideToTray(firstTime: false);
