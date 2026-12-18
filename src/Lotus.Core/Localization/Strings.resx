@@ -4446,7 +4446,6 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="BsTvLead" xml:space="preserve"><value>O PC roda o jogo e manda a imagem pela sua rede de casa; a TV mostra e devolve os comandos do controle. Três passos, uma vez só.</value></data>
   <data name="BsTvStepPc" xml:space="preserve"><value>No PC: Sunshine</value></data>
   <data name="BsTvStepTv" xml:space="preserve"><value>Na TV: Moonlight</value></data>
-  <data name="BsTvStepTvBody" xml:space="preserve"><value>Na TV, abra a Play Store, instale o Moonlight Game Streaming e abra o app. Este PC aparece sozinho na lista com o nome {0}: escolha ele.</value></data>
   <data name="BsTvStepPair" xml:space="preserve"><value>Conectar a TV</value></data>
   <data name="BsTvStepPairBody" xml:space="preserve"><value>Ao escolher este PC, a TV mostra 4 números. O Lotus percebe sozinho e abre o teclado aqui para você digitar com o controle.</value></data>
   <data name="BsTvPaired" xml:space="preserve"><value>Conectado: {0}. No Moonlight, abra "Lotus" e o Modo Lotus aparece na TV.</value></data>
@@ -4507,4 +4506,9 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="BsTvPairedBody" xml:space="preserve"><value>Na TV, abra "Lotus" no Moonlight. O Modo Lotus aparece lá e o controle da TV comanda o PC.</value></data>
   <data name="BsTvGotIt" xml:space="preserve"><value>Entendi</value></data>
   <data name="BsTvNetSlowCable" xml:space="preserve"><value>PC no cabo, mas ligado a só {0} Mbps (cabo antigo ou mal encaixado). Funciona; o Lotus já sugere a taxa certa para ele.</value></data>
+  <data name="BsTvGuide1" xml:space="preserve"><value>Na TV, abra a Play Store, busque "Moonlight Game Streaming" e instale.</value></data>
+  <data name="BsTvGuide2" xml:space="preserve"><value>Abra o Moonlight. Este PC aparece como {0}: selecione.</value></data>
+  <data name="BsTvGuide3" xml:space="preserve"><value>Não apareceu? No Moonlight, toque em + e digite {0}.</value></data>
+  <data name="BsTvGuideReached" xml:space="preserve"><value>A TV já encontrou este PC.</value></data>
+  <data name="BsTvPairWaiting" xml:space="preserve"><value>A TV está mostrando 4 números agora: digite aqui com o controle.</value></data>
 </root>

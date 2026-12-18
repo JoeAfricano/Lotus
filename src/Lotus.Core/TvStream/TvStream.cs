@@ -15,7 +15,7 @@ public enum TvStage
     Ready,          // configured and running: the TV can find this PC
 }
 
-public sealed record TvHostState(bool Installed, string? Version, bool Running, bool HasLogin, bool InstalledByLotus, bool Wired, string? WifiBand, long LinkMbps = 0);
+public sealed record TvHostState(bool Installed, string? Version, bool Running, bool HasLogin, bool InstalledByLotus, bool Wired, string? WifiBand, long LinkMbps = 0, string? Address = null);
 
 public sealed record TvDevice(string Name, string Id);
 
@@ -61,9 +61,10 @@ public static partial class TvStreamPlan
     }
 
     // The "Lotus" entry in Sunshine's app list (Moonlight shows it on the TV): opens Modo Lotus on the PC.
-    public static JsonObject LotusApp(string lotusExe, int index) => new()
+    // extra: "--dev-instance" when a development build sets it up (it must open itself, not the installed Lotus).
+    public static JsonObject LotusApp(string lotusExe, int index, string? extra = null) => new()
     {
-        ["name"] = AppName, ["index"] = index, ["cmd"] = "\"" + lotusExe.Replace("\"", "") + "\" " + LotusModeArgument,
+        ["name"] = AppName, ["index"] = index, ["cmd"] = "\"" + lotusExe.Replace("\"", "") + "\" " + LotusModeArgument + (extra is "--dev-instance" ? " " + extra : ""),
         ["output"] = "", ["exclude-global-prep-cmd"] = false, ["elevated"] = false, ["auto-detach"] = true, ["wait-all"] = false,
         ["exit-timeout"] = 5, ["prep-cmd"] = new JsonArray(), ["detached"] = new JsonArray(), ["image-path"] = "",
     };

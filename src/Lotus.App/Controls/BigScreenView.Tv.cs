@@ -49,11 +49,15 @@ public sealed partial class BigScreenView
         // ---- The three steps ----
         var steps = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 24 };
         steps.Children.Add(StepCard(1, "", T["BsTvStepPc"], PcLine(state, stage), stage != TvStage.NotInstalled && stage != TvStage.NotConfigured ? StepState.Done : StepState.Now, PcAction(stage)));
-        steps.Children.Add(StepCard(2, "", T["BsTvStepTv"], T.Format("BsTvStepTvBody", Environment.MachineName), stage == TvStage.Ready ? (tvDevices.Count > 0 ? StepState.Done : StepState.Now) : StepState.Later, null));
+        // The TV step is a short live guide: what to tap on the TV, this PC's name and address, and it ticks itself off
+        // as soon as the TV reaches this PC (a PIN request or a paired TV).
+        var tvReached = tvDevices.Count > 0 || tvPending.Count > 0;
+        steps.Children.Add(StepCard(2, "", T["BsTvStepTv"], "", stage == TvStage.Ready ? (tvReached ? StepState.Done : StepState.Now) : StepState.Later, null,
+            Guide(tvReached ? [T["BsTvGuideReached"]] : [T["BsTvGuide1"], T.Format("BsTvGuide2", Environment.MachineName), T.Format("BsTvGuide3", state.Address ?? "?")])));
         // A TV waiting for its PIN (the sheet opens by itself once; after a "B" this button brings it back).
         var waiting = stage == TvStage.Ready && tvBusy is null ? tvPending.FirstOrDefault() : default;
         var pairAction = waiting.Id is { Length: > 0 } ? Pill("A", T["BsTvTypePin"], true, () => OpenPin(waiting.Id, waiting.Name), "") : null;
-        steps.Children.Add(StepCard(3, "", T["BsTvStepPair"], tvDevices.Count > 0 ? T.Format("BsTvPaired", string.Join(", ", tvDevices.Select(d => d.Name))) : T["BsTvStepPairBody"],
+        steps.Children.Add(StepCard(3, "", T["BsTvStepPair"], tvDevices.Count > 0 ? T.Format("BsTvPaired", string.Join(", ", tvDevices.Select(d => d.Name))) : tvPending.Count > 0 ? T["BsTvPairWaiting"] : T["BsTvStepPairBody"],
             tvDevices.Count > 0 && pairAction is null ? StepState.Done : stage == TvStage.Ready ? StepState.Now : StepState.Later, pairAction));
         var stepRow = Shelf(steps, 24, 22);
         Grid.SetRow(stepRow, 1);
@@ -105,7 +109,7 @@ public sealed partial class BigScreenView
     }
 
     private enum StepState { Done, Now, Later }
-    private Border StepCard(int number, string glyph, string title, string body, StepState state, Button? action)
+    private Border StepCard(int number, string glyph, string title, string body, StepState state, Button? action, UIElement? extra = null)
     {
         var disc = new Border
         {
@@ -122,7 +126,8 @@ public sealed partial class BigScreenView
         var stack = new StackPanel { Spacing = 12 };
         stack.Children.Add(top);
         stack.Children.Add(new TextBlock { Text = title, FontFamily = Display, FontSize = 24, FontWeight = FontWeights.SemiBold, Foreground = Ink, TextWrapping = TextWrapping.Wrap });
-        stack.Children.Add(Body(body, 16, muted: state != StepState.Now));
+        if (body.Length > 0) stack.Children.Add(Body(body, 16, muted: state != StepState.Now));
+        if (extra is not null) stack.Children.Add(extra);
         if (tvBusy == "install" && number == 1) stack.Children.Add(TvBar(tvProgress));
         else if (tvBusy is not null && number == 1) stack.Children.Add(new ProgressRing { IsActive = true, Width = 28, Height = 28, HorizontalAlignment = HorizontalAlignment.Left, Foreground = Solid(0xFF, 0xF2, 0x7B, 0xA8) });
         if (action is not null) { action.HorizontalAlignment = HorizontalAlignment.Left; action.Margin = new Thickness(0, 6, 0, 0); stack.Children.Add(action); }
@@ -133,6 +138,21 @@ public sealed partial class BigScreenView
             BorderBrush = state == StepState.Now ? Solid(0x99, 0xF5, 0x8B, 0xB7) : Solid(0x26, 0xFF, 0xFF, 0xFF),
             Opacity = state == StepState.Later ? 0.72 : 1, Child = stack,
         };
+    }
+
+    private static StackPanel Guide(IReadOnlyList<string> lines)
+    {
+        var list = new StackPanel { Spacing = 8 };
+        var n = 1;
+        foreach (var line in lines)
+        {
+            var g = new Grid { ColumnSpacing = 10 };
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); g.ColumnDefinitions.Add(new ColumnDefinition());
+            g.Children.Add(new TextBlock { Text = lines.Count > 1 ? n++ + "." : "✓", FontSize = 16, FontWeight = FontWeights.SemiBold, Foreground = EyebrowInk });
+            var t = Body(line, 16); Grid.SetColumn(t, 1); g.Children.Add(t);
+            list.Children.Add(g);
+        }
+        return list;
     }
 
     private static Grid TvBar(double share)
@@ -264,7 +284,8 @@ public sealed partial class BigScreenView
     {
         tvError = null; tvBusy = "setup"; Refresh();
         string? failure;
-        try { failure = await Tv.ConfigureAsync(Environment.ProcessPath ?? "", CancellationToken.None); }
+        try { failure = await Tv.ConfigureAsync(Environment.ProcessPath ?? "", CancellationToken.None,
+            Environment.GetCommandLineArgs().Contains("--dev-instance") ? "--dev-instance" : null); }
         catch (Exception ex) { Serilog.Log.Warning(ex, "Sunshine setup"); failure = "failed"; }
         tvBusy = null; tvState = null;
         tvError = failure switch { null => null, "login" => T["BsTvLoginTaken"], "offline" => T["BsTvOffline"], _ => T["BsTvSetupFailed"] };

@@ -48,8 +48,8 @@ public sealed class SunshineHost : IDisposable
         var installed = File.Exists(Exe);
         string? version = null;
         if (installed) try { version = FileVersionInfo.GetVersionInfo(Exe).ProductVersion; } catch (Exception) { }
-        var (wired, band, mbps) = NetworkNow();
-        return new(installed, version, installed && Running(), Login() is not null, File.Exists(Marker), wired, band, mbps);
+        var (wired, band, mbps, address) = NetworkNow();
+        return new(installed, version, installed && Running(), Login() is not null, File.Exists(Marker), wired, band, mbps, address);
     }
     private string Marker => Path.Combine(data, "installed-by-lotus");
     private static bool Running()
@@ -59,17 +59,18 @@ public sealed class SunshineHost : IDisposable
     }
 
     // The PC's link to the router: cable or Wi-Fi (and the Wi-Fi band, from "netsh wlan show interfaces").
-    public static (bool Wired, string? Band, long Mbps) NetworkNow()
+    public static (bool Wired, string? Band, long Mbps, string? Address) NetworkNow()
     {
         try
         {
             var up = NetworkInterface.GetAllNetworkInterfaces()
                 .Where(n => n.OperationalStatus == OperationalStatus.Up && n.GetIPProperties().GatewayAddresses.Any(g => !g.Address.Equals(System.Net.IPAddress.Any)))
                 .ToList();
-            if (up.FirstOrDefault(n => n.NetworkInterfaceType is NetworkInterfaceType.Ethernet or NetworkInterfaceType.GigabitEthernet) is { } cable) return (true, null, cable.Speed / 1_000_000);
-            return (false, WifiBand(), 0);
+            static string? Ip(NetworkInterface n) => n.GetIPProperties().UnicastAddresses.FirstOrDefault(a => a.Address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork)?.Address.ToString();
+            if (up.FirstOrDefault(n => n.NetworkInterfaceType is NetworkInterfaceType.Ethernet or NetworkInterfaceType.GigabitEthernet) is { } cable) return (true, null, cable.Speed / 1_000_000, Ip(cable));
+            return (false, WifiBand(), 0, up.Select(Ip).FirstOrDefault(a => a is not null));
         }
-        catch (Exception) { return (false, null, 0); }
+        catch (Exception) { return (false, null, 0, null); }
     }
     private static string? WifiBand()
     {
@@ -184,7 +185,7 @@ public sealed class SunshineHost : IDisposable
 
     // Creates Lotus's login (only when Sunshine has none yet), then writes Lotus's settings and the "Lotus" app.
     // Returns null when done, or the reason: "login" (Sunshine already has a login Lotus doesn't know), "offline", "failed".
-    public async Task<string?> ConfigureAsync(string lotusExe, CancellationToken token)
+    public async Task<string?> ConfigureAsync(string lotusExe, CancellationToken token, string? extraArgument = null)
     {
         if (!await WaitOnlineAsync(token)) return "offline";
         if (Login() is null)
@@ -205,7 +206,7 @@ public sealed class SunshineHost : IDisposable
             using (var r = await Send(HttpMethod.Post, "/api/config", TvStreamPlan.MergeSettings(current), token)) if (!r.IsSuccessStatusCode) return "failed";
             // The "Lotus" app: opens Modo Lotus, so the TV shows it right away.
             var apps = JsonNode.Parse(await Get("/api/apps", token))?["apps"] as JsonArray ?? [];
-            var app = TvStreamPlan.LotusApp(lotusExe, TvStreamPlan.IndexOfLotusApp(apps));
+            var app = TvStreamPlan.LotusApp(lotusExe, TvStreamPlan.IndexOfLotusApp(apps), extraArgument);
             using (var r = await Send(HttpMethod.Post, "/api/apps", app, token)) if (!r.IsSuccessStatusCode) return "failed";
         }
         catch (Exception ex) when (ex is HttpRequestException or JsonException or TaskCanceledException or IOException)

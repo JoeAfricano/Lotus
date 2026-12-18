@@ -4446,7 +4446,6 @@ Your games and Windows are not changed.</value></data>
   <data name="BsTvLead" xml:space="preserve"><value>The PC runs the game and sends the picture over your home network; the TV shows it and sends the controller back. Three steps, only once.</value></data>
   <data name="BsTvStepPc" xml:space="preserve"><value>On the PC: Sunshine</value></data>
   <data name="BsTvStepTv" xml:space="preserve"><value>On the TV: Moonlight</value></data>
-  <data name="BsTvStepTvBody" xml:space="preserve"><value>On the TV, open the Play Store, install Moonlight Game Streaming and open it. This PC shows up by itself as {0}: pick it.</value></data>
   <data name="BsTvStepPair" xml:space="preserve"><value>Connect the TV</value></data>
   <data name="BsTvStepPairBody" xml:space="preserve"><value>When you pick this PC, the TV shows 4 numbers. Lotus notices and opens a keypad here so you can type them with the controller.</value></data>
   <data name="BsTvPaired" xml:space="preserve"><value>Connected: {0}. In Moonlight, open "Lotus" and Lotus Mode shows up on the TV.</value></data>
@@ -4507,4 +4506,9 @@ Your games and Windows are not changed.</value></data>
   <data name="BsTvPairedBody" xml:space="preserve"><value>On the TV, open "Lotus" in Moonlight. Lotus Mode shows up there and the TV's controller drives the PC.</value></data>
   <data name="BsTvGotIt" xml:space="preserve"><value>Got it</value></data>
   <data name="BsTvNetSlowCable" xml:space="preserve"><value>PC on a cable, but linked at only {0} Mbps (old or loose cable). It works; Lotus already suggests the right bitrate for it.</value></data>
+  <data name="BsTvGuide1" xml:space="preserve"><value>On the TV, open the Play Store, search for "Moonlight Game Streaming" and install it.</value></data>
+  <data name="BsTvGuide2" xml:space="preserve"><value>Open Moonlight. This PC shows up as {0}: select it.</value></data>
+  <data name="BsTvGuide3" xml:space="preserve"><value>Not there? In Moonlight, tap + and type {0}.</value></data>
+  <data name="BsTvGuideReached" xml:space="preserve"><value>The TV has found this PC.</value></data>
+  <data name="BsTvPairWaiting" xml:space="preserve"><value>The TV is showing 4 numbers now: type them here with the controller.</value></data>
 </root>
