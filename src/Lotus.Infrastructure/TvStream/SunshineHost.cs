@@ -229,7 +229,7 @@ public sealed class SunshineHost : IDisposable
     // Keeps the "Lotus" app up to date (path after an update, the end-of-stream command). Apps need no restart, so a
     // stream in progress is never cut.
     // allowRestart: no TV is playing now, so Sunshine may restart to take newer Lotus settings (after a Lotus update).
-    public async Task EnsureAppAsync(string lotusExe, string? extraArgument, CancellationToken token, bool allowRestart = false)
+    public async Task<bool> EnsureAppAsync(string lotusExe, string? extraArgument, CancellationToken token, bool allowRestart = false)
     {
         try
         {
@@ -239,15 +239,29 @@ public sealed class SunshineHost : IDisposable
                     log.Information("Sunshine settings updated ({Status})", (int)c.StatusCode);
                 await RestartAsync(token);
             }
-            var apps = JsonNode.Parse(await Get("/api/apps", token))?["apps"] as JsonArray ?? [];
-            var index = TvStreamPlan.IndexOfLotusApp(apps);
-            var wanted = TvStreamPlan.LotusApp(lotusExe, index, extraArgument, Cover(lotusExe));
-            if (index >= 0 && apps[index] is JsonObject have && have["cmd"]?.ToString() == wanted["cmd"]!.ToString()
-                && have["prep-cmd"]?.ToJsonString() == wanted["prep-cmd"]!.ToJsonString() && (have["image-path"]?.ToString() ?? "") == wanted["image-path"]!.ToString()) return;
-            using var r = await Send(HttpMethod.Post, "/api/apps", wanted, token);
-            log.Information("Sunshine Lotus app updated ({Status})", (int)r.StatusCode);
         }
-        catch (Exception ex) when (ex is HttpRequestException or JsonException or TaskCanceledException or InvalidOperationException) { log.Debug(ex, "Sunshine app check"); }
+        catch (Exception ex) when (ex is HttpRequestException or JsonException or TaskCanceledException or InvalidOperationException) { log.Debug(ex, "Sunshine settings check"); return false; }
+        // Right after a restart Sunshine can answer one call and drop the next: the app step is tried a few times.
+        for (var attempt = 0; ; attempt++)
+        {
+            try
+            {
+                var apps = JsonNode.Parse(await Get("/api/apps", token))?["apps"] as JsonArray ?? [];
+                var index = TvStreamPlan.IndexOfLotusApp(apps);
+                var wanted = TvStreamPlan.LotusApp(lotusExe, index, extraArgument, Cover(lotusExe));
+                if (index >= 0 && apps[index] is JsonObject have && have["cmd"]?.ToString() == wanted["cmd"]!.ToString()
+                    && have["prep-cmd"]?.ToJsonString() == wanted["prep-cmd"]!.ToJsonString() && (have["image-path"]?.ToString() ?? "") == wanted["image-path"]!.ToString()) return true;
+                using var r = await Send(HttpMethod.Post, "/api/apps", wanted, token);
+                log.Information("Sunshine Lotus app updated ({Status})", (int)r.StatusCode);
+                return r.IsSuccessStatusCode;
+            }
+            catch (Exception ex) when (attempt < 3 && ex is HttpRequestException or TaskCanceledException && !token.IsCancellationRequested)
+            {
+                await Task.Delay(2000, token);
+                await WaitOnlineAsync(token, 10);
+            }
+            catch (Exception ex) when (ex is HttpRequestException or JsonException or TaskCanceledException or InvalidOperationException) { log.Warning(ex, "Sunshine app check"); return false; }
+        }
     }
 
     // Undo: Sunshine's settings as they were before Lotus, and no "Lotus" app. Sunshine itself stays (uninstall is separate).

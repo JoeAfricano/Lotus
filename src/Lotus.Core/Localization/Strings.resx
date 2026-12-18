@@ -4514,6 +4514,8 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="BsTvRxOff" xml:space="preserve"><value>Desligado</value></data>
   <data name="BsTvConsole" xml:space="preserve"><value>Durante a transmissão, a tela do PC fica nos 60 Hz da TV.</value></data>
   <data name="BsTvKeepFront" xml:space="preserve"><value>Só com o controle: se um launcher ou um erro cobrir o Lotus sem jogo aberto, ele volta sozinho para a frente.</value></data>
+  <data name="BsTvLiveUpdating" xml:space="preserve"><value>Atualizando o Sunshine…</value></data>
+  <data name="BsTvFactTv" xml:space="preserve"><value>TV: {0}</value></data>
   <data name="BsTvOptions" xml:space="preserve"><value>Opções da TV</value></data>
   <data name="BsTvForget" xml:space="preserve"><value>Desconectar {0}</value></data>
   <data name="BsTvForgetDetail" xml:space="preserve"><value>A TV vai pedir o PIN de novo na próxima vez</value></data>
