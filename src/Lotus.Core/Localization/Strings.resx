@@ -4511,4 +4511,7 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="BsTvGuide3" xml:space="preserve"><value>Não apareceu? No Moonlight, toque em + e digite {0}.</value></data>
   <data name="BsTvGuideReached" xml:space="preserve"><value>A TV já encontrou este PC.</value></data>
   <data name="BsTvPairWaiting" xml:space="preserve"><value>A TV está mostrando 4 números agora: digite aqui com o controle.</value></data>
+  <data name="BsTvExperimental" xml:space="preserve"><value>Experimental</value></data>
+  <data name="BsTvExperimentalNote" xml:space="preserve"><value>Função experimental: pode ter falhas.</value></data>
+  <data name="BsTvStreaming" xml:space="preserve"><value>Transmitindo para a TV (tela do PC escurecida)</value></data>
 </root>

@@ -25,6 +25,7 @@ public static partial class TvStreamPlan
 {
     public const string AppName = "Lotus";
     public const string LotusModeArgument = "--modo-lotus";
+    public const string StreamEndArgument = "--tv-stream-end"; // Sunshine runs it when the TV stops playing the "Lotus" app
     public const string Repository = "LizardByte/Sunshine";
     public const string ServiceName = "SunshineService";
     public const string MoonlightStore = "https://play.google.com/store/apps/details?id=com.limelight";
@@ -62,12 +63,19 @@ public static partial class TvStreamPlan
 
     // The "Lotus" entry in Sunshine's app list (Moonlight shows it on the TV): opens Modo Lotus on the PC.
     // extra: "--dev-instance" when a development build sets it up (it must open itself, not the installed Lotus).
-    public static JsonObject LotusApp(string lotusExe, int index, string? extra = null) => new()
+    // When the stream ends, Sunshine runs the "undo" command: Lotus brings the PC monitor back to its brightness.
+    public static JsonObject LotusApp(string lotusExe, int index, string? extra = null)
     {
-        ["name"] = AppName, ["index"] = index, ["cmd"] = "\"" + lotusExe.Replace("\"", "") + "\" " + LotusModeArgument + (extra is "--dev-instance" ? " " + extra : ""),
-        ["output"] = "", ["exclude-global-prep-cmd"] = false, ["elevated"] = false, ["auto-detach"] = true, ["wait-all"] = false,
-        ["exit-timeout"] = 5, ["prep-cmd"] = new JsonArray(), ["detached"] = new JsonArray(), ["image-path"] = "",
-    };
+        var exe = "\"" + lotusExe.Replace("\"", "") + "\"";
+        var dev = extra is "--dev-instance" ? " " + extra : "";
+        return new()
+        {
+            ["name"] = AppName, ["index"] = index, ["cmd"] = exe + " " + LotusModeArgument + dev,
+            ["output"] = "", ["exclude-global-prep-cmd"] = false, ["elevated"] = false, ["auto-detach"] = true, ["wait-all"] = false,
+            ["exit-timeout"] = 5, ["prep-cmd"] = new JsonArray(new JsonObject { ["do"] = "", ["undo"] = exe + " " + StreamEndArgument + dev, ["elevated"] = false }),
+            ["detached"] = new JsonArray(), ["image-path"] = "",
+        };
+    }
     public static int IndexOfLotusApp(JsonArray apps)
     {
         for (var i = 0; i < apps.Count; i++)

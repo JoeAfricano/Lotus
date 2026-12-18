@@ -4511,4 +4511,7 @@ Your games and Windows are not changed.</value></data>
   <data name="BsTvGuide3" xml:space="preserve"><value>Not there? In Moonlight, tap + and type {0}.</value></data>
   <data name="BsTvGuideReached" xml:space="preserve"><value>The TV has found this PC.</value></data>
   <data name="BsTvPairWaiting" xml:space="preserve"><value>The TV is showing 4 numbers now: type them here with the controller.</value></data>
+  <data name="BsTvExperimental" xml:space="preserve"><value>Experimental</value></data>
+  <data name="BsTvExperimentalNote" xml:space="preserve"><value>Experimental feature: it may have bugs.</value></data>
+  <data name="BsTvStreaming" xml:space="preserve"><value>Streaming to the TV (PC screen dimmed)</value></data>
 </root>

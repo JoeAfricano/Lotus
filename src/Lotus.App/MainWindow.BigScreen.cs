@@ -109,6 +109,30 @@ public sealed partial class MainWindow
         }
         EnterBigScreen(animate: true);
         Serilog.Log.Information("Modo Lotus opened from the TV");
+        // The PC monitor goes dark while the TV plays (the TV's picture is captured before brightness and color curve).
+        tvDimmer ??= new Lotus.Infrastructure.TvStream.TvDimmer(CalibrationDriver);
+        var dimmer = tvDimmer;
+        _ = Task.Run(() =>
+        {
+            try { var ok = dimmer.Dim(); Serilog.Log.Information("TV stream: PC monitor dimmed {Ok}", ok); }
+            catch (Exception ex) { Serilog.Log.Warning(ex, "TV stream: dim"); }
+        });
+        tray?.SetStatus(text["BsTvStreaming"]);
+    }
+    private Lotus.Infrastructure.TvStream.TvDimmer? tvDimmer;
+
+    // Sunshine says the TV stopped (or Lotus starts after a stream that ended while it was closed).
+    public void TvStreamEnded()
+    {
+        tvDimmer ??= new Lotus.Infrastructure.TvStream.TvDimmer(CalibrationDriver);
+        if (!tvDimmer.Dimmed) return;
+        var dimmer = tvDimmer;
+        _ = Task.Run(() =>
+        {
+            try { var ok = dimmer.Restore(); Serilog.Log.Information("TV stream ended: PC monitor restored {Ok}", ok); }
+            catch (Exception ex) { Serilog.Log.Warning(ex, "TV stream: restore"); }
+        });
+        tray?.SetStatus(null);
     }
 
     public void EnterBigScreen(bool animate = true)

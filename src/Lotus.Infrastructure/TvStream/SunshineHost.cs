@@ -226,6 +226,23 @@ public sealed class SunshineHost : IDisposable
         await WaitOnlineAsync(token);
     }
 
+    // Keeps the "Lotus" app up to date (path after an update, the end-of-stream command). Apps need no restart, so a
+    // stream in progress is never cut.
+    public async Task EnsureAppAsync(string lotusExe, string? extraArgument, CancellationToken token)
+    {
+        try
+        {
+            var apps = JsonNode.Parse(await Get("/api/apps", token))?["apps"] as JsonArray ?? [];
+            var index = TvStreamPlan.IndexOfLotusApp(apps);
+            var wanted = TvStreamPlan.LotusApp(lotusExe, index, extraArgument);
+            if (index >= 0 && apps[index] is JsonObject have && have["cmd"]?.ToString() == wanted["cmd"]!.ToString()
+                && have["prep-cmd"]?.ToJsonString() == wanted["prep-cmd"]!.ToJsonString()) return;
+            using var r = await Send(HttpMethod.Post, "/api/apps", wanted, token);
+            log.Information("Sunshine Lotus app updated ({Status})", (int)r.StatusCode);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or JsonException or TaskCanceledException or InvalidOperationException) { log.Debug(ex, "Sunshine app check"); }
+    }
+
     // Undo: Sunshine's settings as they were before Lotus, and no "Lotus" app. Sunshine itself stays (uninstall is separate).
     public async Task<bool> UndoAsync(CancellationToken token)
     {

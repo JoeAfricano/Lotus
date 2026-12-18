@@ -34,7 +34,7 @@ public partial class App : Application
         };
     }
     private Mutex? single;          // held for the life of the main instance
-    private EventWaitHandle showSignal = null!, lotusModeSignal = null!;
+    private EventWaitHandle showSignal = null!, lotusModeSignal = null!, tvEndSignal = null!;
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
         // Short-lived elevated helper for RivaTuner profile edits: no window, no services, fixed allow-list.
@@ -77,11 +77,19 @@ public partial class App : Application
         if (!firstInstance)
         {
             // "--modo-lotus" (the "Lotus" app in Sunshine, started from the TV): the running Lotus opens Modo Lotus.
-            var signal = Environment.GetCommandLineArgs().Contains(Lotus.Core.TvStream.TvStreamPlan.LotusModeArgument) ? ".LotusMode" : ".Show";
+            var cmd = Environment.GetCommandLineArgs();
+            var signal = cmd.Contains(Lotus.Core.TvStream.TvStreamPlan.StreamEndArgument) ? ".TvEnd" : cmd.Contains(Lotus.Core.TvStream.TvStreamPlan.LotusModeArgument) ? ".LotusMode" : ".Show";
             try { using var show = EventWaitHandle.OpenExisting(instance + signal); show.Set(); } catch (WaitHandleCannotBeOpenedException) { }
             Environment.Exit(0); return;
         }
+        // The TV stopped playing and Lotus is not open: put the PC monitor back and leave without a window.
+        if (Environment.GetCommandLineArgs().Contains(Lotus.Core.TvStream.TvStreamPlan.StreamEndArgument))
+        {
+            try { new Lotus.Infrastructure.TvStream.TvDimmer(new Lotus.Infrastructure.Display.WindowsDisplayCalibration()).Restore(); } catch (Exception) { }
+            Environment.Exit(0); return;
+        }
         showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, instance + ".Show");
+        tvEndSignal = new EventWaitHandle(false, EventResetMode.AutoReset, instance + ".TvEnd");
         lotusModeSignal = new EventWaitHandle(false, EventResetMode.AutoReset, instance + ".LotusMode");
         var logPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Lotus", "Logs", "lotus-.jsonl");
         Log.Logger = new LoggerConfiguration().WriteTo.File(new JsonFormatter(), logPath,
@@ -211,7 +219,9 @@ public partial class App : Application
         var main = (MainWindow)window;
         new Thread(() => { while (showSignal.WaitOne()) main.DispatcherQueue.TryEnqueueSafe(main.BringBack); }) { IsBackground = true, Name = "Lotus single instance" }.Start();
         new Thread(() => { while (lotusModeSignal.WaitOne()) main.DispatcherQueue.TryEnqueueSafe(main.OpenLotusModeFromTv); }) { IsBackground = true, Name = "Lotus mode request" }.Start();
+        new Thread(() => { while (tvEndSignal.WaitOne()) main.DispatcherQueue.TryEnqueueSafe(main.TvStreamEnded); }) { IsBackground = true, Name = "TV stream end" }.Start();
         if (Environment.GetCommandLineArgs().Contains(Lotus.Core.TvStream.TvStreamPlan.LotusModeArgument)) main.DispatcherQueue.TryEnqueueSafe(main.OpenLotusModeFromTv);
+        else main.DispatcherQueue.TryEnqueueSafe(main.TvStreamEnded); // a stream that ended while Lotus was closed: monitor back to normal
         // Started with Windows: go straight to the tray (the hotkey and background features keep working).
         if (Environment.GetCommandLineArgs().Contains(Lotus.Infrastructure.Setup.WindowsStartup.MinimizedArgument)) (window as MainWindow)?.HideToTray(firstTime: false);
     }

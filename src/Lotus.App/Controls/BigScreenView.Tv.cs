@@ -27,6 +27,8 @@ public sealed partial class BigScreenView
     private readonly HashSet<string> tvAsked = []; // pairing requests already offered (a "B" doesn't reopen them)
     private IReadOnlyList<(string Id, string Name)> tvPending = [];
     private int tvShownPercent = -1;
+    private bool tvAppChecked;
+    private static string? DevArgument => Environment.GetCommandLineArgs().Contains("--dev-instance") ? "--dev-instance" : null;
 
     private Lotus.Infrastructure.TvStream.SunshineHost Tv => H.Tv!;
 
@@ -42,8 +44,12 @@ public sealed partial class BigScreenView
         root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
 
         var head = new StackPanel { Spacing = 8 };
-        head.Children.Add(PageTitle(T["BsTvTitle"]));
-        head.Children.Add(Body(T["BsTvLead"], 18, muted: true));
+        var titleRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 18 };
+        titleRow.Children.Add(PageTitle(T["BsTvTitle"]));
+        var beta = Status("", T["BsTvExperimental"]); beta.VerticalAlignment = VerticalAlignment.Center; beta.Margin = new Thickness(0, 8, 0, 0);
+        titleRow.Children.Add(beta);
+        head.Children.Add(titleRow);
+        head.Children.Add(Body(T["BsTvLead"] + " " + T["BsTvExperimentalNote"], 18, muted: true));
         root.Children.Add(head);
 
         // ---- The three steps ----
@@ -234,6 +240,7 @@ public sealed partial class BigScreenView
             var before = (tvState, tvDevices.Count, tvPad, tvPending.Count);
             var state = await Task.Run(Tv.State, token);
             var ready = TvStreamPlan.Stage(state) == TvStage.Ready;
+            if (ready && !tvAppChecked) { tvAppChecked = true; await Tv.EnsureAppAsync(Environment.ProcessPath ?? "", DevArgument, token); }
             var devices = ready ? await Tv.DevicesAsync(token) : [];
             var pad = ready ? await Tv.ControllerReadyAsync(token) : null;
             var pending = ready ? await Tv.PendingAsync(token) : [];
@@ -285,7 +292,7 @@ public sealed partial class BigScreenView
         tvError = null; tvBusy = "setup"; Refresh();
         string? failure;
         try { failure = await Tv.ConfigureAsync(Environment.ProcessPath ?? "", CancellationToken.None,
-            Environment.GetCommandLineArgs().Contains("--dev-instance") ? "--dev-instance" : null); }
+            DevArgument); }
         catch (Exception ex) { Serilog.Log.Warning(ex, "Sunshine setup"); failure = "failed"; }
         tvBusy = null; tvState = null;
         tvError = failure switch { null => null, "login" => T["BsTvLoginTaken"], "offline" => T["BsTvOffline"], _ => T["BsTvSetupFailed"] };

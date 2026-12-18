@@ -34,6 +34,11 @@ public sealed class TvStreamPlanTests
         var app = TvStreamPlan.LotusApp(@"C:\Users\x\AppData\Local\Programs\Lotus\app\Lotus.App.exe", -1);
         Assert.Equal("\"C:\\Users\\x\\AppData\\Local\\Programs\\Lotus\\app\\Lotus.App.exe\" --modo-lotus", app["cmd"]!.GetValue<string>());
         Assert.Equal(-1, app["index"]!.GetValue<int>());
+        Assert.Equal("\"C:\\Users\\x\\AppData\\Local\\Programs\\Lotus\\app\\Lotus.App.exe\" --tv-stream-end", app["prep-cmd"]![0]!["undo"]!.GetValue<string>());
+        var dev = TvStreamPlan.LotusApp(@"C:\b\Lotus.App.exe", 2, "--dev-instance");
+        Assert.EndsWith("--modo-lotus --dev-instance", dev["cmd"]!.GetValue<string>());
+        Assert.EndsWith("--tv-stream-end --dev-instance", dev["prep-cmd"]![0]!["undo"]!.GetValue<string>());
+        Assert.EndsWith("--modo-lotus", TvStreamPlan.LotusApp("x.exe", 0, "--anything")["cmd"]!.GetValue<string>());
         var apps = new JsonArray(new JsonObject { ["name"] = "Desktop" }, new JsonObject { ["name"] = "Lotus" });
         Assert.Equal(1, TvStreamPlan.IndexOfLotusApp(apps));
         Assert.Equal(-1, TvStreamPlan.IndexOfLotusApp(new JsonArray(new JsonObject { ["name"] = "Steam Big Picture" })));
