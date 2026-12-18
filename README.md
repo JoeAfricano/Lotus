@@ -117,6 +117,8 @@ O Lotus com cara de console, para jogar do sofá. Clique em **Modo Lotus** na ba
 - **Guardar jogo:** segure os dois botões do meio do controle. O jogo congela, libera a memória e depois volta na mesma cena. Com **Desligar guardando**, o PC hiberna e o jogo continua de onde parou.
 - **Modo PC ou Console** em um botão, na página de cada jogo.
 
+- **Na TV (experimental):** jogue na TV com Android pela rede de casa. O Lotus instala e configura o [Sunshine](https://github.com/SunshineStream/Sunshine) no PC, a TV usa o [Moonlight](https://play.google.com/store/apps/details?id=com.limelight) e você pareia digitando o PIN com o controle. Durante a transmissão, a tela do PC fica nos 60 Hz da TV e o monitor escurece enquanto o jogo roda.
+
 > O Modo Lotus é novo e ainda pode ter erros. Se algo estranho acontecer, aperte B para sair e [conte pra gente](../../issues/new/choose).
 
 <table>

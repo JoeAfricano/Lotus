@@ -2,6 +2,20 @@
 
 Todas as versões estão em [Releases](../../releases). Para atualizar, rode o instalador novo por cima do atual: seus jogos, diário, conquistas e configurações continuam como estão.
 
+## 2.1.7-beta "Lotus 2.0.7 Beta" (18/12/2026)
+
+### Novo
+- **Jogar na TV (experimental).** O Modo Lotus ganhou a aba **Na TV**. O PC roda o jogo e manda a imagem pela rede de casa para a sua TV com Android, e você joga com o controle ligado na TV. O Lotus instala e configura o Sunshine no PC (do GitHub oficial, com verificação SHA-256 e depois de você confirmar), e a TV usa o Moonlight, grátis na Play Store. O PIN da TV é digitado com o próprio controle.
+- **Configuração recomendada pronta.** A aba mostra, numa tabela, o que ajustar no Moonlight da TV: 1440p, 60 FPS, a taxa de bits certa para a sua rede, ritmo "Preferir baixa latência" e codec H.264, que em muitas TVs mostra a imagem mais rápido que o HEVC.
+- **Modo TV durante a transmissão.** O Lotus percebe quando a TV começa a jogar, por qualquer app do Moonlight. A tela do PC fica nos 60 Hz da TV, sem mudar a resolução, e o monitor do PC escurece enquanto o jogo roda. Se um launcher ou uma janela de erro cobrir o Lotus sem jogo aberto, ele volta sozinho para a frente, porque na TV você só tem o controle.
+- **Capa do Lotus no Moonlight.** O app Lotus aparece na TV com o ícone do Lotus.
+
+### Melhorado
+- **Abertura do Modo Lotus mais nítida.** A flor e o título da abertura ficaram maiores e com contornos mais definidos.
+
+### Corrigido
+- **Tela preta ao abrir o Modo Lotus direto pela TV.** A abertura agora espera a janela ficar pronta.
+
 ## 2.1.6-beta "Lotus 2.0.6 Beta" (13/12/2026)
 
 ### Melhorado
