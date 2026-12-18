@@ -4514,4 +4514,5 @@ Your games and Windows are not changed.</value></data>
   <data name="BsTvExperimental" xml:space="preserve"><value>Experimental</value></data>
   <data name="BsTvExperimentalNote" xml:space="preserve"><value>Experimental feature: it may have bugs.</value></data>
   <data name="BsTvStreaming" xml:space="preserve"><value>Streaming to the TV (PC screen dimmed)</value></data>
+  <data name="BsTvClose" xml:space="preserve"><value>Close</value></data>
 </root>

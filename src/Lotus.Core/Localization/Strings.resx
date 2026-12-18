@@ -4514,4 +4514,5 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="BsTvExperimental" xml:space="preserve"><value>Experimental</value></data>
   <data name="BsTvExperimentalNote" xml:space="preserve"><value>Função experimental: pode ter falhas.</value></data>
   <data name="BsTvStreaming" xml:space="preserve"><value>Transmitindo para a TV (tela do PC escurecida)</value></data>
+  <data name="BsTvClose" xml:space="preserve"><value>Fechar</value></data>
 </root>

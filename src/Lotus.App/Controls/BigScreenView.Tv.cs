@@ -314,14 +314,13 @@ public sealed partial class BigScreenView
 
     private void TvOptions()
     {
-        var actions = new List<(string, string, bool, Action)>();
-        var decor = new Dictionary<string, (string?, string?)>();
-        foreach (var d in tvDevices.Take(2))
+        // "Fechar" first and focused: the safe choice is the one A presses. Undo sits last, behind Y.
+        var actions = new List<(string, string, bool, Action)> { ("A", T["BsTvClose"], true, () => { }) };
+        var decor = new Dictionary<string, (string?, string?)> { ["A"] = (null, "") };
+        if (tvDevices.FirstOrDefault() is { } device)
         {
-            var device = d;
-            var badge = actions.Count == 0 ? "A" : "X";
-            actions.Add((badge, T.Format("BsTvForget", device.Name), false, () => _ = ForgetAsync(device)));
-            decor[badge] = (T["BsTvForgetDetail"], "");
+            actions.Add(("X", T.Format("BsTvForget", device.Name), false, () => _ = ForgetAsync(device)));
+            decor["X"] = (T["BsTvForgetDetail"], "");
         }
         actions.Add(("Y", T["BsTvUndo"], false, () => _ = UndoAsync()));
         decor["Y"] = (tvState?.InstalledByLotus == true ? T["BsTvUndoDetailUninstall"] : T["BsTvUndoDetail"], "");
