@@ -27,7 +27,8 @@ public sealed partial class BigScreenView
     private readonly HashSet<string> tvAsked = []; // pairing requests already offered (a "B" doesn't reopen them)
     private IReadOnlyList<(string Id, string Name)> tvPending = [];
     private int tvShownPercent = -1;
-    private bool tvAppChecked;
+    private bool tvAppChecked, tvUpdating;
+    private int tvAppTries;
     private static string? DevArgument => Environment.GetCommandLineArgs().Contains("--dev-instance") ? "--dev-instance" : null;
 
     private Lotus.Infrastructure.TvStream.SunshineHost Tv => H.Tv!;
@@ -52,7 +53,7 @@ public sealed partial class BigScreenView
         var head = new StackPanel { Spacing = 8 };
         var titleRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16 };
         titleRow.Children.Add(PageTitle(T["BsTvTitle"]));
-        var live = streaming ? LiveChip(T["BsTvLiveStreaming"], true) : allSet ? LiveChip(T["BsTvLiveReady"], true) : LiveChip(T["BsTvLiveSetup"], false);
+        var live = streaming ? LiveChip(T["BsTvLiveStreaming"], true) : tvUpdating ? LiveChip(T["BsTvLiveUpdating"], false) : allSet ? LiveChip(T["BsTvLiveReady"], true) : LiveChip(T["BsTvLiveSetup"], false);
         live.VerticalAlignment = VerticalAlignment.Center; live.Margin = new Thickness(0, 8, 0, 0);
         titleRow.Children.Add(live);
         var beta = Status("\uE7BA", T["BsTvExperimental"]); beta.VerticalAlignment = VerticalAlignment.Center; beta.Margin = new Thickness(0, 8, 0, 0);
@@ -128,7 +129,7 @@ public sealed partial class BigScreenView
         words.Children.Add(new TextBlock { Text = streaming ? T["BsTvStreamingTitle"] : T["BsTvReadyTitle"], FontFamily = Display, FontSize = 30, FontWeight = FontWeights.SemiBold, Foreground = Ink });
         words.Children.Add(Body(streaming ? T["BsTvStreamingBody"] : T.Format("BsTvReadyBody", Environment.MachineName), 17));
         var facts = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, Margin = new Thickness(0, 6, 0, 0) };
-        facts.Children.Add(Fact("\uE7F4", T.Format("BsTvPaired", string.Join(", ", tvDevices.Select(d => d.Name)))));
+        facts.Children.Add(Fact("\uE7F4", T.Format("BsTvFactTv", string.Join(", ", tvDevices.Select(d => d.Name)))));
         facts.Children.Add(Fact("\uE977", "Sunshine " + (s.Version ?? "?")));
         if (s.Address is { } ip) facts.Children.Add(Fact("\uE968", ip));
         words.Children.Add(facts);
@@ -346,7 +347,13 @@ public sealed partial class BigScreenView
             var before = (tvState, tvDevices.Count, tvPad, tvPending.Count);
             var state = await Task.Run(Tv.State, token);
             var ready = TvStreamPlan.Stage(state) == TvStage.Ready;
-            if (ready && !tvAppChecked) { tvAppChecked = true; await Tv.EnsureAppAsync(Environment.ProcessPath ?? "", DevArgument, token, allowRestart: !H.TvStreaming()); }
+            if (ready && !tvAppChecked && tvAppTries < 3)
+            {
+                tvAppTries++; tvUpdating = true; if (!SheetOpen && tvBusy is null) Refresh();
+                try { tvAppChecked = await Tv.EnsureAppAsync(Environment.ProcessPath ?? "", DevArgument, token, allowRestart: !H.TvStreaming()); }
+                finally { tvUpdating = false; }
+                tvStale = true;
+            }
             var devices = ready ? await Tv.DevicesAsync(token) : [];
             var pad = ready ? await Tv.ControllerReadyAsync(token) : null;
             var pending = ready ? await Tv.PendingAsync(token) : [];
