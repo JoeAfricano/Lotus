@@ -109,6 +109,7 @@
     <Grid x:Name="GamePage" Visibility="Collapsed"/>
     <Grid x:Name="StorePage" Visibility="Collapsed"/>
     <Grid x:Name="DiaryPage" Visibility="Collapsed"/>
+    <Grid x:Name="TvPage" Visibility="Collapsed"/>
     <Grid x:Name="EntryPage" Visibility="Collapsed"/>
    </Grid>
 
@@ -144,16 +145,16 @@
   <!-- Opening: the lotus unfolds petal by petal, a rosé ring blooms, then the flower flies to the top bar logo -->
   <Grid x:Name="Opening" Visibility="Collapsed" IsHitTestVisible="False">
    <Rectangle x:Name="OpeningBack" Fill="#0B0710"/>
-   <Ellipse x:Name="Glow" Width="460" Height="460" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5" Opacity="0" Margin="0,0,0,40">
+   <Ellipse x:Name="Glow" Width="600" Height="600" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5" Opacity="0" Margin="0,0,0,40">
     <Ellipse.Fill>
      <RadialGradientBrush><GradientStop Color="#B3F27BA8" Offset="0"/><GradientStop Color="#40D6306F" Offset="0.45"/><GradientStop Color="#00D6306F" Offset="1"/></RadialGradientBrush>
     </Ellipse.Fill>
     <Ellipse.RenderTransform><ScaleTransform x:Name="GlowScale"/></Ellipse.RenderTransform>
    </Ellipse>
-   <Ellipse x:Name="Ring" Width="240" Height="240" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5" Opacity="0" Stroke="#F5A3C2" StrokeThickness="1.2" Margin="0,0,0,40">
+   <Ellipse x:Name="Ring" Width="310" Height="310" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5" Opacity="0" Stroke="#F5A3C2" StrokeThickness="1.2" Margin="0,0,0,40">
     <Ellipse.RenderTransform><ScaleTransform x:Name="RingScale"/></Ellipse.RenderTransform>
    </Ellipse>
-   <Viewbox x:Name="OpeningFlower" Width="200" Height="200" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,40" RenderTransformOrigin="0.5,0.5">
+   <Viewbox x:Name="OpeningFlower" Width="260" Height="260" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,40" RenderTransformOrigin="0.5,0.5">
     <Viewbox.RenderTransform><CompositeTransform x:Name="Fly"/></Viewbox.RenderTransform>
     <Canvas Width="64" Height="64">
      <Canvas x:Name="PetalOuterLeft" Width="64" Height="64" Opacity="0">
@@ -184,9 +185,9 @@
      </Path>
     </Canvas>
    </Viewbox>
-   <StackPanel x:Name="OpeningWords" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,290,0,0" Spacing="10" Opacity="0">
+   <StackPanel x:Name="OpeningWords" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,370,0,0" Spacing="10" Opacity="0">
     <StackPanel.RenderTransform><TranslateTransform x:Name="WordsMove" Y="14"/></StackPanel.RenderTransform>
-    <TextBlock Text="Lotus" FontFamily="Georgia" FontSize="46" FontWeight="SemiBold" CharacterSpacing="140" HorizontalAlignment="Center">
+    <TextBlock Text="Lotus" FontFamily="Georgia" FontSize="56" FontWeight="SemiBold" CharacterSpacing="140" HorizontalAlignment="Center">
      <TextBlock.Foreground>
       <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
        <GradientStop Color="#F8DDCB" Offset="0"/><GradientStop x:Name="ShineA" Color="#EEC1A8" Offset="0"/><GradientStop x:Name="ShineB" Color="#FFF6EE" Offset="0.05"/><GradientStop x:Name="ShineC" Color="#E7AE93" Offset="0.1"/><GradientStop Color="#D4927A" Offset="1"/>

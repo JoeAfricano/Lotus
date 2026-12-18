@@ -58,6 +58,8 @@ SOFTWARE.
 
 - **PresentMon** (Intel/GameTechDev, MIT): baixado sob demanda para medir FPS e, com a opção de latência do overlay ligada, usado dentro da pasta do RivaTuner.
 - **RivaTuner Statistics Server** (Unwinder/Guru3D): integração opcional para o overlay; não é distribuído com o Lotus.
+- **Sunshine** (SunshineStream, antes LizardByte; GPL-3.0): https://github.com/SunshineStream/Sunshine. Usado pela aba "Na TV" do Modo Lotus como programa separado: o Lotus baixa o instalador oficial do GitHub só depois de o jogador confirmar, confere o SHA-256 publicado e o configura pela API local do próprio Sunshine. Nenhum código do Sunshine é copiado ou distribuído com o Lotus.
+- **Moonlight** (moonlight-stream, GPL-3.0): https://github.com/moonlight-stream/moonlight-android. App da TV, instalado pelo jogador na Play Store; o Lotus só indica a configuração.
 - **HowLongToBeat** (howlongtobeat.com): tempos para zerar consultados no site (só o título do jogo é enviado), do mesmo jeito que o plugin de código aberto **playnite-howlongtobeat-plugin**, por Lacro59, licença MIT: https://github.com/Lacro59/playnite-howlongtobeat-plugin (referência, sem código copiado).
 - Dados públicos da **Steam**, **SteamSpy**, **GOG** e **mygamelist.club** para listas, requisitos e notas.
 - Estimativas de FPS inspiradas em **pc-builds.com**, **How Many FPS** e **3DMark**, citados como fontes no app.

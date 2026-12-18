@@ -43,12 +43,14 @@ public sealed class BigScreenHost
     public Func<bool> Hibernate { get; init; } = () => false;          // the PC hibernates with the kept game
     public Func<string, Task<SteamAssets?>> Assets { get; init; } = _ => Task.FromResult<SteamAssets?>(null);   // exact Steam art (hashed paths)
     public Func<string, Task<GameInfo?>> Details { get; init; } = _ => Task.FromResult<GameInfo?>(null);       // Steam store facts (screenshots), cached
+    public Lotus.Infrastructure.TvStream.SunshineHost? Tv { get; init; }
+    public Func<bool> TvStreaming { get; init; } = () => false;         // the TV is playing now (opened by Sunshine)   // "Na TV" tab (Sunshine + Moonlight); null hides it
 }
 
 public sealed partial class BigScreenView : UserControl
 {
     private BigScreenHost? host;
-    private enum Page { Home, Library, Discover, Diary, Game, Store, Entry }
+    private enum Page { Home, Library, Discover, Diary, Tv, Game, Store, Entry }
     private Page page = Page.Home, beforeDetail = Page.Home;
     private GameEntry? shownGame;
     private CatalogItem? shownItem;
@@ -63,6 +65,11 @@ public sealed partial class BigScreenView : UserControl
         LotusMark.Fill(LogoSlot); // the same mark as the sidebar, the icon and the opening
         foreach (var (petal, (data, fill, vertical)) in new[] { PetalOuterLeft, PetalOuterRight, PetalInnerLeft, PetalInnerRight, PetalCenter }.Zip(LotusMark.Petals)) LotusMark.AddPetal(petal, data, fill, vertical, 1.3);
         PetalCore.Children.Add(LotusMark.Layer(LotusMark.Core, "LotusMarkCore")); PetalCore.Children.Add(LotusMark.CoreGlint());
+        // The opening flower is drawn in 64 units and blown up by its Viewbox: while a petal animates, WinUI rasterizes it
+        // at those 64 units and stretches the bitmap, which left jagged, soft petals on a TV. Rasterize it at full size.
+        foreach (var layer in new UIElement[] { PetalOuterLeft, PetalOuterRight, PetalInnerLeft, PetalInnerRight, PetalCenter, PetalCore, PetalLight, Sparks, Sheen })
+            layer.RasterizationScale = 8;
+        Ring.RasterizationScale = 3; // the ring grows to 2.6x: drawn sharp at its final size
         TabPill.Translation = new System.Numerics.Vector3(0, 0, 18);
     }
     public bool IsOpen => Visibility == Visibility.Visible;
@@ -114,7 +121,8 @@ public sealed partial class BigScreenView : UserControl
         Stage.Show(null, animate: false);
         if (H.Catalog is { } c && searchedHere) { c.Query = ""; searchedHere = false; } // the Game list page gets its chart back
         StopRotation(); StopSlides(); HideComboTip();
-        foreach (var p in new[] { HomePage, LibraryPage, DiscoverPage, GamePage, StorePage, DiaryPage, EntryPage }) p.Children.Clear(); // images go back to Windows
+        StopTvWatch();
+        foreach (var p in new[] { HomePage, LibraryPage, DiscoverPage, GamePage, StorePage, DiaryPage, EntryPage, TvPage }) p.Children.Clear(); // images go back to Windows
     }
 
     private Microsoft.UI.Dispatching.DispatcherQueueTimer CreateClock()
@@ -165,7 +173,8 @@ public sealed partial class BigScreenView : UserControl
         BuildTabs();
         HomePage.Visibility = Show(page == Page.Home); LibraryPage.Visibility = Show(page == Page.Library); DiscoverPage.Visibility = Show(page == Page.Discover);
         GamePage.Visibility = Show(page == Page.Game); StorePage.Visibility = Show(page == Page.Store);
-        DiaryPage.Visibility = Show(page == Page.Diary); EntryPage.Visibility = Show(page == Page.Entry);
+        DiaryPage.Visibility = Show(page == Page.Diary); EntryPage.Visibility = Show(page == Page.Entry); TvPage.Visibility = Show(page == Page.Tv);
+        if (page != Page.Tv) StopTvWatch();
         switch (page)
         {
             case Page.Home: BuildHome(); break;
@@ -174,6 +183,7 @@ public sealed partial class BigScreenView : UserControl
             case Page.Game: if (shownGame is { } g) BuildGame(g); break;
             case Page.Store: if (shownItem is { } i) BuildStore(i); break;
             case Page.Diary: BuildDiary(); break;
+            case Page.Tv: BuildTv(); break;
             case Page.Entry: if (shownEntry is { } e) BuildEntry(e); else page = Page.Diary; break;
         }
         // The art is the main layer on Home and on game pages; on lists it only tints the universe.
@@ -198,7 +208,7 @@ public sealed partial class BigScreenView : UserControl
         if (next != page)
         {
             Cosmos.Nudge(Order(next) < Order(page) ? -3f : 3f, next is Page.Game or Page.Store or Page.Entry ? 1.5f : 0);
-            if (next is Page.Home or Page.Library or Page.Discover or Page.Diary && page is Page.Home or Page.Library or Page.Discover or Page.Diary) Sound(ElementSoundKind.MoveNext);
+            if (next is Page.Home or Page.Library or Page.Discover or Page.Diary or Page.Tv && page is Page.Home or Page.Library or Page.Discover or Page.Diary or Page.Tv) Sound(ElementSoundKind.MoveNext);
             else Sound(next is Page.Game or Page.Store or Page.Entry ? ElementSoundKind.Invoke : ElementSoundKind.GoBack);
         }
         var leaving = page;
@@ -208,14 +218,24 @@ public sealed partial class BigScreenView : UserControl
         Refresh(keepFocus: false);
         if (next != leaving) EnterPage(Current());
     }
-    private static int Order(Page p) => p switch { Page.Home => 0, Page.Library => 1, Page.Discover => 2, Page.Diary => 3, Page.Game => 4, Page.Entry => 5, _ => 6 };
-    private Grid Current() => page switch { Page.Home => HomePage, Page.Library => LibraryPage, Page.Discover => DiscoverPage, Page.Diary => DiaryPage, Page.Game => GamePage, Page.Entry => EntryPage, _ => StorePage };
+    private static int Order(Page p) => p switch { Page.Home => 0, Page.Library => 1, Page.Discover => 2, Page.Diary => 3, Page.Tv => 4, Page.Game => 5, Page.Entry => 6, _ => 7 };
+    private Grid Current() => page switch { Page.Home => HomePage, Page.Library => LibraryPage, Page.Discover => DiscoverPage, Page.Diary => DiaryPage, Page.Tv => TvPage, Page.Game => GamePage, Page.Entry => EntryPage, _ => StorePage };
 
     // Coming back from a game page, the focus lands on the game that was opened.
     private string? lastOpenedTag;
     private string? ReturnTag(Page next) => next == beforeDetail && next is not (Page.Game or Page.Store or Page.Entry) ? lastOpenedTag : null;
 
-    private IReadOnlyList<Page> TabPages => H.Catalog is null ? [Page.Home, Page.Library, Page.Diary] : [Page.Home, Page.Library, Page.Discover, Page.Diary];
+    private IReadOnlyList<Page> TabPages
+    {
+        get
+        {
+            var tabs = new List<Page> { Page.Home, Page.Library };
+            if (H.Catalog is not null) tabs.Add(Page.Discover);
+            tabs.Add(Page.Diary);
+            if (H.Tv is not null) tabs.Add(Page.Tv);
+            return tabs;
+        }
+    }
     private Page TabOf(Page p) => p is Page.Game or Page.Store or Page.Entry ? beforeDetail : p;
 
     private void BuildTabs()
@@ -226,7 +246,7 @@ public sealed partial class BigScreenView : UserControl
         foreach (var target in TabPages)
         {
             var on = target == current;
-            var label = new TextBlock { Text = T[target switch { Page.Home => "BsHome", Page.Library => "BsLibrary", Page.Diary => "BsDiaryTab", _ => "BsDiscover" }], FontSize = 17, FontWeight = on ? Microsoft.UI.Text.FontWeights.SemiBold : Microsoft.UI.Text.FontWeights.Normal,
+            var label = new TextBlock { Text = T[target switch { Page.Home => "BsHome", Page.Library => "BsLibrary", Page.Diary => "BsDiaryTab", Page.Tv => "BsTvTab", _ => "BsDiscover" }], FontSize = 17, FontWeight = on ? Microsoft.UI.Text.FontWeights.SemiBold : Microsoft.UI.Text.FontWeights.Normal,
                 Foreground = on ? Dark : Ink, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Opacity = on ? 1 : 0.78 };
             var cell = new Grid { Width = TabWidth, Height = 44, Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent), Children = { label } };
             if (!on)
@@ -261,6 +281,7 @@ public sealed partial class BigScreenView : UserControl
         // The controller after the mouse: the first direction only brings the focus to what the mouse pointed at.
         if (ExitPointerMode() && command is PadCommand.Up or PadCommand.Down or PadCommand.Left or PadCommand.Right) { Sound(ElementSoundKind.Focus); return; }
         if (sheetKind == SheetKind.Keyboard && HandleKeyboardPad(command)) return;
+        if (sheetKind == SheetKind.Pin && HandlePinPad(command)) return;
         switch (command)
         {
             case PadCommand.Up: if (!ScrollReview(down: false)) Move(FocusNavigationDirection.Up); break;
@@ -305,6 +326,7 @@ public sealed partial class BigScreenView : UserControl
         if (!H.Seen()) { e.Handled = true; return; } // meant for the game on top, controller keys included
         if (e.Key == VirtualKey.F9 && ToggleProbe()) { e.Handled = true; return; }
         if (sheetKind == SheetKind.Keyboard && TypeKey(e.Key)) { e.Handled = true; return; }
+        if (sheetKind == SheetKind.Pin && PinKey(e.Key)) { e.Handled = true; return; }
         PadCommand? c = e.Key switch
         {
             VirtualKey.Up => PadCommand.Up, VirtualKey.Down => PadCommand.Down, VirtualKey.Left => PadCommand.Left, VirtualKey.Right => PadCommand.Right,

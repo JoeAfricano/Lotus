@@ -4441,4 +4441,106 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="BsDiaryDates" xml:space="preserve"><value>{0} → {1}</value></data>
   <data name="BsDiaryScrollHint" xml:space="preserve"><value>Role o texto com o analógico</value></data>
   <data name="BsCloseAskingGame" xml:space="preserve"><value>Fechando {0}</value></data>
+  <data name="BsTvTab" xml:space="preserve"><value>Na TV</value></data>
+  <data name="BsTvTitle" xml:space="preserve"><value>Jogar na TV</value></data>
+  <data name="BsTvLead" xml:space="preserve"><value>O PC roda o jogo e manda a imagem pela sua rede de casa; a TV mostra e devolve os comandos do controle. Três passos, uma vez só.</value></data>
+  <data name="BsTvStepPc" xml:space="preserve"><value>No PC: Sunshine</value></data>
+  <data name="BsTvStepTv" xml:space="preserve"><value>Na TV: Moonlight</value></data>
+  <data name="BsTvStepPair" xml:space="preserve"><value>Conectar a TV</value></data>
+  <data name="BsTvStepPairBody" xml:space="preserve"><value>Ao escolher este PC, a TV mostra 4 números. O Lotus percebe sozinho e abre o teclado aqui para você digitar com o controle.</value></data>
+  <data name="BsTvPaired" xml:space="preserve"><value>Conectado: {0}. No Moonlight, abra "Lotus" e o Modo Lotus aparece na TV.</value></data>
+  <data name="BsTvTypePin" xml:space="preserve"><value>Digitar o PIN da TV</value></data>
+  <data name="BsTvPcMissing" xml:space="preserve"><value>O Sunshine é o programa gratuito que envia a imagem do PC para a TV. O Lotus baixa do GitHub oficial, confere o arquivo e configura tudo.</value></data>
+  <data name="BsTvPcNoLogin" xml:space="preserve"><value>O Sunshine já está neste PC. O Lotus pode configurar ele para a TV (resolução e Hz iguais aos da TV, e o atalho do Lotus).</value></data>
+  <data name="BsTvPcStopped" xml:space="preserve"><value>O Sunshine está instalado, mas parado. Ligue de novo para a TV encontrar este PC.</value></data>
+  <data name="BsTvPcReady" xml:space="preserve"><value>Sunshine {0} ligado e configurado pelo Lotus. A TV já consegue encontrar este PC.</value></data>
+  <data name="BsTvInstall" xml:space="preserve"><value>Instalar e configurar</value></data>
+  <data name="BsTvSetup" xml:space="preserve"><value>Configurar para a TV</value></data>
+  <data name="BsTvStart" xml:space="preserve"><value>Ligar o Sunshine</value></data>
+  <data name="BsTvInstalling" xml:space="preserve"><value>Baixando o Sunshine… {0}%</value></data>
+  <data name="BsTvConfiguring" xml:space="preserve"><value>Configurando o Sunshine para a TV…</value></data>
+  <data name="BsTvUndoing" xml:space="preserve"><value>Desfazendo…</value></data>
+  <data name="BsTvInstallTitle" xml:space="preserve"><value>Instalar o Sunshine?</value></data>
+  <data name="BsTvInstallBody" xml:space="preserve"><value>O Sunshine é gratuito e de código aberto. O Lotus vai fazer isto:</value></data>
+  <data name="BsTvWhat1" xml:space="preserve"><value>Baixar o instalador oficial do GitHub e conferir o arquivo (SHA-256).</value></data>
+  <data name="BsTvWhat2" xml:space="preserve"><value>Instalar com o Windows Installer: o Windows pede permissão de administrador uma vez.</value></data>
+  <data name="BsTvWhat3" xml:space="preserve"><value>Criar um acesso do Lotus ao Sunshine, guardado no cofre de senhas do Windows.</value></data>
+  <data name="BsTvWhat4" xml:space="preserve"><value>Durante o jogo na TV, a tela do PC usa os Hz da TV, e volta ao normal depois. Tudo pode ser desfeito.</value></data>
+  <data name="BsTvInstallGo" xml:space="preserve"><value>Instalar agora</value></data>
+  <data name="BsTvInstallDetail" xml:space="preserve"><value>Cerca de 1 minuto, com a internet normal</value></data>
+  <data name="BsTvNoInstaller" xml:space="preserve"><value>Não achei o instalador oficial do Sunshine no GitHub agora. Tente de novo mais tarde.</value></data>
+  <data name="BsTvInstallFailed" xml:space="preserve"><value>A instalação não terminou (o Windows não deu permissão ou o arquivo não conferiu). Nada foi mudado.</value></data>
+  <data name="BsTvLoginTaken" xml:space="preserve"><value>Este Sunshine já tem um login criado por você. Abra o Sunshine no PC (https://localhost:47990) e, se quiser que o Lotus cuide dele, use "Desfazer" lá ou reinstale pelo Lotus.</value></data>
+  <data name="BsTvOffline" xml:space="preserve"><value>O Sunshine não respondeu. Ele pode estar iniciando: espere alguns segundos e tente de novo.</value></data>
+  <data name="BsTvSetupFailed" xml:space="preserve"><value>Não consegui configurar o Sunshine agora. Nada do seu jeito foi perdido; tente de novo.</value></data>
+  <data name="BsTvCheckTitle" xml:space="preserve"><value>Para ficar liso</value></data>
+  <data name="BsTvNetWired" xml:space="preserve"><value>PC no cabo de rede: o melhor para a TV.</value></data>
+  <data name="BsTvNetWifi5" xml:space="preserve"><value>PC no Wi-Fi de 5 GHz: funciona bem. No cabo fica ainda mais estável.</value></data>
+  <data name="BsTvNetWifi24" xml:space="preserve"><value>PC no Wi-Fi de 2,4 GHz: a imagem pode falhar. Use cabo ou a rede de 5 GHz.</value></data>
+  <data name="BsTvNetWifi" xml:space="preserve"><value>PC no Wi-Fi: prefira a rede de 5 GHz ou o cabo, no PC e se der na TV também.</value></data>
+  <data name="BsTvPadOk" xml:space="preserve"><value>Controle: o controle ligado na TV funciona no PC.</value></data>
+  <data name="BsTvPadMissing" xml:space="preserve"><value>Controle: falta o driver de controle virtual do Sunshine. Reinstale o Sunshine marcando o controle.</value></data>
+  <data name="BsTvPadChecking" xml:space="preserve"><value>Controle: conferindo com o Sunshine…</value></data>
+  <data name="BsTvPadUnknown" xml:space="preserve"><value>Controle: será conferido quando o Sunshine estiver ligado.</value></data>
+  <data name="BsTvScreen" xml:space="preserve"><value>Tela: enquanto você joga na TV, o PC usa os Hz que a TV pedir (normalmente 60 Hz) e volta ao normal ao sair. A resolução do PC não muda.</value></data>
+  <data name="BsTvTipsTitle" xml:space="preserve"><value>No Moonlight da TV</value></data>
+  <data name="BsTvTipOpen" xml:space="preserve"><value>Escolha o app "Lotus": o Modo Lotus abre e você escolhe o jogo com o controle.</value></data>
+  <data name="BsTvTipRes" xml:space="preserve"><value>Resolução 1080p e 60 FPS (o mesmo que a TV mostra).</value></data>
+  <data name="BsTvTipBitrate" xml:space="preserve"><value>Taxa de bits (Video bitrate): {0} Mbps com a TV no cabo, {1} Mbps com a TV no Wi-Fi. Se travar, baixe um pouco.</value></data>
+  <data name="BsTvTipPacing" xml:space="preserve"><value>Ritmo de quadros: "Preferir baixa latência". HDR desligado.</value></data>
+  <data name="BsTvTipCodec" xml:space="preserve"><value>Imagem atrasada na TV? O H.264 costuma aparecer mais rápido que o HEVC.</value></data>
+  <data name="BsTvTipGameMode" xml:space="preserve"><value>Na TV, em Imagem: modo "Jogo" e suavização de movimento (MEMC) e redução de ruído desligadas.</value></data>
+  <data name="BsTvTipGameHz" xml:space="preserve"><value>No jogo, deixe a taxa de atualização em 60 Hz, a mesma da TV.</value></data>
+  <data name="BsTvLiveStreaming" xml:space="preserve"><value>Transmitindo para a TV</value></data>
+  <data name="BsTvLiveReady" xml:space="preserve"><value>Pronto para a TV</value></data>
+  <data name="BsTvLiveSetup" xml:space="preserve"><value>Falta configurar</value></data>
+  <data name="BsTvReadyTitle" xml:space="preserve"><value>Tudo pronto para jogar na TV</value></data>
+  <data name="BsTvReadyBody" xml:space="preserve"><value>Na TV, abra o Moonlight, escolha {0} e depois o app Lotus. O Modo Lotus abre e você joga só com o controle.</value></data>
+  <data name="BsTvStreamingTitle" xml:space="preserve"><value>A TV está jogando agora</value></data>
+  <data name="BsTvStreamingBody" xml:space="preserve"><value>O PC está no modo TV: a tela fica nos 60 Hz da TV, o monitor escurece durante o jogo e o Lotus volta sozinho para a frente quando o jogo ou o launcher fecham.</value></data>
+  <data name="BsTvRecipeTitle" xml:space="preserve"><value>Configuração recomendada no Moonlight</value></data>
+  <data name="BsTvRxRes" xml:space="preserve"><value>Resolução</value></data>
+  <data name="BsTvRxResValue" xml:space="preserve"><value>1440p</value></data>
+  <data name="BsTvRxFps" xml:space="preserve"><value>Taxa de quadros por segundo</value></data>
+  <data name="BsTvRxBitrate" xml:space="preserve"><value>Taxa de bits</value></data>
+  <data name="BsTvRxBitrateValue" xml:space="preserve"><value>{0} Mbps no cabo · {1} no Wi-Fi</value></data>
+  <data name="BsTvRxPacing" xml:space="preserve"><value>Ritmo de quadros</value></data>
+  <data name="BsTvRxPacingValue" xml:space="preserve"><value>Preferir baixa latência</value></data>
+  <data name="BsTvRxCodec" xml:space="preserve"><value>Mudar configurações do HEVC</value></data>
+  <data name="BsTvRxHdr" xml:space="preserve"><value>Habilitar HDR</value></data>
+  <data name="BsTvRxAudio" xml:space="preserve"><value>Reproduzir áudio no PC</value></data>
+  <data name="BsTvRxPad" xml:space="preserve"><value>Driver de gamepad USB Xbox 360/One</value></data>
+  <data name="BsTvRxOn" xml:space="preserve"><value>Ligado</value></data>
+  <data name="BsTvRxOff" xml:space="preserve"><value>Desligado</value></data>
+  <data name="BsTvConsole" xml:space="preserve"><value>Durante a transmissão, a tela do PC fica nos 60 Hz da TV.</value></data>
+  <data name="BsTvKeepFront" xml:space="preserve"><value>Só com o controle: se um launcher ou um erro cobrir o Lotus sem jogo aberto, ele volta sozinho para a frente.</value></data>
+  <data name="BsTvLiveUpdating" xml:space="preserve"><value>Atualizando o Sunshine…</value></data>
+  <data name="BsTvFactTv" xml:space="preserve"><value>TV: {0}</value></data>
+  <data name="BsTvOptions" xml:space="preserve"><value>Opções da TV</value></data>
+  <data name="BsTvForget" xml:space="preserve"><value>Desconectar {0}</value></data>
+  <data name="BsTvForgetDetail" xml:space="preserve"><value>A TV vai pedir o PIN de novo na próxima vez</value></data>
+  <data name="BsTvUndo" xml:space="preserve"><value>Desfazer tudo</value></data>
+  <data name="BsTvUndoDetail" xml:space="preserve"><value>Volta as configurações do Sunshine como eram antes do Lotus</value></data>
+  <data name="BsTvUndoDetailUninstall" xml:space="preserve"><value>Volta as configurações e remove o Sunshine que o Lotus instalou</value></data>
+  <data name="BsTvUndoFailed" xml:space="preserve"><value>Não consegui desfazer tudo agora. Tente de novo com o Sunshine ligado.</value></data>
+  <data name="BsTvPinTitle" xml:space="preserve"><value>{0} quer se conectar</value></data>
+  <data name="BsTvSomeTv" xml:space="preserve"><value>Uma TV</value></data>
+  <data name="BsTvPinBody" xml:space="preserve"><value>Digite os 4 números que aparecem na tela da TV.</value></data>
+  <data name="BsTvPinHint" xml:space="preserve"><value>Use o direcional e A. X apaga.</value></data>
+  <data name="BsTvPinOk" xml:space="preserve"><value>Conectar</value></data>
+  <data name="BsTvPairing" xml:space="preserve"><value>Conectando…</value></data>
+  <data name="BsTvPinWrong" xml:space="preserve"><value>O número não conferiu ou a TV desistiu. Confira na TV e digite de novo.</value></data>
+  <data name="BsTvPairedTitle" xml:space="preserve"><value>TV conectada!</value></data>
+  <data name="BsTvPairedBody" xml:space="preserve"><value>Na TV, abra "Lotus" no Moonlight. O Modo Lotus aparece lá e o controle da TV comanda o PC.</value></data>
+  <data name="BsTvGotIt" xml:space="preserve"><value>Entendi</value></data>
+  <data name="BsTvNetSlowCable" xml:space="preserve"><value>PC no cabo, mas ligado a só {0} Mbps (cabo antigo ou mal encaixado). Funciona; o Lotus já sugere a taxa certa para ele.</value></data>
+  <data name="BsTvGuide1" xml:space="preserve"><value>Na TV, abra a Play Store, busque "Moonlight Game Streaming" e instale.</value></data>
+  <data name="BsTvGuide2" xml:space="preserve"><value>Abra o Moonlight. Este PC aparece como {0}: selecione.</value></data>
+  <data name="BsTvGuide3" xml:space="preserve"><value>Não apareceu? No Moonlight, toque em + e digite {0}.</value></data>
+  <data name="BsTvGuideReached" xml:space="preserve"><value>A TV já encontrou este PC.</value></data>
+  <data name="BsTvPairWaiting" xml:space="preserve"><value>A TV está mostrando 4 números agora: digite aqui com o controle.</value></data>
+  <data name="BsTvExperimental" xml:space="preserve"><value>Experimental</value></data>
+  <data name="BsTvExperimentalNote" xml:space="preserve"><value>Função experimental: pode ter falhas.</value></data>
+  <data name="BsTvStreaming" xml:space="preserve"><value>Transmitindo para a TV (tela do PC escurecida)</value></data>
+  <data name="BsTvClose" xml:space="preserve"><value>Fechar</value></data>
 </root>
