@@ -102,7 +102,7 @@ public sealed partial class MainWindow
     // At launch the window has no layout yet: wait for its first one before opening.
     public void OpenLotusModeFromTv(bool streaming)
     {
-        if (streaming) { tvStreaming = true; tray?.SetStatus(text["BsTvStreaming"]); }
+        if (streaming) { tvStreaming = true; tray?.SetStatus(text["BsTvStreaming"]); CaptureTvRate(); }
         BringBack();
         if (Content is FrameworkElement { IsLoaded: false } root)
         {
@@ -132,10 +132,48 @@ public sealed partial class MainWindow
         });
     }
 
+    // Sunshine sets the PC screen to the TV's frame rate (60 Hz) before it starts Lotus. A game can put its own rate back
+    // when it opens (RDR2, 18/12/2026: 60 -> 74.973 Hz mid-stream, so 75 frames were squeezed into the TV's 60 and the
+    // picture stuttered). While the stream lasts and a game runs, Lotus asks the stream's rate again, a few times at
+    // most (never a fight). Sunshine itself puts the player's rate back when the stream ends.
+    private Lotus.Core.Games.GameDisplayMode? tvRate;
+    private int tvRateTries;
+    private void CaptureTvRate()
+    {
+        tvRate = null; tvRateTries = 0;
+        var display = games.DisplayControl;
+        if (display is null) return;
+        _ = Task.Run(() =>
+        {
+            try
+            {
+                var device = display.Modes().Select(m => m.Device).FirstOrDefault();
+                tvRate = device is null ? null : display.Current(device);
+                Serilog.Log.Information("TV stream: screen at {Hz} Hz when the stream started", tvRate?.Hz);
+            }
+            catch (Exception ex) { Serilog.Log.Warning(ex, "TV stream: screen rate"); }
+        });
+    }
+    private void HoldTvRate()
+    {
+        if (!tvStreaming || bigRunning is null || tvRate is not { } want || games.DisplayControl is not { } display || tvRateTries >= 3) return;
+        _ = Task.Run(() =>
+        {
+            try
+            {
+                if (display.Current(want.Device) is not { } now || now.Hz == want.Hz || !now.SameOutput(want)) return;
+                tvRateTries++;
+                var ok = display.SetHz(now, want.Hz);
+                Serilog.Log.Information("TV stream: screen was at {Now} Hz during the game; asked {Want} Hz again: {Ok}", now.Hz, want.Hz, ok);
+            }
+            catch (Exception ex) { Serilog.Log.Warning(ex, "TV stream: screen rate"); }
+        });
+    }
+
     // Sunshine says the TV stopped (or Lotus starts after a stream that ended while it was closed).
     public void TvStreamEnded()
     {
-        tvStreaming = false;
+        tvStreaming = false; tvRate = null;
         tray?.SetStatus(null);
         UpdateTvDim();
     }
@@ -226,7 +264,8 @@ public sealed partial class MainWindow
             if (changed is false) DispatcherQueue.TryEnqueueSafe(() => _ = CheckGameAsync());
         }
         if (changed && BigScreen.IsOpen && !BigScreen.SheetOpen) BigScreen.Refresh(); // redraw only when a game opened or closed
-        if (changed) UpdateTvDim();
+        if (changed) { UpdateTvDim(); tvRateTries = 0; }
+        HoldTvRate();
         if (running is null) { comboTimer?.Dispose(); comboTimer = null; return; }
         comboTimer ??= new System.Threading.Timer(_ =>
         {
