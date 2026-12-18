@@ -202,8 +202,9 @@ public sealed partial class BigScreenView
     {
         var list = new StackPanel { Spacing = 2 };
         var st = tvState;
-        var bitrate = TvStreamPlan.SuggestedBitrate(st?.Wired ?? false, st?.LinkMbps ?? 0, st?.WifiBand);
-        foreach (var line in new[] { T["BsTvTipOpen"], T["BsTvTipRes"], T.Format("BsTvTipBitrate", bitrate), T["BsTvTipCodec"], T["BsTvTipGameMode"] }) list.Children.Add(CheckLine(line));
+        var cable = TvStreamPlan.SuggestedBitrate(st?.Wired ?? false, st?.LinkMbps ?? 0, st?.WifiBand, tvWired: true);
+        var wifi = TvStreamPlan.SuggestedBitrate(st?.Wired ?? false, st?.LinkMbps ?? 0, st?.WifiBand, tvWired: false);
+        foreach (var line in new[] { T["BsTvTipOpen"], T["BsTvTipRes"], T.Format("BsTvTipBitrate", cable, wifi), T["BsTvTipPacing"], T["BsTvTipCodec"], T["BsTvTipGameMode"] }) list.Children.Add(CheckLine(line));
         return list;
     }
 

@@ -131,11 +131,13 @@ public static partial class TvStreamPlan
     }
 
     // Network advice for the TV page: cable on the PC is best; on Wi-Fi, 5 GHz (or 6 GHz) is required for a clean picture.
-    // Moonlight bitrate to suggest: the highest that leaves room on the PC's link (about 60 % of a 100 Mbps cable,
-    // since the link also carries the game's own traffic and Wi-Fi/TV overhead), capped at what 1080p60 HEVC needs.
-    public static int SuggestedBitrate(bool wired, long linkMbps, string? band) => wired
-        ? (linkMbps is > 0 and <= 100 ? 60 : 80)
-        : band is { } b && b.StartsWith("2.4", StringComparison.Ordinal) ? 15 : 30;
+    // Moonlight bitrate to suggest. Lotus can't see the TV's network, so the page shows one value for a TV on cable and
+    // one for a TV on Wi-Fi. Many Android TVs have a 100 Mbps port, and the PC's own link may be 100 Mbps too, so a
+    // cabled TV gets about 40 % of that (50 when the PC is on a faster link). A TV on Wi-Fi gets 20 (15 when even the
+    // PC is on 2.4 GHz), since Wi-Fi drops show up as stutter long before the bitrate limit.
+    public static int SuggestedBitrate(bool wired, long linkMbps, string? band, bool tvWired) => tvWired
+        ? (!wired || linkMbps is > 0 and <= 100 ? 40 : 50)
+        : !wired && band is { } b && b.StartsWith("2.4", StringComparison.Ordinal) ? 15 : 20;
 
     public enum NetAdvice { Wired, Wifi5, Wifi24, WifiUnknown }
     public static NetAdvice Network(bool wired, string? band) => wired ? NetAdvice.Wired

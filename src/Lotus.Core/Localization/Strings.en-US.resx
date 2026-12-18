@@ -4485,7 +4485,8 @@ Your games and Windows are not changed.</value></data>
   <data name="BsTvTipsTitle" xml:space="preserve"><value>In Moonlight on the TV</value></data>
   <data name="BsTvTipOpen" xml:space="preserve"><value>Pick the "Lotus" app: Lotus Mode opens and you choose the game with the controller.</value></data>
   <data name="BsTvTipRes" xml:space="preserve"><value>1080p resolution and 60 FPS (what the TV shows).</value></data>
-  <data name="BsTvTipBitrate" xml:space="preserve"><value>Video bitrate: {0} Mbps, the most your network carries with room to spare.</value></data>
+  <data name="BsTvTipBitrate" xml:space="preserve"><value>Video bitrate: {0} Mbps with the TV on cable, {1} Mbps with the TV on Wi-Fi. If it stutters, lower it a little.</value></data>
+  <data name="BsTvTipPacing" xml:space="preserve"><value>Frame pacing: "Balanced" (avoids hitches when the TV runs a little late).</value></data>
   <data name="BsTvTipCodec" xml:space="preserve"><value>HEVC (H.265) video codec: a better picture on the same network.</value></data>
   <data name="BsTvTipGameMode" xml:space="preserve"><value>On the TV, turn on "Game mode" in the picture settings.</value></data>
   <data name="BsTvOptions" xml:space="preserve"><value>TV options</value></data>

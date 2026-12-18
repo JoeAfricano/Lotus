@@ -4485,7 +4485,8 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="BsTvTipsTitle" xml:space="preserve"><value>No Moonlight da TV</value></data>
   <data name="BsTvTipOpen" xml:space="preserve"><value>Escolha o app "Lotus": o Modo Lotus abre e você escolhe o jogo com o controle.</value></data>
   <data name="BsTvTipRes" xml:space="preserve"><value>Resolução 1080p e 60 FPS (o mesmo que a TV mostra).</value></data>
-  <data name="BsTvTipBitrate" xml:space="preserve"><value>Taxa de bits (Video bitrate): {0} Mbps, o máximo que a sua rede aguenta com folga.</value></data>
+  <data name="BsTvTipBitrate" xml:space="preserve"><value>Taxa de bits (Video bitrate): {0} Mbps com a TV no cabo, {1} Mbps com a TV no Wi-Fi. Se travar, baixe um pouco.</value></data>
+  <data name="BsTvTipPacing" xml:space="preserve"><value>Ritmo de quadros: "Balanceado" (evita travadinhas quando a TV atrasa).</value></data>
   <data name="BsTvTipCodec" xml:space="preserve"><value>Codec de vídeo HEVC (H.265): imagem melhor com a mesma rede.</value></data>
   <data name="BsTvTipGameMode" xml:space="preserve"><value>Na TV, ligue o "Modo jogo" nas configurações de imagem.</value></data>
   <data name="BsTvOptions" xml:space="preserve"><value>Opções da TV</value></data>

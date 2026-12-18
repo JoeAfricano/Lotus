@@ -118,9 +118,11 @@ public sealed class TvStreamPlanTests
     public void Network_advice(bool wired, string? band, TvStreamPlan.NetAdvice expected) => Assert.Equal(expected, TvStreamPlan.Network(wired, band));
 
     [Theory]
-    [InlineData(true, 100L, null, 60)]
-    [InlineData(true, 1000L, null, 80)]
-    [InlineData(false, 0L, "5", 30)]
-    [InlineData(false, 0L, "2.4", 15)]
-    public void Bitrate_fits_the_link(bool wired, long mbps, string? band, int expected) => Assert.Equal(expected, TvStreamPlan.SuggestedBitrate(wired, mbps, band));
+    [InlineData(true, 100L, null, true, 40)]
+    [InlineData(true, 1000L, null, true, 50)]
+    [InlineData(false, 0L, "5", true, 40)]
+    [InlineData(true, 100L, null, false, 20)]
+    [InlineData(false, 0L, "5", false, 20)]
+    [InlineData(false, 0L, "2.4", false, 15)]
+    public void Bitrate_fits_the_link(bool wired, long mbps, string? band, bool tvWired, int expected) => Assert.Equal(expected, TvStreamPlan.SuggestedBitrate(wired, mbps, band, tvWired));
 }
