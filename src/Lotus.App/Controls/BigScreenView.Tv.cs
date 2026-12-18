@@ -46,7 +46,7 @@ public sealed partial class BigScreenView
         var head = new StackPanel { Spacing = 8 };
         var titleRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 18 };
         titleRow.Children.Add(PageTitle(T["BsTvTitle"]));
-        var beta = Status("", T["BsTvExperimental"]); beta.VerticalAlignment = VerticalAlignment.Center; beta.Margin = new Thickness(0, 8, 0, 0);
+        var beta = Status("\uE7BA", T["BsTvExperimental"]); beta.VerticalAlignment = VerticalAlignment.Center; beta.Margin = new Thickness(0, 8, 0, 0);
         titleRow.Children.Add(beta);
         head.Children.Add(titleRow);
         head.Children.Add(Body(T["BsTvLead"] + " " + T["BsTvExperimentalNote"], 18, muted: true));
@@ -54,16 +54,16 @@ public sealed partial class BigScreenView
 
         // ---- The three steps ----
         var steps = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 24 };
-        steps.Children.Add(StepCard(1, "", T["BsTvStepPc"], PcLine(state, stage), stage != TvStage.NotInstalled && stage != TvStage.NotConfigured ? StepState.Done : StepState.Now, PcAction(stage)));
+        steps.Children.Add(StepCard(1, "\uE977", T["BsTvStepPc"], PcLine(state, stage), stage != TvStage.NotInstalled && stage != TvStage.NotConfigured ? StepState.Done : StepState.Now, PcAction(stage)));
         // The TV step is a short live guide: what to tap on the TV, this PC's name and address, and it ticks itself off
         // as soon as the TV reaches this PC (a PIN request or a paired TV).
         var tvReached = tvDevices.Count > 0 || tvPending.Count > 0;
-        steps.Children.Add(StepCard(2, "", T["BsTvStepTv"], "", stage == TvStage.Ready ? (tvReached ? StepState.Done : StepState.Now) : StepState.Later, null,
+        steps.Children.Add(StepCard(2, "\uE7F4", T["BsTvStepTv"], "", stage == TvStage.Ready ? (tvReached ? StepState.Done : StepState.Now) : StepState.Later, null,
             Guide(tvReached ? [T["BsTvGuideReached"]] : [T["BsTvGuide1"], T.Format("BsTvGuide2", Environment.MachineName), T.Format("BsTvGuide3", state.Address ?? "?")])));
         // A TV waiting for its PIN (the sheet opens by itself once; after a "B" this button brings it back).
         var waiting = stage == TvStage.Ready && tvBusy is null ? tvPending.FirstOrDefault() : default;
-        var pairAction = waiting.Id is { Length: > 0 } ? Pill("A", T["BsTvTypePin"], true, () => OpenPin(waiting.Id, waiting.Name), "") : null;
-        steps.Children.Add(StepCard(3, "", T["BsTvStepPair"], tvDevices.Count > 0 ? T.Format("BsTvPaired", string.Join(", ", tvDevices.Select(d => d.Name))) : tvPending.Count > 0 ? T["BsTvPairWaiting"] : T["BsTvStepPairBody"],
+        var pairAction = waiting.Id is { Length: > 0 } ? Pill("A", T["BsTvTypePin"], true, () => OpenPin(waiting.Id, waiting.Name), "\uE765") : null;
+        steps.Children.Add(StepCard(3, "\uE72E", T["BsTvStepPair"], tvDevices.Count > 0 ? T.Format("BsTvPaired", string.Join(", ", tvDevices.Select(d => d.Name))) : tvPending.Count > 0 ? T["BsTvPairWaiting"] : T["BsTvStepPairBody"],
             tvDevices.Count > 0 && pairAction is null ? StepState.Done : stage == TvStage.Ready ? StepState.Now : StepState.Later, pairAction));
         var stepRow = Shelf(steps, 24, 22);
         Grid.SetRow(stepRow, 1);
@@ -71,10 +71,10 @@ public sealed partial class BigScreenView
 
         // ---- What makes it smooth + how to start ----
         var lower = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 24, VerticalAlignment = VerticalAlignment.Top };
-        lower.Children.Add(InfoCard("", T["BsTvCheckTitle"], Checks(state), 520));
-        lower.Children.Add(InfoCard("", T["BsTvTipsTitle"], Tips(), 520));
+        lower.Children.Add(InfoCard("\uEC05", T["BsTvCheckTitle"], Checks(state), 520));
+        lower.Children.Add(InfoCard("\uE7FC", T["BsTvTipsTitle"], Tips(), 520));
         var more = new StackPanel { Spacing = 14, VerticalAlignment = VerticalAlignment.Top };
-        if (stage == TvStage.Ready) more.Children.Add(Pill("Y", T["BsTvOptions"], false, TvOptions, ""));
+        if (stage == TvStage.Ready) more.Children.Add(Pill("Y", T["BsTvOptions"], false, TvOptions, "\uE713"));
         lower.Children.Add(more);
         var lowerRow = Shelf(lower, 24, 22);
         Grid.SetRow(lowerRow, 2);
@@ -107,9 +107,9 @@ public sealed partial class BigScreenView
         if (tvBusy is not null) return null;
         return stage switch
         {
-            TvStage.NotInstalled => Pill("A", T["BsTvInstall"], true, ConfirmInstall, ""),
-            TvStage.NotConfigured => Pill("A", T["BsTvSetup"], true, () => _ = RunSetup(), ""),
-            TvStage.Stopped => Pill("A", T["BsTvStart"], true, StartSunshine, ""),
+            TvStage.NotInstalled => Pill("A", T["BsTvInstall"], true, ConfirmInstall, "\uE896"),
+            TvStage.NotConfigured => Pill("A", T["BsTvSetup"], true, () => _ = RunSetup(), "\uE713"),
+            TvStage.Stopped => Pill("A", T["BsTvStart"], true, StartSunshine, "\uE768"),
             _ => null,
         };
     }
@@ -123,7 +123,7 @@ public sealed partial class BigScreenView
             Background = state == StepState.Done ? Solid(0xFF, 0x5F, 0xD0, 0x68) : state == StepState.Now ? RoseGradient() : Glass,
             BorderBrush = GlassEdge, BorderThickness = new Thickness(state == StepState.Later ? 1 : 0),
             Child = state == StepState.Done
-                ? new FontIcon { Glyph = "", FontSize = 18, Foreground = new SolidColorBrush(Microsoft.UI.Colors.White) }
+                ? new FontIcon { Glyph = "\uE73E", FontSize = 18, Foreground = new SolidColorBrush(Microsoft.UI.Colors.White) }
                 : new TextBlock { Text = number.ToString(Culture), FontSize = 19, FontWeight = FontWeights.Bold, Foreground = state == StepState.Now ? new SolidColorBrush(Microsoft.UI.Colors.White) : Muted, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
         };
         var top = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 14 };
@@ -192,7 +192,7 @@ public sealed partial class BigScreenView
         g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); g.ColumnDefinitions.Add(new ColumnDefinition());
         g.Children.Add(new FontIcon
         {
-            Glyph = line.Ok switch { true => "", false => "", _ => "" }, FontSize = 15, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 4, 0, 0),
+            Glyph = line.Ok switch { true => "\uE73E", false => "\uE7BA", _ => "\uE9CE" }, FontSize = 15, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 4, 0, 0),
             Foreground = line.Ok switch { true => Solid(0xFF, 0x8A, 0xD6, 0xB3), false => Gold, _ => Faint },
         });
         var t = Body(line.Text, 15); Grid.SetColumn(t, 1); g.Children.Add(t);
@@ -264,7 +264,7 @@ public sealed partial class BigScreenView
         [
             ("A", T["BsTvInstallGo"], true, () => _ = InstallAsync()),
             ("B", T["BsCancel"], false, () => { }),
-        ], eyebrow: "Sunshine", decor: new Dictionary<string, (string?, string?)> { ["A"] = (T["BsTvInstallDetail"], "") });
+        ], eyebrow: "Sunshine", decor: new Dictionary<string, (string?, string?)> { ["A"] = (T["BsTvInstallDetail"], "\uE896") });
     }
 
     private async Task InstallAsync()
@@ -316,14 +316,14 @@ public sealed partial class BigScreenView
     {
         // "Fechar" first and focused: the safe choice is the one A presses. Undo sits last, behind Y.
         var actions = new List<(string, string, bool, Action)> { ("A", T["BsTvClose"], true, () => { }) };
-        var decor = new Dictionary<string, (string?, string?)> { ["A"] = (null, "") };
+        var decor = new Dictionary<string, (string?, string?)> { ["A"] = (null, "\uE711") };
         if (tvDevices.FirstOrDefault() is { } device)
         {
             actions.Add(("X", T.Format("BsTvForget", device.Name), false, () => _ = ForgetAsync(device)));
-            decor["X"] = (T["BsTvForgetDetail"], "");
+            decor["X"] = (T["BsTvForgetDetail"], "\uE74D");
         }
         actions.Add(("Y", T["BsTvUndo"], false, () => _ = UndoAsync()));
-        decor["Y"] = (tvState?.InstalledByLotus == true ? T["BsTvUndoDetailUninstall"] : T["BsTvUndoDetail"], "");
+        decor["Y"] = (tvState?.InstalledByLotus == true ? T["BsTvUndoDetailUninstall"] : T["BsTvUndoDetail"], "\uE7A7");
         actions.Add(("B", T["BsCancel"], false, () => { }));
         ShowSheet(T["BsTvOptions"], "", null, actions, eyebrow: T["BsTvTab"], decor: decor);
     }
