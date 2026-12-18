@@ -1,0 +1,126 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+
+namespace Lotus.Core.TvStream;
+
+// "Jogar na TV" (Modo Lotus): the PC streams to the TV with Sunshine (host, GPL-3, LizardByte) and the TV plays with
+// Moonlight (free on Google Play). Lotus never ships either: it downloads Sunshine's official installer from GitHub,
+// checks its SHA-256, and only after the player confirms. Everything Lotus writes is listed here and can be undone.
+public enum TvStage
+{
+    NotInstalled,   // Sunshine is not on this PC
+    NotConfigured,  // installed, but Lotus has no login for it (installed by hand, or before Lotus)
+    Stopped,        // configured, but the Sunshine service is not answering
+    Ready,          // configured and running: the TV can find this PC
+}
+
+public sealed record TvHostState(bool Installed, string? Version, bool Running, bool HasLogin, bool InstalledByLotus, bool Wired, string? WifiBand);
+
+public sealed record TvDevice(string Name, string Id);
+
+public sealed record SunshineInstaller(string Version, string Url, string FileName, long Size, string Sha256);
+
+public static partial class TvStreamPlan
+{
+    public const string AppName = "Lotus";
+    public const string LotusModeArgument = "--modo-lotus";
+    public const string Repository = "LizardByte/Sunshine";
+    public const string ServiceName = "SunshineService";
+    public const string MoonlightStore = "https://play.google.com/store/apps/details?id=com.limelight";
+
+    // The settings Lotus writes to sunshine.conf (only these keys; the player's other lines stay as they are):
+    // - the PC screen takes the resolution and refresh rate the TV asks for while it streams, and goes back after;
+    //   a stream at the TV's own 60 Hz is what keeps it smooth (a 75 Hz PC on a 60 Hz TV repeats frames);
+    // - HDR follows the TV; the settings page only opens on this PC (not on the home network).
+    public static readonly IReadOnlyList<(string Key, string Value)> Settings =
+    [
+        ("dd_configuration_option", "ensure_active"),
+        ("dd_resolution_option", "auto"),
+        ("dd_refresh_rate_option", "auto"),
+        ("dd_hdr_option", "auto"),
+        ("origin_web_ui_allowed", "pc"),
+    ];
+
+    public static TvStage Stage(TvHostState s) =>
+        !s.Installed ? TvStage.NotInstalled : !s.HasLogin ? TvStage.NotConfigured : !s.Running ? TvStage.Stopped : TvStage.Ready;
+
+    // Sunshine's POST /api/config writes the whole file from what it receives: the current values (GET /api/config, minus
+    // its status fields) go back with Lotus's on top. Empty values are dropped by Sunshine anyway.
+    public static JsonObject MergeSettings(JsonObject current)
+    {
+        var next = Clean(current);
+        foreach (var (k, v) in Settings) next[k] = v;
+        return next;
+    }
+    public static JsonObject Clean(JsonObject current)
+    {
+        var next = new JsonObject();
+        foreach (var (k, v) in current) if (k is not ("status" or "platform" or "version") && v is not null) next[k] = v.DeepClone();
+        return next;
+    }
+
+    // The "Lotus" entry in Sunshine's app list (Moonlight shows it on the TV): opens Modo Lotus on the PC.
+    public static JsonObject LotusApp(string lotusExe, int index) => new()
+    {
+        ["name"] = AppName, ["index"] = index, ["cmd"] = "\"" + lotusExe.Replace("\"", "") + "\" " + LotusModeArgument,
+        ["output"] = "", ["exclude-global-prep-cmd"] = false, ["elevated"] = false, ["auto-detach"] = true, ["wait-all"] = false,
+        ["exit-timeout"] = 5, ["prep-cmd"] = new JsonArray(), ["detached"] = new JsonArray(), ["image-path"] = "",
+    };
+    public static int IndexOfLotusApp(JsonArray apps)
+    {
+        for (var i = 0; i < apps.Count; i++)
+            if (apps[i]?["name"] is JsonValue v && v.TryGetValue<string>(out var n) && n == AppName) return i;
+        return -1;
+    }
+
+    // The PIN Moonlight shows on the TV: exactly four digits.
+    public static bool ValidPin(string? pin) => pin is { Length: 4 } && pin.All(char.IsAsciiDigit);
+
+    // Login Lotus creates for Sunshine's own settings page (kept in Windows' credential vault).
+    public static string NewUser() => "lotus";
+    public static string NewPassword()
+    {
+        const string alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+        var bytes = System.Security.Cryptography.RandomNumberGenerator.GetBytes(24);
+        return new string(bytes.Select(b => alphabet[b % alphabet.Length]).ToArray());
+    }
+    public static bool SafeCredential(string? s) => s is { Length: >= 4 and <= 64 } && SafeChars().IsMatch(s);
+    [GeneratedRegex("^[A-Za-z0-9]+$")] private static partial Regex SafeChars();
+
+    // The x64 Windows installer of the latest Sunshine release, with GitHub's own SHA-256 of the file ("digest").
+    public static SunshineInstaller? PickInstaller(string releaseJson)
+    {
+        using var doc = JsonDocument.Parse(releaseJson);
+        var r = doc.RootElement;
+        if (r.TryGetProperty("draft", out var d) && d.GetBoolean()) return null;
+        var tag = r.TryGetProperty("tag_name", out var t) ? t.GetString() ?? "" : "";
+        foreach (var a in r.GetProperty("assets").EnumerateArray())
+        {
+            var name = a.TryGetProperty("name", out var n) ? n.GetString() ?? "" : "";
+            if (!name.Equals("Sunshine-Windows-AMD64-installer.msi", StringComparison.OrdinalIgnoreCase)) continue;
+            var url = a.TryGetProperty("browser_download_url", out var u) ? u.GetString() : null;
+            var digest = a.TryGetProperty("digest", out var dg) && dg.ValueKind == JsonValueKind.String ? dg.GetString() : null;
+            if (url is null || !url.StartsWith("https://github.com/" + Repository + "/releases/download/", StringComparison.Ordinal)) return null;
+            if (digest is null || !digest.StartsWith("sha256:", StringComparison.Ordinal) || digest.Length != 7 + 64) return null; // no hash, no download
+            return new(tag.TrimStart('v'), url, name, a.TryGetProperty("size", out var s) ? s.GetInt64() : 0, digest[7..].ToUpperInvariant());
+        }
+        return null;
+    }
+
+    // GET /api/clients/list → { "named_certs": [ { "name", "uuid" } ] }
+    public static IReadOnlyList<TvDevice> ParseDevices(string json)
+    {
+        using var doc = JsonDocument.Parse(json);
+        if (!doc.RootElement.TryGetProperty("named_certs", out var list) || list.ValueKind != JsonValueKind.Array) return [];
+        return [.. list.EnumerateArray().Select(c => new TvDevice(
+            c.TryGetProperty("name", out var n) ? n.GetString() ?? "" : "",
+            c.TryGetProperty("uuid", out var u) ? u.GetString() ?? "" : ""))];
+    }
+
+    // Network advice for the TV page: cable on the PC is best; on Wi-Fi, 5 GHz (or 6 GHz) is required for a clean picture.
+    public enum NetAdvice { Wired, Wifi5, Wifi24, WifiUnknown }
+    public static NetAdvice Network(bool wired, string? band) => wired ? NetAdvice.Wired
+        : band is null ? NetAdvice.WifiUnknown
+        : band.StartsWith("2.4", StringComparison.Ordinal) ? NetAdvice.Wifi24 : NetAdvice.Wifi5;
+}

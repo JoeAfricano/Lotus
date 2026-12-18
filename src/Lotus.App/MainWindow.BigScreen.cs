@@ -70,7 +70,9 @@ public sealed partial class MainWindow
             Assets = id => catalog.AssetsAsync(id, CancellationToken.None),
             Details = id => catalog.SteamDetailsAsync(id, CancellationToken.None),
             Hibernate = HibernateKeepingGame,
+            Tv = tvHost ??= new Lotus.Infrastructure.TvStream.SunshineHost(new WindowsTokenVault("Lotus.Sunshine"), Serilog.Log.Logger),
         });
+        Closed += (_, _) => tvHost?.Dispose();
         try
         {
             sessionGuard = new WindowsSessionGuard(WinRT.Interop.WindowNative.GetWindowHandle(this),
@@ -90,6 +92,16 @@ public sealed partial class MainWindow
         ShellRoot.KeyboardAccelerators.Add(f11);
         ShellRoot.KeyboardAcceleratorPlacementMode = KeyboardAcceleratorPlacementMode.Hidden; // no F11 chip over the screen
         Activated += (_, _) => DispatcherQueue.TryEnqueueSafe(UpdatePadPolling); // after the shell's own handler updated windowActive
+    }
+
+    private Lotus.Infrastructure.TvStream.SunshineHost? tvHost;
+
+    // Started from the TV (the "Lotus" app in Moonlight, through Sunshine): the window comes back and Modo Lotus opens.
+    public void OpenLotusModeFromTv()
+    {
+        BringBack();
+        EnterBigScreen(animate: true);
+        Serilog.Log.Information("Modo Lotus opened from the TV");
     }
 
     public void EnterBigScreen(bool animate = true)

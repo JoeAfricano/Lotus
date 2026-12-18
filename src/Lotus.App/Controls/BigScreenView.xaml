@@ -109,6 +109,7 @@
     <Grid x:Name="GamePage" Visibility="Collapsed"/>
     <Grid x:Name="StorePage" Visibility="Collapsed"/>
     <Grid x:Name="DiaryPage" Visibility="Collapsed"/>
+    <Grid x:Name="TvPage" Visibility="Collapsed"/>
     <Grid x:Name="EntryPage" Visibility="Collapsed"/>
    </Grid>
 

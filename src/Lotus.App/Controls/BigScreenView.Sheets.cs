@@ -14,7 +14,7 @@ namespace Lotus.App.Controls;
 // B always means "back" (it is shown in the hints, not as a big button); every action that changes something says so.
 public sealed partial class BigScreenView
 {
-    private enum SheetKind { None, Dialog, Keyboard }
+    private enum SheetKind { None, Dialog, Keyboard, Pin }
 
     private void ShowSheet(string title, string body, UIElement? extra, IReadOnlyList<(string Badge, string Label, bool Primary, Action Run)> actions,
         string? eyebrow = null, UIElement? header = null, IReadOnlyDictionary<string, (string? Detail, string? Glyph)>? decor = null)

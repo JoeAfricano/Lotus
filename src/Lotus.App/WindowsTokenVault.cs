@@ -1,9 +1,10 @@
 namespace Lotus.App;
 
-// Google Drive sign-in kept in the Windows Credential Locker (per user, encrypted by Windows).
-public sealed class WindowsTokenVault : Lotus.Infrastructure.Backup.ITokenVault
+// Sign-ins kept in the Windows Credential Locker (per user, encrypted by Windows): Google Drive, and the login Lotus
+// created for Sunshine ("Jogar na TV").
+public sealed class WindowsTokenVault(string resource = "Lotus.GoogleDrive") : Lotus.Infrastructure.Backup.ITokenVault
 {
-    private const string Resource = "Lotus.GoogleDrive";
+    private readonly string Resource = resource;
     private static readonly Windows.Security.Credentials.PasswordVault Vault = new();
     public string? Read()
     {

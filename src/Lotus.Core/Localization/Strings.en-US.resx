@@ -4441,4 +4441,69 @@ Your games and Windows are not changed.</value></data>
   <data name="BsDiaryDates" xml:space="preserve"><value>{0} → {1}</value></data>
   <data name="BsDiaryScrollHint" xml:space="preserve"><value>Scroll the text with the stick</value></data>
   <data name="BsCloseAskingGame" xml:space="preserve"><value>Closing {0}</value></data>
+  <data name="BsTvTab" xml:space="preserve"><value>On TV</value></data>
+  <data name="BsTvTitle" xml:space="preserve"><value>Play on the TV</value></data>
+  <data name="BsTvLead" xml:space="preserve"><value>The PC runs the game and sends the picture over your home network; the TV shows it and sends the controller back. Three steps, only once.</value></data>
+  <data name="BsTvStepPc" xml:space="preserve"><value>On the PC: Sunshine</value></data>
+  <data name="BsTvStepTv" xml:space="preserve"><value>On the TV: Moonlight</value></data>
+  <data name="BsTvStepTvBody" xml:space="preserve"><value>On the TV, open the Play Store, install Moonlight Game Streaming and open it. This PC shows up by itself as {0}: pick it.</value></data>
+  <data name="BsTvStepPair" xml:space="preserve"><value>Connect the TV</value></data>
+  <data name="BsTvStepPairBody" xml:space="preserve"><value>When you pick this PC, the TV shows 4 numbers. Lotus notices and opens a keypad here so you can type them with the controller.</value></data>
+  <data name="BsTvPaired" xml:space="preserve"><value>Connected: {0}. In Moonlight, open "Lotus" and Lotus Mode shows up on the TV.</value></data>
+  <data name="BsTvTypePin" xml:space="preserve"><value>Type the TV's PIN</value></data>
+  <data name="BsTvPcMissing" xml:space="preserve"><value>Sunshine is the free program that sends the PC's picture to the TV. Lotus downloads it from the official GitHub, checks the file and sets everything up.</value></data>
+  <data name="BsTvPcNoLogin" xml:space="preserve"><value>Sunshine is already on this PC. Lotus can set it up for the TV (the TV's resolution and refresh rate, and the Lotus shortcut).</value></data>
+  <data name="BsTvPcStopped" xml:space="preserve"><value>Sunshine is installed but stopped. Turn it back on so the TV can find this PC.</value></data>
+  <data name="BsTvPcReady" xml:space="preserve"><value>Sunshine {0} is on and set up by Lotus. The TV can find this PC now.</value></data>
+  <data name="BsTvInstall" xml:space="preserve"><value>Install and set up</value></data>
+  <data name="BsTvSetup" xml:space="preserve"><value>Set up for the TV</value></data>
+  <data name="BsTvStart" xml:space="preserve"><value>Turn Sunshine on</value></data>
+  <data name="BsTvInstalling" xml:space="preserve"><value>Downloading Sunshine… {0}%</value></data>
+  <data name="BsTvConfiguring" xml:space="preserve"><value>Setting Sunshine up for the TV…</value></data>
+  <data name="BsTvUndoing" xml:space="preserve"><value>Undoing…</value></data>
+  <data name="BsTvInstallTitle" xml:space="preserve"><value>Install Sunshine?</value></data>
+  <data name="BsTvInstallBody" xml:space="preserve"><value>Sunshine is free and open source. Lotus will do this:</value></data>
+  <data name="BsTvWhat1" xml:space="preserve"><value>Download the official installer from GitHub and check the file (SHA-256).</value></data>
+  <data name="BsTvWhat2" xml:space="preserve"><value>Install it with Windows Installer: Windows asks for administrator once.</value></data>
+  <data name="BsTvWhat3" xml:space="preserve"><value>Create a Lotus login for Sunshine, kept in the Windows password vault.</value></data>
+  <data name="BsTvWhat4" xml:space="preserve"><value>While you play on the TV, the PC screen uses the TV's resolution and refresh rate, and goes back afterwards. Everything can be undone.</value></data>
+  <data name="BsTvInstallGo" xml:space="preserve"><value>Install now</value></data>
+  <data name="BsTvInstallDetail" xml:space="preserve"><value>About 1 minute on a normal connection</value></data>
+  <data name="BsTvNoInstaller" xml:space="preserve"><value>I couldn't find Sunshine's official installer on GitHub right now. Try again later.</value></data>
+  <data name="BsTvInstallFailed" xml:space="preserve"><value>The install didn't finish (Windows didn't allow it or the file didn't check out). Nothing was changed.</value></data>
+  <data name="BsTvLoginTaken" xml:space="preserve"><value>This Sunshine already has a login you created. Open Sunshine on the PC (https://localhost:47990), or reinstall it through Lotus if you want Lotus to manage it.</value></data>
+  <data name="BsTvOffline" xml:space="preserve"><value>Sunshine didn't answer. It may be starting: wait a few seconds and try again.</value></data>
+  <data name="BsTvSetupFailed" xml:space="preserve"><value>I couldn't set Sunshine up right now. Nothing of yours was lost; try again.</value></data>
+  <data name="BsTvCheckTitle" xml:space="preserve"><value>For a smooth picture</value></data>
+  <data name="BsTvNetWired" xml:space="preserve"><value>PC on a network cable: the best for the TV.</value></data>
+  <data name="BsTvNetWifi5" xml:space="preserve"><value>PC on 5 GHz Wi-Fi: works well. A cable is even steadier.</value></data>
+  <data name="BsTvNetWifi24" xml:space="preserve"><value>PC on 2.4 GHz Wi-Fi: the picture may break up. Use a cable or the 5 GHz network.</value></data>
+  <data name="BsTvNetWifi" xml:space="preserve"><value>PC on Wi-Fi: prefer the 5 GHz network or a cable, on the PC and on the TV if you can.</value></data>
+  <data name="BsTvPadOk" xml:space="preserve"><value>Controller: the controller on the TV works on the PC.</value></data>
+  <data name="BsTvPadMissing" xml:space="preserve"><value>Controller: Sunshine's virtual controller driver is missing. Reinstall Sunshine with the controller option.</value></data>
+  <data name="BsTvPadUnknown" xml:space="preserve"><value>Controller: checked once Sunshine is on.</value></data>
+  <data name="BsTvScreen" xml:space="preserve"><value>Screen: while you play on the TV, the PC uses the resolution and refresh rate the TV asks for (usually 60 Hz) and goes back when you stop.</value></data>
+  <data name="BsTvTipsTitle" xml:space="preserve"><value>In Moonlight on the TV</value></data>
+  <data name="BsTvTipOpen" xml:space="preserve"><value>Pick the "Lotus" app: Lotus Mode opens and you choose the game with the controller.</value></data>
+  <data name="BsTvTipRes" xml:space="preserve"><value>1080p resolution and 60 FPS (what the TV shows).</value></data>
+  <data name="BsTvTipBitrate" xml:space="preserve"><value>Bitrate: 20 to 30 Mbps on Wi-Fi, up to 50 Mbps on a cable.</value></data>
+  <data name="BsTvTipCodec" xml:space="preserve"><value>HEVC (H.265) video codec: a better picture on the same network.</value></data>
+  <data name="BsTvTipGameMode" xml:space="preserve"><value>On the TV, turn on "Game mode" in the picture settings.</value></data>
+  <data name="BsTvOptions" xml:space="preserve"><value>TV options</value></data>
+  <data name="BsTvForget" xml:space="preserve"><value>Disconnect {0}</value></data>
+  <data name="BsTvForgetDetail" xml:space="preserve"><value>The TV will ask for the PIN again next time</value></data>
+  <data name="BsTvUndo" xml:space="preserve"><value>Undo everything</value></data>
+  <data name="BsTvUndoDetail" xml:space="preserve"><value>Puts Sunshine's settings back as they were before Lotus</value></data>
+  <data name="BsTvUndoDetailUninstall" xml:space="preserve"><value>Puts the settings back and removes the Sunshine Lotus installed</value></data>
+  <data name="BsTvUndoFailed" xml:space="preserve"><value>I couldn't undo everything right now. Try again with Sunshine on.</value></data>
+  <data name="BsTvPinTitle" xml:space="preserve"><value>{0} wants to connect</value></data>
+  <data name="BsTvSomeTv" xml:space="preserve"><value>A TV</value></data>
+  <data name="BsTvPinBody" xml:space="preserve"><value>Type the 4 numbers shown on the TV screen.</value></data>
+  <data name="BsTvPinHint" xml:space="preserve"><value>Use the D-pad and A. X deletes.</value></data>
+  <data name="BsTvPinOk" xml:space="preserve"><value>Connect</value></data>
+  <data name="BsTvPairing" xml:space="preserve"><value>Connecting…</value></data>
+  <data name="BsTvPinWrong" xml:space="preserve"><value>The number didn't match or the TV gave up. Check the TV and type it again.</value></data>
+  <data name="BsTvPairedTitle" xml:space="preserve"><value>TV connected!</value></data>
+  <data name="BsTvPairedBody" xml:space="preserve"><value>On the TV, open "Lotus" in Moonlight. Lotus Mode shows up there and the TV's controller drives the PC.</value></data>
+  <data name="BsTvGotIt" xml:space="preserve"><value>Got it</value></data>
 </root>
