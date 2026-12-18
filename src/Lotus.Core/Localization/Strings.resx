@@ -4486,9 +4486,10 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="BsTvTipOpen" xml:space="preserve"><value>Escolha o app "Lotus": o Modo Lotus abre e você escolhe o jogo com o controle.</value></data>
   <data name="BsTvTipRes" xml:space="preserve"><value>Resolução 1080p e 60 FPS (o mesmo que a TV mostra).</value></data>
   <data name="BsTvTipBitrate" xml:space="preserve"><value>Taxa de bits (Video bitrate): {0} Mbps com a TV no cabo, {1} Mbps com a TV no Wi-Fi. Se travar, baixe um pouco.</value></data>
-  <data name="BsTvTipPacing" xml:space="preserve"><value>Ritmo de quadros: "Balanceado" (evita travadinhas quando a TV atrasa).</value></data>
-  <data name="BsTvTipCodec" xml:space="preserve"><value>Codec de vídeo HEVC (H.265): imagem melhor com a mesma rede.</value></data>
-  <data name="BsTvTipGameMode" xml:space="preserve"><value>Na TV, ligue o "Modo jogo" nas configurações de imagem.</value></data>
+  <data name="BsTvTipPacing" xml:space="preserve"><value>Ritmo de quadros: "Preferir baixa latência". HDR desligado.</value></data>
+  <data name="BsTvTipCodec" xml:space="preserve"><value>Imagem atrasada? Em "Mudar configurações do HEVC", escolha H.264. Em muitas TVs ele aparece bem mais rápido que o HEVC.</value></data>
+  <data name="BsTvTipGameMode" xml:space="preserve"><value>Na TV, em Imagem: modo "Jogo" e suavização de movimento (MEMC) e redução de ruído desligadas.</value></data>
+  <data name="BsTvTipGameHz" xml:space="preserve"><value>No jogo, deixe a taxa de atualização em 60 Hz, a mesma da TV.</value></data>
   <data name="BsTvOptions" xml:space="preserve"><value>Opções da TV</value></data>
   <data name="BsTvForget" xml:space="preserve"><value>Desconectar {0}</value></data>
   <data name="BsTvForgetDetail" xml:space="preserve"><value>A TV vai pedir o PIN de novo na próxima vez</value></data>
