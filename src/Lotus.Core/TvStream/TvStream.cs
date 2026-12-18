@@ -43,6 +43,7 @@ public static partial class TvStreamPlan
         ("dd_refresh_rate_option", "auto"),
         ("dd_hdr_option", "auto"),
         ("origin_web_ui_allowed", "pc"),
+        ("gamepad", "x360"), // Modo Lotus and most games read XInput; an emulated DualShock 4 (Sunshine's auto pick for some TVs) is invisible to it
     ];
 
     public static TvStage Stage(TvHostState s) =>

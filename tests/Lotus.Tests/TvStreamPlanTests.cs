@@ -27,6 +27,7 @@ public sealed class TvStreamPlanTests
         Assert.Equal("disabled", next["dd_resolution_option"]!.GetValue<string>());
         Assert.True(TvStreamPlan.HasSettings(next)); Assert.False(TvStreamPlan.HasSettings(current));
         Assert.Equal("pc", next["origin_web_ui_allowed"]!.GetValue<string>());
+        Assert.Equal("x360", next["gamepad"]!.GetValue<string>());
         Assert.Equal("disabled", current["dd_configuration_option"]!.GetValue<string>()); // the backup copy is untouched
     }
 
