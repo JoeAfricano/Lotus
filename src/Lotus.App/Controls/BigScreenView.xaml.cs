@@ -63,6 +63,11 @@ public sealed partial class BigScreenView : UserControl
         LotusMark.Fill(LogoSlot); // the same mark as the sidebar, the icon and the opening
         foreach (var (petal, (data, fill, vertical)) in new[] { PetalOuterLeft, PetalOuterRight, PetalInnerLeft, PetalInnerRight, PetalCenter }.Zip(LotusMark.Petals)) LotusMark.AddPetal(petal, data, fill, vertical, 1.3);
         PetalCore.Children.Add(LotusMark.Layer(LotusMark.Core, "LotusMarkCore")); PetalCore.Children.Add(LotusMark.CoreGlint());
+        // The opening flower is drawn in 64 units and blown up by its Viewbox: while a petal animates, WinUI rasterizes it
+        // at those 64 units and stretches the bitmap, which left jagged, soft petals on a TV. Rasterize it at full size.
+        foreach (var layer in new UIElement[] { PetalOuterLeft, PetalOuterRight, PetalInnerLeft, PetalInnerRight, PetalCenter, PetalCore, PetalLight, Sparks, Sheen })
+            layer.RasterizationScale = 8;
+        Ring.RasterizationScale = 3; // the ring grows to 2.6x: drawn sharp at its final size
         TabPill.Translation = new System.Numerics.Vector3(0, 0, 18);
     }
     public bool IsOpen => Visibility == Visibility.Visible;
