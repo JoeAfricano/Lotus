@@ -25,7 +25,8 @@ public static partial class TvStreamPlan
 {
     public const string AppName = "Lotus";
     public const string LotusModeArgument = "--modo-lotus";
-    public const string StreamEndArgument = "--tv-stream-end"; // Sunshine runs it when the TV stops playing the "Lotus" app
+    public const string StreamEndArgument = "--tv-stream-end"; // Sunshine runs it when the TV stops playing (any app)
+    public const string StreamBeginArgument = "--tv-stream-begin"; // Sunshine runs it when the TV starts playing (any app, also "Desktop")
     // Sunshine moved from LizardByte to its own organization on GitHub (the old address redirects). Both are official.
     public const string Repository = "SunshineStream/Sunshine";
     private static readonly string[] OfficialRepositories = [Repository, "LizardByte/Sunshine"];
@@ -51,13 +52,42 @@ public static partial class TvStreamPlan
 
     // Sunshine's POST /api/config writes the whole file from what it receives: the current values (GET /api/config, minus
     // its status fields) go back with Lotus's on top. Empty values are dropped by Sunshine anyway.
-    public static JsonObject MergeSettings(JsonObject current)
+    // lotusExe: also Sunshine's "global_prep_cmd", the commands it runs when any stream starts and ends, so Lotus knows the
+    // TV is playing whatever app the player picked in Moonlight. The player's own global commands stay; only Lotus's
+    // (recognised by its stream arguments) are replaced.
+    public static JsonObject MergeSettings(JsonObject current, string? lotusExe = null, string? extra = null)
     {
         var next = Clean(current);
         foreach (var (k, v) in Settings) next[k] = v;
+        if (lotusExe is { Length: > 0 }) next["global_prep_cmd"] = GlobalPrep(current["global_prep_cmd"]?.ToString(), lotusExe, extra);
         return next;
     }
-    public static bool HasSettings(JsonObject current) => Settings.All(kv => current[kv.Key]?.ToString() == kv.Value);
+    public static bool HasSettings(JsonObject current, string? lotusExe = null, string? extra = null) =>
+        Settings.All(kv => current[kv.Key]?.ToString() == kv.Value) &&
+        (lotusExe is not { Length: > 0 } || SameJson(current["global_prep_cmd"]?.ToString(), GlobalPrep(current["global_prep_cmd"]?.ToString(), lotusExe, extra)));
+
+    public static string GlobalPrep(string? existing, string lotusExe, string? extra = null)
+    {
+        var list = new JsonArray();
+        try
+        {
+            if (existing is { Length: > 0 } && JsonNode.Parse(existing) is JsonArray old)
+                foreach (var item in old)
+                    if (item is JsonObject o && !Ours(o)) list.Add(o.DeepClone());
+        }
+        catch (JsonException) { } // an unreadable value is Sunshine's to report; Lotus adds its own entry anyway
+        var exe = "\"" + lotusExe.Replace("\"", "") + "\"";
+        var dev = extra is "--dev-instance" ? " " + extra : "";
+        list.Add(new JsonObject { ["do"] = exe + " " + StreamBeginArgument + dev, ["undo"] = exe + " " + StreamEndArgument + dev, ["elevated"] = false });
+        return list.ToJsonString();
+    }
+    private static bool Ours(JsonObject o) =>
+        (o["do"]?.ToString() ?? "").Contains(StreamBeginArgument, StringComparison.Ordinal) || (o["undo"]?.ToString() ?? "").Contains(StreamEndArgument, StringComparison.Ordinal);
+    private static bool SameJson(string? a, string b)
+    {
+        try { return a is { Length: > 0 } && JsonNode.DeepEquals(JsonNode.Parse(a), JsonNode.Parse(b)); }
+        catch (JsonException) { return false; }
+    }
     public static JsonObject Clean(JsonObject current)
     {
         var next = new JsonObject();
@@ -68,7 +98,9 @@ public static partial class TvStreamPlan
     // The "Lotus" entry in Sunshine's app list (Moonlight shows it on the TV): opens Modo Lotus on the PC.
     // extra: "--dev-instance" when a development build sets it up (it must open itself, not the installed Lotus).
     // When the stream ends, Sunshine runs the "undo" command: Lotus brings the PC monitor back to its brightness.
-    public static JsonObject LotusApp(string lotusExe, int index, string? extra = null)
+    // The cover Moonlight shows for it (a PNG next to Lotus; Sunshine reads it and sends it to the TV).
+    public static string CoverPath(string lotusExe) => Path.Combine(Path.GetDirectoryName(lotusExe) ?? "", "Assets", "Tv", "lotus-cover.png");
+    public static JsonObject LotusApp(string lotusExe, int index, string? extra = null, string? cover = null)
     {
         var exe = "\"" + lotusExe.Replace("\"", "") + "\"";
         var dev = extra is "--dev-instance" ? " " + extra : "";
@@ -77,7 +109,7 @@ public static partial class TvStreamPlan
             ["name"] = AppName, ["index"] = index, ["cmd"] = exe + " " + LotusModeArgument + dev,
             ["output"] = "", ["exclude-global-prep-cmd"] = false, ["elevated"] = false, ["auto-detach"] = true, ["wait-all"] = false,
             ["exit-timeout"] = 5, ["prep-cmd"] = new JsonArray(new JsonObject { ["do"] = "", ["undo"] = exe + " " + StreamEndArgument + dev, ["elevated"] = false }),
-            ["detached"] = new JsonArray(), ["image-path"] = "",
+            ["detached"] = new JsonArray(), ["image-path"] = cover ?? "",
         };
     }
     public static int IndexOfLotusApp(JsonArray apps)

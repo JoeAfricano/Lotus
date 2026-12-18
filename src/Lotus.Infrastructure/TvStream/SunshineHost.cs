@@ -203,10 +203,10 @@ public sealed class SunshineHost : IDisposable
             Directory.CreateDirectory(data);
             var backup = Path.Combine(data, "sunshine-config.original.json");
             if (!File.Exists(backup)) await File.WriteAllTextAsync(backup, current.ToJsonString(), token);
-            using (var r = await Send(HttpMethod.Post, "/api/config", TvStreamPlan.MergeSettings(current), token)) if (!r.IsSuccessStatusCode) return "failed";
+            using (var r = await Send(HttpMethod.Post, "/api/config", TvStreamPlan.MergeSettings(current, lotusExe, extraArgument), token)) if (!r.IsSuccessStatusCode) return "failed";
             // The "Lotus" app: opens Modo Lotus, so the TV shows it right away.
             var apps = JsonNode.Parse(await Get("/api/apps", token))?["apps"] as JsonArray ?? [];
-            var app = TvStreamPlan.LotusApp(lotusExe, TvStreamPlan.IndexOfLotusApp(apps), extraArgument);
+            var app = TvStreamPlan.LotusApp(lotusExe, TvStreamPlan.IndexOfLotusApp(apps), extraArgument, Cover(lotusExe));
             using (var r = await Send(HttpMethod.Post, "/api/apps", app, token)) if (!r.IsSuccessStatusCode) return "failed";
         }
         catch (Exception ex) when (ex is HttpRequestException or JsonException or TaskCanceledException or IOException)
@@ -233,17 +233,17 @@ public sealed class SunshineHost : IDisposable
     {
         try
         {
-            if (allowRestart && JsonNode.Parse(await Get("/api/config", token)) is JsonObject current && !TvStreamPlan.HasSettings(current))
+            if (allowRestart && JsonNode.Parse(await Get("/api/config", token)) is JsonObject current && !TvStreamPlan.HasSettings(current, lotusExe, extraArgument))
             {
-                using (var c = await Send(HttpMethod.Post, "/api/config", TvStreamPlan.MergeSettings(current), token))
+                using (var c = await Send(HttpMethod.Post, "/api/config", TvStreamPlan.MergeSettings(current, lotusExe, extraArgument), token))
                     log.Information("Sunshine settings updated ({Status})", (int)c.StatusCode);
                 await RestartAsync(token);
             }
             var apps = JsonNode.Parse(await Get("/api/apps", token))?["apps"] as JsonArray ?? [];
             var index = TvStreamPlan.IndexOfLotusApp(apps);
-            var wanted = TvStreamPlan.LotusApp(lotusExe, index, extraArgument);
+            var wanted = TvStreamPlan.LotusApp(lotusExe, index, extraArgument, Cover(lotusExe));
             if (index >= 0 && apps[index] is JsonObject have && have["cmd"]?.ToString() == wanted["cmd"]!.ToString()
-                && have["prep-cmd"]?.ToJsonString() == wanted["prep-cmd"]!.ToJsonString()) return;
+                && have["prep-cmd"]?.ToJsonString() == wanted["prep-cmd"]!.ToJsonString() && (have["image-path"]?.ToString() ?? "") == wanted["image-path"]!.ToString()) return;
             using var r = await Send(HttpMethod.Post, "/api/apps", wanted, token);
             log.Information("Sunshine Lotus app updated ({Status})", (int)r.StatusCode);
         }
@@ -270,6 +270,8 @@ public sealed class SunshineHost : IDisposable
         }
         catch (Exception ex) when (ex is HttpRequestException or JsonException or TaskCanceledException or IOException) { log.Warning(ex, "Sunshine undo"); return false; }
     }
+
+    private static string? Cover(string lotusExe) => TvStreamPlan.CoverPath(lotusExe) is var p && File.Exists(p) ? p : null;
 
     public async Task<bool> WaitOnlineAsync(CancellationToken token, int seconds = 25)
     {

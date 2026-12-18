@@ -58,6 +58,21 @@ public sealed class ForegroundGamePresentation : IDisposable
             finally { gate.Release(); }
         });
     }
+    // While the TV plays (Sunshine), the screen's rate is the TV's: no per-game switch. A switch already made is let go
+    // without putting the old rate back (that would take the TV's 60 Hz away mid-stream).
+    private volatile bool suspended;
+    public void Suspend(bool on)
+    {
+        suspended = on;
+        _ = Task.Run(async () =>
+        {
+            await gate.WaitAsync();
+            try { if (on && session.Active) { StopWatch(); session.Release("tv-stream"); activePid = 0; Publish("tv-stream"); } }
+            catch (Exception ex) { log(ex); }
+            finally { gate.Release(); }
+            if (!on) Queue();
+        });
+    }
     public void SetGames(IEnumerable<GamePresentationRegistration> games)
     {
         Volatile.Write(ref registrations,games.ToArray()); Queue();
@@ -81,6 +96,7 @@ public sealed class ForegroundGamePresentation : IDisposable
             try
             {
                 if(stopped || !transitions.IsCurrent(ticket)) return;
+                if(suspended) { Publish("tv-stream"); return; }
                 if(!session.Active && !session.Recover()) { Publish(session.Status); return; }
                 var pid=ForegroundEvents.ProcessId();
                 GamePresentationRegistration? game=null;

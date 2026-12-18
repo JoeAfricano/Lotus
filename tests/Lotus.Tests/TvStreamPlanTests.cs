@@ -32,6 +32,35 @@ public sealed class TvStreamPlanTests
     }
 
     [Fact]
+    public void Global_prep_tells_lotus_about_any_stream_and_keeps_player_commands()
+    {
+        var exe = @"C:\P\Lotus.App.exe";
+        var mine = new JsonArray(new JsonObject { ["do"] = "notepad.exe", ["undo"] = "", ["elevated"] = false }).ToJsonString();
+        var current = new JsonObject { ["global_prep_cmd"] = mine };
+        var next = TvStreamPlan.MergeSettings(current, exe);
+        var list = (JsonArray)JsonNode.Parse(next["global_prep_cmd"]!.GetValue<string>())!;
+        Assert.Equal(2, list.Count);
+        Assert.Equal("notepad.exe", list[0]!["do"]!.GetValue<string>());
+        Assert.Equal("\"C:\\P\\Lotus.App.exe\" --tv-stream-begin", list[1]!["do"]!.GetValue<string>());
+        Assert.Equal("\"C:\\P\\Lotus.App.exe\" --tv-stream-end", list[1]!["undo"]!.GetValue<string>());
+        Assert.True(TvStreamPlan.HasSettings(next, exe));
+        Assert.False(TvStreamPlan.HasSettings(next, @"C:\Other\Lotus.App.exe")); // Lotus moved: written again
+        // Applying twice never duplicates Lotus's entry; a dev build gets its own argument.
+        var again = (JsonArray)JsonNode.Parse(TvStreamPlan.GlobalPrep(next["global_prep_cmd"]!.GetValue<string>(), exe, "--dev-instance"))!;
+        Assert.Equal(2, again.Count);
+        Assert.EndsWith("--tv-stream-begin --dev-instance", again[1]!["do"]!.GetValue<string>());
+        Assert.Single((JsonArray)JsonNode.Parse(TvStreamPlan.GlobalPrep("not json", exe))!);
+    }
+
+    [Fact]
+    public void Lotus_app_carries_its_cover()
+    {
+        Assert.Equal(@"C:\P\Assets\Tv\lotus-cover.png".Replace('\\', Path.DirectorySeparatorChar), TvStreamPlan.CoverPath(@"C:\P\Lotus.App.exe".Replace('\\', Path.DirectorySeparatorChar)));
+        Assert.Equal("c.png", TvStreamPlan.LotusApp("x.exe", 0, cover: "c.png")["image-path"]!.GetValue<string>());
+        Assert.Equal("", TvStreamPlan.LotusApp("x.exe", 0)["image-path"]!.GetValue<string>());
+    }
+
+    [Fact]
     public void Lotus_app_opens_lotus_mode_and_is_found_again()
     {
         var app = TvStreamPlan.LotusApp(@"C:\Users\x\AppData\Local\Programs\Lotus\app\Lotus.App.exe", -1);

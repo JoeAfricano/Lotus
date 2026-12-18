@@ -4488,9 +4488,32 @@ Your games and Windows are not changed.</value></data>
   <data name="BsTvTipRes" xml:space="preserve"><value>1080p resolution and 60 FPS (what the TV shows).</value></data>
   <data name="BsTvTipBitrate" xml:space="preserve"><value>Video bitrate: {0} Mbps with the TV on cable, {1} Mbps with the TV on Wi-Fi. If it stutters, lower it a little.</value></data>
   <data name="BsTvTipPacing" xml:space="preserve"><value>Frame pacing: "Prefer lowest latency". HDR off.</value></data>
-  <data name="BsTvTipCodec" xml:space="preserve"><value>Picture lagging? In "Change HEVC settings", pick H.264. On many TVs it shows up much faster than HEVC.</value></data>
+  <data name="BsTvTipCodec" xml:space="preserve"><value>Picture lagging on the TV? H.264 often shows up faster than HEVC.</value></data>
   <data name="BsTvTipGameMode" xml:space="preserve"><value>On the TV, in Picture: "Game" mode, with motion smoothing (MEMC) and noise reduction off.</value></data>
   <data name="BsTvTipGameHz" xml:space="preserve"><value>In the game, set the refresh rate to 60 Hz, the same as the TV.</value></data>
+  <data name="BsTvLiveStreaming" xml:space="preserve"><value>Streaming to the TV</value></data>
+  <data name="BsTvLiveReady" xml:space="preserve"><value>Ready for the TV</value></data>
+  <data name="BsTvLiveSetup" xml:space="preserve"><value>Setup needed</value></data>
+  <data name="BsTvReadyTitle" xml:space="preserve"><value>All set to play on the TV</value></data>
+  <data name="BsTvReadyBody" xml:space="preserve"><value>On the TV, open Moonlight, pick {0}, then the Lotus app. Lotus Mode opens and you play with just the controller.</value></data>
+  <data name="BsTvStreamingTitle" xml:space="preserve"><value>The TV is playing now</value></data>
+  <data name="BsTvStreamingBody" xml:space="preserve"><value>The PC is in TV mode: the screen stays at the TV's 60 Hz, the monitor dims during the game and Lotus comes back to the front by itself when the game or its launcher closes.</value></data>
+  <data name="BsTvRecipeTitle" xml:space="preserve"><value>Recommended Moonlight settings</value></data>
+  <data name="BsTvRxRes" xml:space="preserve"><value>Resolution</value></data>
+  <data name="BsTvRxResValue" xml:space="preserve"><value>1440p</value></data>
+  <data name="BsTvRxFps" xml:space="preserve"><value>Frame rate</value></data>
+  <data name="BsTvRxBitrate" xml:space="preserve"><value>Video bitrate</value></data>
+  <data name="BsTvRxBitrateValue" xml:space="preserve"><value>{0} Mbps on cable · {1} on Wi-Fi</value></data>
+  <data name="BsTvRxPacing" xml:space="preserve"><value>Frame pacing</value></data>
+  <data name="BsTvRxPacingValue" xml:space="preserve"><value>Prefer lowest latency</value></data>
+  <data name="BsTvRxCodec" xml:space="preserve"><value>Change HEVC settings</value></data>
+  <data name="BsTvRxHdr" xml:space="preserve"><value>Enable HDR</value></data>
+  <data name="BsTvRxAudio" xml:space="preserve"><value>Play audio on PC</value></data>
+  <data name="BsTvRxPad" xml:space="preserve"><value>Xbox 360/One USB gamepad driver</value></data>
+  <data name="BsTvRxOn" xml:space="preserve"><value>On</value></data>
+  <data name="BsTvRxOff" xml:space="preserve"><value>Off</value></data>
+  <data name="BsTvConsole" xml:space="preserve"><value>While streaming, the PC screen stays at the TV's 60 Hz.</value></data>
+  <data name="BsTvKeepFront" xml:space="preserve"><value>Controller only: if a launcher or an error covers Lotus with no game open, Lotus comes back to the front by itself.</value></data>
   <data name="BsTvOptions" xml:space="preserve"><value>TV options</value></data>
   <data name="BsTvForget" xml:space="preserve"><value>Disconnect {0}</value></data>
   <data name="BsTvForgetDetail" xml:space="preserve"><value>The TV will ask for the PIN again next time</value></data>

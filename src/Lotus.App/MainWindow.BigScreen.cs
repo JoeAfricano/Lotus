@@ -102,7 +102,7 @@ public sealed partial class MainWindow
     // At launch the window has no layout yet: wait for its first one before opening.
     public void OpenLotusModeFromTv(bool streaming)
     {
-        if (streaming) { tvStreaming = true; tray?.SetStatus(text["BsTvStreaming"]); CaptureTvRate(); }
+        if (streaming) TvStreamBegan();
         BringBack();
         if (Content is FrameworkElement { IsLoaded: false } root)
         {
@@ -124,7 +124,11 @@ public sealed partial class MainWindow
         tvDimmer ??= new Lotus.Infrastructure.TvStream.TvDimmer(CalibrationDriver);
         var dimmer = tvDimmer;
         var want = tvStreaming && bigRunning is not null;
-        if (want == dimmer.Dimmed) return;
+        if (want == dimmer.Dimmed)
+        {
+            if (want) _ = Task.Run(() => { try { dimmer.Keep(); } catch (Exception ex) { Serilog.Log.Warning(ex, "TV stream: monitor"); } });
+            return;
+        }
         _ = Task.Run(() =>
         {
             try { var ok = want ? dimmer.Dim() : dimmer.Restore(); Serilog.Log.Information("TV stream: PC monitor {Action} {Ok}", want ? "dimmed" : "restored", ok); }
@@ -143,10 +147,12 @@ public sealed partial class MainWindow
         tvRate = null; tvRateTries = 0;
         var display = games.DisplayControl;
         if (display is null) return;
-        _ = Task.Run(() =>
+        _ = Task.Run(async () =>
         {
             try
             {
+                await Task.Delay(3000); // Sunshine sets the TV's rate as the stream starts: read it once that is done
+                if (!tvStreaming) return;
                 var device = display.Modes().Select(m => m.Device).FirstOrDefault();
                 tvRate = device is null ? null : display.Current(device);
                 Serilog.Log.Information("TV stream: screen at {Hz} Hz when the stream started", tvRate?.Hz);
@@ -171,9 +177,57 @@ public sealed partial class MainWindow
     }
 
     // Sunshine says the TV stopped (or Lotus starts after a stream that ended while it was closed).
+    // Sunshine says the TV started playing (any app in Moonlight, also "Desktop"), or Lotus opened during a stream:
+    // from now on the player has only the controller. The per-game rate switch (Modo Console) steps aside: the rate
+    // is the TV's, and Lotus holds it while a game runs.
+    public void TvStreamBegan()
+    {
+        if (tvStreaming) return;
+        tvStreaming = true; tvAway = null;
+        tray?.SetStatus(text["BsTvStreaming"]);
+        presentation?.Suspend(true);
+        CaptureTvRate();
+        UpdateTvDim();
+        if (lightTimer is not null) lightTimer.Interval = TimeSpan.FromSeconds(3); // controller only: notice games and covers sooner
+        Serilog.Log.Information("TV stream: started");
+    }
+
+    // Controller only: a launcher, a crash reporter or an error box can cover Modo Lotus with no game running, and from
+    // the TV there is no mouse to bring it back. Lotus comes back to the front by itself: after a game was seen and
+    // is gone for a few seconds, or when nothing was launched and something else stays in front. A game still loading
+    // after "Jogar" gets two minutes (launchers such as Rockstar's take long) before Lotus steps in.
+    private DateTimeOffset? tvAway;
+    private DateTimeOffset tvGameSeen, tvBrought;
+    private void KeepLotusInFront()
+    {
+        if (!tvStreaming || !BigScreen.IsOpen) { tvAway = null; return; }
+        var now = DateTimeOffset.Now;
+        if (bigRunning is { } game)
+        {
+            // Lotus came forward over a launcher that then started the real game: the game gets the screen.
+            if (now - tvBrought < TimeSpan.FromMinutes(2) && LotusPlace() == WindowPlace.Front) { tvBrought = default; GiveFocus(game); }
+            tvGameSeen = now; tvAway = null; return;
+        }
+        if (quickResume?.Paused is not null) { tvGameSeen = now; tvAway = null; return; }
+        if (LotusPlace() == WindowPlace.Front) { tvAway = null; return; }
+        tvAway ??= now;
+        var launched = BigScreen.LastLaunch;
+        var wait = now - launched < TimeSpan.FromMinutes(2) && launched > tvGameSeen ? TimeSpan.FromMinutes(2) - (now - launched) : TimeSpan.FromSeconds(10);
+        if (now - tvAway.Value < wait) return;
+        tvAway = null; tvBrought = now;
+        Serilog.Log.Information("TV stream: Lotus was not in front with no game running; brought back");
+        ShowFromTray();
+        try { WindowsGameFreezer.Bring(WinRT.Interop.WindowNative.GetWindowHandle(this)); }
+        catch (Exception ex) { Serilog.Log.Debug(ex, "TV stream: bring to front"); }
+        BigScreen.Reveal();
+    }
+
     public void TvStreamEnded()
     {
-        tvStreaming = false; tvRate = null;
+        Lotus.Infrastructure.TvStream.TvStreamMarker.Clear();
+        presentation?.Suspend(false);
+        tvStreaming = false; tvRate = null; tvAway = null;
+        if (lightTimer is not null) lightTimer.Interval = TimeSpan.FromSeconds(10);
         tray?.SetStatus(null);
         UpdateTvDim();
     }
@@ -264,8 +318,10 @@ public sealed partial class MainWindow
             if (changed is false) DispatcherQueue.TryEnqueueSafe(() => _ = CheckGameAsync());
         }
         if (changed && BigScreen.IsOpen && !BigScreen.SheetOpen) BigScreen.Refresh(); // redraw only when a game opened or closed
-        if (changed) { UpdateTvDim(); tvRateTries = 0; }
+        if (changed) tvRateTries = 0;
+        UpdateTvDim(); // also puts the dark curve back if the game reset it
         HoldTvRate();
+        KeepLotusInFront();
         if (running is null) { comboTimer?.Dispose(); comboTimer = null; return; }
         comboTimer ??= new System.Threading.Timer(_ =>
         {

@@ -32,50 +32,62 @@ public sealed partial class BigScreenView
 
     private Lotus.Infrastructure.TvStream.SunshineHost Tv => H.Tv!;
 
+    // Two faces: while something is missing, the three steps (PC, TV, PIN) lead the way; once all is set, one calm
+    // "ready" card (or "the TV is playing" during a stream) replaces them. Below, always: the Moonlight settings that
+    // worked (as a table to copy on the TV) and what keeps it smooth.
     private void BuildTv()
     {
         TvPage.Children.Clear();
         tvState ??= Tv.State();
         var state = tvState;
         var stage = TvStreamPlan.Stage(state);
-        var root = new Grid { RowSpacing = 26 };
+        var streaming = H.TvStreaming();
+        var allSet = stage == TvStage.Ready && tvDevices.Count > 0 && tvPending.Count == 0 && tvBusy is null && tvError is null;
+        var root = new Grid { RowSpacing = 24 };
         root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
 
+        // ---- Title, live state, experimental note ----
         var head = new StackPanel { Spacing = 8 };
-        var titleRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 18 };
+        var titleRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16 };
         titleRow.Children.Add(PageTitle(T["BsTvTitle"]));
+        var live = streaming ? LiveChip(T["BsTvLiveStreaming"], true) : allSet ? LiveChip(T["BsTvLiveReady"], true) : LiveChip(T["BsTvLiveSetup"], false);
+        live.VerticalAlignment = VerticalAlignment.Center; live.Margin = new Thickness(0, 8, 0, 0);
+        titleRow.Children.Add(live);
         var beta = Status("\uE7BA", T["BsTvExperimental"]); beta.VerticalAlignment = VerticalAlignment.Center; beta.Margin = new Thickness(0, 8, 0, 0);
         titleRow.Children.Add(beta);
         head.Children.Add(titleRow);
-        head.Children.Add(Body(T["BsTvLead"] + " " + T["BsTvExperimentalNote"], 18, muted: true));
+        head.Children.Add(Body(allSet ? T["BsTvExperimentalNote"] : T["BsTvLead"] + " " + T["BsTvExperimentalNote"], 17, muted: true));
         root.Children.Add(head);
 
-        // ---- The three steps ----
-        var steps = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 24 };
-        steps.Children.Add(StepCard(1, "\uE977", T["BsTvStepPc"], PcLine(state, stage), stage != TvStage.NotInstalled && stage != TvStage.NotConfigured ? StepState.Done : StepState.Now, PcAction(stage)));
-        // The TV step is a short live guide: what to tap on the TV, this PC's name and address, and it ticks itself off
-        // as soon as the TV reaches this PC (a PIN request or a paired TV).
-        var tvReached = tvDevices.Count > 0 || tvPending.Count > 0;
-        steps.Children.Add(StepCard(2, "\uE7F4", T["BsTvStepTv"], "", stage == TvStage.Ready ? (tvReached ? StepState.Done : StepState.Now) : StepState.Later, null,
-            Guide(tvReached ? [T["BsTvGuideReached"]] : [T["BsTvGuide1"], T.Format("BsTvGuide2", Environment.MachineName), T.Format("BsTvGuide3", state.Address ?? "?")])));
-        // A TV waiting for its PIN (the sheet opens by itself once; after a "B" this button brings it back).
-        var waiting = stage == TvStage.Ready && tvBusy is null ? tvPending.FirstOrDefault() : default;
-        var pairAction = waiting.Id is { Length: > 0 } ? Pill("A", T["BsTvTypePin"], true, () => OpenPin(waiting.Id, waiting.Name), "\uE765") : null;
-        steps.Children.Add(StepCard(3, "\uE72E", T["BsTvStepPair"], tvDevices.Count > 0 ? T.Format("BsTvPaired", string.Join(", ", tvDevices.Select(d => d.Name))) : tvPending.Count > 0 ? T["BsTvPairWaiting"] : T["BsTvStepPairBody"],
-            tvDevices.Count > 0 && pairAction is null ? StepState.Done : stage == TvStage.Ready ? StepState.Now : StepState.Later, pairAction));
-        var stepRow = Shelf(steps, 24, 22);
-        Grid.SetRow(stepRow, 1);
-        root.Children.Add(stepRow);
+        // ---- Ready card, or the three steps ----
+        FrameworkElement top;
+        if (allSet) top = ReadyCard(state, streaming);
+        else
+        {
+            var steps = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 24 };
+            steps.Children.Add(StepCard(1, "\uE977", T["BsTvStepPc"], PcLine(state, stage), stage != TvStage.NotInstalled && stage != TvStage.NotConfigured ? StepState.Done : StepState.Now, PcAction(stage)));
+            // The TV step is a short live guide: what to tap on the TV, this PC's name and address, and it ticks itself off
+            // as soon as the TV reaches this PC (a PIN request or a paired TV).
+            var tvReached = tvDevices.Count > 0 || tvPending.Count > 0;
+            steps.Children.Add(StepCard(2, "\uE7F4", T["BsTvStepTv"], "", stage == TvStage.Ready ? (tvReached ? StepState.Done : StepState.Now) : StepState.Later, null,
+                Guide(tvReached ? [T["BsTvGuideReached"]] : [T["BsTvGuide1"], T.Format("BsTvGuide2", Environment.MachineName), T.Format("BsTvGuide3", state.Address ?? "?")])));
+            // A TV waiting for its PIN (the sheet opens by itself once; after a "B" this button brings it back).
+            var waiting = stage == TvStage.Ready && tvBusy is null ? tvPending.FirstOrDefault() : default;
+            var pairAction = waiting.Id is { Length: > 0 } ? Pill("A", T["BsTvTypePin"], true, () => OpenPin(waiting.Id, waiting.Name), "\uE765") : null;
+            steps.Children.Add(StepCard(3, "\uE72E", T["BsTvStepPair"], tvDevices.Count > 0 ? T.Format("BsTvPaired", string.Join(", ", tvDevices.Select(d => d.Name))) : tvPending.Count > 0 ? T["BsTvPairWaiting"] : T["BsTvStepPairBody"],
+                tvDevices.Count > 0 && pairAction is null ? StepState.Done : stage == TvStage.Ready ? StepState.Now : StepState.Later, pairAction));
+            top = Shelf(steps, 24, 22);
+        }
+        Grid.SetRow(top, 1);
+        root.Children.Add(top);
 
-        // ---- What makes it smooth + how to start ----
+        // ---- The Moonlight settings that worked + what keeps it smooth ----
         var lower = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 24, VerticalAlignment = VerticalAlignment.Top };
-        lower.Children.Add(InfoCard("\uEC05", T["BsTvCheckTitle"], Checks(state), 520));
-        lower.Children.Add(InfoCard("\uE7FC", T["BsTvTipsTitle"], Tips(), 520));
-        var more = new StackPanel { Spacing = 14, VerticalAlignment = VerticalAlignment.Top };
-        if (stage == TvStage.Ready) more.Children.Add(Pill("Y", T["BsTvOptions"], false, TvOptions, "\uE713"));
-        lower.Children.Add(more);
+        lower.Children.Add(InfoCard("\uE7FC", T["BsTvRecipeTitle"], Recipe(), 760));
+        lower.Children.Add(InfoCard("\uEC05", T["BsTvCheckTitle"], Checks(state, streaming), 524));
+        if (stage == TvStage.Ready && !allSet) { var opt = Pill("Y", T["BsTvOptions"], false, TvOptions, "\uE713"); opt.VerticalAlignment = VerticalAlignment.Top; lower.Children.Add(opt); }
         var lowerRow = Shelf(lower, 24, 22);
         Grid.SetRow(lowerRow, 2);
         root.Children.Add(lowerRow);
@@ -86,6 +98,65 @@ public sealed partial class BigScreenView
         Stage.Show(null, Moving);
         StartTvWatch();
     }
+
+    // A small live state next to the title: green "ready"/"playing", or rosé "to set up".
+    private static Border LiveChip(string text, bool good)
+    {
+        var color = good ? Solid(0xFF, 0x8A, 0xD6, 0xB3) : Solid(0xFF, 0xF2, 0x7B, 0xA8);
+        return new Border
+        {
+            Padding = new Thickness(12, 6, 16, 6), CornerRadius = new CornerRadius(16), BorderThickness = new Thickness(1), HorizontalAlignment = HorizontalAlignment.Left,
+            Background = good ? Solid(0x2E, 0x5F, 0xD0, 0x68) : Solid(0x33, 0xD6, 0x30, 0x6F), BorderBrush = good ? Solid(0x80, 0x8A, 0xD6, 0xB3) : Solid(0x99, 0xF5, 0x8B, 0xB7),
+            Child = new StackPanel
+            {
+                Orientation = Orientation.Horizontal, Spacing = 9,
+                Children =
+                {
+                    new Border { Width = 9, Height = 9, CornerRadius = new CornerRadius(4.5), Background = color, VerticalAlignment = VerticalAlignment.Center },
+                    new TextBlock { Text = text.ToUpper(Culture), FontSize = 13, FontWeight = FontWeights.SemiBold, CharacterSpacing = 120, Foreground = color, VerticalAlignment = VerticalAlignment.Center },
+                },
+            },
+        };
+    }
+
+    // Everything set: one wide card that says how to start from the TV (or that the TV is playing now), with the facts.
+    private Border ReadyCard(TvHostState s, bool streaming)
+    {
+        var disc = new Border { Width = 64, Height = 64, CornerRadius = new CornerRadius(32), Background = Solid(0xFF, 0x5F, 0xD0, 0x68), VerticalAlignment = VerticalAlignment.Top,
+            Child = new FontIcon { Glyph = streaming ? "\uE7F4" : "\uE73E", FontSize = 26, Foreground = new SolidColorBrush(Microsoft.UI.Colors.White) } };
+        var words = new StackPanel { Spacing = 10 };
+        words.Children.Add(new TextBlock { Text = streaming ? T["BsTvStreamingTitle"] : T["BsTvReadyTitle"], FontFamily = Display, FontSize = 30, FontWeight = FontWeights.SemiBold, Foreground = Ink });
+        words.Children.Add(Body(streaming ? T["BsTvStreamingBody"] : T.Format("BsTvReadyBody", Environment.MachineName), 17));
+        var facts = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, Margin = new Thickness(0, 6, 0, 0) };
+        facts.Children.Add(Fact("\uE7F4", T.Format("BsTvPaired", string.Join(", ", tvDevices.Select(d => d.Name)))));
+        facts.Children.Add(Fact("\uE977", "Sunshine " + (s.Version ?? "?")));
+        if (s.Address is { } ip) facts.Children.Add(Fact("\uE968", ip));
+        words.Children.Add(facts);
+        var options = Pill("Y", T["BsTvOptions"], false, TvOptions, "\uE713");
+        options.HorizontalAlignment = HorizontalAlignment.Left; options.Margin = new Thickness(0, 8, 0, 0);
+        words.Children.Add(options);
+        var row = new Grid { ColumnSpacing = 24 };
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); row.ColumnDefinitions.Add(new ColumnDefinition());
+        row.Children.Add(disc); Grid.SetColumn(words, 1); row.Children.Add(words);
+        return new Border
+        {
+            Width = 1308, HorizontalAlignment = HorizontalAlignment.Left, Padding = new Thickness(30, 26, 30, 26), CornerRadius = new CornerRadius(26),
+            Background = Panel, BorderThickness = new Thickness(1.5), BorderBrush = Solid(0x80, 0x8A, 0xD6, 0xB3), Child = row,
+        };
+    }
+    private static Border Fact(string glyph, string text) => new()
+    {
+        Padding = new Thickness(12, 7, 14, 7), CornerRadius = new CornerRadius(14), Background = Glass, BorderBrush = GlassEdge, BorderThickness = new Thickness(1),
+        Child = new StackPanel
+        {
+            Orientation = Orientation.Horizontal, Spacing = 8,
+            Children =
+            {
+                new FontIcon { Glyph = glyph, FontSize = 14, Foreground = EyebrowInk, VerticalAlignment = VerticalAlignment.Center },
+                new TextBlock { Text = text, FontSize = 15, Foreground = Ink, VerticalAlignment = VerticalAlignment.Center },
+            },
+        },
+    };
 
     private string PcLine(TvHostState s, TvStage stage)
     {
@@ -171,7 +242,7 @@ public sealed partial class BigScreenView
     }
 
     // What the player should know about this PC: the link to the router, the controller, the screen.
-    private StackPanel Checks(TvHostState s)
+    private StackPanel Checks(TvHostState s, bool streaming)
     {
         var list = new StackPanel { Spacing = 4 };
         list.Children.Add(TvLine(TvStreamPlan.Network(s.Wired, s.WifiBand) switch
@@ -184,6 +255,8 @@ public sealed partial class BigScreenView
         }));
         list.Children.Add(TvLine(tvPad switch { true => (true, T["BsTvPadOk"]), false => (false, T["BsTvPadMissing"]), _ => ((bool?)null, T[tvState is { } st2 && TvStreamPlan.Stage(st2) == TvStage.Ready ? "BsTvPadChecking" : "BsTvPadUnknown"]) }));
         list.Children.Add(TvLine((true, T["BsTvScreen"])));
+        list.Children.Add(TvLine((true, T["BsTvConsole"])));
+        list.Children.Add(TvLine((true, T["BsTvKeepFront"])));
         return list;
     }
     private static Grid TvLine((bool? Ok, string Text) line)
@@ -198,13 +271,44 @@ public sealed partial class BigScreenView
         var t = Body(line.Text, 15); Grid.SetColumn(t, 1); g.Children.Add(t);
         return g;
     }
-    private StackPanel Tips()
+    // The Moonlight settings that worked best (José's TCL Android TV, 18/12/2026), as a table to copy on the TV. The
+    // bitrate follows this PC's link; H.264 first because on many TV chips it shows the picture sooner than HEVC.
+    private StackPanel Recipe()
     {
-        var list = new StackPanel { Spacing = 2 };
         var st = tvState;
         var cable = TvStreamPlan.SuggestedBitrate(st?.Wired ?? false, st?.LinkMbps ?? 0, st?.WifiBand, tvWired: true);
         var wifi = TvStreamPlan.SuggestedBitrate(st?.Wired ?? false, st?.LinkMbps ?? 0, st?.WifiBand, tvWired: false);
-        foreach (var line in new[] { T["BsTvTipCodec"], T["BsTvTipOpen"], T["BsTvTipRes"], T.Format("BsTvTipBitrate", cable, wifi), T["BsTvTipPacing"], T["BsTvTipGameMode"], T["BsTvTipGameHz"] }) list.Children.Add(CheckLine(line));
+        (string Label, string Value)[] rows =
+        [
+            (T["BsTvRxRes"], T["BsTvRxResValue"]),
+            (T["BsTvRxFps"], "60 FPS"),
+            (T["BsTvRxBitrate"], T.Format("BsTvRxBitrateValue", cable, wifi)),
+            (T["BsTvRxPacing"], T["BsTvRxPacingValue"]),
+            (T["BsTvRxCodec"], "Prefer H.264"),
+            (T["BsTvRxHdr"], T["BsTvRxOff"]),
+            (T["BsTvRxAudio"], T["BsTvRxOff"]),
+            (T["BsTvRxPad"], T["BsTvRxOn"]),
+        ];
+        var table = new Grid { ColumnSpacing = 20 };
+        table.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        table.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        for (var i = 0; i < rows.Length; i++)
+        {
+            table.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            var band = new Border { CornerRadius = new CornerRadius(10), Background = i % 2 == 0 ? Solid(0x14, 0xFF, 0xFF, 0xFF) : null };
+            Grid.SetRow(band, i); Grid.SetColumnSpan(band, 2); table.Children.Add(band);
+            var label = new TextBlock { Text = rows[i].Label, FontSize = 15, Foreground = Muted, Margin = new Thickness(12, 7, 0, 7), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
+            var value = new TextBlock { Text = rows[i].Value, FontSize = 15, FontWeight = FontWeights.SemiBold, Foreground = Ink, Margin = new Thickness(0, 7, 12, 7), VerticalAlignment = VerticalAlignment.Center, TextAlignment = TextAlignment.Right };
+            Grid.SetRow(label, i); Grid.SetRow(value, i); Grid.SetColumn(value, 1);
+            table.Children.Add(label); table.Children.Add(value);
+        }
+        var list = new StackPanel { Spacing = 12 };
+        list.Children.Add(table);
+        var after = new StackPanel { Spacing = 0 };
+        after.Children.Add(CheckLine(T["BsTvTipCodec"]));
+        after.Children.Add(CheckLine(T["BsTvTipGameMode"]));
+        after.Children.Add(CheckLine(T["BsTvTipGameHz"]));
+        list.Children.Add(after);
         return list;
     }
 

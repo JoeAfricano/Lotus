@@ -99,8 +99,12 @@ public sealed partial class BigScreenView
         Launch(game, prepare);
     }
 
+    // When "Jogar" was last pressed: on the TV, Lotus waits for a slow launcher before taking the screen back.
+    public DateTimeOffset LastLaunch { get; private set; }
+
     private async void Launch(GameEntry game, bool prepare)
     {
+        LastLaunch = DateTimeOffset.Now;
         var vm = H.Games;
         UiSound.Play(UiSound.Cue.Open);
         ShowLaunching(game);
@@ -124,6 +128,7 @@ public sealed partial class BigScreenView
         try
         {
             HideComboTip();
+            LastLaunch = DateTimeOffset.Now;
             await FadeToBlack();
             ok = await H.Continue();
         }
