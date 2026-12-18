@@ -80,6 +80,13 @@ public sealed class TvStreamPlanTests
         Assert.EndsWith("installer.msi", i.Url);
     }
 
+    [Fact]
+    public void Installer_from_the_new_official_owner_is_accepted()
+    {
+        var json = $"{{\"tag_name\":\"v2\",\"assets\":[{{\"name\":\"Sunshine-Windows-AMD64-installer.msi\",\"browser_download_url\":\"https://github.com/SunshineStream/Sunshine/releases/download/v2/Sunshine-Windows-AMD64-installer.msi\",\"digest\":\"sha256:{Hash}\",\"size\":5}}]}}";
+        Assert.NotNull(TvStreamPlan.PickInstaller(json));
+    }
+
     [Theory]
     [InlineData("https://example.com/Sunshine-Windows-AMD64-installer.msi", "sha256:" + Hash)]
     [InlineData("https://github.com/Someone/Sunshine/releases/download/v1/Sunshine-Windows-AMD64-installer.msi", "sha256:" + Hash)]

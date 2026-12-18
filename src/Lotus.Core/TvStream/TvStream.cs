@@ -26,7 +26,9 @@ public static partial class TvStreamPlan
     public const string AppName = "Lotus";
     public const string LotusModeArgument = "--modo-lotus";
     public const string StreamEndArgument = "--tv-stream-end"; // Sunshine runs it when the TV stops playing the "Lotus" app
-    public const string Repository = "LizardByte/Sunshine";
+    // Sunshine moved from LizardByte to its own organization on GitHub (the old address redirects). Both are official.
+    public const string Repository = "SunshineStream/Sunshine";
+    private static readonly string[] OfficialRepositories = [Repository, "LizardByte/Sunshine"];
     public const string ServiceName = "SunshineService";
     public const string MoonlightStore = "https://play.google.com/store/apps/details?id=com.limelight";
 
@@ -110,7 +112,7 @@ public static partial class TvStreamPlan
             if (!name.Equals("Sunshine-Windows-AMD64-installer.msi", StringComparison.OrdinalIgnoreCase)) continue;
             var url = a.TryGetProperty("browser_download_url", out var u) ? u.GetString() : null;
             var digest = a.TryGetProperty("digest", out var dg) && dg.ValueKind == JsonValueKind.String ? dg.GetString() : null;
-            if (url is null || !url.StartsWith("https://github.com/" + Repository + "/releases/download/", StringComparison.Ordinal)) return null;
+            if (url is null || !OfficialRepositories.Any(r => url.StartsWith("https://github.com/" + r + "/releases/download/", StringComparison.Ordinal))) return null;
             if (digest is null || !digest.StartsWith("sha256:", StringComparison.Ordinal) || digest.Length != 7 + 64) return null; // no hash, no download
             return new(tag.TrimStart('v'), url, name, a.TryGetProperty("size", out var s) ? s.GetInt64() : 0, digest[7..].ToUpperInvariant());
         }
