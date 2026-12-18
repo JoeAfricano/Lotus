@@ -97,9 +97,16 @@ public sealed partial class MainWindow
     private Lotus.Infrastructure.TvStream.SunshineHost? tvHost;
 
     // Started from the TV (the "Lotus" app in Moonlight, through Sunshine): the window comes back and Modo Lotus opens.
+    // At launch the window has no layout yet: wait for its first one before opening.
     public void OpenLotusModeFromTv()
     {
         BringBack();
+        if (Content is FrameworkElement { IsLoaded: false } root)
+        {
+            void Ready(object? s, RoutedEventArgs e) { root.Loaded -= Ready; DispatcherQueue.TryEnqueueSafe(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, OpenLotusModeFromTv); }
+            root.Loaded += Ready;
+            return;
+        }
         EnterBigScreen(animate: true);
         Serilog.Log.Information("Modo Lotus opened from the TV");
     }

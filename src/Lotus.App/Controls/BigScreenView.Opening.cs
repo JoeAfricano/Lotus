@@ -18,9 +18,21 @@ public sealed partial class BigScreenView
         LogoSlot.Opacity = 0;
         ShellMove.Y = 0; Shell.Opacity = 0;
         Root.UpdateLayout();
-        // Where the flower lands: the logo in the top bar (measured with the shell in its final place).
-        var flower = OpeningFlower.TransformToVisual(Root).TransformPoint(new Windows.Foundation.Point(OpeningFlower.ActualWidth / 2, OpeningFlower.ActualHeight / 2));
-        var logo = LogoSlot.TransformToVisual(Root).TransformPoint(new Windows.Foundation.Point(LogoSlot.ActualWidth / 2, LogoSlot.ActualHeight / 2));
+        // Where the flower lands: the logo in the top bar (measured with the shell in its final place). Before the window
+        // has its first layout (opened at launch, from the TV) there is nothing to measure: the screen shows at once.
+        Windows.Foundation.Point flower, logo;
+        try
+        {
+            flower = OpeningFlower.TransformToVisual(Root).TransformPoint(new Windows.Foundation.Point(OpeningFlower.ActualWidth / 2, OpeningFlower.ActualHeight / 2));
+            logo = LogoSlot.TransformToVisual(Root).TransformPoint(new Windows.Foundation.Point(LogoSlot.ActualWidth / 2, LogoSlot.ActualHeight / 2));
+        }
+        catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or ArgumentException)
+        {
+            Serilog.Log.Debug(ex, "Big screen opening skipped (no layout yet)");
+            Opening.Visibility = Visibility.Collapsed; Shell.Opacity = 1; ShellMove.Y = 0; LogoSlot.Opacity = 1;
+            FocusSoon();
+            return;
+        }
         var scale = OpeningFlower.ActualWidth > 0 ? LogoSlot.ActualWidth / OpeningFlower.ActualWidth : 0.17;
         ShellMove.Y = 34;
         UiSound.Play(UiSound.Cue.Startup);

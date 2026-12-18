@@ -1,3 +1,4 @@
+using Lotus.Core.Games;
 using Lotus.Core.TvStream;
 using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
