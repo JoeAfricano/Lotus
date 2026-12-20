@@ -641,16 +641,22 @@ public static class LotusOverlayLayout
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Serilog.Log.Warning(ex, "Overlay layout refresh"); }
         }
-        // Copies exported before the refresh rate existed get it once, only when they are exactly what Lotus wrote then
-        // (a copy the player changed by hand is left alone).
+        // Copies exported before the refresh rate existed get it once, when the player's layout in them is intact; a copy whose
+        // layout the player changed by hand is left alone.
         foreach (var variant in Variants.Where(v => v is not (Lateral or Pulse or Window) && HzSpotFor(v) is not null))
         {
             var target = Path.Combine(dir ?? OverlaysDir, FileFor(variant));
             try
             {
                 if (!File.Exists(target)) continue;
-                if (!File.ReadAllBytes(target).AsSpan().SequenceEqual(Bytes(variant, refreshRate: false))) continue;
-                File.WriteAllBytes(target, Bytes(variant));
+                var exported = File.ReadAllBytes(target); var current = Bytes(variant);
+                if (exported.AsSpan().SequenceEqual(current)) continue;
+                // The player's layout must be intact (only Lotus's own additions after it may differ, such as an older latency line).
+                static string Plain(string s) => System.Text.RegularExpressions.Regex.Replace(s, @"(?m)^(Sources|Layers)=\d+\r?\n", "");
+                var shipped = Plain(System.Text.Encoding.Latin1.GetString(Shipped(variant))).TrimEnd('\r', '\n');
+                if (!Plain(System.Text.Encoding.Latin1.GetString(exported)).StartsWith(shipped, StringComparison.Ordinal)) continue;
+                if (System.Text.Encoding.Latin1.GetString(exported).Contains("Name=" + HzSource + "\r\n", StringComparison.Ordinal)) continue; // already has it
+                File.WriteAllBytes(target, current);
                 renewed = true;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Serilog.Log.Warning(ex, "Overlay layout refresh"); }

@@ -39,15 +39,19 @@ public sealed class OverlayRefreshRateTests
             var older = LotusOverlayLayout.Text(LotusOverlayLayout.PremiumNeon);
             // The refresh rate is appended after the player's layers: cutting it off gives the previous export.
             older = older[..older.IndexOf("[Source16]", StringComparison.Ordinal)].Replace("Sources=20", "Sources=16").Replace("Layers=17", "Layers=16");
+            // An export of 28/11/2026 also carried an older latency line after the layout (Lotus's own addition, renewed with it).
+            var oldLatency = "[Source16]\r\nName=Lotus Latency\r\nUnits=\r\nFormat=%.0f\r\nFormula=reflexlatency(1,12)\r\nProvider=HAL\r\nID=Stub\r\n";
             var neon = Path.Combine(dir, LotusOverlayLayout.FileFor(LotusOverlayLayout.PremiumNeon));
-            File.WriteAllBytes(neon, Encoding.Latin1.GetBytes(older.TrimEnd('\r', '\n') + "\r\n"));
-            var top = Path.Combine(dir, LotusOverlayLayout.FileFor(LotusOverlayLayout.PremiumTop));
-            File.WriteAllText(top, "[Master]\r\nedited by the player\r\n", Encoding.Latin1);
+            File.WriteAllBytes(neon, Encoding.Latin1.GetBytes(older.TrimEnd('\r', '\n').Replace("Sources=16", "Sources=17") + "\r\n" + oldLatency));
 
             Assert.True(LotusOverlayLayout.RefreshGenerated(dir));
             Assert.Equal(current, File.ReadAllText(neon, Encoding.Latin1));
-            Assert.Equal("[Master]\r\nedited by the player\r\n", File.ReadAllText(top, Encoding.Latin1));
             Assert.False(LotusOverlayLayout.RefreshGenerated(dir)); // already current: nothing to write
+
+            var edited = older.Replace("PositionX=1627", "PositionX=1600"); // the player moved the FPS by hand
+            File.WriteAllText(neon, edited, Encoding.Latin1);
+            Assert.False(LotusOverlayLayout.RefreshGenerated(dir));
+            Assert.Equal(edited, File.ReadAllText(neon, Encoding.Latin1));
         }
         finally { Directory.Delete(dir, true); }
     }
