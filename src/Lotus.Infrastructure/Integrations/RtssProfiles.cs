@@ -571,7 +571,7 @@ public static class LotusOverlayLayout
     public const string HzSource = "LotusHz", HzOk = "Lotus Hz Ok";
     private static LatencySpot? HzSpotFor(string variant) => variant switch
     {
-        PremiumNeon => new(1694, 114, 56, 15, 16, "E6D3DE"),
+        PremiumNeon => new(1736, 42, 50, 15, 16, "E6D3DE"),
         PremiumTop => new(664, 115, 56, 15, 16, "E6D3DE"),
         PremiumPulse => new(98, 116, 56, 15, 16, "E6D3DE"),
         Main => new(616, 128, 70, 17, 45, "E6D3DE"),
