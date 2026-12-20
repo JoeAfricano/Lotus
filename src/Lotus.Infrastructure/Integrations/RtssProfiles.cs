@@ -564,7 +564,7 @@ public static class LotusOverlayLayout
         result = new System.Text.RegularExpressions.Regex($@"(?m)^Sources={sources}(?=\r?$)").Replace(result, $"Sources={sources + 3}", 1);
         return new System.Text.RegularExpressions.Regex($@"(?m)^Layers={layers}(?=\r?$)").Replace(result, $"Layers={layers + added}", 1);
     }
-    // ---- Monitor refresh rate, all RivaTuner styles (always on) ----
+    // ---- Monitor refresh rate, Premium Neon only for now (the player's choice, 20/12/2026; always on) ----
     // "60 Hz" in small type beside the FPS label, so the player sees when the FPS and the screen disagree (60 Hz monitor
     // with a 75 FPS limit, for example). The number is RivaTuner's own "Display refresh rate" reading (OverlayEditor's HAL),
     // so it follows any change of mode live; with no reading the text is hidden, never a guessed number.
@@ -572,12 +572,6 @@ public static class LotusOverlayLayout
     private static LatencySpot? HzSpotFor(string variant) => variant switch
     {
         PremiumNeon => new(1736, 42, 50, 15, 16, "E6D3DE"),
-        PremiumTop => new(664, 115, 56, 15, 16, "E6D3DE"),
-        PremiumPulse => new(98, 116, 56, 15, 16, "E6D3DE"),
-        Main => new(616, 128, 70, 17, 45, "E6D3DE"),
-        Neon => new(80, 77, 80, 18, 70, "FFF5FA"),
-        Lateral => new(178, 75, 44, 16, 60, "EEC1A8"),
-        Pulse => new(116, 99, 56, 16, 60, "EEC1A8"),
         _ => null,
     };
     public static string WithRefreshRate(string ovl, string variant = PremiumNeon)
@@ -649,7 +643,7 @@ public static class LotusOverlayLayout
         }
         // Copies exported before the refresh rate existed get it once, only when they are exactly what Lotus wrote then
         // (a copy the player changed by hand is left alone).
-        foreach (var variant in Variants.Where(v => v is not (Lateral or Pulse or Window)))
+        foreach (var variant in Variants.Where(v => v is not (Lateral or Pulse or Window) && HzSpotFor(v) is not null))
         {
             var target = Path.Combine(dir ?? OverlaysDir, FileFor(variant));
             try

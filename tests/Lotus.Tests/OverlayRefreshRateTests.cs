@@ -9,12 +9,16 @@ namespace Lotus.Tests;
 [Collection(OverlayLayoutStatics.Name)]
 public sealed class OverlayRefreshRateTests
 {
+    // Only the Premium Neon card for now (the player's choice, 20/12/2026); the other styles stay as they were.
     [Theory]
-    [InlineData(LotusOverlayLayout.PremiumNeon)] [InlineData(LotusOverlayLayout.PremiumTop)] [InlineData(LotusOverlayLayout.PremiumPulse)]
-    [InlineData(LotusOverlayLayout.Main)] [InlineData(LotusOverlayLayout.Neon)] [InlineData(LotusOverlayLayout.Lateral)] [InlineData(LotusOverlayLayout.Pulse)]
-    public void Every_style_shows_the_refresh_rate_from_RivaTuner_and_hides_it_without_a_reading(string variant)
+    [InlineData(LotusOverlayLayout.PremiumTop)] [InlineData(LotusOverlayLayout.PremiumPulse)] [InlineData(LotusOverlayLayout.Main)]
+    [InlineData(LotusOverlayLayout.Neon)] [InlineData(LotusOverlayLayout.Lateral)] [InlineData(LotusOverlayLayout.Pulse)]
+    public void Other_styles_have_no_refresh_rate(string variant) => Assert.DoesNotContain("LotusHz", LotusOverlayLayout.Text(variant));
+
+    [Fact]
+    public void The_neon_card_shows_the_refresh_rate_from_RivaTuner_and_hides_it_without_a_reading()
     {
-        var text = LotusOverlayLayout.Text(variant);
+        var text = LotusOverlayLayout.Text(LotusOverlayLayout.PremiumNeon);
         var ini = new IniText(text);
         int sources = int.Parse(ini.Get("General", "Sources")!), layers = int.Parse(ini.Get("General", "Layers")!);
         Assert.Contains("[Source" + (sources - 1) + "]", text); Assert.DoesNotContain("[Source" + sources + "]", text); // counters match the sections
