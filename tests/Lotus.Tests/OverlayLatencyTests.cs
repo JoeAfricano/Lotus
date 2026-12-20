@@ -14,14 +14,14 @@ public sealed class OverlayLatencyTests
         var original = LotusOverlayLayout.Text(LotusOverlayLayout.PremiumNeon);
         var added = LotusOverlayLayout.WithLatency(original);
         var head = original[..original.IndexOf("[Source0]", StringComparison.Ordinal)];
-        Assert.Contains("Sources=19", added); Assert.Contains("Layers=18", added);           // 16 + 3 sources, 16 + 2 layers
-        var expectedHead = head.Replace("Sources=16", "Sources=19").Replace("Layers=16", "Layers=18");
+        Assert.Contains("Sources=23", added); Assert.Contains("Layers=19", added);           // 16 + 4 (monitor Hz) + 3 sources, 16 + 1 + 2 layers
+        var expectedHead = head.Replace("Sources=20", "Sources=23").Replace("Layers=17", "Layers=19");
         Assert.StartsWith(expectedHead, added);                                                // nothing else in the header moved
         Assert.StartsWith(original[original.IndexOf("[Source0]", StringComparison.Ordinal)..].TrimEnd(), added[expectedHead.Length..]); // every original line kept, in order
         Assert.Contains("Provider=PresentMon\r\nID=ClickToPhotonLatency", added); // the column the console fills with the PC latency
         Assert.Contains("Formula=if(validate(LotusLatency),LotusLatency > 0,0)", added); Assert.Contains("Formula=if(validate(LotusLatency),LotusLatency <= 0,1)", added); // 0 = no reading, never "0 ms"
         Assert.Contains("VisibilitySource=Lotus Latency Missing\r\nText=LAT --", added);        // "--" while there is no reading (the em dash did not render)
-        Assert.Contains("[Layer17]", added); Assert.Contains("[Source18]", added);
+        Assert.Contains("[Layer18]", added); Assert.Contains("[Source22]", added);
     }
 
     [Fact]

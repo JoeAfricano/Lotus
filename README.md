@@ -56,6 +56,8 @@ Escolha um perfil e o Lotus ajeita energia, memória e programas pesados para vo
 
 Travou no meio da partida? Aperte **Ctrl + Shift + L**. Em 30 segundos o Lotus mede o jogo e diz o que está pesando (processador, placa de vídeo, memória, disco ou um overlay) e o que fazer.
 
+No overlay **Lotus Neon**, os Hz da tela aparecem ao vivo ao lado do FPS, para você ver na hora se o jogo e o monitor estão no mesmo ritmo.
+
 ### 💾 Seu progresso guardado a sete chaves
 
 Depois de cada sessão, o Lotus faz uma cópia conferida dos seus saves. Ele já sabe onde ficam os saves de cerca de 19 mil jogos. Se um save encolher de repente, a última cópia completa continua guardada. Se quiser, as cópias também vão para o seu Google Drive: na hora, toda semana ou todo mês.
