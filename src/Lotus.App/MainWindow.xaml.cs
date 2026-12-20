@@ -150,6 +150,8 @@ public sealed partial class MainWindow : Window
         RecoverGpuTune(); // undo a GPU tune left unfinished by a crash
         Lotus.Infrastructure.Integrations.LotusOverlayLayout.PulseCap = () => integrations.Rtss.GlobalCap();
         RefreshGeneratedOverlays();
+        // A new monitor rate goes into the Neon layout's "Hz" text (RivaTuner shows it from its next start).
+        Microsoft.Win32.SystemEvents.DisplaySettingsChanged += (_, _) => DispatcherQueue.TryEnqueueSafe(RefreshGeneratedOverlays);
         _ = Task.Run(() => { var mpo = Lotus.Infrastructure.Benchmark.MpoProbe.Query(); Serilog.Log.Information("Display MPO {Status}", mpo); DispatcherQueue.TryEnqueueSafe(() => { benchmark.Mpo = mpo; integrations.DisplayMpo = mpo; }); });
         SetUpPreparation();
         SetUpSaves();
