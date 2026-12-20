@@ -1,4 +1,4 @@
-using System.Runtime.InteropServices;
+﻿using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -564,7 +564,49 @@ public static class LotusOverlayLayout
         result = new System.Text.RegularExpressions.Regex($@"(?m)^Sources={sources}(?=\r?$)").Replace(result, $"Sources={sources + 3}", 1);
         return new System.Text.RegularExpressions.Regex($@"(?m)^Layers={layers}(?=\r?$)").Replace(result, $"Layers={layers + added}", 1);
     }
-    private static byte[] Bytes(string variant) => LatencyLine ? System.Text.Encoding.Latin1.GetBytes(WithLatency(System.Text.Encoding.Latin1.GetString(Shipped(variant)), variant)) : Shipped(variant);
+    // ---- Monitor refresh rate, all RivaTuner styles (always on) ----
+    // "60 Hz" in small type beside the FPS label, so the player sees when the FPS and the screen disagree (60 Hz monitor
+    // with a 75 FPS limit, for example). The number is RivaTuner's own "Display refresh rate" reading (OverlayEditor's HAL),
+    // so it follows any change of mode live; with no reading the text is hidden, never a guessed number.
+    public const string HzSource = "LotusHz", HzOk = "Lotus Hz Ok";
+    private static LatencySpot? HzSpotFor(string variant) => variant switch
+    {
+        PremiumNeon => new(1694, 114, 56, 15, 16, "E6D3DE"),
+        PremiumTop => new(664, 115, 56, 15, 16, "E6D3DE"),
+        PremiumPulse => new(98, 116, 56, 15, 16, "E6D3DE"),
+        Main => new(616, 128, 70, 17, 45, "E6D3DE"),
+        Neon => new(80, 77, 80, 18, 70, "FFF5FA"),
+        Lateral => new(178, 75, 44, 16, 60, "EEC1A8"),
+        Pulse => new(116, 99, 56, 16, 60, "EEC1A8"),
+        _ => null,
+    };
+    public static string WithRefreshRate(string ovl, string variant = PremiumNeon)
+    {
+        if (HzSpotFor(variant) is not { } spot) return ovl;
+        var ini = new IniText(ovl);
+        int sources = int.Parse(ini.Get("General", "Sources") ?? "0", System.Globalization.CultureInfo.InvariantCulture);
+        int layers = int.Parse(ini.Get("General", "Layers") ?? "0", System.Globalization.CultureInfo.InvariantCulture);
+        // RivaTuner numbers displays like GPUs ("GPU1 usage"): Display1 is the first; Display0 is read too in case a build counts from zero.
+        var added = string.Concat(new[]
+        {
+            ("LotusDisplay1", "", "HAL", "Display1 refresh rate"),
+            ("LotusDisplay0", "", "HAL", "Display0 refresh rate"),
+            (HzSource, "if(validate(LotusDisplay1),if(LotusDisplay1 > 0,LotusDisplay1,LotusDisplay0),LotusDisplay0)", "HAL", "Stub"),
+            (HzOk, $"if(validate({HzSource}),{HzSource} > 0,0)", "HAL", "Stub"),
+        }.Select((s, n) => $"[Source{sources + n}]\r\nName={s.Item1}\r\nUnits=\r\nFormat=%.0f\r\nFormula={s.Item2}\r\nProvider={s.Item3}\r\nID={s.Item4}\r\n"));
+        var layer = $"[Layer{layers}]\r\nName=Monitor refresh rate\r\nVisibilitySource={HzOk}\r\nText=%{HzSource}% Hz\r\nPositionX={spot.X}\r\nPositionY={spot.Y}\r\nExtentX={spot.W}\r\nExtentY={spot.H}\r\nExtentOrigin=0\r\nFixedAlignment=1\r\nSize={spot.Size}\r\nTextColor={spot.Color}\r\n";
+        var result = ovl.TrimEnd('\r', '\n') + "\r\n" + added + layer;
+        result = new System.Text.RegularExpressions.Regex($@"(?m)^Sources={sources}(?=\r?$)").Replace(result, $"Sources={sources + 4}", 1);
+        return new System.Text.RegularExpressions.Regex($@"(?m)^Layers={layers}(?=\r?$)").Replace(result, $"Layers={layers + 1}", 1);
+    }
+    // The refresh rate goes in first, so the latency line (opt-in) is still a pure addition at the end.
+    private static byte[] Bytes(string variant, bool refreshRate = true)
+    {
+        var text = System.Text.Encoding.Latin1.GetString(Shipped(variant));
+        if (refreshRate) text = WithRefreshRate(text, variant);
+        if (LatencyLine) text = WithLatency(text, variant);
+        return System.Text.Encoding.Latin1.GetBytes(text);
+    }
     private static byte[] Shipped(string variant)
     {
         if (variant is not (Pulse or Window)) return Resource(FileFor(variant));
@@ -601,6 +643,20 @@ public static class LotusOverlayLayout
                 var shipped = Bytes(variant);
                 if (File.ReadAllBytes(target).AsSpan().SequenceEqual(shipped)) continue;
                 File.WriteAllBytes(target, shipped);
+                renewed = true;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Serilog.Log.Warning(ex, "Overlay layout refresh"); }
+        }
+        // Copies exported before the refresh rate existed get it once, only when they are exactly what Lotus wrote then
+        // (a copy the player changed by hand is left alone).
+        foreach (var variant in Variants.Where(v => v is not (Lateral or Pulse or Window)))
+        {
+            var target = Path.Combine(dir ?? OverlaysDir, FileFor(variant));
+            try
+            {
+                if (!File.Exists(target)) continue;
+                if (!File.ReadAllBytes(target).AsSpan().SequenceEqual(Bytes(variant, refreshRate: false))) continue;
+                File.WriteAllBytes(target, Bytes(variant));
                 renewed = true;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Serilog.Log.Warning(ex, "Overlay layout refresh"); }
