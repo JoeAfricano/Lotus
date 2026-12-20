@@ -24,6 +24,7 @@ public sealed class OverlayRefreshRateTests
         Assert.Contains("[Source" + (sources - 1) + "]", text); Assert.DoesNotContain("[Source" + sources + "]", text); // counters match the sections
         Assert.Contains("[Layer" + (layers - 1) + "]", text); Assert.DoesNotContain("[Layer" + layers + "]", text);
         Assert.Contains("Provider=HAL\r\nID=Display1 refresh rate", text);                 // RivaTuner's own reading: follows a mode change live
+        Assert.Contains("Formula=if(validate(LotusDisplay1),int(LotusDisplay1+0.99),int(LotusDisplay0+0.99))", text); // rounded up: 74.97 -> 75
         Assert.Contains("Formula=if(validate(LotusHz),LotusHz > 0,0)", text);              // no reading = hidden, never "0 Hz"
         Assert.Contains("VisibilitySource=Lotus Hz Ok\r\nText=%LotusHz% Hz", text);
     }

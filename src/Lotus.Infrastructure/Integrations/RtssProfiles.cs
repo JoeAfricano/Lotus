@@ -585,7 +585,8 @@ public static class LotusOverlayLayout
         {
             ("LotusDisplay1", "", "HAL", "Display1 refresh rate"),
             ("LotusDisplay0", "", "HAL", "Display0 refresh rate"),
-            (HzSource, "if(validate(LotusDisplay1),if(LotusDisplay1 > 0,LotusDisplay1,LotusDisplay0),LotusDisplay0)", "HAL", "Stub"),
+            // Rounded up (the player's choice): 74.97 Hz shows as 75; the 0.99 keeps a reading of 75.0001 from becoming 76.
+            (HzSource, "if(validate(LotusDisplay1),int(LotusDisplay1+0.99),int(LotusDisplay0+0.99))", "HAL", "Stub"),
             (HzOk, $"if(validate({HzSource}),{HzSource} > 0,0)", "HAL", "Stub"),
         }.Select((s, n) => $"[Source{sources + n}]\r\nName={s.Item1}\r\nUnits=\r\nFormat=%.0f\r\nFormula={s.Item2}\r\nProvider={s.Item3}\r\nID={s.Item4}\r\n"));
         var layer = $"[Layer{layers}]\r\nName=Monitor refresh rate\r\nVisibilitySource={HzOk}\r\nText=%{HzSource}% Hz\r\nPositionX={spot.X}\r\nPositionY={spot.Y}\r\nExtentX={spot.W}\r\nExtentY={spot.H}\r\nExtentOrigin=0\r\nFixedAlignment=1\r\nSize={spot.Size}\r\nTextColor={spot.Color}\r\n";
@@ -641,8 +642,8 @@ public static class LotusOverlayLayout
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Serilog.Log.Warning(ex, "Overlay layout refresh"); }
         }
-        // Copies exported before the refresh rate existed get it once, when the player's layout in them is intact; a copy whose
-        // layout the player changed by hand is left alone.
+        // The Neon export is brought up to date (it predates the refresh rate, or Lotus's additions changed) as long as the
+        // player's layout in it is intact; a copy whose layout the player changed by hand is left alone.
         foreach (var variant in Variants.Where(v => v is not (Lateral or Pulse or Window) && HzSpotFor(v) is not null))
         {
             var target = Path.Combine(dir ?? OverlaysDir, FileFor(variant));
@@ -655,7 +656,6 @@ public static class LotusOverlayLayout
                 static string Plain(string s) => System.Text.RegularExpressions.Regex.Replace(s, @"(?m)^(Sources|Layers)=\d+\r?\n", "");
                 var shipped = Plain(System.Text.Encoding.Latin1.GetString(Shipped(variant))).TrimEnd('\r', '\n');
                 if (!Plain(System.Text.Encoding.Latin1.GetString(exported)).StartsWith(shipped, StringComparison.Ordinal)) continue;
-                if (System.Text.Encoding.Latin1.GetString(exported).Contains("Name=" + HzSource + "\r\n", StringComparison.Ordinal)) continue; // already has it
                 File.WriteAllBytes(target, current);
                 renewed = true;
             }
