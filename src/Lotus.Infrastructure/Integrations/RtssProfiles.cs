@@ -1,4 +1,4 @@
-using System.Runtime.InteropServices;
+﻿using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -565,12 +565,10 @@ public static class LotusOverlayLayout
         return new System.Text.RegularExpressions.Regex($@"(?m)^Layers={layers}(?=\r?$)").Replace(result, $"Layers={layers + added}", 1);
     }
     // ---- Monitor refresh rate, Premium Neon only for now (the player's choice, 20/12/2026; always on) ----
-    // "75 Hz" in small type above the FPS, so the player sees when the FPS and the screen disagree (60 Hz monitor with a
-    // 75 FPS limit, for example). It is the rate set in Windows, written into the layout on export: RivaTuner's own
-    // "Display refresh rate" is measured live and jumps (74, 75, 77 at 74.97 Hz, 20/12/2026), which the player did not want.
-    // RivaTuner reads the layout when it starts, so a new rate shows from its next start (RefreshGenerated rewrites the file).
-    // No reading from Windows = no text, never a guessed number.
-    public static Func<int?> MonitorHz { get; set; } = () => OperatingSystem.IsWindows() ? new Lotus.Infrastructure.Optimization.WindowsDisplayModes().Primary()?.CurrentHz : null;
+    // "60 Hz" in small type beside the FPS label, so the player sees when the FPS and the screen disagree (60 Hz monitor
+    // with a 75 FPS limit, for example). The number is RivaTuner's own "Display refresh rate" reading (OverlayEditor's HAL),
+    // so it follows any change of mode live; with no reading the text is hidden, never a guessed number.
+    public const string HzSource = "LotusHz", HzOk = "Lotus Hz Ok";
     private static LatencySpot? HzSpotFor(string variant) => variant switch
     {
         PremiumNeon => new(1736, 42, 50, 15, 16, "E6D3DE"),
@@ -579,12 +577,20 @@ public static class LotusOverlayLayout
     public static string WithRefreshRate(string ovl, string variant = PremiumNeon)
     {
         if (HzSpotFor(variant) is not { } spot) return ovl;
-        int? hz = null;
-        try { hz = MonitorHz(); } catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception) { Serilog.Log.Debug(ex, "Overlay: monitor refresh rate"); }
-        if (hz is not (>= 24 and <= 1000)) return ovl;
-        int layers = int.Parse(new IniText(ovl).Get("General", "Layers") ?? "0", System.Globalization.CultureInfo.InvariantCulture);
-        var layer = $"[Layer{layers}]\r\nName=Monitor refresh rate\r\nText={hz} Hz\r\nPositionX={spot.X}\r\nPositionY={spot.Y}\r\nExtentX={spot.W}\r\nExtentY={spot.H}\r\nExtentOrigin=0\r\nFixedAlignment=1\r\nSize={spot.Size}\r\nTextColor={spot.Color}\r\n";
-        var result = ovl.TrimEnd('\r', '\n') + "\r\n" + layer;
+        var ini = new IniText(ovl);
+        int sources = int.Parse(ini.Get("General", "Sources") ?? "0", System.Globalization.CultureInfo.InvariantCulture);
+        int layers = int.Parse(ini.Get("General", "Layers") ?? "0", System.Globalization.CultureInfo.InvariantCulture);
+        // RivaTuner numbers displays like GPUs ("GPU1 usage"): Display1 is the first; Display0 is read too in case a build counts from zero.
+        var added = string.Concat(new[]
+        {
+            ("LotusDisplay1", "", "HAL", "Display1 refresh rate"),
+            ("LotusDisplay0", "", "HAL", "Display0 refresh rate"),
+            (HzSource, "if(validate(LotusDisplay1),if(LotusDisplay1 > 0,LotusDisplay1,LotusDisplay0),LotusDisplay0)", "HAL", "Stub"),
+            (HzOk, $"if(validate({HzSource}),{HzSource} > 0,0)", "HAL", "Stub"),
+        }.Select((s, n) => $"[Source{sources + n}]\r\nName={s.Item1}\r\nUnits=\r\nFormat=%.0f\r\nFormula={s.Item2}\r\nProvider={s.Item3}\r\nID={s.Item4}\r\n"));
+        var layer = $"[Layer{layers}]\r\nName=Monitor refresh rate\r\nVisibilitySource={HzOk}\r\nText=%{HzSource}% Hz\r\nPositionX={spot.X}\r\nPositionY={spot.Y}\r\nExtentX={spot.W}\r\nExtentY={spot.H}\r\nExtentOrigin=0\r\nFixedAlignment=1\r\nSize={spot.Size}\r\nTextColor={spot.Color}\r\n";
+        var result = ovl.TrimEnd('\r', '\n') + "\r\n" + added + layer;
+        result = new System.Text.RegularExpressions.Regex($@"(?m)^Sources={sources}(?=\r?$)").Replace(result, $"Sources={sources + 4}", 1);
         return new System.Text.RegularExpressions.Regex($@"(?m)^Layers={layers}(?=\r?$)").Replace(result, $"Layers={layers + 1}", 1);
     }
     // The refresh rate goes in first, so the latency line (opt-in) is still a pure addition at the end.
@@ -635,8 +641,8 @@ public static class LotusOverlayLayout
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Serilog.Log.Warning(ex, "Overlay layout refresh"); }
         }
-        // The Neon export is rewritten when the monitor's rate changed (or the copy predates the rate), as long as the
-        // player's layout in it is intact; a copy whose layout the player changed by hand is left alone.
+        // Copies exported before the refresh rate existed get it once, when the player's layout in them is intact; a copy whose
+        // layout the player changed by hand is left alone.
         foreach (var variant in Variants.Where(v => v is not (Lateral or Pulse or Window) && HzSpotFor(v) is not null))
         {
             var target = Path.Combine(dir ?? OverlaysDir, FileFor(variant));
@@ -649,6 +655,7 @@ public static class LotusOverlayLayout
                 static string Plain(string s) => System.Text.RegularExpressions.Regex.Replace(s, @"(?m)^(Sources|Layers)=\d+\r?\n", "");
                 var shipped = Plain(System.Text.Encoding.Latin1.GetString(Shipped(variant))).TrimEnd('\r', '\n');
                 if (!Plain(System.Text.Encoding.Latin1.GetString(exported)).StartsWith(shipped, StringComparison.Ordinal)) continue;
+                if (System.Text.Encoding.Latin1.GetString(exported).Contains("Name=" + HzSource + "\r\n", StringComparison.Ordinal)) continue; // already has it
                 File.WriteAllBytes(target, current);
                 renewed = true;
             }
