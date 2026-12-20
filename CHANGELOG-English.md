@@ -2,6 +2,12 @@
 
 Release notes in English, shown on the What's new page when Lotus is in English. The full history (in Portuguese) is in [CHANGELOG.md](CHANGELOG.md).
 
+## 2.1.8-beta "Lotus 2.0.8 Beta" (20/12/2026)
+
+### New
+- **Screen Hz on the Neon overlay.** At the top right of the FPS number, the Lotus Neon overlay shows in small type how many Hz the screen is running right now (for example, "75 Hz"). The number comes from RivaTuner itself and changes in real time, so you can see at once whether the FPS and the screen match: a 75 FPS limit on a 60 Hz monitor, for example, becomes visible. The value is rounded up (74.97 Hz shows as 75). If RivaTuner cannot read the screen, the text is hidden; a made-up number is never shown.
+- Your Neon overlay gets the Hz by itself when Lotus opens, as long as you have not changed the layout by hand. RivaTuner shows it from the next time it opens.
+
 ## 2.1.7-beta "Lotus 2.0.7 Beta" (18/12/2026)
 
 ### New

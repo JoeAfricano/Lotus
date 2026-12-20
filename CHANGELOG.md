@@ -2,6 +2,12 @@
 
 Todas as versões estão em [Releases](../../releases). Para atualizar, rode o instalador novo por cima do atual: seus jogos, diário, conquistas e configurações continuam como estão.
 
+## 2.1.8-beta "Lotus 2.0.8 Beta" (20/12/2026)
+
+### Novo
+- **Hz da tela no overlay Neon.** Em cima, à direita do número de FPS, o overlay Lotus Neon mostra em letra pequena quantos Hz a tela está mostrando agora (por exemplo, "75 Hz"). O número vem do próprio RivaTuner e muda em tempo real, então dá para ver na hora se o FPS e a tela estão casando: um limite de 75 FPS num monitor de 60 Hz, por exemplo, fica à vista. O valor é arredondado para cima (74,97 Hz aparece como 75). Se o RivaTuner não conseguir ler a tela, o texto some, nunca aparece um número inventado.
+- O seu overlay Neon ganha os Hz sozinho quando o Lotus abre, desde que você não tenha mudado o layout à mão. O RivaTuner mostra a novidade a partir da próxima vez que ele abrir.
+
 ## 2.1.7-beta "Lotus 2.0.7 Beta" (18/12/2026)
 
 ### Novo
