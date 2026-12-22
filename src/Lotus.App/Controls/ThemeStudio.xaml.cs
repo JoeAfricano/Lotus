@@ -71,7 +71,7 @@ public sealed partial class ThemeStudio : UserControl
         Eyebrow.Text = T("TsEyebrow").ToUpperInvariant();
         StartTitle.Text = T("TsStart"); BaseDark.Content = T("TsDark"); BaseLight.Content = T("TsLight");
         SeedTitle.Text = T("TsSeedTitle");
-        ColorsTitle.Text = T("TsColors"); AutoColors.Content = T("TsAutoColors"); GlassTitle.Text = T("TsGlass"); CardsTitle.Text = T("TsCards"); TuningTitle.Text = T("TsTuning"); TuningNone.Text = T("TsTuningNone"); AdvancedHint.Text = T("TsAdvancedHint");
+        ColorsTitle.Text = T("TsColors"); AutoColors.Content = T("TsAutoColors"); PickBackground.Content = T("TsPickBackground"); AutoDone.Visibility = Visibility.Collapsed; GlassTitle.Text = T("TsGlass"); CardsTitle.Text = T("TsCards"); TuningTitle.Text = T("TsTuning"); TuningNone.Text = T("TsTuningNone"); AdvancedHint.Text = T("TsAdvancedHint");
         BackdropTitle.Text = T("TsBackdrop"); BackdropColorsTitle.Text = T("TsBackdropColors");
         SpeedTitle.Text = T("TsSpeed"); IntensityTitle.Text = T("TsIntensity"); GrainTitle.Text = T("TsGrain"); GrainHint.Text = T("TsGrainHint");
         WindowsMotionTitle.Text = T("TsAnimateAnyway"); WindowsMotionHint.Text = T("TsAnimateAnywayHint");
@@ -88,7 +88,9 @@ public sealed partial class ThemeStudio : UserControl
     {
         Generate(picked is not null ? seed : ThemeColor.TryParse(spec.Accent, out var a) ? a : seed);
         Fill();
+        AutoDone.Text = T("TsAutoDone"); AutoDone.Visibility = Visibility.Visible; Motion.Settle(AutoDone);
     }
+    private void OnPickBackground(object sender, RoutedEventArgs e) { Mode.SelectedItem = ModeSimple; KindChips.StartBringIntoView(new BringIntoViewOptions { AnimationDesired = Motion.Active }); }
 
     // Simples and Avançado edit the same theme: going back and forth loses nothing.
     private void OnMode(SelectorBar sender, SelectorBarSelectionChangedEventArgs e) => ShowMode();
@@ -127,7 +129,7 @@ public sealed partial class ThemeStudio : UserControl
 
     private void Change(ThemeSpec next, bool now = false)
     {
-        spec = next;
+        spec = next; AutoDone.Visibility = Visibility.Collapsed;
         if (now) { preview.Stop(); palette?.Preview(spec); PaintReadability(); }
         else { preview.Stop(); preview.Start(); }
     }
@@ -198,7 +200,7 @@ public sealed partial class ThemeStudio : UserControl
     // wheel and the code are there too, one tap further.
     private Button ColorRow(string label, string hint, Func<ThemeSpec, string> get, Action<string> set)
     {
-        var swatch = new Border { Width = 40, Height = 40, CornerRadius = new CornerRadius(20), BorderThickness = new Thickness(1.5), BorderBrush = (Brush)Application.Current.Resources["CardBorderBrush"], Background = new SolidColorBrush(ToColor(get(spec))) };
+        var swatch = new Border { Width = 40, Height = 40, CornerRadius = new CornerRadius(20), BorderThickness = new Thickness(1.5), BorderBrush = (Brush)Application.Current.Resources["MutedBrush"], Background = new SolidColorBrush(ToColor(get(spec))) }; // a border that shows: dark colors on a dark sheet
         var info = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Spacing = 1 };
         info.Children.Add(new TextBlock { Text = label, FontSize = 14 });
         info.Children.Add(new TextBlock { Text = hint, FontSize = 12, Foreground = (Brush)Application.Current.Resources["MutedBrush"], TextWrapping = TextWrapping.Wrap });
@@ -212,22 +214,29 @@ public sealed partial class ThemeStudio : UserControl
         b.Click += (_, _) =>
         {
             var panel = new StackPanel { Spacing = 10, Width = 300 };
-            panel.Children.Add(new TextBlock { Text = label, FontSize = 16, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
-            var flyout = new Flyout { Content = panel, Placement = FlyoutPlacementMode.Left };
-            var dots = new VariableSizedWrapGrid { Orientation = Orientation.Horizontal, ItemWidth = 58, ItemHeight = 58, MaximumRowsOrColumns = 5 };
+            // The color in use first, so nobody takes one of the options for it.
+            var now = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
+            now.Children.Add(new Border { Width = 36, Height = 36, CornerRadius = new CornerRadius(18), BorderThickness = new Thickness(1.5), BorderBrush = (Brush)Application.Current.Resources["MutedBrush"], Background = new SolidColorBrush(ToColor(get(spec))) });
+            var words = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            words.Children.Add(new TextBlock { Text = label, FontSize = 16, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
+            words.Children.Add(new TextBlock { Text = T("TsNow"), FontSize = 12, Foreground = (Brush)Application.Current.Resources["MutedBrush"] });
+            now.Children.Add(words); panel.Children.Add(now);
+            var flyout = new Flyout { Content = panel, Placement = FlyoutPlacementMode.LeftEdgeAlignedTop };
+            var dots = new VariableSizedWrapGrid { Orientation = Orientation.Horizontal, ItemWidth = 50, ItemHeight = 50, MaximumRowsOrColumns = 6 };
             // The same part of the theme that each easy color would build: every option suits its place.
             var ready = Seeds.Select((hex, n) => (Hex: get(ThemeEngine.FromColor(ThemeColor.Parse(hex), spec.Light, spec.Name)), Name: T("TsSeed" + n))).DistinctBy(o => o.Hex);
             foreach (var (hex, name) in ready)
             {
-                var dot = Swatch(hex, get(spec) == hex, name);
+                var dot = Swatch(hex, get(spec) == hex, name); Small(dot);
                 dot.Click += (_, _) => { Use(hex); flyout.Hide(); UiSound.Play(UiSound.Cue.Toggle); };
                 dots.Children.Add(dot);
             }
             panel.Children.Add(dots);
-            var other = new Button { Content = T("TsSeedOther"), Style = (Style)Application.Current.Resources["SoftButtonStyle"] };
+            var other = new Button { Content = T("TsSeedOther"), Style = (Style)Application.Current.Resources["SoftButtonStyle"], HorizontalAlignment = HorizontalAlignment.Stretch };
             other.Click += (_, _) => { flyout.Hide(); PickerFlyout(get(spec), Use).ShowAt(b); };
             panel.Children.Add(other);
             flyout.ShowAt(b);
+            static void Small(Button dot) { dot.Width = dot.Height = 42; dot.CornerRadius = new CornerRadius(21); }
         };
         return b;
     }
@@ -290,7 +299,7 @@ public sealed partial class ThemeStudio : UserControl
     private void PaintBackdropOptions()
     {
         var animated = spec.Backdrop.Kind is not ("none" or "lotus");
-        BackdropTuning.Visibility = animated ? Visibility.Visible : Visibility.Collapsed; TuningNone.Visibility = animated ? Visibility.Collapsed : Visibility.Visible;
+        BackdropTuning.Visibility = animated ? Visibility.Visible : Visibility.Collapsed; TuningEmpty.Visibility = animated ? Visibility.Collapsed : Visibility.Visible;
         // Windows "Animation effects" off: say why the background stands still and offer to animate it anyway (Lotus only).
         var windowsOff = !new Windows.UI.ViewManagement.UISettings().AnimationsEnabled;
         WindowsMotionRow.Visibility = animated && windowsOff ? Visibility.Visible : Visibility.Collapsed;

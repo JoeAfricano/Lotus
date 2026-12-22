@@ -19,7 +19,7 @@ public sealed partial class GameListPanel : UserControl
         Loaded += OnLoaded;
         // Drop the timer when leaving: its handler reaches this panel, so a field holding the timer is a native<->managed
         // cycle the GC cannot see (old Game list pages stayed alive). A new timer is made on the next Loaded.
-        Unloaded += (_, _) => { if (IsLoaded) return; refresh?.Stop(); refresh = null; };
+        Unloaded += (_, _) => { if (IsLoaded) return; if (refresh is not null) { refresh.Stop(); refresh.Tick -= OnStale; refresh = null; } };
         WhileShown.Hook(this, () => { if (Vm is { } vm) vm.Items.CollectionChanged += OnItemsChanged; }, () => { if (Vm is { } vm) vm.Items.CollectionChanged -= OnItemsChanged; });
     }
     private GameListViewModel? Vm => DataContext as GameListViewModel;
@@ -34,12 +34,15 @@ public sealed partial class GameListPanel : UserControl
             foreach (var d in new[] { "any", "easy", "medium", "hard" }) DiffBox.Items.Add(new ComboBoxItem { Content = vm.Text["GlDiff" + d], Tag = d });
             DiffBox.SelectedIndex = 0;
         }
+        if (refresh is not null) { refresh.Stop(); refresh.Tick -= OnStale; }
         refresh = DispatcherQueue.CreateTimer(); refresh.Interval = TimeSpan.FromMinutes(30);
-        refresh.Tick += async (_, _) => { if (Vm is { } v) await v.RefreshIfStaleAsync(); };
+        refresh.Tick += OnStale;
         refresh.Start();
         if (vm.PendingOpen is { } pending) { vm.PendingOpen = null; ShowDetail(true); _ = vm.OpenAsync(pending); }
         await vm.ShowAsync();
+        PaintChartTiles(vm); PaintFeatured(vm); PaintPeriod(vm); // the cards may be the same as last time, the counts not
     }
+    private async void OnStale(Microsoft.UI.Dispatching.DispatcherQueueTimer sender, object args) { if (Vm is { } v) await v.RefreshIfStaleAsync(); }
 
     // Clearing restores every list filter / the draw filters; nothing else (search, chart) changes.
     private void OnClearFilters(object sender, RoutedEventArgs e) => Vm?.ClearFilters();
@@ -264,7 +267,7 @@ public sealed partial class GameListPanel : UserControl
             if (p is ScrollViewer sv) { pageScroll = sv; break; }
         if (pageScroll is not null) pageScroll.ViewChanged += (s, _) =>
         {
-            if (ListArea.Visibility == Visibility.Visible && Vm is { CanShowMore: true } vm && pageScroll.ScrollableHeight - pageScroll.VerticalOffset < 700) vm.ShowMore();
+            if (ListArea.Visibility == Visibility.Visible && Vm is { CanShowMore: true } vm && pageScroll.ScrollableHeight - pageScroll.VerticalOffset < 1400) vm.ShowMore();
         };
     }
 

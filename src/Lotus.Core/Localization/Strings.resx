@@ -4612,7 +4612,7 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="TsAdvancedHint" xml:space="preserve"><value>Mude só o que quiser. Tudo aparece na hora.</value></data>
   <data name="TsCards" xml:space="preserve"><value>Cartões</value></data>
   <data name="TsTuning" xml:space="preserve"><value>Fundo animado</value></data>
-  <data name="TsTuningNone" xml:space="preserve"><value>Escolha um fundo animado em Simples para ajustar as cores e a velocidade aqui.</value></data>
+  <data name="TsTuningNone" xml:space="preserve"><value>Seu tema está com o fundo parado. Escolha um fundo animado para ajustar as cores e a velocidade.</value></data>
   <data name="TsChange" xml:space="preserve"><value>Mudar</value></data>
   <data name="TsAutoColors" xml:space="preserve"><value>Combinar as cores para mim</value></data>
   <data name="TsNone" xml:space="preserve"><value>Nenhuma</value></data>
@@ -4622,4 +4622,8 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="TsSlow" xml:space="preserve"><value>Devagar</value></data>
   <data name="TsNormal" xml:space="preserve"><value>Normal</value></data>
   <data name="TsFast" xml:space="preserve"><value>Rápido</value></data>
+  <data name="TsNow" xml:space="preserve"><value>Cor em uso agora</value></data>
+  <data name="TsAutoDone" xml:space="preserve"><value>Pronto. As cores combinam com a sua cor principal.</value></data>
+  <data name="TsPickBackground" xml:space="preserve"><value>Escolher um fundo</value></data>
+  <data name="GiNoReviews" xml:space="preserve"><value>Ainda sem avaliações</value></data>
 </root>

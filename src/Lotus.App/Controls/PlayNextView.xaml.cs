@@ -9,13 +9,15 @@ public sealed partial class PlayNextView : UserControl
 {
     private PlayNextViewModel? Vm => DataContext as PlayNextViewModel;
     private bool filling;
+    private DateTime day;
+    private string? filled;
     // Hidden when the view sits inside an expander that already shows the title (diary, visual 2.0).
     public bool ShowTitle { get => TitleRow.Visibility == Visibility.Visible; set => TitleRow.Visibility = value ? Visibility.Visible : Visibility.Collapsed; }
     public PlayNextView()
     {
         InitializeComponent();
         DataContextChanged += (_, _) => Fill();
-        Loaded += (_, _) => { Vm?.Refresh(); Fill(); };
+        Loaded += (_, _) => { if (day != DateTime.Today) { day = DateTime.Today; Vm?.Refresh(); } Fill(); }; // the diary refreshes it on every change; here only once a day
         SizeChanged += (_, e) => Arrange(e.NewSize.Width);
     }
 
@@ -23,8 +25,11 @@ public sealed partial class PlayNextView : UserControl
     {
         if (Vm is not { } vm) return;
         filling = true;
-        VibeBox.Items.Clear();
-        foreach (var v in PlayNext.Vibes) VibeBox.Items.Add(new ComboBoxItem { Content = vm.Text["PnVibe" + v + "Label"], Tag = v });
+        if (filled != vm.Text.Language)
+        {
+            filled = vm.Text.Language; VibeBox.Items.Clear();
+            foreach (var v in PlayNext.Vibes) VibeBox.Items.Add(new ComboBoxItem { Content = vm.Text["PnVibe" + v + "Label"], Tag = v });
+        }
         VibeBox.SelectedIndex = Array.IndexOf(PlayNext.Vibes, vm.Vibe);
         filling = false;
         PaintTime();

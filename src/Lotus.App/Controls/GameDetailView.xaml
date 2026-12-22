@@ -54,6 +54,7 @@
      <TextBlock Text="{Binding Text[GiSteamReviews]}" Style="{StaticResource EyebrowStyle}"/>
      <TextBlock Text="{Binding ReviewsLabel}" FontSize="18" FontWeight="SemiBold" Foreground="{ThemeResource GoldBrush}"/>
      <TextBlock Text="{Binding ReviewsText}" Style="{StaticResource CaptionStyle}"/>
+     <TextBlock Text="{Binding Text[GiNoReviews]}" Style="{StaticResource CaptionStyle}" Visibility="{Binding HasReviews, Converter={StaticResource BooleanVisibility}, ConverterParameter=Invert}"/>
     </StackPanel>
    </Border>
    <Border Grid.Column="2" Style="{StaticResource CompactCardStyle}" ToolTipService.ToolTip="{Binding Text[GiDifficultyHint]}">

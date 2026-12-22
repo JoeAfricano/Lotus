@@ -124,7 +124,10 @@ public sealed partial class ContinueCard : UserControl
         if (game is not null) _ = WearAsync(drawing, url, game.CoverPath, ink, play, fade);
         else if (Bleed) PageChanged?.Invoke(this, page);
     }
-    private static LinearGradientBrush Fade(Color page) => HomeMotion.Gradient(new(0, 0), new(0, 1), (0.4, Color.FromArgb(0, page.R, page.G, page.B)), (0.78, Color.FromArgb(0xD9, page.R, page.G, page.B)), (1, page));
+    private static LinearGradientBrush Fade(Color page) => ThemePalette.Element == ElementTheme.Light
+        // Light page: the pale color starts under the words and buttons, which stay on the dark photo.
+        ? HomeMotion.Gradient(new(0, 0), new(0, 1), (0.82, Color.FromArgb(0, page.R, page.G, page.B)), (0.95, Color.FromArgb(0xD9, page.R, page.G, page.B)), (1, page))
+        : HomeMotion.Gradient(new(0, 0), new(0, 1), (0.4, Color.FromArgb(0, page.R, page.G, page.B)), (0.78, Color.FromArgb(0xD9, page.R, page.G, page.B)), (1, page));
     private static BitmapImage Art(Uri uri, Image img, Image under)
     {
         var bmp = new BitmapImage(uri) { DecodePixelWidth = 640 };

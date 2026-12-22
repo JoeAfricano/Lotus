@@ -14,9 +14,25 @@ public sealed partial class DiaryPanel : UserControl
     public DiaryPanel()
     {
         InitializeComponent();
-        Loaded += (_, _) => { Render(); PaintShowcase(); };
-        DataContextChanged += (_, _) => { if (Vm is { } vm) { vm.PropertyChanged -= OnVm; vm.PropertyChanged += OnVm; vm.Showcase.CollectionChanged -= OnShowcaseChanged; vm.Showcase.CollectionChanged += OnShowcaseChanged; Render(); PaintShowcase(); } };
-        Unloaded += (_, _) => { if (Vm is { } vm) { vm.PropertyChanged -= OnVm; vm.Showcase.CollectionChanged -= OnShowcaseChanged; } };
+        Loaded += (_, _) => { Hook(); Render(); PaintShowcase(); };
+        // The page is kept between visits: listen again each time it shows (once was not enough: from the second visit on,
+        // changes no longer reached the chips and the level).
+        DataContextChanged += (_, _) => { if (IsLoaded) { Hook(); Render(); } };
+        WhileShown.Hook(this, Hook, Unhook);
+    }
+
+    private DiaryViewModel? hooked;
+    private void Hook()
+    {
+        if (ReferenceEquals(hooked, Vm)) return;
+        Unhook();
+        if (Vm is not { } vm) return;
+        hooked = vm; vm.PropertyChanged += OnVm; vm.Showcase.CollectionChanged += OnShowcaseChanged;
+    }
+    private void Unhook()
+    {
+        if (hooked is not { } vm) return;
+        hooked = null; vm.PropertyChanged -= OnVm; vm.Showcase.CollectionChanged -= OnShowcaseChanged;
     }
 
     private void OnVm(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
@@ -52,6 +68,7 @@ public sealed partial class DiaryPanel : UserControl
         vm.Section = id;
     }
 
+    private string? shownAvatar, shownChips;
     private void Render()
     {
         if (Vm is not { } vm) return;
@@ -59,7 +76,8 @@ public sealed partial class DiaryPanel : UserControl
         Picture.Visibility = FullPicture.Visibility = Visibility.Collapsed;
         if (vm.Avatar is { Length: > 0 } a && File.Exists(a))
         {
-            FullPictureBrush.ImageSource = PictureBrush.ImageSource = new BitmapImage(new Uri(a)) { DecodePixelWidth = 200 };
+            var stamp = a + File.GetLastWriteTimeUtc(a).Ticks; // decode the picture again only when it changed
+            if (shownAvatar != stamp) { shownAvatar = stamp; FullPictureBrush.ImageSource = PictureBrush.ImageSource = new BitmapImage(new Uri(a)) { DecodePixelWidth = 200 }; }
             Picture.Visibility = FullPicture.Visibility = Visibility.Visible;
         }
         PaintHeader();
@@ -134,6 +152,12 @@ public sealed partial class DiaryPanel : UserControl
     private void BuildChips()
     {
         if (Vm is not { } vm) return;
+        // Five menus with every genre, store and year: built again only when one of them changed.
+        static string Of(IReadOnlyList<DiaryTab> tabs, string? current) => string.Join(",", tabs.Select(t => t.Id + t.Label + t.Count)) + ">" + current;
+        var signature = string.Join("|", vm.Text.Language, Of(vm.GenreOptions, vm.Genre), Of(vm.PlatformOptions, vm.Platform), Of(vm.StoreOptions, vm.Store), Of(vm.RatingOptions, vm.RatingBand), Of(vm.YearOptions, vm.Year),
+            string.Join(",", vm.SavedFilters.Select(f => f.ToString())), vm.HasFilters, vm.Tab);
+        if (signature == shownChips && FilterChips.Children.Count > 0) return;
+        shownChips = signature;
         FilterChips.Children.Clear();
         Chip(vm.Text["DyFilterGenre"], vm.GenreOptions, vm.Genre, v => vm.Genre = v, "genre");
         Chip(vm.Text["DyFilterPlatform"], vm.PlatformOptions, vm.Platform, v => vm.Platform = v, "platform");

@@ -41,6 +41,13 @@ public sealed partial class SectionPage : Page
         InitializeComponent();
         // Light mode drops the frame's content without a navigation, so OnNavigatedFrom never runs for that page:
         // stop listening to the shell when the page leaves the screen too, or the shell keeps the old page alive.
+        // A tab chosen while the page was off screen (route set before it shows) kept the old one lit: light it again here.
+        Loaded += (_, _) =>
+        {
+            synchronizing = true;
+            try { foreach (var bar in new SelectorBar?[] { OptimizeTabs, PerformanceTabs }) if (bar?.SelectedItem is { } on) { bar.SelectedItem = null; bar.SelectedItem = on; } }
+            finally { synchronizing = false; }
+        };
         Unloaded += (_, _) => { if (!IsLoaded) { StopRouteWatch(); if (!kept) UnhookLists(this); } };
 #if DEBUG
         lock (Live) { Live.RemoveAll(w => !w.TryGetTarget(out _)); Live.Add(new(this)); }
@@ -223,11 +230,18 @@ public sealed partial class SectionPage : Page
         owner.Unloaded += off;
     }
     private void OnHomeShelfLoaded(object sender, RoutedEventArgs e) => WatchDiary((FrameworkElement)sender, PaintHomeShelf);
+    // Same covers as last time: only the entries behind them are renewed (nothing is decoded again).
+    private string? shownShelf;
+    private IReadOnlyList<Lotus.Core.Diary.DiaryEntry> shelfEntries = [];
+    private void RefreshShelf(IReadOnlyList<Lotus.Core.Diary.DiaryCard> cards) => shelfEntries = [.. cards.Select(c => c.Entry)];
     private void PaintHomeShelf()
     {
         if (MainWindow.Shell?.DiaryPage is not { } d || HomeShelfRow is null || HomeShelf is null) return;
         var cards = d.Shelf(10);
         HomeShelf.Visibility = cards.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        var drawing = d.Text.Language + string.Join("|", cards.Select(c => $"{c.Entry.Key};{c.Name};{c.Cover};{c.StatusKey}"));
+        if (drawing == shownShelf && HomeShelfRow.Children.Count == cards.Count) { RefreshShelf(cards); return; }
+        shownShelf = drawing; shelfEntries = [.. cards.Select(c => c.Entry)];
         HomeShelfRow.Children.Clear();
         var converter = new DiaryBrushConverter();
         foreach (var card in cards)
@@ -256,7 +270,7 @@ public sealed partial class SectionPage : Page
             var button = new Button { Content = grid, Style = (Style)Application.Current.Resources["CardButtonStyle"] };
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, card.Name);
             ToolTipService.SetToolTip(button, card.Name);
-            var entry = card.Entry; button.Click += (_, _) => MainWindow.Shell?.OpenDiaryEditor(entry);
+            var place = HomeShelfRow.Children.Count; button.Click += (_, _) => { if (place < shelfEntries.Count) MainWindow.Shell?.OpenDiaryEditor(shelfEntries[place]); };
             HomeShelfRow.Children.Add(button);
         }
     }

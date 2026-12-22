@@ -32,6 +32,7 @@ public sealed partial class PowerProfilesPanel : UserControl
 
     // "O que acontece quando você joga": Perfil Jogo as a three-step timeline built from the switches the player left on;
     // Perfil Diário as normal use. Each item opens to say why and what to honestly expect.
+    private string? shownPlan;
     private void RenderPlan()
     {
         if (DataContext is not Lotus.Core.Optimization.PowerProfilesViewModel vm) return;
@@ -45,10 +46,14 @@ public sealed partial class PowerProfilesPanel : UserControl
         AdjustButton.Visibility = game ? Visibility.Visible : Visibility.Collapsed;
         PowerRow.Visibility = game ? Visibility.Collapsed : Visibility.Visible;
         ScanLink.Content = t["PfSeeScan"];
+        var s = vm.BoostState?.Invoke() ?? (true, true, true, true, true, true);
+        // Up to nine expanders: built again only when the plan changed (they were made twice on every visit).
+        var signature = $"{t.Language}|{game}|{s.Power}|{s.Notifications}|{s.Recording}|{s.Memory}|{s.Priority}";
+        if (signature == shownPlan) { RenderBadge(); return; }
+        shownPlan = signature;
         GameTimeline.Children.Clear();
         if (game)
         {
-            var s = vm.BoostState?.Invoke() ?? (true, true, true, true, true, true);
             GameTimeline.Children.Add(Stage("1", t["PfStageOpen"]));
             if (s.Power) GameTimeline.Children.Add(Item("", t["BoPower"], t["PfWhyPower"]));
             if (s.Notifications) GameTimeline.Children.Add(Item("", t["BoNotifications"], t["PfWhyNotifications"]));

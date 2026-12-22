@@ -4612,7 +4612,7 @@ Your games and Windows are not changed.</value></data>
   <data name="TsAdvancedHint" xml:space="preserve"><value>Change only what you want. Everything shows right away.</value></data>
   <data name="TsCards" xml:space="preserve"><value>Cards</value></data>
   <data name="TsTuning" xml:space="preserve"><value>Animated background</value></data>
-  <data name="TsTuningNone" xml:space="preserve"><value>Pick an animated background under Simple to adjust its colors and speed here.</value></data>
+  <data name="TsTuningNone" xml:space="preserve"><value>Your theme has a still background. Pick an animated one to adjust its colors and speed.</value></data>
   <data name="TsChange" xml:space="preserve"><value>Change</value></data>
   <data name="TsAutoColors" xml:space="preserve"><value>Match the colors for me</value></data>
   <data name="TsNone" xml:space="preserve"><value>None</value></data>
@@ -4622,4 +4622,8 @@ Your games and Windows are not changed.</value></data>
   <data name="TsSlow" xml:space="preserve"><value>Slow</value></data>
   <data name="TsNormal" xml:space="preserve"><value>Normal</value></data>
   <data name="TsFast" xml:space="preserve"><value>Fast</value></data>
+  <data name="TsNow" xml:space="preserve"><value>Color in use now</value></data>
+  <data name="TsAutoDone" xml:space="preserve"><value>Done. The colors match your main color.</value></data>
+  <data name="TsPickBackground" xml:space="preserve"><value>Pick a background</value></data>
+  <data name="GiNoReviews" xml:space="preserve"><value>No reviews yet</value></data>
 </root>
