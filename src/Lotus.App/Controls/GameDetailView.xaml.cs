@@ -108,12 +108,23 @@ public sealed partial class GameDetailView : UserControl
         var want = shownArt; var done = false;
         void Next() { if (done || shownArt != want) return; done = true; artTimer?.Stop(); if (next.Count > 0) ShowArt(next[0], next[1..]); }
         var bmp = new BitmapImage { DecodePixelWidth = 1600, UriSource = uri };
-        bmp.ImageOpened += (_, _) => { if (done || shownArt != want) return; done = true; artTimer?.Stop(); Fade(HeroArt, 1, 600); Zoom(HeroArt); };
+        bmp.ImageOpened += (_, _) => { if (done || shownArt != want) return; done = true; artTimer?.Stop(); Fade(HeroArt, 1, 600); Zoom(HeroArt); _ = WearAsync(url, want); };
         bmp.ImageFailed += (_, _) => Next();
         HeroArt.Source = bmp;
         artTimer = DispatcherQueue.CreateTimer(); artTimer.Interval = TimeSpan.FromSeconds(6); artTimer.IsRepeating = false;
         artTimer.Tick += (_, _) => Next();
         artTimer.Start();
+    }
+
+    // The page of the game wears the color of its art (eyebrow and Jogar), like Home.
+    private async Task WearAsync(string art, string? want)
+    {
+        if (!ArtColor.Allowed) return;
+        var found = await ArtColor.OfAsync(art);
+        if (shownArt != want) return;
+        if (found is not { } color) { HeroInk.Color = Windows.UI.Color.FromArgb(255, 0xF5, 0x8B, 0xB7); ArtColor.Undress(PlayButton); return; } // grey art: the theme's own colors
+        HeroInk.Color = Lotus.Core.Themes.ArtPalette.OnArt(color).ToColor();
+        ArtColor.Dress(PlayButton, color);
     }
 
     private void OnBack(object sender, RoutedEventArgs e) => BackRequested?.Invoke(this, EventArgs.Empty);

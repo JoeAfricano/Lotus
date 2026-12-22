@@ -92,7 +92,7 @@ public sealed partial class SectionPage : Page
             ContinueCard.Unloaded += off;
             await games.EnsureLoadedAsync();
         }
-        ContinueCard?.Show(vm);
+        ContinueCard?.Show(vm); HomeStatusCards?.Show(vm);
     }
     // Meus Jogos: the "Último jogado" band (hidden until a game has been played through Lotus).
     private async void OnSpotlightLoaded(object sender, RoutedEventArgs e)
@@ -115,6 +115,14 @@ public sealed partial class SectionPage : Page
         if (DataContext is SectionViewModel { GameDetails: { } details }) details.Pending = game;
         shell?.NavigateCommand.Execute("games");
     }
+    // Home wears the color of the game's art (the hero already fades into it).
+    private Windows.UI.Color? homeColor;
+    private void OnHomeColor(object? sender, Windows.UI.Color color)
+    {
+        homeColor = color;
+        if (ShowHome) Background = new Microsoft.UI.Xaml.Media.SolidColorBrush(color);
+    }
+    private void OnHomeStatusLoaded(object sender, RoutedEventArgs e) { if (DataContext is SectionViewModel vm) HomeStatusCards?.Show(vm); }
     private void OnReadinessLoaded(object sender, RoutedEventArgs e) { if (DataContext is SectionViewModel vm) ReadinessCard?.Attach(vm); }
 
     private static (List<Controls.HomeBanner.Slide> Slides, DateTime At)? bannerCache;
@@ -414,7 +422,7 @@ public sealed partial class SectionPage : Page
             ShowFaq = ShowSettings && shell.SettingsCategoryIndex == 4; ShowBackup = ShowSettings && shell.SettingsCategoryIndex == 5; ShowUpdates = ShowSettings && shell.SettingsCategoryIndex == 6;
             Bindings.Update();
             PageHeader.Visibility = ShowHome ? Visibility.Collapsed : Visibility.Visible;
-            Background = new Microsoft.UI.Xaml.Media.SolidColorBrush(ShowHome ? Controls.ContinueCard.PageColor() : Microsoft.UI.Colors.Transparent); // Home: one solid color so the hero fades into it
+            Background = new Microsoft.UI.Xaml.Media.SolidColorBrush(ShowHome ? homeColor ?? Controls.ContinueCard.PageColor() : Microsoft.UI.Colors.Transparent); // Home: one solid color so the hero fades into it
             if (ShowOptimize) OptimizeTabs.SelectedItem = OptimizeTabs.Items[shell.OptimizeTabIndex];
             if (ShowPerformance) PerformanceTabs.SelectedItem = PerformanceTabs.Items[shell.PerformanceTabIndex];
             if (ShowSettings) SyncSettingsTabs(shell);
@@ -520,14 +528,15 @@ public sealed partial class SectionPage : Page
         // Home: the hero bleeds to the page edges; the readiness card floats on the art, or goes under it when narrow (~1000 px).
         if (HomeTop is not null && HomeSide is not null && HomeTiles is not null)
         {
+            // The hero reaches the window's edges on wide screens too: the page's side margins are given back to it.
             HomeTop.Margin = new Thickness(-pad.Left, -pad.Top, -pad.Right, 0);
             var narrow = e.NewSize.Width < 1000;
-            Grid.SetRow(HomeSide, narrow ? 1 : 0);
-            HomeSide.Width = narrow ? double.NaN : 340;
-            HomeSide.HorizontalAlignment = narrow ? HorizontalAlignment.Stretch : HorizontalAlignment.Right;
-            HomeSide.Margin = narrow ? new Thickness(pad.Left, 0, pad.Right, 24) : new Thickness(0, 28, pad.Right, 0); // narrow: room before "Seus jogos"
-            ReadinessCard?.SetCompact(narrow);
-            if (ContinueCard is not null) { ContinueCard.Height = narrow ? 430 : 540; ContinueCard.Tight = narrow; } // narrow: the readiness card goes under the art, so no tall empty band
+            HomeSide.Margin = new Thickness(pad.Left, narrow ? 0 : -92, pad.Right, 0);
+            // Narrow: readiness on its own line, the three short answers under it (one per line on a very small window).
+            HomeStatusColumn.Width = narrow ? new GridLength(0) : new GridLength(7, GridUnitType.Star); HomeStatusRow.ColumnSpacing = narrow ? 0 : 16;
+            Grid.SetRow(HomeStatusCards, narrow ? 1 : 0); Grid.SetColumn(HomeStatusCards, narrow ? 0 : 1); HomeStatusCards.SetStacked(e.NewSize.Width < 700);
+            ReadinessCard?.SetCompact(e.NewSize.Width < 700);
+            if (ContinueCard is not null) { ContinueCard.Height = narrow ? 430 : 560; ContinueCard.Tight = narrow; } // narrow: the cards go under the art, so no tall empty band
             // The companion invitation is paused for 1.8; the remaining shortcut fills the row.
             Grid.SetColumnSpan(HomeGameList, 2);
         }

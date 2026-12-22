@@ -1553,12 +1553,12 @@ Não foi possível medir agora. Tente de novo em alguns segundos.</value></data>
   <data name="RdGreat" xml:space="preserve"><value>Tudo pronto para jogar</value></data>
   <data name="RdGood" xml:space="preserve"><value>Dá para jogar bem</value></data>
   <data name="RdBusy" xml:space="preserve"><value>Seu PC está ocupado agora</value></data>
-  <data name="RdAllClear" xml:space="preserve"><value>Memória folgada e sistema tranquilo. Bom momento para uma partida.</value></data>
-  <data name="RdMemory" xml:space="preserve"><value>A memória está quase cheia. Fechar programas abertos ajuda o jogo a rodar liso.</value></data>
-  <data name="RdHeavy" xml:space="preserve"><value>O {0} está usando {1}. O perfil Jogo baixa a prioridade dele enquanto você joga; fechar libera mais memória.</value></data>
-  <data name="RdCpu" xml:space="preserve"><value>O processador está trabalhando bastante. Veja o que está pesando em Desempenho.</value></data>
-  <data name="RdGpuHot" xml:space="preserve"><value>A placa de vídeo está quente. Confira as ventoinhas e a temperatura em Desempenho.</value></data>
-  <data name="RdDisk" xml:space="preserve"><value>Pouco espaço livre no disco. Jogos e shaders precisam de folga.</value></data>
+  <data name="RdAllClear" xml:space="preserve"><value>Memória folgada e sistema tranquilo.</value></data>
+  <data name="RdMemory" xml:space="preserve"><value>A memória está quase cheia. Fechar programas ajuda o jogo.</value></data>
+  <data name="RdHeavy" xml:space="preserve"><value>O {0} está usando {1} de memória.</value></data>
+  <data name="RdCpu" xml:space="preserve"><value>O processador está ocupado com outra coisa.</value></data>
+  <data name="RdGpuHot" xml:space="preserve"><value>A placa de vídeo está quente.</value></data>
+  <data name="RdDisk" xml:space="preserve"><value>Pouco espaço livre no disco.</value></data>
   <data name="RdFreeMemory" xml:space="preserve"><value>Liberar memória</value></data>
   <data name="RdSeeLive" xml:space="preserve"><value>Ver ao vivo</value></data>
   <data name="RdCleanDisk" xml:space="preserve"><value>Limpar espaço</value></data>
@@ -1910,7 +1910,7 @@ Não foi possível medir agora. Tente de novo em alguns segundos.</value></data>
   <data name="PfDecideBody" xml:space="preserve"><value>Confira o impacto de cada ação. Um perfil não garante aumento de FPS. A restauração respeita mudanças feitas depois.</value></data>
   <data name="OptActivity" xml:space="preserve"><value>Atividade</value></data>
   <data name="OptNoActivity" xml:space="preserve"><value>Nenhuma alteração registrada</value></data>
-  <data name="OptNoActivityHint" xml:space="preserve"><value>As ações aparecem aqui depois de uma confirmação.</value></data>
+  <data name="OptNoActivityHint" xml:space="preserve"><value>Quando você aplicar um perfil, cada mudança no Windows aparece aqui e pode ser desfeita. O perfil Jogo, por exemplo, usa Alto desempenho e silencia as notificações enquanto você joga.</value></data>
   <data name="OptConflictNote" xml:space="preserve"><value>Se algo mudou desde a alteração, o Lotus explica o que mudou e pede revisão antes de restaurar. Nada é sobrescrito em silêncio.</value></data>
   <data name="GmTabLibrary" xml:space="preserve"><value>Biblioteca</value></data>
   <data name="GmTabOverlay" xml:space="preserve"><value>Overlay</value></data>
@@ -4590,4 +4590,24 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="TsSeed8" xml:space="preserve"><value>Roxo</value></data>
   <data name="TsSeed9" xml:space="preserve"><value>Pink</value></data>
   <data name="TsSeed10" xml:space="preserve"><value>Cinza</value></data>
+  <data name="HsSaves" xml:space="preserve"><value>Seus saves</value></data>
+  <data name="HsSavesOn" xml:space="preserve"><value>Protegidos</value></data>
+  <data name="HsSavesOff" xml:space="preserve"><value>Sem cópia</value></data>
+  <data name="HsSavesOffHint" xml:space="preserve"><value>Proteja o progresso de {0}</value></data>
+  <data name="HsSavesLast" xml:space="preserve"><value>Última cópia {0}</value></data>
+  <data name="HsSavesNone" xml:space="preserve"><value>A primeira cópia vem depois da próxima partida</value></data>
+  <data name="HsSavesOpen" xml:space="preserve"><value>Backup de saves</value></data>
+  <data name="HsSavesOpenHint" xml:space="preserve"><value>Guarde o progresso dos seus jogos</value></data>
+  <data name="HsProfile" xml:space="preserve"><value>Perfil do PC</value></data>
+  <data name="HsProfileOn" xml:space="preserve"><value>Perfil {0}</value></data>
+  <data name="HsProfileOnHint" xml:space="preserve"><value>Em uso agora</value></data>
+  <data name="HsProfileNone" xml:space="preserve"><value>Nenhum ativo</value></data>
+  <data name="HsProfileNoneHint" xml:space="preserve"><value>Deixe o PC pronto em um clique</value></data>
+  <data name="HsDiary" xml:space="preserve"><value>Meu diário</value></data>
+  <data name="HsDiaryLine" xml:space="preserve"><value>{0} zerados · {1} jogadas</value></data>
+  <data name="HsToday" xml:space="preserve"><value>hoje</value></data>
+  <data name="HsYesterday" xml:space="preserve"><value>ontem</value></data>
+  <data name="HsDaysAgo" xml:space="preserve"><value>há {0} dias</value></data>
+  <data name="RdDetails" xml:space="preserve"><value>Ver check-up</value></data>
+  <data name="GmHours" xml:space="preserve"><value>{0} jogadas</value></data>
 </root>

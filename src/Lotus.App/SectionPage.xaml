@@ -7,14 +7,20 @@
     <!-- Visual 3.0: the last game's art runs edge to edge; the readiness score floats over it on the right -->
     <Grid x:Name="HomeTop" Margin="-32,-24,-32,0" RowSpacing="16">
      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-     <controls:ContinueCard x:Name="ContinueCard" Bleed="True" Loaded="OnContinueLoaded" DetailsRequested="OnContinueDetails" Height="540"/>
-     <StackPanel x:Name="HomeSide" Width="340" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,28,32,0" Spacing="16">
+     <controls:ContinueCard x:Name="ContinueCard" Bleed="True" Loaded="OnContinueLoaded" DetailsRequested="OnContinueDetails" PageChanged="OnHomeColor" Height="560"/>
+     <!-- One row over the end of the art: PC readiness (big number) and three short answers -->
+     <StackPanel x:Name="HomeSide" Grid.Row="1" Margin="32,-92,32,0" Spacing="16">
       <controls:GuidedSetupCard DataContext="{Binding Guided}" NavigateRequested="OnGuidedNavigate"/>
-      <controls:ReadinessCard x:Name="ReadinessCard" Loaded="OnReadinessLoaded" NavigateRequested="OnGuidedNavigate" Visibility="{Binding Guided.ShowReady, Converter={StaticResource BooleanVisibility}}"/>
+      <Grid x:Name="HomeStatusRow" ColumnSpacing="16" RowSpacing="12">
+       <Grid.ColumnDefinitions><ColumnDefinition Width="5*"/><ColumnDefinition x:Name="HomeStatusColumn" Width="7*"/></Grid.ColumnDefinitions>
+       <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+       <controls:ReadinessCard x:Name="ReadinessCard" Loaded="OnReadinessLoaded" NavigateRequested="OnGuidedNavigate" Visibility="{Binding Guided.ShowReady, Converter={StaticResource BooleanVisibility}}"/>
+       <controls:HomeStatus x:Name="HomeStatusCards" Grid.Column="1" Loaded="OnHomeStatusLoaded"/>
+      </Grid>
      </StackPanel>
     </Grid>
     <!-- Your games and the full-width Game list shortcut. -->
-    <StackPanel x:Name="HomeBelow" Spacing="24" Margin="0,-28,0,0">
+    <StackPanel x:Name="HomeBelow" Spacing="24" Margin="0,4,0,0">
      <StackPanel x:Name="HomeGamesBlock" Spacing="12">
     <!-- Your games: quick shortcuts; the cover opens My Games, Play starts the game -->
     <Grid ColumnSpacing="12" Margin="0,8,0,0" Visibility="{Binding Games.HasFeatured, Converter={StaticResource BooleanVisibility}}">
@@ -34,7 +40,7 @@
      <ItemsControl.ItemsPanel><ItemsPanelTemplate><VariableSizedWrapGrid Orientation="Horizontal" ItemWidth="182" ItemHeight="290" app:Fit.MinItemWidth="182"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
      <ItemsControl.ItemTemplate><DataTemplate>
       <StackPanel Spacing="8" Margin="0,0,14,0">
-      <Grid Height="224" CornerRadius="16" Background="{ThemeResource HeroBrush}" BorderBrush="{ThemeResource CardBorderBrush}" BorderThickness="1" app:Motion.Hover="1.04" Tapped="OnHomeGameTapped">
+      <Grid Height="224" CornerRadius="16" Background="{ThemeResource HeroBrush}" BorderBrush="{ThemeResource CardBorderBrush}" BorderThickness="1.5" app:Motion.Hover="1.05" Tapped="OnHomeGameTapped">
        <Image Source="{Binding Name, Converter={StaticResource FallbackCover}}" Stretch="UniformToFill" Visibility="{Binding CoverPath, Converter={StaticResource PresenceVisibility}, ConverterParameter=Invert}" AutomationProperties.AccessibilityView="Raw"/>
        <TextBlock Text="{Binding Initials}" FontFamily="Georgia" FontSize="32" FontWeight="SemiBold" Foreground="#FFF6F9" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding CoverPath, Converter={StaticResource PresenceVisibility}, ConverterParameter=Invert}"/>
        <Border Visibility="{Binding CoverPath, Converter={StaticResource PresenceVisibility}}"><Border.Background><ImageBrush ImageSource="{Binding CoverPath, Converter={StaticResource CoverImage}}" Stretch="UniformToFill"/></Border.Background></Border>
@@ -44,7 +50,7 @@
        </Button>
       </Grid>
       <!-- Name and store under the cover (design: GameCard) -->
-      <StackPanel Spacing="1" Padding="2,0"><TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis" MaxLines="1"/><TextBlock Text="{Binding Store}" Style="{StaticResource CaptionStyle}" FontSize="12"/></StackPanel>
+      <StackPanel Spacing="1" Padding="2,0"><TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis" MaxLines="1"/><TextBlock Text="{Binding Under}" Style="{StaticResource CaptionStyle}" FontSize="12"/></StackPanel>
       </StackPanel>
      </DataTemplate></ItemsControl.ItemTemplate>
     </ItemsControl>

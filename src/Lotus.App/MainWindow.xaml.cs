@@ -102,6 +102,14 @@ public sealed partial class MainWindow : Window
         diaryPage = new Lotus.Core.Diary.DiaryViewModel(diary, text, preferences);
         diaryPage.Deals = new Lotus.Core.Diary.DiaryDealsViewModel(diary, catalog, text, ex => Serilog.Log.Warning(ex, "Diary deals"));
         diaryEditor = new Lotus.Core.Diary.DiaryEditorViewModel(diary, text);
+        // Hours on covers and on Home: the longer of the diary's own count and Steam's (read once, again every 10 minutes).
+        IReadOnlyDictionary<string, int> steamMinutes = new Dictionary<string, int>(); var steamReadAt = DateTimeOffset.MinValue;
+        Lotus.Core.Games.GameCard.HoursOf = g =>
+        {
+            if (g.Store == Lotus.Core.Games.GameStores.Steam && DateTimeOffset.Now - steamReadAt > TimeSpan.FromMinutes(10)) { steamReadAt = DateTimeOffset.Now; steamMinutes = Lotus.Infrastructure.Games.SteamPlaytime.Read(); }
+            var minutes = Math.Max(diary.Get(Lotus.Core.Diary.DiaryGames.KeyFor(g))?.Minutes ?? 0, g.Store == Lotus.Core.Games.GameStores.Steam ? steamMinutes.GetValueOrDefault(g.Id) : 0);
+            return minutes > 0 ? text.Format("GmHours", Lotus.Core.Diary.DiaryText.Hours(minutes)) : null;
+        };
         diaryEditor.Resume = resume;
         diary.Changed += (_, _) => DispatcherQueue.TryEnqueueSafe(ShowDiaryLevel);
         diary.ProgressChanged += (_, _) => DispatcherQueue.TryEnqueueSafe(ShowDiaryLevel);
@@ -572,6 +580,17 @@ public sealed partial class MainWindow : Window
         if (Application.Current.Resources["NavigationViewSelectionIndicatorForeground"] is SolidColorBrush indicator)
             indicator.Color = Navigation.SelectedItem is null ? Microsoft.UI.Colors.Transparent : ((SolidColorBrush)Application.Current.Resources["RoseBrush"]).Color;
         updatingNavigation = false;
+        // The menu answers at once; the page itself comes on the next free moment. Passing quickly through several items
+        // then builds only the one where the player stopped, instead of all of them in a row.
+        if (force || displayedSectionId is null) { ShowPage(force); return; }
+        if (routeQueued) return;
+        routeQueued = true;
+        if (!DispatcherQueue.TryEnqueueSafe(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () => { routeQueued = false; if (initialized) ShowPage(false); })) routeQueued = false;
+    }
+    private bool routeQueued;
+    private void ShowPage(bool force)
+    {
+        var group = ViewModel.SelectedSection.Id;
         if (force || displayedSectionId != group)
         {
             if (force) ReleasePages(); // language, theme, welcome or light mode: build the pages again

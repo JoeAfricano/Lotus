@@ -142,6 +142,8 @@ public sealed class TelemetryTests(ITestOutputHelper output)
         await Until(() => dispatcher.Actions.Count > 0);
         var snapshot = vm.Snapshot; vm.SetActive(false); dispatcher.Drain(); Assert.Same(snapshot, vm.Snapshot);
         await Until(() => !service.IsRunning); Assert.Equal(0, service.ConsumerCount);
+        Assert.NotEmpty(vm.History.Points); // the last minute stays for the next visit
+        vm.SetActive(true); Assert.Null(vm.Snapshot); Assert.Equal("—", vm.CpuPercent); Assert.NotEmpty(vm.History.Points); vm.SetActive(false);
     }
     [Fact] public async Task MissingSnapshotsNeverDisplayInventedValues()
     {

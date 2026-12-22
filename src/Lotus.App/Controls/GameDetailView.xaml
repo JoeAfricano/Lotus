@@ -10,11 +10,11 @@
     <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE72B;" FontSize="13"/><TextBlock Text="{Binding Text[GiBack]}"/></StackPanel>
    </Button>
    <StackPanel VerticalAlignment="Bottom" Padding="28,0,28,24" Spacing="8">
-    <TextBlock Text="{Binding Genres}" Style="{StaticResource EyebrowStyle}" Foreground="#F58BB7"/>
+    <TextBlock Text="{Binding Genres}" Style="{StaticResource EyebrowStyle}"><TextBlock.Foreground><SolidColorBrush x:Name="HeroInk" Color="#F58BB7"/></TextBlock.Foreground></TextBlock>
     <TextBlock Text="{Binding Title}" FontSize="40" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
     <TextBlock Style="{StaticResource CaptionStyle}" FontSize="14"><Run Text="{Binding Release}"/><Run Text="   "/><Run Text="{Binding Studio}"/></TextBlock>
     <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,6,0,0">
-     <Button Click="OnPlay" Style="{StaticResource PrimaryButtonStyle}" MinHeight="44" Visibility="{Binding CanPlay, Converter={StaticResource BooleanVisibility}}" AutomationProperties.AutomationId="detail-play" AutomationProperties.Name="{Binding Text[GiPlay]}">
+     <Button x:Name="PlayButton" Click="OnPlay" Style="{StaticResource PrimaryButtonStyle}" MinHeight="44" Visibility="{Binding CanPlay, Converter={StaticResource BooleanVisibility}}" AutomationProperties.AutomationId="detail-play" AutomationProperties.Name="{Binding Text[GiPlay]}">
       <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xF5B0;" FontSize="14"/><TextBlock Text="{Binding Text[GiPlay]}"/></StackPanel>
      </Button>
      <Button Click="OnStore" Style="{StaticResource SoftButtonStyle}" MinHeight="44" Visibility="{Binding StoreUrl, Converter={StaticResource PresenceVisibility}}" AutomationProperties.Name="{Binding Text[GiStore]}">

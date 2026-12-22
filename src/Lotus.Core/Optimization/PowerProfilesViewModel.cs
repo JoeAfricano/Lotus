@@ -71,6 +71,7 @@ public sealed class PowerProfilesViewModel : ObservableObject
     // When the latest application happened, for the undo confirmation ("" when unknown).
     public string UndoBatchDate => AppliedBatch is { } batch && AllPlans().Where(x => x.Plan.Batch == batch).Select(x => x.Plan.CreatedUtc).DefaultIfEmpty().Max() is { } when && when != default
         ? when.ToLocalTime().ToString("g", System.Globalization.CultureInfo.GetCultureInfo(Text.Language)) : "";
+    public string? AppliedProfileId => LastBatch().Select(x => x.Plan.ProfileId).FirstOrDefault(p => p is not null); // the profile in use, or null
     public bool CanEdit => !busy;
     // Restore tab: what the profiles really changed on this PC (plans that were only previewed stay out).
     public IEnumerable<ActivityRow> Activity => Operations.Where(o => o.Plan.Stage is not (OperationStage.Planned or OperationStage.NoChange))

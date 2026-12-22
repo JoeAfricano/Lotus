@@ -112,7 +112,7 @@
      <!-- Name, store and shader state under the cover; fixed height so every row lines up -->
      <StackPanel Grid.Row="1" Spacing="2" Padding="2,0" Height="58">
       <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis" MaxLines="1" ToolTipService.ToolTip="{Binding Name}"/>
-      <TextBlock Text="{Binding Store}" FontSize="12" Foreground="{ThemeResource MutedBrush}" TextTrimming="CharacterEllipsis"/>
+      <TextBlock FontSize="12" Foreground="{ThemeResource MutedBrush}" TextTrimming="CharacterEllipsis"><Run Text="{Binding Store}"/><Run Text="{Binding HoursLine}"/></TextBlock>
       <TextBlock Text="{Binding ShaderLabel}" FontSize="12" Foreground="{ThemeResource MutedBrush}" TextTrimming="CharacterEllipsis" Visibility="{Binding ShaderLabel, Converter={StaticResource PresenceVisibility}}" ToolTipService.ToolTip="{Binding ShaderLabel}"/>
      </StackPanel>
     </Grid>

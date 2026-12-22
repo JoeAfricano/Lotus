@@ -36,6 +36,7 @@ public sealed class MonitoringViewModel(HardwareMonitoringService service, IText
     public string CpuSource => snapshot?.Cpu.TotalUtilizationPercent.Source ?? "GetSystemTimes";
     public string MemorySource => snapshot?.Memory.UsedPhysicalPercent.Source ?? "GlobalMemoryStatusEx";
     private CultureInfo Culture => CultureInfo.GetCultureInfo(text.Language);
+    private readonly Dictionary<string, GpuViewModel> knownGpus = []; // keeps each card's last minute between visits
     public event EventHandler? Updated;
 
     public void SetActive(bool active)
@@ -44,7 +45,9 @@ public sealed class MonitoringViewModel(HardwareMonitoringService service, IText
         Interlocked.Increment(ref generation);
         if (active)
         {
-            History.Clear(); Gpus.Clear(); snapshot = null;
+            // The last minute of charts survives a visit to another page (each point has its real time, so a pause shows as a
+            // gap); the numbers wait for a fresh reading.
+            Gpus.Clear(); snapshot = null;
             lease = service.Subscribe(Receive);
         }
         else
@@ -76,7 +79,7 @@ public sealed class MonitoringViewModel(HardwareMonitoringService service, IText
             foreach (var gpu in next.Gpu.Devices)
             {
                 var vm = Gpus.FirstOrDefault(g => g.Id == gpu.Id);
-                if (vm is null) { vm = new GpuViewModel(gpu, text); Gpus.Add(vm); }
+                if (vm is null) { if (!knownGpus.TryGetValue(gpu.Id, out vm)) knownGpus[gpu.Id] = vm = new GpuViewModel(gpu, text); Gpus.Add(vm); }
                 vm.Update(gpu, next.MonotonicTime);
             }
             Notify();

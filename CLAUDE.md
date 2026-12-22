@@ -85,3 +85,12 @@ O pedido de exportação não autoriza aplicar otimizações ao Windows nem desc
 ## Estado em 06/11/2026 (Claude Code)
 
 - **1.1.0/1.1.1** publicadas (Ferramentas; bandeja ao jogar). **1.2.0-alpha** preparada: integração com o Lotus Ports (`src/Lotus.Infrastructure/PortsLink`, faixa em Meus Jogos, sessões do Ports no diário e na bandeja; `docs/LOTUS_PORTS_INTEGRATION.md`) (Lotus Ports "em breve" no README). 531 testes.
+
+## Estado em 22/12/2026 (Claude Code)
+
+- Última publicada: **2.0.8 Beta** (interna 2.1.8). Nova versão em preparo no branch `claude/project-thread-hii2s0`, ainda não publicada nem instalada.
+- **Início:** a página usa a cor da arte do jogo (`ArtPalette` no Core, `ArtColor` no App), com nome completo, Jogar grande e uma fileira com Prontidão do PC, saves, perfil e diário (`HomeStatus`).
+- **Temas:** uma galeria única (`Preferences.Themes.cs`, `AppearancePicker`) e editor em 3 passos; o resto fica em "Avançado (opcional)". Telas para leigo: o mínimo de informação, palavras do dia a dia.
+- **Fluidez:** o menu responde na hora e a página entra no próximo momento livre (`MainWindow.ShowRoute` → `ShowPage`), então passar rápido por vários itens monta só o último.
+- Cores com sentido: verde = em ordem, dourado = atenção ou valor em destaque, rosé = ação. Mensagens de andamento ficam neutras.
+- Lotus Ports foi descontinuado. Pasta no PC atual: `Documentos\Projetos\Lotus`. O `Lotus.App` só compila no Windows; Core, Infrastructure e testes compilam no Linux.

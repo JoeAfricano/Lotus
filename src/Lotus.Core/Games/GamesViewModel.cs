@@ -9,6 +9,11 @@ public sealed record GameCard(GameEntry Game, string Name, string Store, string 
     string PlayLabel, string RemoveLabel, System.Windows.Input.ICommand Launch, System.Windows.Input.ICommand Remove, string OptimizeLabel = "", string MeasureLabel = "",
     string? ShaderLabel = null, bool CanPrecompile = false, string PrecompileLabel = "", string? ShaderId = null, string OpenShaderLabel = "", string PrepareLabel = "", string WhyLabel = "", string OptimizeMenuLabel = "", string DetailsLabel = "")
 {
+    // "42 h jogadas" for a game (set by the window, which reads the diary and Steam); null when nobody measured it.
+    public static Func<GameEntry, string?>? HoursOf { get; set; }
+    public string? Hours => HoursOf?.Invoke(Game);
+    public string Under => Hours ?? Store;
+    public string HoursLine => Hours is { } h ? "  ·  " + h : "";
     public override string ToString() => Name; // what screen readers announce for a card in the game grid
 }
 public sealed record StoreFilter(string Id, string Label);

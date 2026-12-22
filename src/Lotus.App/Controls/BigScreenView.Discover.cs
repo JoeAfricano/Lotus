@@ -98,8 +98,15 @@ public sealed partial class BigScreenView
         else
         {
             TopUp(c);
-            foreach (var card in c.Items.Take(discoverShown)) wrap.Children.Add(CatalogTile(card));
-            if (c.Items.Count > discoverShown || c.CanShowMore) wrap.Children.Add(ShowMoreTile());
+            // The covers in view (and up to the focused one) come first; the rest follows in small batches, so opening the
+            // tab never stops the controller while 100 covers are built.
+            var cards = c.Items.Take(discoverShown).ToList();
+            var focused = cards.FindIndex(x => focusTag == "cat:" + x.Item.AppId);
+            var first = Math.Max(FirstCovers, focused + CoverBatch);
+            foreach (var card in cards.Take(first)) wrap.Children.Add(CatalogTile(card));
+            var more = c.Items.Count > discoverShown || c.CanShowMore;
+            if (cards.Count > first) FillCovers(wrap, cards, first, more);
+            else if (more) wrap.Children.Add(ShowMoreTile());
             if (c.Items.Count == 0) content = c.Loading ? LoadingState(c.Status) : EmptyState("", c.Status, "");
             defaultFocus = c.Items.Count > 0 ? "cat:" + c.Items[0].Item.AppId : searching ? "search" : "chart:" + c.Chart;
             if (c.Items.FirstOrDefault() is { } top && !c.Items.Take(discoverShown).Any(x => focusTag == "cat:" + x.Item.AppId)) { rotationIndex = 0; ShowCatalogArt(top.Item.AppId, top.Item.Wide); }
@@ -110,6 +117,22 @@ public sealed partial class BigScreenView
         DiscoverPage.Children.Add(root);
         Cascade(wrap.Children);
         SetHints([("A", "BsHintOpen"), ("Y", "BsHintSearch"), ("LB", "BsHintTabs"), ("B", "BsHintBack")]);
+    }
+
+    private const int FirstCovers = 24, CoverBatch = 12;
+    private int coverFill; // a newer build of the page cancels the batches of the older one
+    private void FillCovers(VariableSizedWrapGrid wrap, List<CatalogCard> cards, int from, bool more)
+    {
+        var fill = ++coverFill;
+        void Next()
+        {
+            if (fill != coverFill || !IsOpen || page != Page.Discover) return;
+            foreach (var card in cards.Skip(from).Take(CoverBatch)) wrap.Children.Add(CatalogTile(card));
+            from += CoverBatch;
+            if (from < cards.Count) DispatcherQueue.TryEnqueueSafe(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, Next);
+            else if (more) wrap.Children.Add(ShowMoreTile());
+        }
+        DispatcherQueue.TryEnqueueSafe(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, Next);
     }
 
     private Button SearchField()

@@ -208,7 +208,7 @@ public sealed partial class ToolsPanel : UserControl
         {
             var circumference = Math.PI * (56 - 4.5) / 4.5; // in stroke-thickness units, as StrokeDashArray expects
             HealthRing.StrokeDashArray = new DoubleCollection { Math.Max(.01, c.Good / (double)total * circumference), circumference + 1 };
-            HealthRing.Stroke = Res(c.Attention > 0 ? "WarningBrush" : "RoseBrush");
+            HealthRing.Stroke = Res(c.Attention > 0 ? "WarningBrush" : "SuccessBrush");
         }
         if (HealthLabel.Parent is FrameworkElement tipHost) ToolTipService.SetToolTip(tipHost, show && DataContext is ToolsViewModel vm ? vm.Text.Format("CkRingTip", c.Good, total) : null);
     }
