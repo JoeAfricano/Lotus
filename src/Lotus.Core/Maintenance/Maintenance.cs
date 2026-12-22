@@ -41,6 +41,9 @@ public sealed partial class CleanViewModel(CleanEngine engine, ITextCatalog text
     public TaskState Work { get; } = new();
     [ObservableProperty] private string status = "";
     [ObservableProperty] private string summary = "";
+    private readonly Lotus.Core.Localization.LocalizedLine summaryLine = new();
+    /// <summary>Builds the last result sentence again in the language just chosen.</summary>
+    public void RefreshLanguage() { if (summaryLine.Again() is { } line) Summary = line; OnPropertyChanged(nameof(TileStatus)); }
     [ObservableProperty] private bool busy;
     [ObservableProperty] private bool analyzed;
     private CancellationTokenSource? cts;
@@ -72,7 +75,7 @@ public sealed partial class CleanViewModel(CleanEngine engine, ITextCatalog text
                 Rows.Add(row);
             }
             Analyzed = true;
-            Summary = report.Bytes > 0 ? Text.Format("ClFound", Size(report.Bytes), report.Files) : Text["ClNothing"];
+            Summary = summaryLine.Set(() => report.Bytes > 0 ? Text.Format("ClFound", Size(report.Bytes), report.Files) : Text["ClNothing"]);
             Status = Summary;
             Work.Finish(Text["ClAnalyzed"]);
         }

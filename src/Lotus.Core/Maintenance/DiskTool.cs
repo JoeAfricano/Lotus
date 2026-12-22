@@ -37,6 +37,9 @@ public sealed partial class DiskToolViewModel(IDiskInspector inspector, ITextCat
     public TaskState Work { get; } = new();
     [ObservableProperty] private string status = "";
     [ObservableProperty] private string summary = "";
+    private readonly Lotus.Core.Localization.LocalizedLine summaryLine = new();
+    /// <summary>Builds the last result sentence again in the language just chosen.</summary>
+    public void RefreshLanguage() { if (summaryLine.Again() is { } line) Summary = line; OnPropertyChanged(nameof(TileStatus)); }
     [ObservableProperty] private bool busy;
     public bool CanAct => !Busy;
     partial void OnBusyChanged(bool value) => OnPropertyChanged(nameof(CanAct));
@@ -84,7 +87,7 @@ public sealed partial class DiskToolViewModel(IDiskInspector inspector, ITextCat
                 Rows.Add(new(d, d.Model, Text.Format("DkLine", Text["ToolMedia" + d.Media], Size(d.Size), Text["ToolHealth" + d.Health]), facts, warning, l => Text.Format("DkScanButton", l)));
             }
             var bad = Rows.Count(r => r.Warning);
-            Summary = Rows.Count == 0 ? Text["DkNone"] : bad == 0 ? Text.Format(Rows.Count == 1 ? "DkAllOkOne" : "DkAllOk", Rows.Count) : Text.Format("DkAttention", bad);
+            Summary = summaryLine.Set(() => Rows.Count == 0 ? Text["DkNone"] : bad == 0 ? Text.Format(Rows.Count == 1 ? "DkAllOkOne" : "DkAllOk", Rows.Count) : Text.Format("DkAttention", bad));
             Status = Summary + (disks.All(d => d.TemperatureC is null && d.WearPercent is null) ? " " + Text["DkNeedsAdmin"] : "");
             Work.Finish(Text["DkRead"]);
         }

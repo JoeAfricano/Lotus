@@ -35,6 +35,7 @@ public sealed class BigScreenHost
     public required Func<Lotus.Core.Diary.DiaryEntry, bool> Want { get; init; }          // "Quero jogar": false when already listed
     public required Func<string, Lotus.Core.Diary.DiaryEntry?> DiaryEntry { get; init; }  // by diary key
     public required Func<IReadOnlyList<Lotus.Core.Diary.DiaryEntry>> WantList { get; init; }
+    public Func<string?> Achievements { get; init; } = () => null;  // "23 de 54 conquistas", the same line as Meu diário
     public required Action<Uri> OpenUri { get; init; }
     public required Func<bool> QuickResumeOn { get; init; }            // "Pausa rápida" on (preference)
     public required Action<bool> SetQuickResume { get; init; }

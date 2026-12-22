@@ -70,6 +70,10 @@ public sealed class OnboardingViewModel : ObservableObject
     public bool UseCustom { get => source_ == "custom"; set { if (value) { source_ = "custom"; NotifyProfile(); } } }
     public string CustomName { get => customName; set { if (SetProperty(ref customName, value ?? "")) NotifyProfile(); } }
     public string? CustomPicture => customPicture;
+    /// <summary>The level line on the profile card: the player's real one when known (editing), the first-run sample otherwise.</summary>
+    public Func<string?>? RealLevel { get => realLevel; set { realLevel = value; OnPropertyChanged(nameof(LevelLine)); } }
+    private Func<string?>? realLevel;
+    public string LevelLine => RealLevel?.Invoke() ?? Text["ObStageLevel"];
     public string PreviewName => source_ == "steam" ? SteamName : customName.Trim().Length > 0 ? customName.Trim() : Text["ObDefaultName"];
     public string? PreviewPicture => source_ == "steam" ? SteamPicture : customPicture;
     public string PreviewInitial => PreviewName.Length > 0 ? char.ToUpperInvariant(PreviewName[0]).ToString() : "P";

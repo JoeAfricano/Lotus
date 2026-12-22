@@ -93,7 +93,8 @@ public sealed partial class BigScreenView
         Grid.SetRow(lowerRow, 2);
         root.Children.Add(lowerRow);
 
-        TvPage.Children.Add(root);
+        // On a 1080p TV the two lower cards can be taller than what is left: the page scrolls instead of cutting their last lines.
+        TvPage.Children.Add(new ScrollViewer { Content = root, VerticalScrollBarVisibility = ScrollBarVisibility.Hidden, HorizontalScrollMode = ScrollMode.Disabled, VerticalScrollMode = ScrollMode.Auto });
         defaultFocus = "badge:A";
         SetHints(stage == TvStage.Ready ? [("Y", "BsTvOptions"), ("LB", "BsHintTabs"), ("B", "BsHintBack")] : [("A", "BsHintSelect"), ("LB", "BsHintTabs"), ("B", "BsHintBack")]);
         Stage.Show(null, Moving);

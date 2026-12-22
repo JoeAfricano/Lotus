@@ -58,7 +58,7 @@
         <TextBlock Text="{Binding Last.Note}" FontSize="14" FontStyle="Italic" MaxLines="1" TextTrimming="CharacterEllipsis" Foreground="#F2FFE4EE" Visibility="{Binding Last.HasNote, Converter={StaticResource BooleanVisibility}}" ToolTipService.ToolTip="{Binding Last.Note}" AutomationProperties.AutomationId="player-last-note"/>
         <Grid ColumnSpacing="10"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
          <TextBlock Text="{Binding Last.When}" FontSize="14" Foreground="#D9FFF0F6" VerticalAlignment="Center"/>
-         <Button Grid.Column="1" Click="OnPlayLast" Style="{StaticResource PrimaryButtonStyle}" MinHeight="44" Padding="20,6" app:Motion.Press="True" AutomationProperties.AutomationId="player-play-last">
+         <Button Grid.Column="1" Click="OnPlayLast" Style="{StaticResource PrimaryButtonStyle}" MinHeight="44" Padding="20,6" app:Motion.Press="True" AutomationProperties.AutomationId="player-play-last" AutomationProperties.Name="{Binding Text[GiPlay]}">
           <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xF5B0;" FontSize="14"/><TextBlock Text="{Binding Text[GiPlay]}"/></StackPanel>
          </Button>
         </Grid>
@@ -111,10 +111,10 @@
    <!-- Fixed footer: the two ways out of the panel -->
    <Grid Grid.Row="1" Padding="32,16,32,24" ColumnSpacing="12" BorderBrush="{ThemeResource DividerBrush}" BorderThickness="0,1,0,0">
     <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
-    <Button Click="OnEditProfile" Style="{StaticResource SoftButtonStyle}" HorizontalAlignment="Stretch" MinHeight="48" AutomationProperties.AutomationId="player-edit">
+    <Button Click="OnEditProfile" Style="{StaticResource SoftButtonStyle}" HorizontalAlignment="Stretch" MinHeight="48" AutomationProperties.AutomationId="player-edit" AutomationProperties.Name="{Binding Text[ProfileEdit]}">
      <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE77B;" FontSize="14"/><TextBlock Text="{Binding Text[ProfileEdit]}"/></StackPanel>
     </Button>
-    <Button Grid.Column="1" Click="OnOpenDiary" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Stretch" MinHeight="48" AutomationProperties.AutomationId="player-open-diary">
+    <Button Grid.Column="1" Click="OnOpenDiary" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Stretch" MinHeight="48" AutomationProperties.AutomationId="player-open-diary" AutomationProperties.Name="{Binding Text[diaryTitle]}">
      <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE736;" FontSize="14"/><TextBlock Text="{Binding Text[diaryTitle]}"/></StackPanel>
     </Button>
    </Grid>

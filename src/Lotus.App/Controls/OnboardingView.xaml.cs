@@ -20,7 +20,13 @@ public sealed partial class OnboardingView : UserControl
     {
         InitializeComponent();
         Visibility = Visibility.Collapsed;
+        // Esc leaves like the window's X: nothing is saved (only the buttons save).
+        var esc = new Microsoft.UI.Xaml.Input.KeyboardAccelerator { Key = Windows.System.VirtualKey.Escape };
+        esc.Invoked += (_, e) => { e.Handled = true; if (IsOpen) Close(); };
+        KeyboardAccelerators.Add(esc);
     }
+
+    public bool IsOpen => Visibility == Visibility.Visible;
 
     private OnboardingViewModel? Vm => DataContext as OnboardingViewModel;
 

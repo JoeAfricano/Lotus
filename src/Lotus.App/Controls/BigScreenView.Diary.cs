@@ -91,7 +91,7 @@ public sealed partial class BigScreenView
         head.Children.Add(titleRow);
         var minutes = all.Sum(e => e.Minutes);
         head.Children.Add(MetaLine([T.Format("BsGamesCount", all.Count), minutes > 0 ? T.Format("BsDiaryPlayed", Played(minutes)) : null,
-            T.Format("BsDiaryDone", all.Count(e => e.Status == DiaryStatus.Completed)), T.Format("BsDiaryFeatsCount", all.Sum(e => e.Feats.Count))], 17));
+            T.Format("BsDiaryDone", all.Count(e => e.Status == DiaryStatus.Completed)), H.Achievements() ?? (all.Sum(e => e.Feats.Count) is > 0 and var feats ? T.Format("BsDiaryFeatsCount", feats) : null)], 17));
         root.Children.Add(head);
 
         if (all.Count == 0)

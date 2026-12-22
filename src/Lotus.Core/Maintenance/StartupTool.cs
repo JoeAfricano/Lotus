@@ -48,6 +48,9 @@ public sealed partial class StartupToolViewModel(IStartupInventory inventory, IS
     public TaskState Work { get; } = new();
     [ObservableProperty] private string status = "";
     [ObservableProperty] private string summary = "";
+    private readonly Lotus.Core.Localization.LocalizedLine summaryLine = new();
+    /// <summary>Builds the last result sentence again in the language just chosen.</summary>
+    public void RefreshLanguage() { if (summaryLine.Again() is { } line) Summary = line; OnPropertyChanged(nameof(TileStatus)); }
     [ObservableProperty] private bool busy;
     public bool CanAct => !Busy;
     partial void OnBusyChanged(bool value) => OnPropertyChanged(nameof(CanAct));
@@ -77,7 +80,7 @@ public sealed partial class StartupToolViewModel(IStartupInventory inventory, IS
                 Text["SuSig" + d.Signature], mechanism + (e.UserScope ? "" : " · " + Text["StartupNeedsAdmin"]), canToggle, canToggle ? Text[e.Enabled == false ? "StartupEnable" : "StartupDisable"] : null));
         }
         var on = result.Entries.Count(e => e.Enabled == true);
-        Summary = Text.Format("SuSummary", result.Entries.Count, on, result.Entries.Count(e => e.Enabled == false));
+        Summary = summaryLine.Set(() => Text.Format("SuSummary", result.Entries.Count, on, result.Entries.Count(e => e.Enabled == false)));
         Status = Summary + (result.Errors.Count > 0 ? " " + Text.Format("SuErrors", result.Errors.Count) : "");
         return result.Entries;
     }

@@ -40,7 +40,7 @@
    <Grid ColumnSpacing="14">
     <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="260"/></Grid.ColumnDefinitions>
     <SelectorBar x:Name="FilterBar" SelectionChanged="OnFilter" AutomationProperties.Name="{Binding Text[SlFilters]}" AutomationProperties.AutomationId="saves-filter"/>
-    <Button Grid.Column="1" Click="OnAddGame" Style="{StaticResource SoftButtonStyle}" MinHeight="40" VerticalAlignment="Center" AutomationProperties.AutomationId="saves-add-game">
+    <Button Grid.Column="1" Click="OnAddGame" Style="{StaticResource SoftButtonStyle}" MinHeight="40" VerticalAlignment="Center" AutomationProperties.AutomationId="saves-add-game" AutomationProperties.Name="{Binding Text[SlAddGame]}">
      <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE710;" FontSize="13" Foreground="{ThemeResource RoseBrush}"/><TextBlock Text="{Binding Text[SlAddGame]}"/></StackPanel>
     </Button>
     <TextBox Grid.Column="2" PlaceholderText="{Binding Text[SlSearch]}" Text="{Binding Search, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Padding="12,9,8,9" VerticalAlignment="Center"
@@ -106,7 +106,7 @@
       <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
       <Border x:Name="DetailCover" Width="112" Height="150" CornerRadius="12" BorderBrush="#40EEC1A8" BorderThickness="1" Background="{ThemeResource HeroBrush}" VerticalAlignment="Center"/>
       <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="10">
-       <Button Click="OnBack" Background="#33FFFFFF" BorderBrush="#33FFFFFF" CornerRadius="12" Padding="12,6" app:Motion.Press="True" AutomationProperties.AutomationId="saves-back">
+       <Button Click="OnBack" Background="#33FFFFFF" BorderBrush="#33FFFFFF" CornerRadius="12" Padding="12,6" app:Motion.Press="True" AutomationProperties.AutomationId="saves-back" AutomationProperties.Name="{Binding Text[SlBack]}">
         <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE72B;" FontSize="13" Foreground="White"/><TextBlock Text="{Binding Text[SlBack]}" Foreground="White"/></StackPanel>
        </Button>
        <TextBlock x:Name="DetailName" FontSize="28" FontWeight="SemiBold" Foreground="White" TextTrimming="CharacterEllipsis"/>

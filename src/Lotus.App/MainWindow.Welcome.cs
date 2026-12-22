@@ -36,7 +36,7 @@ public sealed partial class MainWindow
     private bool tourFirstRun;
     public void OpenTour(WelcomeOpening opening, bool firstRun = false)
     {
-        if (Tour.IsOpen) return;
+        if (Tour.IsOpen || Onboarding.IsOpen) return; // one window over Lotus at a time
         tourFirstRun = firstRun;
         Tour.MotionEnabled = !preferences.Current.ReduceMotion;
         Tour.Backup = backup;

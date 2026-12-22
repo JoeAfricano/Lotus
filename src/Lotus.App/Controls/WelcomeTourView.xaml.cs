@@ -512,7 +512,9 @@ public sealed partial class WelcomeTourView : UserControl
         var center = new StackPanel { Spacing = 6, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         center.Children.Add(Label((vm?.Text["WtNews"] ?? "").ToUpperInvariant(), 12, "#F07A9C", bold: true, spacing: 160, center: true));
         // The name players know ("1.0 Beta"), never the internal number (2.0.0-beta) the updater compares.
-        var shown = vm?.Notes is { } n ? Lotus.Core.Updates.UpdateVersions.Display(n.Version) : "Lotus";
+        // The release's own title ("Lotus 2.0.8 Beta") wins: the number rule is only a fallback and can lag behind
+        // the name chosen for a version (2.1.8 inside is "2.0.8 Beta").
+        var shown = vm?.Notes is { } n ? Lotus.Core.Updates.UpdateVersions.NameOf(n.Name, n.Version) : "Lotus";
         var version = Label(shown, 40, "#FFFFFF", bold: true, center: true);
         version.Foreground = (Brush)Application.Current.Resources["BrandGoldGradientBrush"];
         center.Children.Add(version); Pop(sb, version, 0.35);

@@ -100,6 +100,9 @@ public sealed partial class ProcessesViewModel(IProcessSampler sampler, ICloseLi
     public TaskState Work { get; } = new();
     [ObservableProperty] private string status = "";
     [ObservableProperty] private string summary = "";
+    private readonly Lotus.Core.Localization.LocalizedLine summaryLine = new();
+    /// <summary>Builds the last result sentence again in the language just chosen.</summary>
+    public void RefreshLanguage() { if (summaryLine.Again() is { } line) Summary = line; OnPropertyChanged(nameof(TileStatus)); }
     [ObservableProperty] private bool busy;
     [ObservableProperty] private bool showAll;   // false: only programs worth looking at (≥ 100 MB or ≥ 1% CPU, or in the list)
     public Func<IReadOnlyCollection<string>>? GameExes { get; set; }
@@ -124,7 +127,7 @@ public sealed partial class ProcessesViewModel(IProcessSampler sampler, ICloseLi
             Fill();
             var total = last.Sum(p => p.Bytes);
             var top = last.Where(p => p.Kind == ProcessKind.Normal).MaxBy(p => p.Bytes);
-            Summary = top is null ? Text.Format("PrSummaryNone", Size(total)) : Text.Format("PrSummary", Size(total), top.Name, Size(top.Bytes));
+            Summary = summaryLine.Set(() => top is null ? Text.Format("PrSummaryNone", Size(total)) : Text.Format("PrSummary", Size(total), top.Name, Size(top.Bytes)));
             Status = Text["PrPick"];
             Work.Finish(Text["PrRead"]);
         }

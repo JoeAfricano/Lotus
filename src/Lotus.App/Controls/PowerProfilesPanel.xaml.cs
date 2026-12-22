@@ -41,7 +41,9 @@ public sealed partial class PowerProfilesPanel : UserControl
         ChangesSubtitle.Text = t[game ? "PfPlanGameSubtitle" : "PfPlanDailySubtitle"];
         DecideBody.Text = t[game ? "PfDecideGame" : "PfDecideDaily"];
         ApplyLabel.Text = t[game ? "PfActivateGame" : "PfActivateDaily"];
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(ApplyButton, ApplyLabel.Text); // read aloud as shown
         AdjustLabel.Text = t["BoTitle"];
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(AdjustButton, AdjustLabel.Text);
         AdjustButton.Visibility = game ? Visibility.Visible : Visibility.Collapsed;
         PowerRow.Visibility = game ? Visibility.Collapsed : Visibility.Visible;
         ScanLink.Content = t["PfSeeScan"];

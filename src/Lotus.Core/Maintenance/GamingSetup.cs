@@ -46,6 +46,18 @@ public sealed partial class GamingSetupViewModel(IGameFeatureInventory features,
     public string FeaturesTile => Rows.Count == 0 ? Text["GfTileHint"] : Attention == 0 ? Text["GfAllGood"] : Text.Format("FeatAttention", Attention);
     partial void OnMonitorTextChanged(string value) => OnPropertyChanged(nameof(MonitorTile));
 
+    /// <summary>Builds the monitor sentences again in the language just chosen (no new reading of the monitor).</summary>
+    public void RefreshLanguage()
+    {
+        if (Monitor is { } mon)
+        {
+            MonitorText = Text.Format(MonitorLow ? "MnLow" : "MnOk", mon.CurrentHz, mon.MaxHz, mon.Width, mon.Height);
+            MonitorAdvice = Text[MonitorLow ? "MnLowAdvice" : "MnOkAdvice"];
+        }
+        else if (MonitorText.Length > 0) MonitorText = Text["MnUnavailable"];
+        foreach (var n in new[] { nameof(MonitorTile), nameof(FeaturesTile), nameof(RaiseLabel) }) OnPropertyChanged(n);
+    }
+
     public async Task LoadAsync()
     {
         if (Busy) return;

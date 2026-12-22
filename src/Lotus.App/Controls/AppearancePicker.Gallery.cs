@@ -16,6 +16,7 @@ public sealed partial class AppearancePicker
     {
         var t = vm.Text;
         GalleryTitle.Text = t["ApGallery"]; GalleryHint.Text = t["ApGalleryHint"]; PasteLabel.Text = t["ApPaste"]; CreateLabel.Text = t["ApCreate"];
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(PasteButton, t["ApPaste"]); Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(CreateButton, t["ApCreate"]);
         MineTitle.Text = t["ApMine"]; MineEmpty.Text = t["ApMineEmpty"];
         var active = vm.IsCustom ? vm.CustomCode : null;
         GalleryCards.Children.Clear();

@@ -3148,6 +3148,7 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="CrFoundOne" xml:space="preserve"><value>1 jogo fechou ou travou nos últimos {1} dias.</value></data>
   <data name="CrFound" xml:space="preserve"><value>{0} fechamentos ou travamentos de jogos nos últimos {1} dias.</value></data>
   <data name="CrPowerLoss" xml:space="preserve"><value>O PC também desligou sem aviso {0} vezes nesse período.</value></data>
+  <data name="CrPowerLossOne" xml:space="preserve"><value>O PC também desligou sem aviso uma vez nesse período.</value></data>
   <data name="CrCauseGpuDriver" xml:space="preserve"><value>Provável causa: o driver de vídeo</value></data>
   <data name="CrAdviceGpuDriver" xml:space="preserve"><value>O driver da placa de vídeo parou ou reiniciou nesse momento. Atualize o driver (Ferramentas › Drivers), tire overclocks da GPU e confira a temperatura durante o jogo.</value></data>
   <data name="CrCauseOverlay" xml:space="preserve"><value>Provável causa: um overlay</value></data>
@@ -4359,6 +4360,7 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="BsKeySpace" xml:space="preserve"><value>Espaço</value></data>
   <data name="BsLength" xml:space="preserve"><value>Tempo para zerar</value></data>
   <data name="BsListed" xml:space="preserve"><value>Na sua lista</value></data>
+  <data name="BsInDiary" xml:space="preserve"><value>No seu diário</value></data>
   <data name="BsListedAction" xml:space="preserve"><value>Na sua lista</value></data>
   <data name="BsModeChoose" xml:space="preserve"><value>Escolher este modo</value></data>
   <data name="BsModeCustomNow" xml:space="preserve"><value>Este jogo usa um modo Personalizado. Escolher Modo PC ou Modo Console troca por ele.</value></data>

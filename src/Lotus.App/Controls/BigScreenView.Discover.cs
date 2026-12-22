@@ -33,6 +33,8 @@ public sealed partial class BigScreenView
 
     private static string SteamKey(string appId) => Lotus.Core.Diary.DiaryEntry.SteamKey(appId);
     private bool Listed(string appId) => H.DiaryEntry(SteamKey(appId)) is not null;
+    // "Na sua lista" only for games the player wants (the Minha lista chip counts those); any other diary game is "No seu diário".
+    private string ListedText(string appId) => H.DiaryEntry(SteamKey(appId)) is { Status: DiaryStatus.Want } ? T["BsListed"] : T["BsInDiary"];
     private IReadOnlyList<Lotus.Core.Diary.DiaryEntry> Wanted() => [.. H.WantList().Where(e => e.Status == DiaryStatus.Want).OrderByDescending(e => e.Added)];
 
     // Descobrir shows the chart 100 games at a time (the list itself grows by its own page size).
@@ -132,11 +134,11 @@ public sealed partial class BigScreenView
         {
             if (card.Rank.Length > 0) grid.Children.Add(Corner(SmallBadge("", "#" + card.Rank, rose: false), HorizontalAlignment.Left, VerticalAlignment.Top));
             if (card.Installed) grid.Children.Add(Corner(SmallBadge("", T["BsInstalled"], rose: true), HorizontalAlignment.Left, VerticalAlignment.Bottom));
-            else if (Listed(item.AppId)) grid.Children.Add(Corner(SmallBadge("", T["BsListed"], rose: true), HorizontalAlignment.Left, VerticalAlignment.Bottom));
+            else if (Listed(item.AppId)) grid.Children.Add(Corner(SmallBadge("", ListedText(item.AppId), rose: true), HorizontalAlignment.Left, VerticalAlignment.Bottom));
         }
         var tag = "cat:" + item.AppId;
         var b = Focusable(body, body.CornerRadius, 1.08, () => { lastOpenedTag = tag; Go(Page.Store, item: item, from: body); }, tag,
-            () => (item.Name, string.Join("  •  ", new[] { card.Rank.Length > 0 ? "#" + card.Rank : null, card.Meta, card.Installed ? T["BsInstalled"] : Listed(item.AppId) ? T["BsListed"] : null }.Where(x => !string.IsNullOrEmpty(x)))),
+            () => (item.Name, string.Join("  •  ", new[] { card.Rank.Length > 0 ? "#" + card.Rank : null, card.Meta, card.Installed ? T["BsInstalled"] : Listed(item.AppId) ? ListedText(item.AppId) : null }.Where(x => !string.IsNullOrEmpty(x)))),
             () => { ShowCatalogArt(item.AppId, item.Wide); rotationIndex = Math.Max(0, Catalog.Items.IndexOf(card)); RestartRotation(); });
         b.HorizontalAlignment = HorizontalAlignment.Left; b.VerticalAlignment = VerticalAlignment.Top;
         AutomationProperties.SetName(b, item.Name);
@@ -217,7 +219,7 @@ public sealed partial class BigScreenView
         cover.Shadow = shadow; cover.Translation = new System.Numerics.Vector3(0, 0, 48);
         top.Children.Add(cover);
         var info = new StackPanel { Spacing = 18, VerticalAlignment = VerticalAlignment.Center, MaxWidth = 980, HorizontalAlignment = HorizontalAlignment.Left };
-        info.Children.Add(installed is not null ? Status("", T["BsInstalled"]) : listed ? Status("", T["BsListed"]) : Eyebrow("Steam"));
+        info.Children.Add(installed is not null ? Status("", T["BsInstalled"]) : listed ? Status("", ListedText(item.AppId)) : Eyebrow("Steam"));
         info.Children.Add(TitleArt(item.Name, () => Task.FromResult<string?>(CatalogText.Logo(item.AppId)), 60, 130));
         var meta = new Border { Child = MetaLine(StoreMeta(item, null)) };
         info.Children.Add(meta);

@@ -296,7 +296,7 @@ public sealed partial class BigScreenView
         var grid = new Grid();
         var placeholder = new Grid { Background = CoverGradient() };
         placeholder.Children.Add(new TextBlock { Text = GamesViewModel.Initials(name), FontFamily = new FontFamily("Georgia"), FontSize = width * 0.24, Foreground = Solid(0xCC, 0xF6, 0xD2, 0xBC), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 0, height * 0.12) });
-        placeholder.Children.Add(new TextBlock { Text = name, FontSize = 14, FontWeight = FontWeights.SemiBold, Foreground = Ink, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, MaxLines = 3, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(14, 0, 14, 18) });
+        placeholder.Children.Add(new TextBlock { Text = name, FontSize = 14, FontWeight = FontWeights.SemiBold, Foreground = Ink, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, MaxLines = 3, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(14, 0, 14, 56) }); // above the status badge in the corner
         grid.Children.Add(placeholder);
         if (Source(path, Px(width)) is { } source)
         {

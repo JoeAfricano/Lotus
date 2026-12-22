@@ -3148,6 +3148,7 @@ Your games and Windows are not changed.</value></data>
   <data name="CrFoundOne" xml:space="preserve"><value>1 game closed or froze in the last {1} days.</value></data>
   <data name="CrFound" xml:space="preserve"><value>{0} game crashes or freezes in the last {1} days.</value></data>
   <data name="CrPowerLoss" xml:space="preserve"><value>The PC also shut down unexpectedly {0} times in that period.</value></data>
+  <data name="CrPowerLossOne" xml:space="preserve"><value>The PC also shut down unexpectedly once in that period.</value></data>
   <data name="CrCauseGpuDriver" xml:space="preserve"><value>Likely cause: the graphics driver</value></data>
   <data name="CrAdviceGpuDriver" xml:space="preserve"><value>The graphics card driver stopped or restarted at that moment. Update the driver (Tools › Drivers), remove GPU overclocks and check the temperature while playing.</value></data>
   <data name="CrCauseOverlay" xml:space="preserve"><value>Likely cause: an overlay</value></data>
@@ -4359,6 +4360,7 @@ Your games and Windows are not changed.</value></data>
   <data name="BsKeySpace" xml:space="preserve"><value>Space</value></data>
   <data name="BsLength" xml:space="preserve"><value>Time to beat</value></data>
   <data name="BsListed" xml:space="preserve"><value>On your list</value></data>
+  <data name="BsInDiary" xml:space="preserve"><value>In your diary</value></data>
   <data name="BsListedAction" xml:space="preserve"><value>On your list</value></data>
   <data name="BsModeChoose" xml:space="preserve"><value>Choose this mode</value></data>
   <data name="BsModeCustomNow" xml:space="preserve"><value>This game uses a Custom mode. Choosing PC Mode or Console Mode replaces it.</value></data>

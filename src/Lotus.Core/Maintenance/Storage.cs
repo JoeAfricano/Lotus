@@ -132,6 +132,9 @@ public sealed partial class StorageViewModel(StorageScanner scanner, IFileRecycl
     public TaskState Work { get; } = new();
     [ObservableProperty] private string status = "";
     [ObservableProperty] private string summary = "";
+    private readonly Lotus.Core.Localization.LocalizedLine summaryLine = new();
+    /// <summary>Builds the last result sentence again in the language just chosen.</summary>
+    public void RefreshLanguage() { if (summaryLine.Again() is { } line) Summary = line; OnPropertyChanged(nameof(TileStatus)); }
     [ObservableProperty] private bool busy;
     [ObservableProperty] private int scopeIndex;
     [ObservableProperty] private int viewIndex;   // 0 large files, 1 folders, 2 duplicates, 3 old downloads
@@ -158,21 +161,29 @@ public sealed partial class StorageViewModel(StorageScanner scanner, IFileRecycl
         Add("StScopeUser", folders("USERPROFILE"));
         Add("StScopeDownloads", folders("DOWNLOADS"));
         foreach (var d in list) Add("StScopeDrive", d.Name);
-        if (ScopeIndex >= Scopes.Count) ScopeIndex = 0;
+        // Clearing the list makes a bound ComboBox write -1 back (no selection): pick the first place again.
+        var keep = ScopeIndex;
+        ScopeIndex = -1;
+        ScopeIndex = keep >= 0 && keep < Scopes.Count ? keep : 0;
         var low = list.FirstOrDefault(d => d.Total > 0 && d.Free * 100.0 / d.Total < 10);
-        if (Summary.Length == 0) Summary = low is null ? Text.Format("StSpaceOk", list.Count) : Text.Format("StSpaceLow", low.Name, Size(low.Free));
+        if (Summary.Length == 0) Summary = summaryLine.Set(() => low is null ? Text.Format("StSpaceOk", list.Count) : Text.Format("StSpaceLow", low.Name, Size(low.Free)));
     }
 
     public async Task ScanAsync()
     {
-        if (Busy || ScopeIndex < 0 || ScopeIndex >= scopePaths.Count) return;
+        if (Busy) return;
+        if (ScopeIndex < 0 || ScopeIndex >= scopePaths.Count)
+        {
+            if (scopePaths.Count == 0) { Status = Text["ToolFailed"]; return; }
+            ScopeIndex = 0;
+        }
         Busy = true; cts = new(); Work.Start(); Status = Text["StScanning"];
         try
         {
             report = await scanner.ScanAsync(scopePaths[ScopeIndex], Work.Progress(), cts.Token);
             HasReport = true; Fill();
             var wasted = report.Duplicates.Sum(g => g.Wasted);
-            Summary = Text.Format("StFound", Size(report.ScannedBytes), report.ScannedFiles, report.LargeFiles.Count, Size(wasted));
+            Summary = summaryLine.Set(() => Text.Format("StFound", Size(report.ScannedBytes), report.ScannedFiles, report.LargeFiles.Count, Size(wasted)));
             Status = Summary + (report.Skipped > 0 ? " " + Text.Format("StSkipped", report.Skipped) : "");
             Work.Finish(Text["StDone"]);
         }

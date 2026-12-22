@@ -22,7 +22,7 @@
    </VariableSizedWrapGrid>
    <TextBox x:Name="Notes" PlaceholderText="{Binding Text[RepNotesPlaceholder]}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="70" Visibility="{Binding IsChecked, ElementName=IncNotes, Converter={StaticResource BooleanVisibility}}" AutomationProperties.AutomationId="report-notes"/>
    <StackPanel Orientation="Horizontal" Spacing="8">
-    <Button Click="OnGenerate" Style="{StaticResource PrimaryButtonStyle}" MinHeight="42" AutomationProperties.AutomationId="report-generate">
+    <Button Click="OnGenerate" Style="{StaticResource PrimaryButtonStyle}" MinHeight="42" AutomationProperties.AutomationId="report-generate" AutomationProperties.Name="{Binding Text[RepGenerate]}">
      <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE9F9;" FontSize="13"/><TextBlock Text="{Binding Text[RepGenerate]}"/></StackPanel>
     </Button>
     <Button x:Name="OpenFolder" Content="{Binding Text[RepOpenFolder]}" Click="OnOpenFolder" Style="{StaticResource SoftButtonStyle}" MinHeight="42" Visibility="Collapsed"/>

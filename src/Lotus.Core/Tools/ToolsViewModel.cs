@@ -356,5 +356,11 @@ public sealed class ToolsViewModel(IAppCloser apps, ITempCleaner temp, IConnecti
     {
         foreach (var p in new[] { nameof(MemoryStatus), nameof(TempStatus), nameof(NetStatus), nameof(DriverStatus), nameof(DriverShort), nameof(DriverUrl), nameof(HasTemp), nameof(Busy), nameof(Message), nameof(DiskTip), nameof(DiskTileStatus), nameof(NetTileStatus) }) OnPropertyChanged(p);
     }
-    public void RefreshLanguage() => _ = RefreshAsync();
+    public void RefreshLanguage()
+    {
+        // Results already on the tiles were built as text in the old language: build them again.
+        Clean?.RefreshLanguage(); Processes?.RefreshLanguage(); Storage?.RefreshLanguage(); Startup?.RefreshLanguage();
+        DiskTool?.RefreshLanguage(); Crashes?.RefreshLanguage(); Gaming?.RefreshLanguage();
+        _ = RefreshAsync();
+    }
 }

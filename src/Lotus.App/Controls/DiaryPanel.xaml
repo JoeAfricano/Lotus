@@ -149,7 +149,7 @@
   </Border>
   <!-- "Top 4" showcase: the player's favorite games, chosen by them (compact, the list stays the main content) -->
   <!-- With no favorite chosen yet, one invitation replaces the four empty boxes (visual 2.0) -->
-  <Button x:Name="ShowcaseInvite" Visibility="Collapsed" Click="OnShowcaseInvite" Style="{StaticResource SoftButtonStyle}" HorizontalAlignment="Left" AutomationProperties.AutomationId="diary-showcase-invite">
+  <Button x:Name="ShowcaseInvite" Visibility="Collapsed" Click="OnShowcaseInvite" Style="{StaticResource SoftButtonStyle}" HorizontalAlignment="Left" AutomationProperties.AutomationId="diary-showcase-invite" AutomationProperties.Name="{Binding Text[DyShowcaseInvite]}">
    <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE734;" FontSize="14" Foreground="{ThemeResource GoldBrush}"/><TextBlock Text="{Binding Text[DyShowcaseInvite]}"/></StackPanel>
   </Button>
   <Grid x:Name="ShowcaseRow" ColumnSpacing="18" AutomationProperties.AutomationId="diary-showcase">

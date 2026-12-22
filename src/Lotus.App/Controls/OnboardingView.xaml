@@ -40,7 +40,7 @@
          </Grid>
          <StackPanel VerticalAlignment="Center" Spacing="4">
           <TextBlock Text="{Binding PreviewName}" FontSize="18" FontWeight="SemiBold" Foreground="White" TextTrimming="CharacterEllipsis" MaxWidth="220"/>
-          <Border CornerRadius="9" Padding="9,2" Background="#552A1424" HorizontalAlignment="Left"><TextBlock FontSize="12" FontWeight="SemiBold" Foreground="#EEC1A8"><Run Text="{Binding Text[ObStageLevel]}"/></TextBlock></Border>
+          <Border CornerRadius="9" Padding="9,2" Background="#552A1424" HorizontalAlignment="Left"><TextBlock FontSize="12" FontWeight="SemiBold" Foreground="#EEC1A8"><Run Text="{Binding LevelLine}"/></TextBlock></Border>
          </StackPanel>
         </StackPanel>
         <ProgressBar Value="8" Maximum="100" MinHeight="5"/>
@@ -132,7 +132,7 @@
       <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
       <!-- Steam -->
       <Button x:Name="SteamChoice" Click="OnUseSteam" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" VerticalContentAlignment="Top" HorizontalContentAlignment="Stretch" Padding="18" CornerRadius="16" Visibility="{Binding SteamFound, Converter={StaticResource BooleanVisibility}}"
-              Background="{ThemeResource CardBrush}" BorderThickness="2" BorderBrush="{Binding UseSteam, Converter={StaticResource SelectedBorder}}" AutomationProperties.AutomationId="ob-steam">
+              Background="{ThemeResource CardBrush}" BorderThickness="2" BorderBrush="{Binding UseSteam, Converter={StaticResource SelectedBorder}}" AutomationProperties.AutomationId="ob-steam" AutomationProperties.Name="{Binding Text[ObUseSteam]}">
        <StackPanel Spacing="10">
         <StackPanel Orientation="Horizontal" Spacing="12">
          <Grid Width="52" Height="52">

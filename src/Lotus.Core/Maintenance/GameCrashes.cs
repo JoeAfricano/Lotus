@@ -68,6 +68,9 @@ public sealed partial class GameCrashViewModel(ICrashLog crashes, ITextCatalog t
     public Func<string, string?>? GameName { get; set; } // exe path → the name shown in Meus Jogos
     [ObservableProperty] private string status = "";
     [ObservableProperty] private string summary = "";
+    private readonly Lotus.Core.Localization.LocalizedLine summaryLine = new();
+    /// <summary>Builds the last result sentence again in the language just chosen.</summary>
+    public void RefreshLanguage() { if (summaryLine.Again() is { } line) Summary = line; OnPropertyChanged(nameof(TileStatus)); }
     [ObservableProperty] private bool busy;
     [ObservableProperty] private bool loaded;
     public bool CanAct => !Busy;
@@ -96,8 +99,8 @@ public sealed partial class GameCrashViewModel(ICrashLog crashes, ITextCatalog t
             }
             // Unexpected shutdowns matter even without a game crash record (the PC itself went down).
             var power = signals.Count(s => s.Signal == SystemSignal.PowerLoss);
-            Summary = Rows.Count == 0 ? Text.Format("CrNone", days) : Text.Format(Rows.Count == 1 ? "CrFoundOne" : "CrFound", Rows.Count, days);
-            Status = Summary + (power > 0 ? " " + Text.Format("CrPowerLoss", power) : "");
+            Summary = summaryLine.Set(() => Rows.Count == 0 ? Text.Format("CrNone", days) : Text.Format(Rows.Count == 1 ? "CrFoundOne" : "CrFound", Rows.Count, days));
+            Status = Summary + (power > 0 ? " " + Text.Format(power == 1 ? "CrPowerLossOne" : "CrPowerLoss", power) : "");
             Loaded = true; OnPropertyChanged(nameof(Count));
             Work.Finish(Text["SyRead"]);
         }

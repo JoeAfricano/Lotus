@@ -714,6 +714,8 @@ public sealed partial class MainWindow : Window
     public string? AdaptiveSync { get => preferences.Current.AdaptiveSync; set => preferences.Update(preferences.Current with { AdaptiveSync = value }); }
     public void OpenOnboarding(bool edit)
     {
+        if (Onboarding.IsOpen || Tour.IsOpen) return; // one window over Lotus at a time
+        onboarding.RealLevel = edit ? () => diaryPage.LevelText + " · " + diaryPage.TitleText : null;
         Onboarding.MotionEnabled = !preferences.Current.ReduceMotion;
         Onboarding.Open(onboarding, edit);
     }

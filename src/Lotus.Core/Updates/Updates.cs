@@ -45,6 +45,9 @@ public static class UpdateVersions
     // A release's name for notices: its GitHub title without "Lotus " ("Lotus 1.0.1 Beta" → "1.0.1 Beta"), else from the number.
     public static string Display(UpdateRelease release) =>
         release.Title.StartsWith("Lotus ", StringComparison.OrdinalIgnoreCase) && release.Title.Length > 6 ? release.Title[6..].Trim() : Display(release.Version);
+    /// <summary>A version's name for people: its title without "Lotus " when it has one, else the number rule.</summary>
+    public static string NameOf(string? title, string? version) =>
+        title is { Length: > 6 } t && t.StartsWith("Lotus ", StringComparison.OrdinalIgnoreCase) ? t[6..].Trim() : Display(version);
     public static string Display(string? tag) => Parse(tag) is { } v ? Display(v) : tag?.Split('+')[0] ?? "";
 }
 
