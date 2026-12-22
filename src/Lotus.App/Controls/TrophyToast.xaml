@@ -26,7 +26,7 @@
     <Border x:Name="XpPill" CornerRadius="12" Padding="10,3" Background="{ThemeResource AccentGradientBrush}" HorizontalAlignment="Left" VerticalAlignment="Center">
      <TextBlock x:Name="XpText" FontSize="12" FontWeight="Bold" Foreground="{ThemeResource OnRoseBrush}"/>
     </Border>
-    <Button x:Name="ViewButton" Grid.Column="1" Click="OnView" Style="{StaticResource SoftButtonStyle}" Padding="12,5" AutomationProperties.AutomationId="trophy-toast-view">
+    <Button x:Name="ViewButton" Grid.Column="1" Click="OnView" Style="{StaticResource SoftButtonStyle}" Padding="12,5" AutomationProperties.AutomationId="trophy-toast-view" AutomationProperties.LabeledBy="{Binding ElementName=ViewLabel}">
      <TextBlock x:Name="ViewLabel" FontSize="12"/>
     </Button>
    </Grid>

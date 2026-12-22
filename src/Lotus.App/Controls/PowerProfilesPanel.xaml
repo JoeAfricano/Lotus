@@ -82,7 +82,7 @@
      <!-- Perfil Jogo: what happens around a game session (built in code from the "Ajustar o perfil Jogo" switches) -->
      <StackPanel x:Name="GameTimeline" Spacing="10" AutomationProperties.AutomationId="profile-timeline"/>
      <!-- Power plan (Perfil Diário: the plan for normal use) -->
-     <Expander x:Name="PowerRow" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+     <Expander x:Name="PowerRow" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" AutomationProperties.Name="{Binding Text[PfRowPower]}">
       <Expander.Header><Grid ColumnSpacing="14" Padding="0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
        <Grid Width="30" Height="30"><Border CornerRadius="9" Background="{ThemeResource SuccessBrush}"/><FontIcon Glyph="&#xE73E;" FontSize="13" Foreground="#0F1A14"/></Grid>
        <StackPanel Grid.Column="1"><TextBlock Text="{Binding Text[PfRowPower]}" FontWeight="SemiBold"/><TextBlock Text="{Binding SchemeLabel}" Style="{StaticResource CaptionStyle}" AutomationProperties.AutomationId="profile-scheme"/></StackPanel>
@@ -97,7 +97,7 @@
      </Expander>
      <HyperlinkButton x:Name="ScanLink" Click="OnSeeScan" Padding="2,2"/>
      <!-- Reversible actions -->
-     <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+     <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" AutomationProperties.Name="{Binding Text[PfRowRevert]}">
       <Expander.Header><Grid ColumnSpacing="14" Padding="0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
        <Grid Width="30" Height="30"><Border CornerRadius="9" Background="{ThemeResource WarningBrush}"/><FontIcon Glyph="&#xE7BA;" FontSize="13" Foreground="#1F1608"/></Grid>
        <StackPanel Grid.Column="1"><TextBlock Text="{Binding Text[PfRowRevert]}" FontWeight="SemiBold"/><TextBlock Text="{Binding Text[PfRowRevertHint]}" Style="{StaticResource CaptionStyle}"/></StackPanel>
@@ -117,8 +117,8 @@
      <StackPanel Spacing="6"><StackPanel Orientation="Horizontal" Spacing="10"><FontIcon Glyph="&#xE945;" FontSize="20" Foreground="{ThemeResource RoseBrush}"/><TextBlock Text="{Binding Text[PfDecideTitle]}" FontSize="20" FontWeight="SemiBold"/></StackPanel><TextBlock x:Name="DecideBody" Style="{StaticResource CaptionStyle}" FontSize="14" TextWrapping="Wrap"/></StackPanel>
      <!-- Live state of the session boost -->
      <Border x:Name="ActiveBadge" CornerRadius="12" Padding="12,6" BorderThickness="1" HorizontalAlignment="Left" Visibility="Collapsed"><StackPanel Orientation="Horizontal" Spacing="8"><Ellipse x:Name="ActiveDot" Width="8" Height="8" VerticalAlignment="Center"/><TextBlock x:Name="ActiveText" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/></StackPanel></Border>
-     <Button Click="OnApplyProfile" IsEnabled="{Binding CanEdit}" AutomationProperties.AutomationId="profile-apply" AutomationProperties.Name="{Binding Text[PfApply]}" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Stretch" MinHeight="48"><StackPanel Orientation="Horizontal" Spacing="10"><FontIcon Glyph="&#xE768;" FontSize="14"/><TextBlock x:Name="ApplyLabel" Text="{Binding Text[PfApply]}"/></StackPanel></Button>
-     <Button x:Name="AdjustButton" Click="OnAdjustBoost" Style="{StaticResource SoftButtonStyle}" HorizontalAlignment="Stretch" MinHeight="40" AutomationProperties.AutomationId="profile-adjust"><StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE713;" FontSize="13"/><TextBlock x:Name="AdjustLabel"/></StackPanel></Button>
+     <Button Click="OnApplyProfile" IsEnabled="{Binding CanEdit}" AutomationProperties.AutomationId="profile-apply" AutomationProperties.LabeledBy="{Binding ElementName=ApplyLabel}" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Stretch" MinHeight="48"><StackPanel Orientation="Horizontal" Spacing="10"><FontIcon Glyph="&#xE768;" FontSize="14"/><TextBlock x:Name="ApplyLabel" Text="{Binding Text[PfApply]}"/></StackPanel></Button>
+     <Button x:Name="AdjustButton" Click="OnAdjustBoost" Style="{StaticResource SoftButtonStyle}" HorizontalAlignment="Stretch" MinHeight="40" AutomationProperties.AutomationId="profile-adjust" AutomationProperties.LabeledBy="{Binding ElementName=AdjustLabel}"><StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE713;" FontSize="13"/><TextBlock x:Name="AdjustLabel"/></StackPanel></Button>
      <!-- Result: animated confirmation after applying / undoing; a quiet hint after switching profiles -->
      <Border x:Name="ResultCard" CornerRadius="12" Padding="14,12" BorderThickness="1" BorderBrush="{ThemeResource DividerBrush}" Background="{ThemeResource CardHoverBrush}" Visibility="{Binding HasResult, Converter={StaticResource BooleanVisibility}}" AutomationProperties.AutomationId="profile-result-card">
       <Grid ColumnSpacing="12"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
@@ -134,8 +134,8 @@
      </Border>
      <StackPanel Spacing="8">
       <Button Click="OnUndoProfile" IsEnabled="{Binding CanUndoProfile}" AutomationProperties.AutomationId="profile-undo-all" AutomationProperties.Name="{Binding Text[PfUndo]}" Style="{StaticResource SoftButtonStyle}" HorizontalAlignment="Stretch" MinHeight="40" Padding="8,4"><StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE7A7;" FontSize="13"/><TextBlock Text="{Binding Text[PfUndo]}" TextTrimming="CharacterEllipsis"/></StackPanel></Button>
-      <Button Style="{StaticResource SoftButtonStyle}" HorizontalAlignment="Stretch" MinHeight="40" Padding="8,4"><StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE8A5;" FontSize="13"/><TextBlock Text="{Binding Text[PfDetails]}" TextTrimming="CharacterEllipsis"/></StackPanel>
-       <Button.Flyout><Flyout><StackPanel Spacing="10" MaxWidth="380"><TextBlock Text="{Binding Summary}" Style="{StaticResource BodyStyle}"/><TextBlock Text="{Binding Details}" Style="{StaticResource CaptionStyle}"/><TextBlock Text="{Binding Text[PowerRisk]}" Style="{StaticResource CaptionStyle}"/></StackPanel></Flyout></Button.Flyout>
+      <Button Style="{StaticResource SoftButtonStyle}" HorizontalAlignment="Stretch" MinHeight="40" Padding="8,4" AutomationProperties.Name="{Binding Text[PfDetails]}"><StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE8A5;" FontSize="13"/><TextBlock Text="{Binding Text[PfDetails]}" TextTrimming="CharacterEllipsis"/></StackPanel>
+       <Button.Flyout AutomationProperties.Name="{Binding Summary}"><Flyout><StackPanel Spacing="10" MaxWidth="380"><TextBlock Text="{Binding Summary}" Style="{StaticResource BodyStyle}"/><TextBlock Text="{Binding Details}" Style="{StaticResource CaptionStyle}"/><TextBlock Text="{Binding Text[PowerRisk]}" Style="{StaticResource CaptionStyle}"/></StackPanel></Flyout></Button.Flyout>
       </Button>
      </StackPanel>
     </StackPanel>
@@ -147,8 +147,8 @@
    <Grid ColumnSpacing="18"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
     <FontIcon Glyph="&#xEA18;" FontSize="30" Foreground="{ThemeResource RoseBrush}" VerticalAlignment="Center"/>
     <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center"><TextBlock Text="{Binding Text[PfSafetyTitle]}" FontWeight="SemiBold" Foreground="{ThemeResource RoseBrush}"/><TextBlock Text="{Binding Text[PfSafetyText]}" Style="{StaticResource CaptionStyle}"/><TextBlock Text="{Binding Text[PowerRisk]}" Style="{StaticResource CaptionStyle}"/></StackPanel>
-    <Button Grid.Column="2" Style="{StaticResource SoftButtonStyle}" VerticalAlignment="Center"><StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE7A7;" FontSize="13"/><TextBlock Text="{Binding Text[PfHowItWorks]}"/></StackPanel>
-     <Button.Flyout><Flyout><TextBlock Text="{Binding Text[PowerLimits]}" Style="{StaticResource BodyStyle}" MaxWidth="380"/></Flyout></Button.Flyout>
+    <Button Grid.Column="2" Style="{StaticResource SoftButtonStyle}" VerticalAlignment="Center" AutomationProperties.Name="{Binding Text[PfHowItWorks]}"><StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE7A7;" FontSize="13"/><TextBlock Text="{Binding Text[PfHowItWorks]}"/></StackPanel>
+     <Button.Flyout AutomationProperties.Name="{Binding Text[PowerLimits]}"><Flyout><TextBlock Text="{Binding Text[PowerLimits]}" Style="{StaticResource BodyStyle}" MaxWidth="380"/></Flyout></Button.Flyout>
     </Button>
    </Grid>
   </Border>

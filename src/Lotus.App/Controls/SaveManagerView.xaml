@@ -16,11 +16,11 @@
       </StackPanel>
      </Grid>
      <StackPanel Orientation="Horizontal" Spacing="8">
-      <Button Style="{StaticResource PrimaryButtonStyle}" Click="OnEnable" IsEnabled="{Binding CanEnable}" Visibility="{Binding CanEnable, Converter={StaticResource BooleanVisibility}}" app:Motion.Press="True" AutomationProperties.AutomationId="saves-enable">
+      <Button Style="{StaticResource PrimaryButtonStyle}" Click="OnEnable" IsEnabled="{Binding CanEnable}" Visibility="{Binding CanEnable, Converter={StaticResource BooleanVisibility}}" app:Motion.Press="True" AutomationProperties.AutomationId="saves-enable" AutomationProperties.Name="{Binding Text[SpEnable]}">
        <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xEA18;" FontSize="14"/><TextBlock Text="{Binding Text[SpEnable]}"/></StackPanel>
       </Button>
       <Button Style="{StaticResource PrimaryButtonStyle}" Click="OnRecover" Visibility="{Binding Interrupted, Converter={StaticResource BooleanVisibility}}" Content="{Binding Text[SpRecover]}" AutomationProperties.AutomationId="saves-recover"/>
-      <Button Style="{StaticResource PrimaryButtonStyle}" Click="OnBackup" IsEnabled="{Binding CanBackup}" Visibility="{Binding IsOn, Converter={StaticResource BooleanVisibility}}" app:Motion.Press="True" AutomationProperties.AutomationId="saves-backup">
+      <Button Style="{StaticResource PrimaryButtonStyle}" Click="OnBackup" IsEnabled="{Binding CanBackup}" Visibility="{Binding IsOn, Converter={StaticResource BooleanVisibility}}" app:Motion.Press="True" AutomationProperties.AutomationId="saves-backup" AutomationProperties.Name="{Binding Text[SpBackupNow]}">
        <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE74E;" FontSize="14"/><TextBlock Text="{Binding Text[SpBackupNow]}"/></StackPanel>
       </Button>
       <Button Style="{StaticResource SoftButtonStyle}" Click="OnOff" Visibility="{Binding IsOn, Converter={StaticResource BooleanVisibility}}" Content="{Binding Text[SpTurnOff]}" AutomationProperties.AutomationId="saves-off"/>
@@ -37,7 +37,7 @@
      <TextBlock Text="{Binding FolderPath}" IsTextSelectionEnabled="True" TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource MutedBrush}" Visibility="{Binding FolderPath, Converter={StaticResource PresenceVisibility}}" AutomationProperties.AutomationId="saves-folder"/>
      <TextBlock Text="{Binding FolderInfo}" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource GoldBrush}" Visibility="{Binding FolderInfo, Converter={StaticResource PresenceVisibility}}"/>
      <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
-      <Button Style="{StaticResource SoftButtonStyle}" Click="OnOpen" Visibility="{Binding FolderPath, Converter={StaticResource PresenceVisibility}}" AutomationProperties.AutomationId="saves-open">
+      <Button Style="{StaticResource SoftButtonStyle}" Click="OnOpen" Visibility="{Binding FolderPath, Converter={StaticResource PresenceVisibility}}" AutomationProperties.AutomationId="saves-open" AutomationProperties.Name="{Binding Text[SpOpen]}">
        <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE838;" FontSize="13"/><TextBlock Text="{Binding Text[SpOpen]}"/></StackPanel>
       </Button>
       <Button Style="{StaticResource SoftButtonStyle}" Click="OnPick" IsEnabled="{Binding CanPick}" Content="{Binding Text[SpPickFolder]}" AutomationProperties.AutomationId="saves-pick"/>
@@ -84,7 +84,7 @@
          <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="14"/>
          <TextBlock Text="{Binding Detail}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
         </StackPanel>
-        <Button Grid.Column="2" Tag="{Binding Id}" Click="OnRestore" IsEnabled="{Binding CanRestore}" Style="{StaticResource SoftButtonStyle}" VerticalAlignment="Center" AutomationProperties.AutomationId="saves-restore">
+        <Button Grid.Column="2" Tag="{Binding Id}" Click="OnRestore" IsEnabled="{Binding CanRestore}" Style="{StaticResource SoftButtonStyle}" VerticalAlignment="Center" AutomationProperties.AutomationId="saves-restore" AutomationProperties.Name="{Binding DataContext.Text[SpRestore], ElementName=Root}">
          <StackPanel Orientation="Horizontal" Spacing="6"><FontIcon Glyph="&#xE777;" FontSize="12"/><TextBlock Text="{Binding DataContext.Text[SpRestore], ElementName=Root}"/></StackPanel>
         </Button>
         <Button Grid.Column="3" Tag="{Binding Id}" Click="OnDelete" Style="{StaticResource SoftButtonStyle}" Padding="10,6" VerticalAlignment="Center"

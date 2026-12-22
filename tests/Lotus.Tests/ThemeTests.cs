@@ -95,6 +95,59 @@ public sealed class ThemeTests
         Assert.Equal(clean, clean.Normalize());
         Assert.Equal(new InterfacePreferences(), new InterfacePreferences().Normalize());
     }
+    private sealed class MemoryStore(InterfacePreferences value) : IPreferencesStore
+    {
+        public PreferencesLoadResult Load() => new(value, "Loaded");
+        public bool TrySave(InterfacePreferences preferences) => true;
+    }
+    private static PreferencesViewModel Themes(InterfacePreferences? start = null) => new(new PreferencesService(new MemoryStore(start ?? new())), new TextCatalog("pt-BR"));
+
+    [Fact]
+    public void GalleryAlwaysMarksExactlyOneThemeInUse()
+    {
+        var vm = Themes();
+        Assert.Equal("Lotus escuro", vm.ThemeInUse.Name);
+        foreach (var id in vm.Gallery("all").Select(i => i.Id).ToList())
+        {
+            Assert.True(vm.Use(vm.Gallery("all").First(i => i.Id == id)));
+            Assert.Equal(id, Assert.Single(vm.Gallery("all"), i => i.InUse).Id);
+        }
+        Assert.All(vm.Gallery("light"), i => Assert.True(i.Mode == "System" || i.Spec.Light));
+        Assert.All(vm.Gallery("dark"), i => Assert.True(i.Mode == "System" || !i.Spec.Light));
+    }
+
+    [Fact]
+    public void ButtonColorWorksOnAnyThemeAndTheOwnColorComesBack()
+    {
+        var vm = Themes();
+        Assert.True(vm.UseButtonColor("blue")); Assert.Equal("blue", vm.ButtonColorId);
+        vm.UseTheme(ThemeGallery.Find("ocean")!.Spec); Assert.Equal("own", vm.ButtonColorId);
+        Assert.True(vm.UseButtonColor("green"));
+        Assert.Equal("green", vm.ButtonColorId); Assert.True(vm.ThemeInUse.Edited); Assert.Equal("preset-ocean", vm.ThemeInUse.Id);
+        Assert.True(vm.UseButtonColor("own")); Assert.False(vm.ThemeInUse.Edited);
+        Assert.Equal("Lotus escuro", vm.PreviousName); // changing the color never counts as changing the theme
+    }
+
+    [Fact]
+    public void AThemeOfThePlayerIsNeverLostNorReplacedByAReadyMadeOne()
+    {
+        // José's case: "Vampiro" changed in the studio, in use, saved nowhere.
+        var own = ThemeGallery.Find("vampire")!.Spec with { Canvas = "#200810" };
+        var vm = Themes(new InterfacePreferences { Theme = "Custom", CustomTheme = ThemeEngine.ToCode(own) });
+        Assert.Equal("current", vm.ThemeInUse.Id);
+        vm.UseTheme(ThemeGallery.Find("vampire")!.Spec);
+        Assert.Equal("preset-vampire", vm.ThemeInUse.Id);
+        Assert.Equal("Vampiro (meu)", Assert.Single(vm.Gallery("mine")).Name);
+        Assert.True(vm.UsePrevious()); Assert.Equal("#200810", vm.ActiveCustom!.Canvas);
+        Assert.Single(vm.MyThemes);
+
+        // Another one with the same name gets its own name; editing a saved one replaces only that one.
+        var second = vm.SaveMyTheme(own with { Canvas = "#000010" })!;
+        Assert.Equal("Vampiro (meu 2)", second.Name); Assert.Equal(2, vm.MyThemes.Count);
+        vm.SaveMyTheme(second with { Text = "#FFFFFF" }, ThemeEngine.ToCode(second));
+        Assert.Equal(2, vm.MyThemes.Count);
+    }
+
     // The gallery and the studio read these names while building cards: a missing one closes Lotus (05/12/2026).
     [Fact]
     public void EveryGalleryThemeAndBackgroundKindHasItsName()
@@ -103,6 +156,7 @@ public sealed class ThemeTests
         {
             var text = new Lotus.Core.TextCatalog(language);
             foreach (var preset in ThemeGallery.All) Assert.False(string.IsNullOrWhiteSpace(text["ThPreset" + preset.Id]));
+            foreach (var mode in InterfacePreferences.Themes) Assert.False(string.IsNullOrWhiteSpace(text["ThMode" + mode]));
             foreach (var kind in ThemeSpec.Kinds) Assert.False(string.IsNullOrWhiteSpace(text["TsKind" + kind]));
         }
     }

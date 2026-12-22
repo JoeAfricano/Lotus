@@ -8,12 +8,19 @@
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
     <!-- Header -->
     <Grid Padding="22,18,14,10" ColumnSpacing="10">
+     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
      <StackPanel Spacing="6">
       <TextBlock x:Name="Eyebrow" Style="{StaticResource EyebrowStyle}"/>
       <TextBox x:Name="NameBox" FontSize="20" FontWeight="SemiBold" MaxLength="32" Background="Transparent" BorderThickness="0,0,0,1" Padding="0,2" TextChanged="OnName" AutomationProperties.AutomationId="theme-studio-name"/>
      </StackPanel>
-     <Button Grid.Column="1" Click="OnCancel" Padding="8" Background="Transparent" BorderThickness="0" VerticalAlignment="Top" AutomationProperties.AutomationId="theme-studio-close"><FontIcon Glyph="&#xE711;" FontSize="13"/></Button>
+      <!-- Always in sight: do the chosen colors read well? -->
+      <Grid x:Name="Readability" Grid.Row="1" Grid.ColumnSpan="2" Margin="0,12,8,0" ColumnSpacing="12" Padding="12,8" CornerRadius="12" Background="{ThemeResource SubtleBrush}" BorderBrush="{ThemeResource CardBorderBrush}" BorderThickness="1">
+       <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+       <FontIcon x:Name="ReadIcon" FontSize="16" VerticalAlignment="Top" Margin="0,2,0,0"/>
+       <StackPanel Grid.Column="1" Spacing="2"><TextBlock x:Name="ReadTitle" FontWeight="SemiBold" FontSize="14"/><TextBlock x:Name="ReadText" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
+      </Grid>
+     <Button x:Name="StudioClose" Grid.Column="1" Click="OnCancel" Padding="8" Background="Transparent" BorderThickness="0" VerticalAlignment="Top" AutomationProperties.AutomationId="theme-studio-close"><FontIcon Glyph="&#xE711;" FontSize="13"/></Button>
     </Grid>
 
     <ScrollViewer Grid.Row="1" Padding="22,0,22,0" VerticalScrollBarVisibility="Auto">
@@ -38,11 +45,6 @@
       <StackPanel Spacing="10">
        <TextBlock x:Name="ColorsTitle" FontWeight="SemiBold" FontSize="14"/>
        <StackPanel x:Name="ColorRows" Spacing="6"/>
-       <StackPanel Spacing="2" Margin="0,6,0,0">
-        <Grid><TextBlock x:Name="GlassTitle" FontSize="14"/><TextBlock x:Name="GlassValue" FontSize="14" HorizontalAlignment="Right" Foreground="{ThemeResource MutedBrush}"/></Grid>
-        <Slider x:Name="GlassSlider" Minimum="0" Maximum="22" StepFrequency="1" ValueChanged="OnGlass" AutomationProperties.AutomationId="theme-studio-glass"/>
-        <TextBlock x:Name="GlassHint" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
-       </StackPanel>
       </StackPanel>
 
       <!-- Background -->
@@ -54,6 +56,27 @@
          <TextBlock x:Name="BackdropColorsTitle" FontSize="14"/>
          <StackPanel x:Name="BackdropColors" Orientation="Horizontal" Spacing="8"/>
         </StackPanel>
+       </StackPanel>
+       <TextBlock x:Name="BackdropNote" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
+       <!-- Windows "Animation effects" off pauses the background; the player can let Lotus animate anyway (Lotus only, Windows unchanged) -->
+       <Border x:Name="WindowsMotionRow" Visibility="Collapsed" CornerRadius="12" Padding="14,10" Background="{ThemeResource SubtleBrush}" BorderBrush="{ThemeResource CardBorderBrush}" BorderThickness="1">
+        <Grid ColumnSpacing="12"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+         <StackPanel Spacing="2" VerticalAlignment="Center"><TextBlock x:Name="WindowsMotionTitle" FontSize="14" TextWrapping="Wrap"/><TextBlock x:Name="WindowsMotionHint" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
+         <ToggleSwitch x:Name="WindowsMotionSwitch" Grid.Column="1" OnContent="" OffContent="" MinWidth="0" Toggled="OnWindowsMotion" AutomationProperties.AutomationId="theme-studio-animate-anyway"/>
+        </Grid>
+       </Border>
+      </StackPanel>
+
+      <!-- Everything a player rarely needs: color codes, card transparency and the fine tuning of the background -->
+      <Expander x:Name="Advanced" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" AutomationProperties.AutomationId="theme-studio-advanced">
+       <StackPanel Spacing="14">
+        <StackPanel x:Name="CodeRows" Spacing="6"/>
+       <StackPanel Spacing="2" Margin="0,6,0,0">
+        <Grid><TextBlock x:Name="GlassTitle" FontSize="14"/><TextBlock x:Name="GlassValue" FontSize="14" HorizontalAlignment="Right" Foreground="{ThemeResource MutedBrush}"/></Grid>
+        <Slider x:Name="GlassSlider" Minimum="0" Maximum="22" StepFrequency="1" ValueChanged="OnGlass" AutomationProperties.AutomationId="theme-studio-glass"/>
+        <TextBlock x:Name="GlassHint" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
+       </StackPanel>
+        <StackPanel x:Name="BackdropTuning" Spacing="14">
         <StackPanel Spacing="2">
          <Grid><TextBlock x:Name="SpeedTitle" FontSize="14"/><TextBlock x:Name="SpeedValue" FontSize="14" HorizontalAlignment="Right" Foreground="{ThemeResource MutedBrush}"/></Grid>
          <Slider x:Name="SpeedSlider" Minimum="25" Maximum="200" StepFrequency="5" ValueChanged="OnSpeed" AutomationProperties.AutomationId="theme-studio-speed"/>
@@ -66,23 +89,9 @@
          <StackPanel VerticalAlignment="Center"><TextBlock x:Name="GrainTitle" FontSize="14"/><TextBlock x:Name="GrainHint" Style="{StaticResource CaptionStyle}"/></StackPanel>
          <ToggleSwitch x:Name="GrainSwitch" HorizontalAlignment="Right" OnContent="" OffContent="" MinWidth="0" Toggled="OnGrain" AutomationProperties.AutomationId="theme-studio-grain"/>
         </Grid>
+        </StackPanel>
        </StackPanel>
-       <TextBlock x:Name="BackdropNote" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
-       <!-- Windows "Animation effects" off pauses the background; the player can let Lotus animate anyway (Lotus only, Windows unchanged) -->
-       <Border x:Name="WindowsMotionRow" Visibility="Collapsed" CornerRadius="12" Padding="14,10" Background="{ThemeResource SubtleBrush}" BorderBrush="{ThemeResource CardBorderBrush}" BorderThickness="1">
-        <Grid ColumnSpacing="12"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-         <StackPanel Spacing="2" VerticalAlignment="Center"><TextBlock x:Name="WindowsMotionTitle" FontSize="14" TextWrapping="Wrap"/><TextBlock x:Name="WindowsMotionHint" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
-         <ToggleSwitch x:Name="WindowsMotionSwitch" Grid.Column="1" OnContent="" OffContent="" MinWidth="0" Toggled="OnWindowsMotion" AutomationProperties.AutomationId="theme-studio-animate-anyway"/>
-        </Grid>
-       </Border>
-      </StackPanel>
-
-      <!-- Readability: what the engine checked or adjusted -->
-      <Grid x:Name="Readability" ColumnSpacing="12" Padding="14,12" CornerRadius="12" Background="{ThemeResource SubtleBrush}" BorderBrush="{ThemeResource CardBorderBrush}" BorderThickness="1">
-       <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
-       <FontIcon x:Name="ReadIcon" FontSize="16" VerticalAlignment="Top" Margin="0,2,0,0"/>
-       <StackPanel Grid.Column="1" Spacing="2"><TextBlock x:Name="ReadTitle" FontWeight="SemiBold" FontSize="14"/><TextBlock x:Name="ReadText" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
-      </Grid>
+      </Expander>
      </StackPanel>
     </ScrollViewer>
 
@@ -90,10 +99,10 @@
     <Grid Grid.Row="2" Padding="18,12,18,16" ColumnSpacing="8" BorderBrush="{ThemeResource DividerBrush}" BorderThickness="0,1,0,0">
      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
      <Button x:Name="CancelButton" Click="OnCancel" Style="{StaticResource SoftButtonStyle}" AutomationProperties.AutomationId="theme-studio-cancel"/>
-     <Button x:Name="CopyButton" Grid.Column="1" Click="OnCopy" Style="{StaticResource SoftButtonStyle}" HorizontalAlignment="Center" AutomationProperties.AutomationId="theme-studio-copy">
+     <Button x:Name="CopyButton" Grid.Column="1" Click="OnCopy" Style="{StaticResource SoftButtonStyle}" HorizontalAlignment="Center" AutomationProperties.AutomationId="theme-studio-copy" AutomationProperties.LabeledBy="{Binding ElementName=CopyLabel}">
       <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE8C8;" FontSize="13"/><TextBlock x:Name="CopyLabel"/></StackPanel>
      </Button>
-     <Button x:Name="SaveButton" Grid.Column="2" Click="OnSave" Style="{StaticResource PrimaryButtonStyle}" AutomationProperties.AutomationId="theme-studio-save">
+     <Button x:Name="SaveButton" Grid.Column="2" Click="OnSave" Style="{StaticResource PrimaryButtonStyle}" AutomationProperties.AutomationId="theme-studio-save" AutomationProperties.LabeledBy="{Binding ElementName=SaveLabel}">
       <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE74E;" FontSize="13"/><TextBlock x:Name="SaveLabel"/></StackPanel>
      </Button>
     </Grid>

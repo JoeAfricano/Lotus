@@ -73,6 +73,13 @@ public sealed partial class CheckupViewModel(Tools.ToolsViewModel tools, ITextCa
     }
 
 
+    // The tools behind it were read again in the new language: the same check-up is written again, nothing new is scanned.
+    public void RefreshLanguage()
+    {
+        if (Done && !Busy) Build();
+        foreach (var n in new[] { nameof(AttentionText), nameof(TipsText), nameof(GoodText), nameof(RunLabel), nameof(TileStatus) }) OnPropertyChanged(n);
+    }
+
     public void Build()
     {
         var list = new List<CheckupFinding>();

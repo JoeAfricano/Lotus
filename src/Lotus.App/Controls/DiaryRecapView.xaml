@@ -64,7 +64,7 @@
      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
      <Button x:Name="PrevButton" Click="OnPrev" Padding="12,9" CornerRadius="20" Background="#26FFFFFF" BorderThickness="0" AutomationProperties.AutomationId="diary-recap-prev"><FontIcon Glyph="&#xE76B;" FontSize="13" Foreground="White"/></Button>
      <TextBlock x:Name="SavedText" Grid.Column="1" FontSize="11.5" Foreground="#CDB8C3" TextWrapping="Wrap" VerticalAlignment="Center" HorizontalAlignment="Center" TextAlignment="Center"/>
-     <Button x:Name="NextButton" Grid.Column="2" Click="OnNext" Padding="16,9" CornerRadius="20" Background="#F27BA8" BorderThickness="0" AutomationProperties.AutomationId="diary-recap-next">
+     <Button x:Name="NextButton" Grid.Column="2" Click="OnNext" Padding="16,9" CornerRadius="20" Background="#F27BA8" BorderThickness="0" AutomationProperties.AutomationId="diary-recap-next" AutomationProperties.LabeledBy="{Binding ElementName=NextLabel}">
       <StackPanel Orientation="Horizontal" Spacing="8"><TextBlock x:Name="NextLabel" FontWeight="SemiBold" Foreground="#2A0A1A"/><FontIcon x:Name="NextGlyph" Glyph="&#xE76C;" FontSize="12" Foreground="#2A0A1A"/></StackPanel>
      </Button>
     </Grid>

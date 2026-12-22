@@ -129,17 +129,17 @@
        <TextBox Text="{Binding ResumeDraft, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="{Binding Text[RnPlaceholder]}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="72" MaxLength="{Binding ResumeLimit}"
                 Visibility="{Binding ResumeEditing, Converter={StaticResource BooleanVisibility}}" AutomationProperties.Name="{Binding Text[RnTitle]}" AutomationProperties.AutomationId="diary-resume-box"/>
        <StackPanel Orientation="Horizontal" Spacing="8">
-        <Button Click="OnResumeWrite" Style="{StaticResource SoftButtonStyle}" Visibility="{Binding ShowResumeEmpty, Converter={StaticResource BooleanVisibility}}" AutomationProperties.AutomationId="diary-resume-write">
+        <Button Click="OnResumeWrite" Style="{StaticResource SoftButtonStyle}" Visibility="{Binding ShowResumeEmpty, Converter={StaticResource BooleanVisibility}}" AutomationProperties.AutomationId="diary-resume-write" AutomationProperties.Name="{Binding Text[RnWrite]}">
          <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE70F;" FontSize="13"/><TextBlock Text="{Binding Text[RnWrite]}"/></StackPanel>
         </Button>
-        <Button Click="OnResumeSave" Style="{StaticResource PrimaryButtonStyle}" Visibility="{Binding ResumeEditing, Converter={StaticResource BooleanVisibility}}" AutomationProperties.AutomationId="diary-resume-save">
+        <Button Click="OnResumeSave" Style="{StaticResource PrimaryButtonStyle}" Visibility="{Binding ResumeEditing, Converter={StaticResource BooleanVisibility}}" AutomationProperties.AutomationId="diary-resume-save" AutomationProperties.Name="{Binding Text[RnSave]}">
          <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE74E;" FontSize="13"/><TextBlock Text="{Binding Text[RnSave]}"/></StackPanel>
         </Button>
         <Button Click="OnResumeCancel" Style="{StaticResource SoftButtonStyle}" Content="{Binding Text[DlgCancel]}" Visibility="{Binding ResumeEditing, Converter={StaticResource BooleanVisibility}}"/>
-        <Button Click="OnResumeWrite" Style="{StaticResource SoftButtonStyle}" Visibility="{Binding ShowResumeText, Converter={StaticResource BooleanVisibility}}" AutomationProperties.AutomationId="diary-resume-edit">
+        <Button Click="OnResumeWrite" Style="{StaticResource SoftButtonStyle}" Visibility="{Binding ShowResumeText, Converter={StaticResource BooleanVisibility}}" AutomationProperties.AutomationId="diary-resume-edit" AutomationProperties.Name="{Binding Text[RnEdit]}">
          <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE70F;" FontSize="13"/><TextBlock Text="{Binding Text[RnEdit]}"/></StackPanel>
         </Button>
-        <Button Click="OnResumeClear" Style="{StaticResource SoftButtonStyle}" Visibility="{Binding ShowResumeText, Converter={StaticResource BooleanVisibility}}" AutomationProperties.AutomationId="diary-resume-clear">
+        <Button Click="OnResumeClear" Style="{StaticResource SoftButtonStyle}" Visibility="{Binding ShowResumeText, Converter={StaticResource BooleanVisibility}}" AutomationProperties.AutomationId="diary-resume-clear" AutomationProperties.Name="{Binding Text[RnClear]}">
          <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE74D;" FontSize="13"/><TextBlock Text="{Binding Text[RnClear]}"/></StackPanel>
         </Button>
         <TextBlock Text="{Binding ResumeStatus}" Style="{StaticResource CaptionStyle}" VerticalAlignment="Center" app:Motion.Settle="True"/>
@@ -148,7 +148,7 @@
       <!-- Extra playthroughs -->
       <StackPanel Spacing="8">
        <Grid><TextBlock Text="{Binding Text[DyRuns]}" Style="{StaticResource SectionTitleStyle}" FontSize="18"/>
-        <HyperlinkButton Click="OnAddRun" Padding="4,0" FontSize="12" HorizontalAlignment="Right" AutomationProperties.AutomationId="diary-add-run"><StackPanel Orientation="Horizontal" Spacing="6"><FontIcon Glyph="&#xE710;" FontSize="11"/><TextBlock Text="{Binding Text[DyRunAdd]}"/></StackPanel></HyperlinkButton></Grid>
+        <HyperlinkButton Click="OnAddRun" Padding="4,0" FontSize="12" HorizontalAlignment="Right" AutomationProperties.AutomationId="diary-add-run" AutomationProperties.Name="{Binding Text[DyRunAdd]}"><StackPanel Orientation="Horizontal" Spacing="6"><FontIcon Glyph="&#xE710;" FontSize="11"/><TextBlock Text="{Binding Text[DyRunAdd]}"/></StackPanel></HyperlinkButton></Grid>
        <TextBlock Text="{Binding Text[DyRunsHint]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
        <ItemsControl ItemsSource="{Binding Runs}" AutomationProperties.AutomationId="diary-runs">
         <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="8"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
@@ -158,7 +158,7 @@
            <CalendarDatePicker Date="{Binding Started, Mode=TwoWay}" PlaceholderText="—" HorizontalAlignment="Stretch"/>
            <CalendarDatePicker Grid.Column="1" Date="{Binding Finished, Mode=TwoWay}" PlaceholderText="—" HorizontalAlignment="Stretch"/>
            <NumberBox Grid.Column="2" Value="{Binding Hours, Mode=TwoWay}" Minimum="0" Maximum="100000" SpinButtonPlacementMode="Hidden"/>
-           <Button Grid.Column="3" Click="OnRemoveRun" Background="Transparent" BorderThickness="0" Padding="8"><FontIcon Glyph="&#xE74D;" FontSize="13" Foreground="{ThemeResource ErrorBrush}"/></Button>
+           <Button Grid.Column="3" Click="OnRemoveRun" Loaded="OnRunRemoveLoaded" Background="Transparent" BorderThickness="0" Padding="8"><FontIcon Glyph="&#xE74D;" FontSize="13" Foreground="{ThemeResource ErrorBrush}"/></Button>
           </Grid>
          </Border>
         </DataTemplate></ItemsControl.ItemTemplate>
@@ -202,11 +202,11 @@
    <!-- Footer -->
    <Grid Grid.Row="2" Padding="28,12,28,20" ColumnSpacing="10" BorderBrush="{ThemeResource DividerBrush}" BorderThickness="0,1,0,0">
     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-    <Button Click="OnRemove" Style="{StaticResource SoftButtonStyle}" Visibility="{Binding CanRemove, Converter={StaticResource BooleanVisibility}}" AutomationProperties.AutomationId="diary-remove">
+    <Button Click="OnRemove" Style="{StaticResource SoftButtonStyle}" Visibility="{Binding CanRemove, Converter={StaticResource BooleanVisibility}}" AutomationProperties.AutomationId="diary-remove" AutomationProperties.Name="{Binding Text[DyRemove]}">
      <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE74D;" FontSize="13" Foreground="{ThemeResource ErrorBrush}"/><TextBlock Text="{Binding Text[DyRemove]}"/></StackPanel>
     </Button>
     <Button Grid.Column="2" Content="{Binding Text[DyCancel]}" Click="OnCancel" Style="{StaticResource SoftButtonStyle}" MinWidth="110"/>
-    <Button x:Name="SaveButton" Grid.Column="3" Click="OnSave" IsEnabled="{Binding CanSave}" Style="{StaticResource PrimaryButtonStyle}" MinWidth="170" AutomationProperties.AutomationId="diary-save">
+    <Button x:Name="SaveButton" Grid.Column="3" Click="OnSave" IsEnabled="{Binding CanSave}" Style="{StaticResource PrimaryButtonStyle}" MinWidth="170" AutomationProperties.AutomationId="diary-save" AutomationProperties.LabeledBy="{Binding ElementName=SaveLabel}">
      <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE74E;" FontSize="13"/><TextBlock x:Name="SaveLabel"/></StackPanel>
     </Button>
    </Grid>

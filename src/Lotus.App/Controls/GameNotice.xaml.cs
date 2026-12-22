@@ -32,6 +32,7 @@ public sealed partial class GameNotice : UserControl
         if (queue.Count == 0) { current = null; Visibility = Visibility.Collapsed; return; }
         current = queue.Dequeue();
         writing = false; held = false;
+        if (MainWindow.Shell?.DiaryPage.Text is { } t) Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(CloseButton, t["PpClose"]);
         Eyebrow.Text = current.Eyebrow.ToUpperInvariant(); Title.Text = current.Title; Body.Text = current.Body; Body.Visibility = current.Body.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         Glyph.Glyph = current.Glyph;
         ArtFrame.Visibility = Visibility.Collapsed;

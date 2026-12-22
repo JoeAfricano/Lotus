@@ -285,7 +285,7 @@ public sealed partial class BigScreenView
             (T["BsTvRxFps"], "60 FPS"),
             (T["BsTvRxBitrate"], T.Format("BsTvRxBitrateValue", cable, wifi)),
             (T["BsTvRxPacing"], T["BsTvRxPacingValue"]),
-            (T["BsTvRxCodec"], "Prefer H.264"),
+            (T["BsTvRxCodec"], T["BsTvRxCodecValue"]),
             (T["BsTvRxHdr"], T["BsTvRxOff"]),
             (T["BsTvRxAudio"], T["BsTvRxOff"]),
             (T["BsTvRxPad"], T["BsTvRxOn"]),
@@ -298,12 +298,12 @@ public sealed partial class BigScreenView
             table.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             var band = new Border { CornerRadius = new CornerRadius(10), Background = i % 2 == 0 ? Solid(0x14, 0xFF, 0xFF, 0xFF) : null };
             Grid.SetRow(band, i); Grid.SetColumnSpan(band, 2); table.Children.Add(band);
-            var label = new TextBlock { Text = rows[i].Label, FontSize = 15, Foreground = Muted, Margin = new Thickness(12, 7, 0, 7), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
-            var value = new TextBlock { Text = rows[i].Value, FontSize = 15, FontWeight = FontWeights.SemiBold, Foreground = Ink, Margin = new Thickness(0, 7, 12, 7), VerticalAlignment = VerticalAlignment.Center, TextAlignment = TextAlignment.Right };
+            var label = new TextBlock { Text = rows[i].Label, FontSize = 15, Foreground = Muted, Margin = new Thickness(12, 4, 0, 4), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
+            var value = new TextBlock { Text = rows[i].Value, FontSize = 15, FontWeight = FontWeights.SemiBold, Foreground = Ink, Margin = new Thickness(0, 4, 12, 4), VerticalAlignment = VerticalAlignment.Center, TextAlignment = TextAlignment.Right };
             Grid.SetRow(label, i); Grid.SetRow(value, i); Grid.SetColumn(value, 1);
             table.Children.Add(label); table.Children.Add(value);
         }
-        var list = new StackPanel { Spacing = 12 };
+        var list = new StackPanel { Spacing = 8 }; // compact: the last tip must fit on a 1080p screen
         list.Children.Add(table);
         var after = new StackPanel { Spacing = 0 };
         after.Children.Add(CheckLine(T["BsTvTipCodec"]));

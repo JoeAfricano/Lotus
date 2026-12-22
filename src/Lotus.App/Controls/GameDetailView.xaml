@@ -6,7 +6,7 @@
    <Image x:Name="HeroArt" Stretch="UniformToFill" VerticalAlignment="Center" Opacity="0"/>
    <Rectangle><Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#1012090F" Offset="0"/><GradientStop Color="#9912090F" Offset="0.55"/><GradientStop Color="#F212090F" Offset="1"/></LinearGradientBrush></Rectangle.Fill></Rectangle>
    <Rectangle><Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#CC12090F" Offset="0"/><GradientStop Color="#0012090F" Offset="0.7"/></LinearGradientBrush></Rectangle.Fill></Rectangle>
-   <Button Click="OnBack" Style="{StaticResource SoftButtonStyle}" Margin="18" HorizontalAlignment="Left" VerticalAlignment="Top" Background="#9912090F" AutomationProperties.AutomationId="detail-back">
+   <Button Click="OnBack" Style="{StaticResource SoftButtonStyle}" Margin="18" HorizontalAlignment="Left" VerticalAlignment="Top" Background="#9912090F" AutomationProperties.AutomationId="detail-back" AutomationProperties.Name="{Binding Text[GiBack]}">
     <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE72B;" FontSize="13"/><TextBlock Text="{Binding Text[GiBack]}"/></StackPanel>
    </Button>
    <StackPanel VerticalAlignment="Bottom" Padding="28,0,28,24" Spacing="8">
@@ -14,16 +14,16 @@
     <TextBlock Text="{Binding Title}" FontSize="40" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
     <TextBlock Style="{StaticResource CaptionStyle}" FontSize="14"><Run Text="{Binding Release}"/><Run Text="   "/><Run Text="{Binding Studio}"/></TextBlock>
     <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,6,0,0">
-     <Button Click="OnPlay" Style="{StaticResource PrimaryButtonStyle}" MinHeight="44" Visibility="{Binding CanPlay, Converter={StaticResource BooleanVisibility}}" AutomationProperties.AutomationId="detail-play">
+     <Button Click="OnPlay" Style="{StaticResource PrimaryButtonStyle}" MinHeight="44" Visibility="{Binding CanPlay, Converter={StaticResource BooleanVisibility}}" AutomationProperties.AutomationId="detail-play" AutomationProperties.Name="{Binding Text[GiPlay]}">
       <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xF5B0;" FontSize="14"/><TextBlock Text="{Binding Text[GiPlay]}"/></StackPanel>
      </Button>
-     <Button Click="OnStore" Style="{StaticResource SoftButtonStyle}" MinHeight="44" Visibility="{Binding StoreUrl, Converter={StaticResource PresenceVisibility}}">
+     <Button Click="OnStore" Style="{StaticResource SoftButtonStyle}" MinHeight="44" Visibility="{Binding StoreUrl, Converter={StaticResource PresenceVisibility}}" AutomationProperties.Name="{Binding Text[GiStore]}">
       <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE719;" FontSize="13"/><TextBlock Text="{Binding Text[GiStore]}"/></StackPanel>
      </Button>
-     <Button x:Name="WantButton" Click="OnWant" Style="{StaticResource SoftButtonStyle}" MinHeight="44" Visibility="{Binding HasTitle, Converter={StaticResource BooleanVisibility}}" AutomationProperties.AutomationId="detail-want">
+     <Button x:Name="WantButton" Click="OnWant" Style="{StaticResource SoftButtonStyle}" MinHeight="44" Visibility="{Binding HasTitle, Converter={StaticResource BooleanVisibility}}" AutomationProperties.AutomationId="detail-want" AutomationProperties.LabeledBy="{Binding ElementName=WantText}">
       <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon x:Name="WantIcon" Glyph="&#xE734;" FontSize="13" Foreground="#EEC1A8"/><TextBlock x:Name="WantText"/></StackPanel>
      </Button>
-     <Button Click="OnLog" Style="{StaticResource SoftButtonStyle}" MinHeight="44" Visibility="{Binding HasTitle, Converter={StaticResource BooleanVisibility}}" AutomationProperties.AutomationId="detail-log">
+     <Button Click="OnLog" Style="{StaticResource SoftButtonStyle}" MinHeight="44" Visibility="{Binding HasTitle, Converter={StaticResource BooleanVisibility}}" AutomationProperties.AutomationId="detail-log" AutomationProperties.LabeledBy="{Binding ElementName=LogText}">
       <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE70F;" FontSize="13" Foreground="{ThemeResource RoseBrush}"/><TextBlock x:Name="LogText"/></StackPanel>
      </Button>
     </StackPanel>
@@ -94,7 +94,7 @@
       <TextBlock Grid.Column="1"><Run x:Name="TrophyCount"/><Run Text="  ·  "/><Run x:Name="TrophyPercent" FontWeight="SemiBold" Foreground="{ThemeResource GoldBrush}"/></TextBlock>
      </Grid>
     </StackPanel>
-    <Button Grid.Column="1" Click="OnTrophies" Style="{StaticResource SoftButtonStyle}" VerticalAlignment="Center" AutomationProperties.AutomationId="detail-trophies-all">
+    <Button Grid.Column="1" Click="OnTrophies" Style="{StaticResource SoftButtonStyle}" VerticalAlignment="Center" AutomationProperties.AutomationId="detail-trophies-all" AutomationProperties.LabeledBy="{Binding ElementName=TrophyAll}">
      <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE735;" FontSize="13" Foreground="{ThemeResource GoldBrush}"/><TextBlock x:Name="TrophyAll"/></StackPanel>
     </Button>
     <StackPanel x:Name="TrophyIcons" Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="8"/>
@@ -118,8 +118,8 @@
     <ItemsControl.ItemTemplate><DataTemplate><Border Width="320" Height="180" CornerRadius="12" app:Motion.Hover="1.04" Tapped="OnShotTapped" AutomationProperties.AutomationId="game-shot"><Border.Background><ImageBrush ImageSource="{Binding}" Stretch="UniformToFill"/></Border.Background></Border></DataTemplate></ItemsControl.ItemTemplate>
    </ItemsControl>
   </ScrollViewer>
-  <Button x:Name="ShotsPrev" Click="OnShotsPrev" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="10,0,0,12" Width="40" Height="40" CornerRadius="20" Padding="0" Background="#B312090F" BorderBrush="#33FFFFFF" Foreground="White" Visibility="Collapsed" AutomationProperties.AutomationId="game-shots-prev"><FontIcon Glyph="&#xE76B;" FontSize="14"/></Button>
-  <Button x:Name="ShotsNext" Click="OnShotsNext" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,12" Width="40" Height="40" CornerRadius="20" Padding="0" Background="#B312090F" BorderBrush="#33FFFFFF" Foreground="White" Visibility="Collapsed" AutomationProperties.AutomationId="game-shots-next"><FontIcon Glyph="&#xE76C;" FontSize="14"/></Button>
+  <Button x:Name="ShotsPrev" Click="OnShotsPrev" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="10,0,0,12" Width="40" Height="40" CornerRadius="20" Padding="0" Background="#B312090F" BorderBrush="#33FFFFFF" Foreground="White" Visibility="Collapsed" AutomationProperties.AutomationId="game-shots-prev" AutomationProperties.Name="{Binding Text[GiShotPrev]}"><FontIcon Glyph="&#xE76B;" FontSize="14"/></Button>
+  <Button x:Name="ShotsNext" Click="OnShotsNext" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,12" Width="40" Height="40" CornerRadius="20" Padding="0" Background="#B312090F" BorderBrush="#33FFFFFF" Foreground="White" Visibility="Collapsed" AutomationProperties.AutomationId="game-shots-next" AutomationProperties.Name="{Binding Text[GiShotNext]}"><FontIcon Glyph="&#xE76C;" FontSize="14"/></Button>
   </Grid>
   <!-- Installed games: "Preparar e Jogar" for this game -->
   <local:PrepareCard/>

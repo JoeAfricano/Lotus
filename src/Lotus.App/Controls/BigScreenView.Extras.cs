@@ -69,7 +69,7 @@ public sealed partial class BigScreenView
     private Border PicturesCard(Func<Task<IReadOnlyList<string>>> load, string key)
     {
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 14 };
-        row.Children.Add(Body(T["BsChecking"], 15, muted: true));
+        row.Children.Add(Body(T["Loading"], 15, muted: true));
         var card = InfoCard(PictureGlyph, T["BsScreenshots"], row, 820);
         _ = FillPicturesAsync(load, key, row, card);
         return card;

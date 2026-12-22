@@ -57,6 +57,7 @@ public sealed partial class MainWindow
             Want = WantGame,
             DiaryEntry = key => diary.Get(key),
             WantList = () => diary.Entries,
+            Achievements = () => achievements.SummaryText,
             OpenUri = uri => _ = Windows.System.Launcher.LaunchUriAsync(uri),
             QuickResumeOn = () => preferences.Current.QuickResume,
             SetQuickResume = on =>

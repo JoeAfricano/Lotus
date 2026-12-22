@@ -61,24 +61,38 @@ public sealed partial class CleanViewModel(CleanEngine engine, ITextCatalog text
         Busy = true; cts = new(); Work.Start(); Status = Text["ClAnalyzing"];
         try
         {
-            var report = await engine.AnalyzeAsync(Work.Progress(), cts.Token);
-            foreach (var r in Rows) r.PropertyChanged -= OnRowChanged;
-            Rows.Clear();
-            foreach (var f in report.Findings.OrderBy(f => f.Rule.Category).ThenByDescending(f => f.Bytes))
-            {
-                var detail = f.Blocked ? Text.Format("ClBlocked", f.Files, Size(f.Bytes), f.BlockedBy!) : Text.Format("ClDetail", f.Files, Size(f.Bytes), Text["ClCat" + f.Rule.Category]);
-                var row = new CleanRow(f, Text[f.Rule.TitleKey], detail, Text["Risk" + f.Rule.Risk]) { Selected = !f.Blocked && f.Rule.SelectedByDefault && f.Rule.Risk == MaintenanceRisk.Low };
-                row.PropertyChanged += OnRowChanged;
-                Rows.Add(row);
-            }
+            last = await engine.AnalyzeAsync(Work.Progress(), cts.Token);
+            Show(last, null);
             Analyzed = true;
-            Summary = report.Bytes > 0 ? Text.Format("ClFound", Size(report.Bytes), report.Files) : Text["ClNothing"];
             Status = Summary;
             Work.Finish(Text["ClAnalyzed"]);
         }
         catch (OperationCanceledException) { Status = Text["ClCancelled"]; Work.Fail(); }
         catch (Exception ex) { log(ex); Status = Text["ToolFailed"]; Work.Fail(); }
         finally { Busy = false; cts?.Dispose(); cts = null; NotifySelection(); }
+    }
+
+    // The same findings written in the new language; what the player ticked stays ticked.
+    public void RefreshLanguage()
+    {
+        if (Busy || last is null) return;
+        Show(last, Rows.Where(r => r.Selected).Select(r => r.Id).ToHashSet());
+        Status = Summary; NotifySelection();
+    }
+
+    private CleanReport? last;
+    private void Show(CleanReport report, IReadOnlySet<string>? chosen)
+    {
+        foreach (var r in Rows) r.PropertyChanged -= OnRowChanged;
+        Rows.Clear();
+        foreach (var f in report.Findings.OrderBy(f => f.Rule.Category).ThenByDescending(f => f.Bytes))
+        {
+            var detail = f.Blocked ? Text.Format("ClBlocked", f.Files, Size(f.Bytes), f.BlockedBy!) : Text.Format("ClDetail", f.Files, Size(f.Bytes), Text["ClCat" + f.Rule.Category]);
+            var row = new CleanRow(f, Text[f.Rule.TitleKey], detail, Text["Risk" + f.Rule.Risk]) { Selected = !f.Blocked && (chosen?.Contains(f.Rule.Id) ?? (f.Rule.SelectedByDefault && f.Rule.Risk == MaintenanceRisk.Low)) };
+            row.PropertyChanged += OnRowChanged;
+            Rows.Add(row);
+        }
+        Summary = report.Bytes > 0 ? Text.Format("ClFound", Size(report.Bytes), report.Files) : Text["ClNothing"];
     }
 
     public async Task CleanAsync()

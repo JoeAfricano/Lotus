@@ -49,7 +49,7 @@
   </Border>
   <StackPanel Spacing="24" Visibility="{Binding HasInsights, Converter={StaticResource BooleanVisibility}}" AutomationProperties.AutomationId="score-insights">
    <!-- Test details (visual 2.0): folded behind "Ver detalhes"; each number appears once on the page -->
-   <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" AutomationProperties.AutomationId="score-details">
+   <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" AutomationProperties.AutomationId="score-details" AutomationProperties.Name="{Binding Text[ScoreDetailsTitle]}">
     <Expander.Header><StackPanel Spacing="2" Padding="0,8"><TextBlock Text="{Binding Text[ScoreDetailsTitle]}" Style="{StaticResource BodyStrongStyle}"/><TextBlock Text="{Binding Text[ScoreDetailsHint]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel></Expander.Header>
     <StackPanel Spacing="16">
      <Grid ColumnSpacing="16" RowSpacing="16">
@@ -87,7 +87,7 @@
       <StackPanel Spacing="2"><TextBlock Text="{Binding Text[ScoreFpsTitle]}" FontSize="20" FontWeight="SemiBold"/><TextBlock Text="{Binding Text[ScoreFpsHint]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
       <StackPanel Grid.Column="1" Spacing="8">
        <!-- One button opens the game picker (search + cards with the estimate per quality) -->
-       <Button Click="OnPickGame" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Stretch" MinHeight="48" app:Motion.Press="True" AutomationProperties.AutomationId="score-fps-pick">
+       <Button Click="OnPickGame" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Stretch" MinHeight="48" app:Motion.Press="True" AutomationProperties.AutomationId="score-fps-pick" AutomationProperties.Name="{Binding Text[ScorePickButton]}">
         <StackPanel Orientation="Horizontal" Spacing="10"><FontIcon Glyph="&#xE721;" FontSize="14"/><TextBlock Text="{Binding Text[ScorePickButton]}"/></StackPanel>
        </Button>
        <TextBlock Text="{Binding FpsSearchStatus}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap" Visibility="{Binding FpsSearchStatus, Converter={StaticResource PresenceVisibility}}" AutomationProperties.LiveSetting="Polite"/>

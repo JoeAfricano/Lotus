@@ -1,7 +1,7 @@
 <UserControl x:Class="Lotus.App.Controls.PrepareCard" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              Visibility="Collapsed" AutomationProperties.AutomationId="game-prepare">
  <!-- "Preparar e Jogar" for this game: collapsed by default, the summary says what happens when Jogar is clicked -->
- <Expander x:Name="Box" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" CornerRadius="16" AutomationProperties.AutomationId="game-prepare-box">
+ <Expander x:Name="Box" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" CornerRadius="16" AutomationProperties.AutomationId="game-prepare-box" AutomationProperties.Name="{Binding Summary}">
   <Expander.Header>
    <Grid ColumnSpacing="14" Padding="0,10">
     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>

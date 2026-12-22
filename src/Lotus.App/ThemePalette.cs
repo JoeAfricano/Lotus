@@ -35,6 +35,16 @@ public sealed class ThemePalette
     public event EventHandler? Changed;
     private static bool HighContrast => new AccessibilitySettings().HighContrast;
 
+    // The saved look, applied once: switches and sliders that save a preference without touching the look cost nothing
+    // here (each full repaint walks every brush, the ambient art and the generated overlays).
+    private (string, string?, string)? followed;
+    public void Follow(Lotus.Core.InterfacePreferences p)
+    {
+        var look = (p.Theme, p.Theme == "Custom" ? p.CustomTheme : null, p.Accent);
+        if (followed == look) return;
+        followed = look; accent = p.Accent;
+        Apply(p.Theme, p.ActiveCustom());
+    }
     public void Apply(string themeName, Lotus.Core.Themes.ThemeSpec? customTheme = null) { theme = themeName; custom = customTheme; Refresh(); }
     // Theme Studio: every change previews live on the whole app (not saved until the player saves).
     public void Preview(Lotus.Core.Themes.ThemeSpec spec) { theme = "Custom"; custom = spec; Refresh(); }

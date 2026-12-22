@@ -36,12 +36,14 @@ public sealed partial class ThemeStudio : UserControl
         KeyDown += (_, e) => { if (e.Key == Windows.System.VirtualKey.Escape) { e.Handled = true; _ = CancelAsync(); } };
     }
 
-    public void Open(ThemeSpec theme, PreferencesViewModel preferences, ThemePalette themePalette, Action revertTheme)
+    private string? editing;
+    public void Open(ThemeSpec theme, string? savedCode, PreferencesViewModel preferences, ThemePalette themePalette, Action revertTheme)
     {
-        prefs = preferences; palette = themePalette; revert = revertTheme; text = preferences.Text;
+        editing = savedCode; prefs = preferences; palette = themePalette; revert = revertTheme; text = preferences.Text;
         spec = ThemeEngine.Normalize(theme); start = spec;
         if (ThemeColor.TryParse(spec.Accent, out var a)) seed = a;
         Labels();
+        Advanced.IsExpanded = false;
         Fill();
         palette.Preview(spec); PaintReadability();
         Visibility = Visibility.Visible;
@@ -73,6 +75,8 @@ public sealed partial class ThemeStudio : UserControl
         BackdropTitle.Text = T("TsBackdrop"); BackdropColorsTitle.Text = T("TsBackdropColors");
         SpeedTitle.Text = T("TsSpeed"); IntensityTitle.Text = T("TsIntensity"); GrainTitle.Text = T("TsGrain"); GrainHint.Text = T("TsGrainHint");
         WindowsMotionTitle.Text = T("TsAnimateAnyway"); WindowsMotionHint.Text = T("TsAnimateAnywayHint");
+        Advanced.Header = T("TsAdvanced"); Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(Advanced, T("TsAdvanced"));
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(StudioClose, T("PpClose"));
         CancelButton.Content = T("TsCancel"); CopyLabel.Text = T("TsCopy"); SaveLabel.Text = T("TsSave");
     }
 
@@ -84,14 +88,18 @@ public sealed partial class ThemeStudio : UserControl
         PaintBase();
         SetSwatch(SeedButton, seed.Hex);
         SeedButton.Flyout = PickerFlyout(seed.Hex, hex => { seed = ThemeColor.Parse(hex); SetSwatch(SeedButton, hex); });
-        ColorRows.Children.Clear();
+        ColorRows.Children.Clear(); CodeRows.Children.Clear();
         foreach (var (key, get, set) in new (string, Func<ThemeSpec, string>, Func<ThemeSpec, string, ThemeSpec>)[]
         {
-            ("Canvas", s => s.Canvas, (s, v) => s with { Canvas = v }), ("Surface", s => s.Surface, (s, v) => s with { Surface = v }),
-            ("Text", s => s.Text, (s, v) => s with { Text = v }), ("Accent", s => s.Accent, (s, v) => s with { Accent = v }),
+            ("Accent", s => s.Accent, (s, v) => s with { Accent = v }), ("Canvas", s => s.Canvas, (s, v) => s with { Canvas = v }),
+            ("Surface", s => s.Surface, (s, v) => s with { Surface = v }), ("Text", s => s.Text, (s, v) => s with { Text = v }),
             ("Detail", s => s.Detail, (s, v) => s with { Detail = v }),
         })
-            ColorRows.Children.Add(ColorRow(T("TsColor" + key), T("TsColor" + key + "Hint"), get(spec), hex => Change(set(spec, hex))));
+        {
+            var code = CodeRow(T("TsColor" + key), get(spec), hex => { Change(set(spec, hex), now: true); Fill(); });
+            ColorRows.Children.Add(ColorRow(T("TsColor" + key), T("TsColor" + key + "Hint"), get(spec), hex => { ((TextBox)code.Children[1]).Text = hex; Change(set(spec, hex)); }));
+            CodeRows.Children.Add(code);
+        }
         GlassSlider.Value = Math.Round((1 - spec.CardOpacity) * 100); GlassValue.Text = $"{GlassSlider.Value:0}%";
         SpeedSlider.Value = spec.Backdrop.Speed * 100; SpeedValue.Text = $"{spec.Backdrop.Speed:0.##}×";
         IntensitySlider.Value = spec.Backdrop.Intensity * 100; IntensityValue.Text = $"{spec.Backdrop.Intensity * 100:0}%";
@@ -141,16 +149,29 @@ public sealed partial class ThemeStudio : UserControl
     private FrameworkElement ColorRow(string label, string hint, string hex, Action<string> set)
     {
         var swatch = new Button { Width = 44, Height = 32, Padding = new Thickness(0), CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(1.5), BorderBrush = (Brush)Application.Current.Resources["CardBorderBrush"] };
-        var code = new TextBlock { Text = hex, FontFamily = new FontFamily("Consolas"), FontSize = 12.5, Foreground = (Brush)Application.Current.Resources["MutedBrush"], VerticalAlignment = VerticalAlignment.Center };
         SetSwatch(swatch, hex);
-        swatch.Flyout = PickerFlyout(hex, h => { SetSwatch(swatch, h); code.Text = h; set(h); });
+        swatch.Flyout = PickerFlyout(hex, h => { SetSwatch(swatch, h); set(h); });
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(swatch, label);
         var info = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Spacing = 1 };
         info.Children.Add(new TextBlock { Text = label, FontSize = 13.5 });
         info.Children.Add(new TextBlock { Text = hint, FontSize = 11.5, Foreground = (Brush)Application.Current.Resources["MutedBrush"], TextWrapping = TextWrapping.Wrap });
         var row = new Grid { ColumnSpacing = 12, Padding = new Thickness(10, 8, 10, 8), CornerRadius = new CornerRadius(10), Background = (Brush)Application.Current.Resources["SubtleBrush"] };
-        row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); row.ColumnDefinitions.Add(new ColumnDefinition()); row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        row.Children.Add(swatch); Grid.SetColumn(info, 1); row.Children.Add(info); Grid.SetColumn(code, 2); row.Children.Add(code);
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); row.ColumnDefinitions.Add(new ColumnDefinition());
+        row.Children.Add(swatch); Grid.SetColumn(info, 1); row.Children.Add(info);
+        return row;
+    }
+    // Advanced: the color's code, to copy one exactly from somewhere else. A wrong code goes back to the last good one.
+    private static Grid CodeRow(string label, string hex, Action<string> set)
+    {
+        var row = new Grid { ColumnSpacing = 12 };
+        row.ColumnDefinitions.Add(new ColumnDefinition()); row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(120) });
+        row.Children.Add(new TextBlock { Text = label, FontSize = 13.5, VerticalAlignment = VerticalAlignment.Center });
+        var box = new TextBox { Text = hex, FontFamily = new FontFamily("Consolas"), FontSize = 13, MaxLength = 7 };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(box, label);
+        var good = hex;
+        box.GotFocus += (_, _) => good = box.Text;
+        box.LostFocus += (_, _) => { if (box.Text == good) return; if (ThemeColor.TryParse(box.Text, out var c)) set(c.Hex); else box.Text = good; };
+        Grid.SetColumn(box, 1); row.Children.Add(box);
         return row;
     }
 
@@ -212,7 +233,7 @@ public sealed partial class ThemeStudio : UserControl
     private void PaintBackdropOptions()
     {
         var animated = spec.Backdrop.Kind is not ("none" or "lotus");
-        BackdropOptions.Visibility = animated ? Visibility.Visible : Visibility.Collapsed;
+        BackdropOptions.Visibility = BackdropTuning.Visibility = animated ? Visibility.Visible : Visibility.Collapsed;
         BackdropNote.Text = spec.Backdrop.Kind switch { "none" => T("TsKindNoneNote"), "lotus" => T("TsKindLotusNote"), _ => T("TsBackdropNote") };
         // Windows "Animation effects" off: say why the background stands still and offer to animate it anyway (Lotus only).
         var windowsOff = !new Windows.UI.ViewManagement.UISettings().AnimationsEnabled;
@@ -292,7 +313,7 @@ public sealed partial class ThemeStudio : UserControl
     {
         if (prefs is null) return;
         spec = ThemeEngine.Normalize(spec with { Name = NameBox.Text });
-        if (prefs.SaveMyTheme(spec) && prefs.UseTheme(spec)) { start = spec; UiSound.Play(UiSound.Cue.Done); Saved?.Invoke(this, EventArgs.Empty); Close(); }
+        if (prefs.SaveMyTheme(spec, editing) is { } saved && prefs.UseTheme(saved)) { start = spec; UiSound.Play(UiSound.Cue.Done); Saved?.Invoke(this, EventArgs.Empty); Close(); }
     }
     private void OnCopy(object sender, RoutedEventArgs e)
     {

@@ -316,7 +316,7 @@ public sealed partial class MainWindow : Window
         onboarding.ThemePreview += (_, theme) => palette.Apply(theme);
         onboarding.CustomThemePreview += (_, spec) => palette.Preview(spec);
         Onboarding.Closed += (_, _) => { palette.Apply(preferences.Current.Theme, preferences.Current.ActiveCustom()); palette.ApplyAccent(preferences.Current.Accent); ShowProfile(); ShowRoute(force: true); };
-        palette.ApplyAccent(preferences.Current.Accent);
+        palette.Follow(preferences.Current);
         UiSound.Volume = preferences.Current.UiSoundVolume / 100.0; UiSound.Enabled = preferences.Current.UiSounds;
         ShowProfile();
         StartWelcome(); // first-run profile setup → feature guide, or Novidades after an update (after the intro)
@@ -398,8 +398,7 @@ public sealed partial class MainWindow : Window
     private void OnPreferencesChanged(object? sender, PropertyChangedEventArgs args)
     {
         if (args.PropertyName != nameof(PreferencesService.Current)) return;
-        palette.Apply(preferences.Current.Theme, preferences.Current.ActiveCustom());
-        palette.ApplyAccent(preferences.Current.Accent);
+        palette.Follow(preferences.Current);
         Motion.Enabled = !preferences.Current.ReduceMotion;
         UiSound.Volume = preferences.Current.UiSoundVolume / 100.0; UiSound.Enabled = preferences.Current.UiSounds;
         ApplyStartup();
@@ -714,6 +713,9 @@ public sealed partial class MainWindow : Window
     public string? AdaptiveSync { get => preferences.Current.AdaptiveSync; set => preferences.Update(preferences.Current with { AdaptiveSync = value }); }
     public void OpenOnboarding(bool edit)
     {
+        if (Tour.IsOpen || Onboarding.IsOpen) return; // one full-window layer at a time: never stacked over Novidades
+        Player.Close();
+        if (edit) onboarding.SetLevel(diaryPage.LevelText + " · " + diaryPage.TitleText, diaryPage.LevelPercent);
         Onboarding.MotionEnabled = !preferences.Current.ReduceMotion;
         Onboarding.Open(onboarding, edit);
     }

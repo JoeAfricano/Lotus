@@ -9,7 +9,7 @@
     <TextBlock x:Name="Title" FontWeight="SemiBold" FontSize="14"/>
     <TextBlock x:Name="Summary" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap" AutomationProperties.AutomationId="game-saves-status"/>
    </StackPanel>
-   <Button x:Name="OpenButton" Grid.Column="2" Style="{StaticResource SoftButtonStyle}" Click="OnOpen" VerticalAlignment="Center" app:Motion.Press="True" AutomationProperties.AutomationId="game-saves-open">
+   <Button x:Name="OpenButton" Grid.Column="2" Style="{StaticResource SoftButtonStyle}" Click="OnOpen" VerticalAlignment="Center" app:Motion.Press="True" AutomationProperties.AutomationId="game-saves-open" AutomationProperties.LabeledBy="{Binding ElementName=OpenText}">
     <StackPanel Orientation="Horizontal" Spacing="8"><TextBlock x:Name="OpenText"/><FontIcon Glyph="&#xE76C;" FontSize="12"/></StackPanel>
    </Button>
   </Grid>

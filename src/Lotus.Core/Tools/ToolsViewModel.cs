@@ -356,5 +356,25 @@ public sealed class ToolsViewModel(IAppCloser apps, ITempCleaner temp, IConnecti
     {
         foreach (var p in new[] { nameof(MemoryStatus), nameof(TempStatus), nameof(NetStatus), nameof(DriverStatus), nameof(DriverShort), nameof(DriverUrl), nameof(HasTemp), nameof(Busy), nameof(Message), nameof(DiskTip), nameof(DiskTileStatus), nameof(NetTileStatus) }) OnPropertyChanged(p);
     }
-    public void RefreshLanguage() => _ = RefreshAsync();
+    public void RefreshLanguage() => _ = RefreshLanguageAsync();
+    // Every tool that already showed a result writes it again in the new language. These are the same quick read-only
+    // reads the check-up makes; tools never opened stay untouched, and long scans are rewritten from what they found.
+    public async Task RefreshLanguageAsync()
+    {
+        try
+        {
+            await RefreshAsync();
+            Clean?.RefreshLanguage(); Storage?.RefreshLanguage();
+            if (Gaming is { Rows.Count: > 0 } gaming) await gaming.LoadAsync();
+            if (Crashes is { Loaded: true } crashes) await crashes.LoadAsync();
+            if (SystemTool is { Loaded: true } system) await system.LoadAsync();
+            if (DiskTool is { Rows.Count: > 0 } disks) await disks.LoadAsync();
+            if (Upkeep is { Loaded: true } upkeep) await upkeep.LoadAsync();
+            if (Processes is { Rows.Count: > 0 } processes) await processes.RefreshAsync();
+            if (Startup is { Rows.Count: > 0 } startup) await startup.LoadAsync();
+            if (Overlays is { Checked: true } overlays) await overlays.ScanAsync();
+            Checkup?.RefreshLanguage();
+        }
+        catch (Exception ex) { log(ex); }
+    }
 }

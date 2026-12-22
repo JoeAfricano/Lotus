@@ -364,7 +364,7 @@
       <Grid ColumnSpacing="16"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
        <FontIcon Glyph="&#xE777;" FontSize="22" Foreground="{ThemeResource RoseBrush}" VerticalAlignment="Top" Margin="0,2,0,0"/>
        <StackPanel Grid.Column="1" Spacing="4"><TextBlock Text="{Binding Text[ResetTitle]}" FontWeight="SemiBold" FontSize="14"/><TextBlock app:Rich.Text="{Binding Text[ResetBody]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
-       <Button Grid.Column="2" Click="OnResetLotus" Style="{StaticResource SoftButtonStyle}" VerticalAlignment="Center" MinHeight="44" AutomationProperties.AutomationId="settings-reset-button"><StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE777;" FontSize="13"/><TextBlock Text="{Binding Text[ResetButton]}"/></StackPanel></Button>
+       <Button Grid.Column="2" Click="OnResetLotus" Style="{StaticResource SoftButtonStyle}" VerticalAlignment="Center" MinHeight="44" AutomationProperties.AutomationId="settings-reset-button" AutomationProperties.Name="{Binding Text[ResetButton]}"><StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE777;" FontSize="13"/><TextBlock Text="{Binding Text[ResetButton]}"/></StackPanel></Button>
       </Grid>
      </Border>
     </StackPanel></ContentControl>

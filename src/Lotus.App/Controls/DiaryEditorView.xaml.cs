@@ -187,6 +187,7 @@ public sealed partial class DiaryEditorView : UserControl
     private void OnResumeCancel(object sender, RoutedEventArgs e) => Vm?.CancelResume();
     private void OnResumeClear(object sender, RoutedEventArgs e) { if (Vm?.ClearResume() == true) UiSound.Play(UiSound.Cue.Toggle); }
     private void OnAddRun(object sender, RoutedEventArgs e) { Vm?.AddRun(); UiSound.Play(UiSound.Cue.Toggle); }
+    private void OnRunRemoveLoaded(object sender, RoutedEventArgs e) { if (sender is DependencyObject d && Vm is { } vm) Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(d, vm.Text["DyRunRemove"]); }
     private void OnRemoveRun(object sender, RoutedEventArgs e) { if (sender is FrameworkElement { DataContext: RunRow run }) Vm?.RemoveRun(run); }
 
     // Store banner: tries each candidate (best first); the first one that opens fades in over the fallback.
