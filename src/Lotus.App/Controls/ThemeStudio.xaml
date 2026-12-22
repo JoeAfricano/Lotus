@@ -25,39 +25,22 @@
 
     <ScrollViewer Grid.Row="1" Padding="22,0,22,0" VerticalScrollBarVisibility="Auto">
      <StackPanel Spacing="22" Padding="0,4,0,20">
-      <!-- Start: dark or light, or a whole theme from one color -->
+      <!-- Three easy steps; each one shows on the whole app at once. Everything else waits under "Avançado". -->
       <StackPanel Spacing="10">
-       <TextBlock x:Name="StartTitle" FontWeight="SemiBold" FontSize="14"/>
+       <TextBlock x:Name="StartTitle" FontWeight="SemiBold" FontSize="16"/>
        <Grid ColumnSpacing="8">
         <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
-        <Button x:Name="BaseDark" Tag="dark" Click="OnBase" HorizontalAlignment="Stretch" Padding="10,8" CornerRadius="12" AutomationProperties.AutomationId="theme-studio-dark"/>
-        <Button x:Name="BaseLight" Grid.Column="1" Tag="light" Click="OnBase" HorizontalAlignment="Stretch" Padding="10,8" CornerRadius="12" AutomationProperties.AutomationId="theme-studio-light"/>
-       </Grid>
-       <Grid ColumnSpacing="10" Padding="12,10" CornerRadius="12" Background="{ThemeResource SubtleBrush}">
-        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-        <Button x:Name="SeedButton" Padding="0" Width="40" Height="40" CornerRadius="20" BorderThickness="2" BorderBrush="{ThemeResource CardBorderBrush}" AutomationProperties.AutomationId="theme-studio-seed"/>
-        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1"><TextBlock x:Name="SeedTitle" FontWeight="SemiBold" FontSize="14"/><TextBlock x:Name="SeedHint" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
-        <Button x:Name="SeedGo" Grid.Column="2" Click="OnGenerate" Style="{StaticResource SoftButtonStyle}" AutomationProperties.AutomationId="theme-studio-generate"/>
+        <Button x:Name="BaseDark" Tag="dark" Click="OnBase" HorizontalAlignment="Stretch" MinHeight="48" FontSize="15" CornerRadius="12" AutomationProperties.AutomationId="theme-studio-dark"/>
+        <Button x:Name="BaseLight" Grid.Column="1" Tag="light" Click="OnBase" HorizontalAlignment="Stretch" MinHeight="48" FontSize="15" CornerRadius="12" AutomationProperties.AutomationId="theme-studio-light"/>
        </Grid>
       </StackPanel>
-
-      <!-- The five colors -->
       <StackPanel Spacing="10">
-       <TextBlock x:Name="ColorsTitle" FontWeight="SemiBold" FontSize="14"/>
-       <StackPanel x:Name="ColorRows" Spacing="6"/>
+       <TextBlock x:Name="SeedTitle" FontWeight="SemiBold" FontSize="16"/>
+       <VariableSizedWrapGrid x:Name="SeedDots" Orientation="Horizontal" ItemWidth="64" ItemHeight="60" MaximumRowsOrColumns="6" AutomationProperties.AutomationId="theme-studio-colors"/>
       </StackPanel>
-
-      <!-- Background -->
       <StackPanel Spacing="10">
-       <TextBlock x:Name="BackdropTitle" FontWeight="SemiBold" FontSize="14"/>
+       <TextBlock x:Name="BackdropTitle" FontWeight="SemiBold" FontSize="16"/>
        <VariableSizedWrapGrid x:Name="KindChips" Orientation="Horizontal" ItemWidth="128" ItemHeight="76" MaximumRowsOrColumns="3"/>
-       <StackPanel x:Name="BackdropOptions" Spacing="12">
-        <StackPanel Spacing="6">
-         <TextBlock x:Name="BackdropColorsTitle" FontSize="14"/>
-         <StackPanel x:Name="BackdropColors" Orientation="Horizontal" Spacing="8"/>
-        </StackPanel>
-       </StackPanel>
-       <TextBlock x:Name="BackdropNote" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
        <!-- Windows "Animation effects" off pauses the background; the player can let Lotus animate anyway (Lotus only, Windows unchanged) -->
        <Border x:Name="WindowsMotionRow" Visibility="Collapsed" CornerRadius="12" Padding="14,10" Background="{ThemeResource SubtleBrush}" BorderBrush="{ThemeResource CardBorderBrush}" BorderThickness="1">
         <Grid ColumnSpacing="12"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
@@ -70,6 +53,13 @@
       <!-- Everything a player rarely needs: color codes, card transparency and the fine tuning of the background -->
       <Expander x:Name="Advanced" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" AutomationProperties.AutomationId="theme-studio-advanced">
        <StackPanel Spacing="14">
+        <TextBlock x:Name="ColorsTitle" FontWeight="SemiBold" FontSize="14"/>
+        <StackPanel x:Name="ColorRows" Spacing="6"/>
+        <StackPanel x:Name="BackdropOptions" Spacing="6">
+         <TextBlock x:Name="BackdropColorsTitle" FontSize="14"/>
+         <StackPanel x:Name="BackdropColors" Orientation="Horizontal" Spacing="8"/>
+        </StackPanel>
+        <TextBlock x:Name="CodesTitle" FontSize="14"/>
         <StackPanel x:Name="CodeRows" Spacing="6"/>
        <StackPanel Spacing="2" Margin="0,6,0,0">
         <Grid><TextBlock x:Name="GlassTitle" FontSize="14"/><TextBlock x:Name="GlassValue" FontSize="14" HorizontalAlignment="Right" Foreground="{ThemeResource MutedBrush}"/></Grid>
@@ -99,9 +89,6 @@
     <Grid Grid.Row="2" Padding="18,12,18,16" ColumnSpacing="8" BorderBrush="{ThemeResource DividerBrush}" BorderThickness="0,1,0,0">
      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
      <Button x:Name="CancelButton" Click="OnCancel" Style="{StaticResource SoftButtonStyle}" AutomationProperties.AutomationId="theme-studio-cancel"/>
-     <Button x:Name="CopyButton" Grid.Column="1" Click="OnCopy" Style="{StaticResource SoftButtonStyle}" HorizontalAlignment="Center" AutomationProperties.AutomationId="theme-studio-copy" AutomationProperties.LabeledBy="{Binding ElementName=CopyLabel}">
-      <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE8C8;" FontSize="13"/><TextBlock x:Name="CopyLabel"/></StackPanel>
-     </Button>
      <Button x:Name="SaveButton" Grid.Column="2" Click="OnSave" Style="{StaticResource PrimaryButtonStyle}" AutomationProperties.AutomationId="theme-studio-save" AutomationProperties.LabeledBy="{Binding ElementName=SaveLabel}">
       <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE74E;" FontSize="13"/><TextBlock x:Name="SaveLabel"/></StackPanel>
      </Button>

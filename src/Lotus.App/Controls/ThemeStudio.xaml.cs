@@ -40,7 +40,7 @@ public sealed partial class ThemeStudio : UserControl
     public void Open(ThemeSpec theme, string? savedCode, PreferencesViewModel preferences, ThemePalette themePalette, Action revertTheme)
     {
         editing = savedCode; prefs = preferences; palette = themePalette; revert = revertTheme; text = preferences.Text;
-        spec = ThemeEngine.Normalize(theme); start = spec;
+        spec = ThemeEngine.Normalize(theme); start = spec; picked = null;
         if (ThemeColor.TryParse(spec.Accent, out var a)) seed = a;
         Labels();
         Advanced.IsExpanded = false;
@@ -70,14 +70,14 @@ public sealed partial class ThemeStudio : UserControl
     {
         Eyebrow.Text = T("TsEyebrow").ToUpperInvariant();
         StartTitle.Text = T("TsStart"); BaseDark.Content = T("TsDark"); BaseLight.Content = T("TsLight");
-        SeedTitle.Text = T("TsSeedTitle"); SeedHint.Text = T("TsSeedHint"); SeedGo.Content = T("TsSeedGo");
+        SeedTitle.Text = T("TsSeedTitle"); CodesTitle.Text = T("TsCodes");
         ColorsTitle.Text = T("TsColors"); GlassTitle.Text = T("TsGlass"); GlassHint.Text = T("TsGlassHint");
         BackdropTitle.Text = T("TsBackdrop"); BackdropColorsTitle.Text = T("TsBackdropColors");
         SpeedTitle.Text = T("TsSpeed"); IntensityTitle.Text = T("TsIntensity"); GrainTitle.Text = T("TsGrain"); GrainHint.Text = T("TsGrainHint");
         WindowsMotionTitle.Text = T("TsAnimateAnyway"); WindowsMotionHint.Text = T("TsAnimateAnywayHint");
         Advanced.Header = T("TsAdvanced"); Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(Advanced, T("TsAdvanced"));
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(StudioClose, T("PpClose"));
-        CancelButton.Content = T("TsCancel"); CopyLabel.Text = T("TsCopy"); SaveLabel.Text = T("TsSave");
+        CancelButton.Content = T("TsCancel"); SaveLabel.Text = T("TsSave");
     }
 
     // Puts the spec into every control (after open, "Gerar" or a base switch).
@@ -86,8 +86,7 @@ public sealed partial class ThemeStudio : UserControl
         filling = true;
         NameBox.Text = spec.Name;
         PaintBase();
-        SetSwatch(SeedButton, seed.Hex);
-        SeedButton.Flyout = PickerFlyout(seed.Hex, hex => { seed = ThemeColor.Parse(hex); SetSwatch(SeedButton, hex); });
+        BuildSeeds();
         ColorRows.Children.Clear(); CodeRows.Children.Clear();
         foreach (var (key, get, set) in new (string, Func<ThemeSpec, string>, Func<ThemeSpec, string, ThemeSpec>)[]
         {
@@ -133,16 +132,47 @@ public sealed partial class ThemeStudio : UserControl
         if (sender is not Button { Tag: string tag }) return;
         var light = tag == "light";
         if (light == spec.Light) return;
-        var made = ThemeEngine.FromColor(ThemeColor.TryParse(spec.Accent, out var a) ? a : seed, light, spec.Name);
+        var made = ThemeEngine.FromColor(picked is not null ? seed : ThemeColor.TryParse(spec.Accent, out var a) ? a : seed, light, spec.Name);
         Change(made with { Backdrop = made.Backdrop with { Kind = spec.Backdrop.Kind is "lotus" && light ? "gradient" : spec.Backdrop.Kind, Speed = spec.Backdrop.Speed, Grain = spec.Backdrop.Grain } }, now: true);
         Fill(); UiSound.Play(UiSound.Cue.Toggle);
     }
-    private void OnGenerate(object sender, RoutedEventArgs e)
+    // Step 2: one tap on a color builds the whole theme around it; the background type stays, its colors follow.
+    private void Generate(ThemeColor color)
     {
+        seed = color;
         var made = ThemeEngine.FromColor(seed, spec.Light, spec.Name);
-        // Keeps the chosen background type; only its colors follow the new theme.
         Change(made with { CardOpacity = spec.CardOpacity, Backdrop = made.Backdrop with { Kind = spec.Backdrop.Kind, Speed = spec.Backdrop.Speed, Grain = spec.Backdrop.Grain } }, now: true);
-        Fill(); Motion.Pop(SeedGo); UiSound.Play(UiSound.Cue.Done);
+        UiSound.Play(UiSound.Cue.Toggle);
+    }
+    private static readonly string[] Seeds = ["#E04C84", "#D8384E", "#F08A3C", "#E3B341", "#4FB477", "#2FB6B0", "#3B8FE8", "#6C6FF0", "#9A63E8", "#D65BC4", "#8E8E98"];
+    private string? picked; // the color tapped here (the theme's own accent is a shade of it)
+    private void BuildSeeds()
+    {
+        SeedDots.Children.Clear();
+        var other = picked is not null && !Seeds.Contains(picked) ? picked : null;
+        for (var i = 0; i < Seeds.Length; i++)
+        {
+            var hex = Seeds[i];
+            var dot = Swatch(hex, picked == hex, T("TsSeed" + i));
+            dot.Click += (_, _) => { picked = hex; Generate(ThemeColor.Parse(hex)); Fill(); };
+            SeedDots.Children.Add(dot);
+        }
+        var any = Swatch(other ?? "#00000000", other is not null, T("TsSeedOther"));
+        if (other is null) { any.Background = (Brush)Application.Current.Resources["SubtleBrush"]; any.Content = new FontIcon { Glyph = "\uE710", FontSize = 14 }; }
+        any.Flyout = PickerFlyout(other ?? seed.Hex, hex => { picked = hex; Generate(ThemeColor.Parse(hex)); SetSwatch(any, hex); });
+        any.Flyout.Closed += (_, _) => Fill();
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(any, "theme-studio-seed");
+        SeedDots.Children.Add(any);
+    }
+    private static Button Swatch(string hex, bool on, string name)
+    {
+        var b = new Button { Width = 50, Height = 50, Padding = new Thickness(0), CornerRadius = new CornerRadius(25), BorderThickness = new Thickness(on ? 3 : 1), BorderBrush = (Brush)Application.Current.Resources[on ? "MainTextBrush" : "CardBorderBrush"] };
+        SetSwatch(b, hex);
+        // The button keeps its color under the pointer instead of turning grey.
+        b.Resources["ButtonBackgroundPointerOver"] = b.Resources["ButtonBackgroundPressed"] = b.Background;
+        if (on) b.Content = new FontIcon { Glyph = "\uE73E", FontSize = 16, Foreground = new SolidColorBrush(Color.FromArgb(255, 255, 255, 255)) };
+        ToolTipService.SetToolTip(b, name); Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(b, name + (on ? " ✓" : ""));
+        return b;
     }
 
     // ---- Colors ----
@@ -234,7 +264,6 @@ public sealed partial class ThemeStudio : UserControl
     {
         var animated = spec.Backdrop.Kind is not ("none" or "lotus");
         BackdropOptions.Visibility = BackdropTuning.Visibility = animated ? Visibility.Visible : Visibility.Collapsed;
-        BackdropNote.Text = spec.Backdrop.Kind switch { "none" => T("TsKindNoneNote"), "lotus" => T("TsKindLotusNote"), _ => T("TsBackdropNote") };
         // Windows "Animation effects" off: say why the background stands still and offer to animate it anyway (Lotus only).
         var windowsOff = !new Windows.UI.ViewManagement.UISettings().AnimationsEnabled;
         WindowsMotionRow.Visibility = animated && windowsOff ? Visibility.Visible : Visibility.Collapsed;
@@ -290,21 +319,13 @@ public sealed partial class ThemeStudio : UserControl
     private void OnGrain(object sender, RoutedEventArgs e) { if (!filling) Change(spec with { Backdrop = spec.Backdrop with { Grain = GrainSwitch.IsOn } }, now: true); }
 
     // ---- Readability ----
+    // Said only when Lotus had to help; a theme that already reads well needs no message.
     private void PaintReadability()
     {
         var t = ThemeEngine.Derive(spec);
-        var res = Application.Current.Resources;
-        if (!t.WasAdjusted)
-        {
-            ReadIcon.Glyph = ""; ReadIcon.Foreground = (Brush)res["SuccessBrush"];
-            ReadTitle.Text = T("TsReadGood"); ReadText.Text = T("TsReadGoodHint");
-        }
-        else
-        {
-            ReadIcon.Glyph = ""; ReadIcon.Foreground = (Brush)res["WarningBrush"];
-            ReadTitle.Text = T("TsReadAdjusted");
-            ReadText.Text = text?.Format("TsReadAdjustedHint", string.Join(", ", t.Adjusted.Select(a => T("TsPart" + a)))) ?? "";
-        }
+        Readability.Visibility = t.WasAdjusted ? Visibility.Visible : Visibility.Collapsed;
+        ReadIcon.Glyph = "\uE73E"; ReadIcon.Foreground = (Brush)Application.Current.Resources["SuccessBrush"];
+        ReadTitle.Text = T("TsReadAdjusted"); ReadText.Text = T("TsReadAdjustedHint");
     }
 
     // ---- Footer ----
@@ -314,14 +335,6 @@ public sealed partial class ThemeStudio : UserControl
         if (prefs is null) return;
         spec = ThemeEngine.Normalize(spec with { Name = NameBox.Text });
         if (prefs.SaveMyTheme(spec, editing) is { } saved && prefs.UseTheme(saved)) { start = spec; UiSound.Play(UiSound.Cue.Done); Saved?.Invoke(this, EventArgs.Empty); Close(); }
-    }
-    private void OnCopy(object sender, RoutedEventArgs e)
-    {
-        var data = new Windows.ApplicationModel.DataTransfer.DataPackage();
-        data.SetText(ThemeEngine.ToCode(spec with { Name = NameBox.Text }));
-        Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(data);
-        CopyLabel.Text = T("TsCopied"); Motion.Pop(CopyButton); UiSound.Play(UiSound.Cue.Toggle);
-        var reset = DispatcherQueue.CreateTimer(); reset.Interval = TimeSpan.FromSeconds(2); reset.IsRepeating = false; reset.Tick += (_, _) => CopyLabel.Text = T("TsCopy"); reset.Start();
     }
     private void OnCancel(object sender, RoutedEventArgs e) => _ = CancelAsync();
     // Leaving with changes asks first; the theme in use comes back as it was.

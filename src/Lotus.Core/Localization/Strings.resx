@@ -2366,18 +2366,18 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="OvFoundOne" xml:space="preserve"><value>1 item que pode causar travadas.</value></data>
   <data name="ApAccentCustom" xml:space="preserve"><value>O tema em uso tem as próprias cores. As cores de destaque valem para os modos acima.</value></data>
   <data name="ApGallery" xml:space="preserve"><value>Escolha um tema</value></data>
-  <data name="ApGalleryHint" xml:space="preserve"><value>Clique em um tema para usar. Dá para voltar ao anterior quando quiser.</value></data>
-  <data name="ApPaste" xml:space="preserve"><value>Colar código</value></data>
+  <data name="ApGalleryHint" xml:space="preserve"><value>Clique em um para usar. Se não gostar, dá para voltar.</value></data>
+  <data name="ApPaste" xml:space="preserve"><value>Tema de um amigo</value></data>
   <data name="ApCreate" xml:space="preserve"><value>Criar tema</value></data>
   <data name="ApMine" xml:space="preserve"><value>Meus temas</value></data>
-  <data name="ApMineEmpty" xml:space="preserve"><value>Você ainda não tem temas seus. Crie um do zero, personalize um pronto ou cole o código de um amigo.</value></data>
+  <data name="ApMineEmpty" xml:space="preserve"><value>Você ainda não criou nenhum tema. Clique em Criar tema: são três passos.</value></data>
   <data name="ApUse" xml:space="preserve"><value>Usar este tema</value></data>
   <data name="ApEdit" xml:space="preserve"><value>Personalizar</value></data>
   <data name="ApDelete" xml:space="preserve"><value>Excluir</value></data>
-  <data name="ApCopied" xml:space="preserve"><value>Código copiado. Cole numa conversa para compartilhar o tema.</value></data>
+  <data name="ApCopied" xml:space="preserve"><value>Pronto! Agora é só colar na conversa com seu amigo.</value></data>
   <data name="ApCardHint" xml:space="preserve"><value>Clique para usar · botão direito para mais opções</value></data>
   <data name="ApPasted" xml:space="preserve"><value>Tema &quot;{0}&quot; aplicado e guardado em Meus temas.</value></data>
-  <data name="ApPasteNone" xml:space="preserve"><value>Não encontrei um código de tema do Lotus no que foi copiado. Ele começa com LOTUS-THEME:</value></data>
+  <data name="ApPasteNone" xml:space="preserve"><value>Primeiro copie o código que seu amigo mandou (ele começa com LOTUS-THEME:). Depois clique aqui de novo.</value></data>
   <data name="ThPresetlotus" xml:space="preserve"><value>Lotus Rosé</value></data>
   <data name="ThPresetsakura" xml:space="preserve"><value>Sakura</value></data>
   <data name="ThPresetsynthwave" xml:space="preserve"><value>Synthwave</value></data>
@@ -2390,15 +2390,15 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="ThPresetvampire" xml:space="preserve"><value>Vampiro</value></data>
   <data name="ThPresetice" xml:space="preserve"><value>Gelo</value></data>
   <data name="ThPresetporcelain" xml:space="preserve"><value>Porcelana</value></data>
-  <data name="TsEyebrow" xml:space="preserve"><value>Personalizar tema</value></data>
+  <data name="TsEyebrow" xml:space="preserve"><value>Seu tema</value></data>
   <data name="TsNewName" xml:space="preserve"><value>Meu tema</value></data>
-  <data name="TsStart" xml:space="preserve"><value>Começar</value></data>
+  <data name="TsStart" xml:space="preserve"><value>1. Claro ou escuro?</value></data>
   <data name="TsDark" xml:space="preserve"><value>Escuro</value></data>
   <data name="TsLight" xml:space="preserve"><value>Claro</value></data>
-  <data name="TsSeedTitle" xml:space="preserve"><value>Começar de uma cor</value></data>
+  <data name="TsSeedTitle" xml:space="preserve"><value>2. Escolha uma cor</value></data>
   <data name="TsSeedHint" xml:space="preserve"><value>Escolha uma cor e o Lotus monta o tema inteiro.</value></data>
   <data name="TsSeedGo" xml:space="preserve"><value>Montar</value></data>
-  <data name="TsColors" xml:space="preserve"><value>Cores</value></data>
+  <data name="TsColors" xml:space="preserve"><value>Mudar cada cor</value></data>
   <data name="TsColorCanvas" xml:space="preserve"><value>Fundo</value></data>
   <data name="TsColorCanvasHint" xml:space="preserve"><value>Atrás de tudo, na janela inteira.</value></data>
   <data name="TsColorSurface" xml:space="preserve"><value>Cartões</value></data>
@@ -2409,39 +2409,39 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="TsColorAccentHint" xml:space="preserve"><value>Botões e o que está selecionado.</value></data>
   <data name="TsColorDetail" xml:space="preserve"><value>Cor de enfeite</value></data>
   <data name="TsColorDetailHint" xml:space="preserve"><value>Números, ícones e pequenos detalhes.</value></data>
-  <data name="TsGlass" xml:space="preserve"><value>Transparência dos cartões</value></data>
+  <data name="TsGlass" xml:space="preserve"><value>Cartões transparentes</value></data>
   <data name="TsGlassHint" xml:space="preserve"><value>Deixa o fundo aparecer através dos cartões.</value></data>
-  <data name="TsBackdrop" xml:space="preserve"><value>Fundo animado</value></data>
+  <data name="TsBackdrop" xml:space="preserve"><value>3. Escolha o fundo</value></data>
   <data name="TsBackdropColors" xml:space="preserve"><value>Cores do fundo</value></data>
-  <data name="TsSpeed" xml:space="preserve"><value>Velocidade</value></data>
-  <data name="TsIntensity" xml:space="preserve"><value>Intensidade</value></data>
-  <data name="TsGrain" xml:space="preserve"><value>Granulado</value></data>
-  <data name="TsGrainHint" xml:space="preserve"><value>Uma textura fina, como em filme.</value></data>
-  <data name="TsKindnone" xml:space="preserve"><value>Nenhum</value></data>
-  <data name="TsKindgradient" xml:space="preserve"><value>Degradê</value></data>
+  <data name="TsSpeed" xml:space="preserve"><value>Velocidade do fundo</value></data>
+  <data name="TsIntensity" xml:space="preserve"><value>Força do fundo</value></data>
+  <data name="TsGrain" xml:space="preserve"><value>Textura fina</value></data>
+  <data name="TsGrainHint" xml:space="preserve"><value>Como em um filme antigo.</value></data>
+  <data name="TsKindnone" xml:space="preserve"><value>Liso</value></data>
+  <data name="TsKindgradient" xml:space="preserve"><value>Cores suaves</value></data>
   <data name="TsKindpetals" xml:space="preserve"><value>Pétalas</value></data>
-  <data name="TsKindaurora" xml:space="preserve"><value>Aurora</value></data>
-  <data name="TsKindparticles" xml:space="preserve"><value>Partículas</value></data>
-  <data name="TsKindwaves" xml:space="preserve"><value>Ondas neon</value></data>
+  <data name="TsKindaurora" xml:space="preserve"><value>Luzes</value></data>
+  <data name="TsKindparticles" xml:space="preserve"><value>Brilhos</value></data>
+  <data name="TsKindwaves" xml:space="preserve"><value>Ondas</value></data>
   <data name="TsKindlotus" xml:space="preserve"><value>Flor de lótus</value></data>
   <data name="TsKindNoneNote" xml:space="preserve"><value>Só a cor de fundo, sem animação.</value></data>
   <data name="TsKindLotusNote" xml:space="preserve"><value>A arte original do Lotus, com a flor e as linhas em movimento.</value></data>
   <data name="TsBackdropNote" xml:space="preserve"><value>O fundo pausa sozinho com a janela minimizada ou com um jogo aberto, e fica parado com &quot;Reduzir animações&quot;.</value></data>
-  <data name="TsAnimateAnyway" xml:space="preserve"><value>Animar mesmo assim</value></data>
-  <data name="TsAnimateAnywayHint" xml:space="preserve"><value>Os “Efeitos de animação” do Windows estão desligados, por isso o fundo fica parado. Ligue aqui para o Lotus animar o fundo mesmo assim. Nada muda no Windows, e o fundo continua pausando com a janela minimizada ou com um jogo aberto.</value></data>
+  <data name="TsAnimateAnyway" xml:space="preserve"><value>Animar o fundo</value></data>
+  <data name="TsAnimateAnywayHint" xml:space="preserve"><value>O Windows está com as animações desligadas. Isto liga só o fundo do Lotus.</value></data>
   <data name="TsAddColor" xml:space="preserve"><value>Adicionar cor</value></data>
   <data name="TsRemoveColor" xml:space="preserve"><value>Remover a última cor</value></data>
   <data name="TsReadGood" xml:space="preserve"><value>Leitura boa</value></data>
   <data name="TsReadGoodHint" xml:space="preserve"><value>Todos os textos ficam nítidos com essas cores.</value></data>
-  <data name="TsReadAdjusted" xml:space="preserve"><value>Texto difícil de ler</value></data>
-  <data name="TsReadAdjustedHint" xml:space="preserve"><value>O Lotus usa um tom mais nítido de: {0}. Escolha outra cor se quiser ver exatamente a sua.</value></data>
+  <data name="TsReadAdjusted" xml:space="preserve"><value>Leitura garantida</value></data>
+  <data name="TsReadAdjustedHint" xml:space="preserve"><value>O Lotus ajustou um pouco o tom para o texto ficar fácil de ler.</value></data>
   <data name="TsParttext" xml:space="preserve"><value>texto</value></data>
   <data name="TsPartaccent" xml:space="preserve"><value>cor principal</value></data>
   <data name="TsPartdetail" xml:space="preserve"><value>cor de enfeite</value></data>
   <data name="TsCancel" xml:space="preserve"><value>Cancelar</value></data>
-  <data name="TsCopy" xml:space="preserve"><value>Copiar código para compartilhar</value></data>
+  <data name="TsCopy" xml:space="preserve"><value>Mandar para um amigo</value></data>
   <data name="TsCopied" xml:space="preserve"><value>Copiado!</value></data>
-  <data name="TsSave" xml:space="preserve"><value>Salvar e usar</value></data>
+  <data name="TsSave" xml:space="preserve"><value>Usar este tema</value></data>
   <data name="TsDiscardTitle" xml:space="preserve"><value>Descartar as mudanças?</value></data>
   <data name="TsDiscardBody" xml:space="preserve"><value>O tema volta a ser o que estava em uso. As mudanças feitas no estúdio serão perdidas.</value></data>
   <data name="TsDiscard" xml:space="preserve"><value>Descartar</value></data>
@@ -4575,6 +4575,19 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="ApDeleteTitle" xml:space="preserve"><value>Excluir "{0}"?</value></data>
   <data name="ApDeleteBody" xml:space="preserve"><value>O tema sai de Meus temas. Para guardar uma cópia antes, use Copiar código.</value></data>
   <data name="ApFollows" xml:space="preserve"><value>Muda junto com o Windows</value></data>
-  <data name="ApPasteTip" xml:space="preserve"><value>Usar um tema que alguém compartilhou com você</value></data>
-  <data name="TsAdvanced" xml:space="preserve"><value>Avançado: códigos das cores e ajustes finos</value></data>
+  <data name="ApPasteTip" xml:space="preserve"><value>Copie o código que seu amigo mandou e clique aqui</value></data>
+  <data name="TsAdvanced" xml:space="preserve"><value>Avançado (opcional)</value></data>
+  <data name="TsSeedOther" xml:space="preserve"><value>Outra cor</value></data>
+  <data name="TsCodes" xml:space="preserve"><value>Códigos das cores</value></data>
+  <data name="TsSeed0" xml:space="preserve"><value>Rosé</value></data>
+  <data name="TsSeed1" xml:space="preserve"><value>Vermelho</value></data>
+  <data name="TsSeed2" xml:space="preserve"><value>Laranja</value></data>
+  <data name="TsSeed3" xml:space="preserve"><value>Amarelo</value></data>
+  <data name="TsSeed4" xml:space="preserve"><value>Verde</value></data>
+  <data name="TsSeed5" xml:space="preserve"><value>Turquesa</value></data>
+  <data name="TsSeed6" xml:space="preserve"><value>Azul</value></data>
+  <data name="TsSeed7" xml:space="preserve"><value>Anil</value></data>
+  <data name="TsSeed8" xml:space="preserve"><value>Roxo</value></data>
+  <data name="TsSeed9" xml:space="preserve"><value>Pink</value></data>
+  <data name="TsSeed10" xml:space="preserve"><value>Cinza</value></data>
 </root>
