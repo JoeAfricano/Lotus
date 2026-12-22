@@ -205,6 +205,19 @@ public sealed class PreferencesViewModel : ObservableObject
         OnPropertyChanged(nameof(MyThemes));
         return true;
     }
+    // A pasted theme never replaces one of the player's: same name with other colors gets "(2)", "(3)"…
+    public Themes.ThemeSpec FreeName(Themes.ThemeSpec spec)
+    {
+        var code = Themes.ThemeEngine.ToCode(Themes.ThemeEngine.Normalize(spec));
+        var names = service.Current.MyThemes.Select(c => Themes.ThemeEngine.TryFromCode(c, out var s) ? (s.Name, Code: c) : (Name: "", Code: c)).ToList();
+        if (names.Any(n => n.Code == code) || !names.Any(n => string.Equals(n.Name, spec.Name, StringComparison.CurrentCultureIgnoreCase))) return spec;
+        for (var i = 2; ; i++)
+        {
+            var suffix = $" ({i})";
+            var name = (spec.Name.Length + suffix.Length > Themes.ThemeSpec.NameLimit ? spec.Name[..(Themes.ThemeSpec.NameLimit - suffix.Length)] : spec.Name) + suffix;
+            if (!names.Any(n => string.Equals(n.Name, name, StringComparison.CurrentCultureIgnoreCase))) return spec with { Name = name };
+        }
+    }
     public void DeleteMyTheme(string code)
     {
         if (service.Update(service.Current with { SavedThemes = InterfacePreferences.JoinThemes(service.Current.MyThemes.Where(c => c != code)) })) OnPropertyChanged(nameof(MyThemes));

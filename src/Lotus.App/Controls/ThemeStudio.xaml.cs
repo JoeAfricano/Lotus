@@ -84,7 +84,8 @@ public sealed partial class ThemeStudio : UserControl
         PaintBase();
         SetSwatch(SeedButton, seed.Hex);
         SeedButton.Flyout = PickerFlyout(seed.Hex, hex => { seed = ThemeColor.Parse(hex); SetSwatch(SeedButton, hex); });
-        ColorRows.Children.Clear();
+        ColorRows.Children.Clear(); codes.Clear();
+        CodesBox.Content = T("TsShowCodes"); CodesBox.IsChecked = showCodes;
         foreach (var (key, get, set) in new (string, Func<ThemeSpec, string>, Func<ThemeSpec, string, ThemeSpec>)[]
         {
             ("Canvas", s => s.Canvas, (s, v) => s with { Canvas = v }), ("Surface", s => s.Surface, (s, v) => s with { Surface = v }),
@@ -138,10 +139,20 @@ public sealed partial class ThemeStudio : UserControl
     }
 
     // ---- Colors ----
+    // Plain names first; the hex codes only for who asks ("Avançado"). Remembered while Lotus is open.
+    private static bool showCodes;
+    private readonly List<TextBlock> codes = [];
+    private void OnCodes(object sender, RoutedEventArgs e)
+    {
+        showCodes = CodesBox.IsChecked == true;
+        foreach (var c in codes) c.Visibility = showCodes ? Visibility.Visible : Visibility.Collapsed;
+    }
+
     private FrameworkElement ColorRow(string label, string hint, string hex, Action<string> set)
     {
         var swatch = new Button { Width = 44, Height = 32, Padding = new Thickness(0), CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(1.5), BorderBrush = (Brush)Application.Current.Resources["CardBorderBrush"] };
-        var code = new TextBlock { Text = hex, FontFamily = new FontFamily("Consolas"), FontSize = 12.5, Foreground = (Brush)Application.Current.Resources["MutedBrush"], VerticalAlignment = VerticalAlignment.Center };
+        var code = new TextBlock { Text = hex, FontFamily = new FontFamily("Consolas"), FontSize = 12.5, Foreground = (Brush)Application.Current.Resources["MutedBrush"], VerticalAlignment = VerticalAlignment.Center, Visibility = showCodes ? Visibility.Visible : Visibility.Collapsed };
+        codes.Add(code);
         SetSwatch(swatch, hex);
         swatch.Flyout = PickerFlyout(hex, h => { SetSwatch(swatch, h); code.Text = h; set(h); });
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(swatch, label);
@@ -159,7 +170,7 @@ public sealed partial class ThemeStudio : UserControl
         var picker = new ColorPicker
         {
             Color = ToColor(hex), IsAlphaEnabled = false, IsMoreButtonVisible = false, IsColorSliderVisible = true, IsColorChannelTextInputVisible = false,
-            IsHexInputVisible = true, ColorSpectrumShape = ColorSpectrumShape.Ring, Width = 300,
+            IsHexInputVisible = showCodes, ColorSpectrumShape = ColorSpectrumShape.Ring, Width = 300,
         };
         picker.ColorChanged += (_, args) => { if (!filling) changed($"#{args.NewColor.R:X2}{args.NewColor.G:X2}{args.NewColor.B:X2}"); };
         return new Flyout { Content = picker, Placement = FlyoutPlacementMode.Left };

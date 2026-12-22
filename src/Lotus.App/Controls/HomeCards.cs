@@ -60,7 +60,7 @@ public sealed partial class ContinueCard : UserControl
             ((BitmapImage)img.Source).ImageFailed += (_, _) => img.Visibility = Visibility.Collapsed;
             root.Children.Add(img);
         }
-        root.CornerRadius = new CornerRadius(Bleed ? 0 : 16);
+        root.CornerRadius = Bleed ? new CornerRadius(20, 20, 0, 0) : new CornerRadius(16); // Home: the hero sits in the content column, its foot melts into the page
         root.Children.Add(new Rectangle { Fill = HomeMotion.Gradient(new(0, 0), new(1, 0), (0, Color.FromArgb(0xF2, 18, 9, 15)), (0.38, Color.FromArgb(0xB3, 18, 9, 15)), (0.62, Color.FromArgb(0x1A, 18, 9, 15)), (1, Color.FromArgb(Bleed ? (byte)0x8C : (byte)0x33, 18, 9, 15))) }); // dark behind the text, the art bright in the middle
         // Bleed: the art melts into the page background instead of ending on a hard edge.
         var page = PageColor(); // Home paints this same solid color behind the page, so the fade has no edge
@@ -80,8 +80,18 @@ public sealed partial class ContinueCard : UserControl
         var big = Compact ? 44 : ActualWidth is > 0 and < 760 ? 48 : 72;
         var title = new TextBlock { Text = game?.Name ?? t["HcEmptyTitle"], FontSize = big, LineHeight = big + 4, LineStackingStrategy = LineStackingStrategy.BlockLineHeight, CharacterSpacing = -30, FontWeight = Microsoft.UI.Text.FontWeights.Bold, TextWrapping = TextWrapping.Wrap, MaxLines = 2, TextTrimming = TextTrimming.CharacterEllipsis, Foreground = new SolidColorBrush(Colors.White) };
         title.IsTextTrimmedChanged += (_, _) => ToolTipService.SetToolTip(title, title.IsTextTrimmed ? title.Text : null); // full name on hover only when cut
+        if (game?.Name is { Length: > 26 } && !Compact) { title.FontSize = big * 0.78; title.LineHeight = title.FontSize + 4; } // long names: smaller, so two lines hold them
         text.Children.Add(title);
-        // "Onde você parou": the player's own note for this game replaces the tagline (no empty space without a note).
+        // Steam games: the game's own logo instead of the typed name, once it has loaded (the name stays for screen readers and as the fallback).
+        if (game is { Store: GameStores.Steam } && !Compact)
+        {
+            var logo = new Image { Stretch = Stretch.Uniform, MaxHeight = ActualWidth is > 0 and < 760 ? 110 : 160, MaxWidth = 460, HorizontalAlignment = HorizontalAlignment.Left, Visibility = Visibility.Collapsed, Opacity = 0,
+                                   Source = new BitmapImage(new Uri(Lotus.Core.Catalog.CatalogText.Logo(game.Id))) { DecodePixelWidth = 460 } };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(logo, game.Name);
+            ToolTipService.SetToolTip(logo, game.Name);
+            ((BitmapImage)logo.Source).ImageOpened += (_, _) => { logo.Visibility = Visibility.Visible; title.Visibility = Visibility.Collapsed; HomeMotion.Fade(logo, 1, 400); };
+            text.Children.Insert(text.Children.IndexOf(title), logo);
+        }        // "Onde você parou": the player's own note for this game replaces the tagline (no empty space without a note).
         var note = game is null ? null : MainWindow.Shell?.Resume.Get(Lotus.Core.Diary.DiaryGames.KeyFor(game));
         if (Compact) { }
         else if (note is not null) text.Children.Add(ResumeBlock(t, note));

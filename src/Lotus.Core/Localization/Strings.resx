@@ -1890,7 +1890,7 @@ Não foi possível medir agora. Tente de novo em alguns segundos.</value></data>
   <data name="BkAchievements" xml:space="preserve"><value>Conquistas: {0}</value></data>
   <data name="BkFavorites" xml:space="preserve"><value>Favoritos: {0}</value></data>
   <data name="BkBenchmarks" xml:space="preserve"><value>Medições de FPS: {0}</value></data>
-  <data name="ApThemeTitle" xml:space="preserve"><value>Tema e identidade</value></data>
+  <data name="ApThemeTitle" xml:space="preserve"><value>Aparência</value></data>
   <data name="ApAccent" xml:space="preserve"><value>Cor de destaque</value></data>
   <data name="ApHintMidnight" xml:space="preserve"><value>Preto ameixa, para jogar à noite.</value></data>
   <data name="ApHintLight" xml:space="preserve"><value>Porcelana rosada, para o dia.</value></data>
@@ -2368,7 +2368,7 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="ApGallery" xml:space="preserve"><value>Galeria de temas</value></data>
   <data name="ApGalleryHint" xml:space="preserve"><value>Temas completos, com cores e fundo animado. Clique para usar; clique com o botão direito para editar ou copiar o código.</value></data>
   <data name="ApPaste" xml:space="preserve"><value>Colar código</value></data>
-  <data name="ApCreate" xml:space="preserve"><value>Criar tema</value></data>
+  <data name="ApCreate" xml:space="preserve"><value>Criar do zero</value></data>
   <data name="ApMine" xml:space="preserve"><value>Meus temas</value></data>
   <data name="ApMineEmpty" xml:space="preserve"><value>Os temas que você criar no estúdio ou colar de um amigo aparecem aqui.</value></data>
   <data name="ApUse" xml:space="preserve"><value>Usar este tema</value></data>
@@ -2399,15 +2399,15 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="TsSeedHint" xml:space="preserve"><value>Escolha uma cor e o Lotus monta o tema inteiro, já legível.</value></data>
   <data name="TsSeedGo" xml:space="preserve"><value>Gerar</value></data>
   <data name="TsColors" xml:space="preserve"><value>Cores</value></data>
-  <data name="TsColorCanvas" xml:space="preserve"><value>Fundo</value></data>
+  <data name="TsColorCanvas" xml:space="preserve"><value>Fundo da janela</value></data>
   <data name="TsColorCanvasHint" xml:space="preserve"><value>A cor da janela, atrás de tudo.</value></data>
-  <data name="TsColorSurface" xml:space="preserve"><value>Superfície</value></data>
+  <data name="TsColorSurface" xml:space="preserve"><value>Cartões e painéis</value></data>
   <data name="TsColorSurfaceHint" xml:space="preserve"><value>Cartões, painéis e menus.</value></data>
   <data name="TsColorText" xml:space="preserve"><value>Texto</value></data>
   <data name="TsColorTextHint" xml:space="preserve"><value>Títulos e textos principais.</value></data>
-  <data name="TsColorAccent" xml:space="preserve"><value>Destaque</value></data>
+  <data name="TsColorAccent" xml:space="preserve"><value>Botões e seleção</value></data>
   <data name="TsColorAccentHint" xml:space="preserve"><value>Botões, seleção e realces.</value></data>
-  <data name="TsColorDetail" xml:space="preserve"><value>Detalhe</value></data>
+  <data name="TsColorDetail" xml:space="preserve"><value>Títulos e números</value></data>
   <data name="TsColorDetailHint" xml:space="preserve"><value>Nomes, números e o &quot;dourado&quot; do Lotus.</value></data>
   <data name="TsGlass" xml:space="preserve"><value>Transparência dos cartões</value></data>
   <data name="TsGlassHint" xml:space="preserve"><value>Deixa o fundo aparecer através dos cartões. O Lotus confere a leitura com o fundo por trás.</value></data>
@@ -4545,4 +4545,20 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="BsTvExperimentalNote" xml:space="preserve"><value>Função experimental: pode ter falhas.</value></data>
   <data name="BsTvStreaming" xml:space="preserve"><value>Transmitindo para a TV (tela do PC escurecida)</value></data>
   <data name="BsTvClose" xml:space="preserve"><value>Fechar</value></data>
+  <data name="ApYourTheme" xml:space="preserve"><value>Seu tema</value></data>
+  <data name="ApChange" xml:space="preserve"><value>Trocar tema</value></data>
+  <data name="ApCustomize" xml:space="preserve"><value>Personalizar</value></data>
+  <data name="ApShare" xml:space="preserve"><value>Compartilhar</value></data>
+  <data name="ApUndo" xml:space="preserve"><value>Voltar ao anterior</value></data>
+  <data name="ApInUse" xml:space="preserve"><value>Em uso</value></data>
+  <data name="ApFollowWindows" xml:space="preserve"><value>Seguir o Windows</value></data>
+  <data name="ApFollowWindowsHint" xml:space="preserve"><value>Fica claro ou escuro junto com o Windows.</value></data>
+  <data name="ApFollowing" xml:space="preserve"><value>Seguindo o Windows (claro ou escuro)</value></data>
+  <data name="ApModeKind" xml:space="preserve"><value>Modo do Lotus</value></data>
+  <data name="ApLotusThemes" xml:space="preserve"><value>Temas do Lotus</value></data>
+  <data name="ApLotusThemesHint" xml:space="preserve"><value>Pare o mouse num tema para ver o Lotus inteiro com ele. Clique para usar; botão direito para editar ou copiar.</value></data>
+  <data name="ApMineHint" xml:space="preserve"><value>Os temas que você criou ou colou. Os temas do Lotus nunca substituem estes.</value></data>
+  <data name="ApStudio" xml:space="preserve"><value>Criar um tema a partir deste</value></data>
+  <data name="TsShowCodes" xml:space="preserve"><value>Avançado: mostrar os códigos das cores</value></data>
+  <data name="ApBackdropLine" xml:space="preserve"><value>Fundo: {0}</value></data>
 </root>

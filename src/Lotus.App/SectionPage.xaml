@@ -8,7 +8,7 @@
     <Grid x:Name="HomeTop" Margin="-32,-24,-32,0" RowSpacing="16">
      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
      <controls:ContinueCard x:Name="ContinueCard" Bleed="True" Loaded="OnContinueLoaded" DetailsRequested="OnContinueDetails" Height="540"/>
-     <StackPanel x:Name="HomeSide" Width="340" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,28,32,0" Spacing="16">
+     <StackPanel x:Name="HomeSide" Width="340" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,24,24,24" Spacing="16" SizeChanged="OnHomeSideSize">
       <controls:GuidedSetupCard DataContext="{Binding Guided}" NavigateRequested="OnGuidedNavigate"/>
       <controls:ReadinessCard x:Name="ReadinessCard" Loaded="OnReadinessLoaded" NavigateRequested="OnGuidedNavigate" Visibility="{Binding Guided.ShowReady, Converter={StaticResource BooleanVisibility}}"/>
      </StackPanel>

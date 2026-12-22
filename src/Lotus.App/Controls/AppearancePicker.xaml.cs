@@ -1,4 +1,5 @@
 using Lotus.Core;
+using Lotus.Core.Themes;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
@@ -8,26 +9,26 @@ using Windows.UI;
 
 namespace Lotus.App.Controls;
 
-// Settings › Appearance: mode cards (each a little preview of that mode) and accent dots. Applied live and saved;
-// the selected card/dot shows a check mark, so the choice never depends on color alone.
+// Settings › Appearance. "Seu tema" shows the theme in use and what can be done with it (trocar, personalizar,
+// compartilhar, voltar ao anterior); "Temas do Lotus" is one showcase of the modes and the ready-made themes;
+// "Meus temas" holds only what the player made or pasted. "Seguir o Windows" is a switch, not a theme.
 public sealed partial class AppearancePicker : UserControl
 {
     private PreferencesViewModel? Vm => DataContext as PreferencesViewModel;
     private static readonly (string Id, string Label, string Fill)[] AccentList =
         [("rose", "AccentRose", "#AD245E"), ("violet", "AccentViolet", "#6D43B5"), ("blue", "AccentBlue", "#245CC1"), ("green", "AccentGreen", "#28715A"),
          ("crimson", "AccentCrimson", "#B02236"), ("gold", "AccentGold", "#8F5E16"), ("dark", "AccentDark", "#3E3239")];
-    // Preview colors per mode: canvas, card, text, sample accent bar.
-    private static readonly Dictionary<string, (string Bg, string Card, string Text)> Previews = new()
-    {
-        ["Midnight"] = ("#100D15", "#211A29", "#F8F5FA"), ["Light"] = ("#F5F1F6", "#FFFFFF", "#281C30"),
-        ["System"] = ("#2D2336", "#211A29", "#F8F5FA"), ["Graphite"] = ("#131316", "#222228", "#F5F5F7"),
-    };
+    private static readonly string[] ShowcaseModes = ["Midnight", "Light", "Graphite"]; // "System" is the switch
+    private const int SystemIndex = 2;
+
+    // "Voltar ao anterior": what was in use before the last change made here (a mode index or a custom theme).
+    private (int Mode, ThemeSpec? Spec)? previous;
 
     public AppearancePicker()
     {
         InitializeComponent();
         DataContextChanged += (_, _) => { if (Vm is { } vm) { vm.PropertyChanged -= OnVm; vm.PropertyChanged += OnVm; Build(); } };
-        Unloaded += (_, _) => { if (Vm is { } vm) vm.PropertyChanged -= OnVm; };
+        Unloaded += (_, _) => { if (Vm is { } vm) vm.PropertyChanged -= OnVm; EndPreview(); };
     }
     private void OnVm(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
@@ -38,41 +39,49 @@ public sealed partial class AppearancePicker : UserControl
     {
         if (Vm is not { } vm) return;
         var t = vm.Text;
-        Title.Text = t["ApThemeTitle"]; AccentTitle.Text = t["ApAccent"];
+        Title.Text = t["ApThemeTitle"];
+        CurrentEyebrow.Text = t["ApYourTheme"]; ChangeLabel.Text = t["ApChange"]; CustomizeLabel.Text = t["ApCustomize"]; ShareLabel.Text = t["ApShare"]; UndoLabel.Text = t["ApUndo"];
+        AccentTitle.Text = t["ApAccent"]; StudioLabel.Text = t["ApStudio"];
+        FollowTitle.Text = t["ApFollowWindows"]; FollowHint.Text = t["ApFollowWindowsHint"];
+        foreach (var (b, k) in new[] { (ChangeButton, "ApChange"), (CustomizeButton, "ApCustomize"), (ShareButton, "ApShare"), (StudioButton, "ApStudio") }) AutomationProperties.SetName(b, t[k]);
+        AutomationProperties.SetName(UndoButton, t["ApUndo"]); AutomationProperties.SetName(FollowSwitch, t["ApFollowWindows"]);
+        following = true; FollowSwitch.IsOn = !vm.IsCustom && vm.ThemeIndex == SystemIndex; following = false;
+        UndoButton.Visibility = previous is null ? Visibility.Collapsed : Visibility.Visible;
+
+        // The current theme: a custom one shows itself; a mode shows the same picture as its showcase card.
+        var spec = vm.ActiveCustom ?? ModeSpec(vm, CurrentMode(vm));
+        CurrentArt.Child = Art(spec, big: true);
+        CurrentName.Text = vm.IsCustom ? spec.Name : vm.ThemeOptions[vm.ThemeIndex >= 0 ? vm.ThemeIndex : 0];
+        CurrentKind.Text = vm.IsCustom
+            ? t.Format("ApBackdropLine", t["TsKind" + spec.Backdrop.Kind].ToLower(System.Globalization.CultureInfo.CurrentCulture)) + " · " + t[spec.Light ? "TsLight" : "TsDark"]
+            : vm.ThemeIndex == SystemIndex ? t["ApFollowing"] : t["ApModeKind"] + " · " + AccentLabel(vm);
+        BuildAccents(vm);
+        BuildGallery(vm);
+    }
+
+    private static string CurrentMode(PreferencesViewModel vm) => vm.ThemeIndex == SystemIndex
+        ? (ThemePalette.Instance?.IsLight == true ? "Light" : "Midnight")
+        : InterfacePreferences.Themes[Math.Clamp(vm.ThemeIndex, 0, InterfacePreferences.Themes.Length - 1)];
+
+    private string AccentLabel(PreferencesViewModel vm) => vm.Text[AccentList.FirstOrDefault(a => a.Id == vm.Accent).Label ?? "AccentRose"];
+
+    // A Lotus mode drawn as a theme (so it can share the showcase and be shared as a code): its colors with the chosen accent.
+    private static ThemeSpec ModeSpec(PreferencesViewModel vm, string mode)
+    {
         var fill = AccentList.FirstOrDefault(a => a.Id == vm.Accent).Fill ?? "#AD245E";
-        ThemeCards.Items.Clear();
-        for (var i = 0; i < InterfacePreferences.Themes.Length; i++)
+        var name = vm.ThemeOptions[Math.Max(0, Array.IndexOf(InterfacePreferences.Themes, mode))];
+        return mode switch
         {
-            var id = InterfacePreferences.Themes[i];
-            var (bg, card, text) = Previews[id];
-            var selected = i == vm.ThemeIndex;
-            var index = i;
-            var content = new Grid { Padding = new Thickness(18, 16, 18, 16), RowSpacing = 10 };
-            content.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); content.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); content.RowDefinitions.Add(new RowDefinition());
-            var name = new TextBlock { Text = vm.ThemeOptions[i], FontSize = 17, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Foreground = Brush(text) };
-            var head = new Grid(); head.Children.Add(name);
-            if (selected) head.Children.Add(new FontIcon { Glyph = "", FontSize = 14, Foreground = Brush(text), HorizontalAlignment = HorizontalAlignment.Right });
-            content.Children.Add(head);
-            var bar = new Border { Height = 7, Width = 120, CornerRadius = new CornerRadius(3.5), HorizontalAlignment = HorizontalAlignment.Left, Background = Brush(id == "Light" ? fill : Lighter(fill)) };
-            Grid.SetRow(bar, 1); content.Children.Add(bar);
-            var hint = new TextBlock { Text = t["ApHint" + id], FontSize = 11.5, Foreground = Brush(text), Opacity = 0.75, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Bottom };
-            Grid.SetRow(hint, 2); content.Children.Add(hint);
-            var surface = new Border
-            {
-                Child = content, CornerRadius = new CornerRadius(14), Margin = new Thickness(0, 0, 12, 12),
-                BorderThickness = new Thickness(selected ? 2 : 1),
-                BorderBrush = selected ? (Brush)Application.Current.Resources["RoseBrush"] : (Brush)Application.Current.Resources["CardBorderBrush"],
-            };
-            surface.Background = id == "System"
-                ? new LinearGradientBrush(new GradientStopCollection { new() { Color = Hex("#FFFFFF"), Offset = 0.56 }, new() { Color = Hex("#211A29"), Offset = 0.56 } }, 0) { StartPoint = new(0, 0), EndPoint = new(0, 1) } // light above, dark below: the hint always sits on the dark half
-                : Brush(card);
-            if (id == "System") { name.Foreground = Brush("#281C30"); hint.Foreground = Brush("#F8F5FA"); hint.Opacity = 0.9; foreach (var icon in head.Children.OfType<FontIcon>()) icon.Foreground = Brush("#281C30"); }
-            var button = new Button { Content = surface, Padding = new Thickness(0), Background = new SolidColorBrush(Colors.Transparent), BorderThickness = new Thickness(0), HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch };
-            AutomationProperties.SetName(button, vm.ThemeOptions[i] + (selected ? " ✓" : ""));
-            AutomationProperties.SetAutomationId(button, "theme-" + id.ToLowerInvariant());
-            button.Click += (_, _) => { vm.ThemeIndex = index; UiSound.Play(UiSound.Cue.Toggle); };
-            ThemeCards.Items.Add(button);
-        }
+            "Light" => ThemeGallery.Find("porcelain")!.Spec with { Name = name, Accent = fill },
+            "Graphite" => new ThemeSpec { Name = name, Canvas = "#131316", Surface = "#222228", Text = "#F5F5F7", Accent = Lighter(fill), Detail = "#EEC1A8",
+                                          Backdrop = new() { Kind = "lotus", Colors = ["#3A3A40", "#222228", "#131316"], Intensity = 0.5 } },
+            _ => ThemeGallery.Find("lotus")!.Spec with { Name = name, Accent = Lighter(fill) },
+        };
+    }
+
+    private void BuildAccents(PreferencesViewModel vm)
+    {
+        var t = vm.Text;
         AccentDots.Children.Clear();
         foreach (var (id, label, hex) in AccentList)
         {
@@ -82,7 +91,7 @@ public sealed partial class AppearancePicker : UserControl
             if (selected)
             {
                 dot.Children.Add(new Ellipse { Stroke = (Brush)Application.Current.Resources["MainTextBrush"], StrokeThickness = 2, Margin = new Thickness(-4) });
-                dot.Children.Add(new FontIcon { Glyph = "", FontSize = 16, Foreground = new SolidColorBrush(Colors.White) });
+                dot.Children.Add(new FontIcon { Glyph = "\uE73E", FontSize = 16, Foreground = new SolidColorBrush(Colors.White) });
             }
             var b = new Button { Content = dot, Width = 52, Height = 52, Padding = new Thickness(0), CornerRadius = new CornerRadius(26), Background = new SolidColorBrush(Colors.Transparent), BorderThickness = new Thickness(0) };
             ToolTipService.SetToolTip(b, t[label]);
@@ -93,10 +102,58 @@ public sealed partial class AppearancePicker : UserControl
             AccentDots.Children.Add(b);
             if (selected) AccentName.Text = t[label];
         }
-        // Custom themes bring their own colors: the accent dots apply to the modes above.
-        AccentArea.Opacity = vm.IsCustom ? 0.55 : 1;
-        if (vm.IsCustom) AccentName.Text = t["ApAccentCustom"];
-        BuildGallery(vm);
+    }
+
+    // ---- The three actions and the switch ----
+    private void Remember(PreferencesViewModel vm) => previous = vm.IsCustom ? (-1, vm.ActiveCustom) : (vm.ThemeIndex, null);
+
+    private void UseMode(PreferencesViewModel vm, int index)
+    {
+        if (!vm.IsCustom && vm.ThemeIndex == index) return;
+        Remember(vm); vm.ThemeIndex = index;
+    }
+    private bool UseSpec(PreferencesViewModel vm, ThemeSpec spec)
+    {
+        if (vm.IsCustom && vm.CustomCode == ThemeEngine.ToCode(spec)) return false;
+        var before = vm.IsCustom ? (-1, vm.ActiveCustom) : (vm.ThemeIndex, (ThemeSpec?)null);
+        if (!vm.UseTheme(spec)) return false;
+        previous = before; return true;
+    }
+
+    private void OnChange(object sender, RoutedEventArgs e) => Showcase.StartBringIntoView(new BringIntoViewOptions { VerticalAlignmentRatio = 0.05, AnimationDesired = true });
+
+    private void OnCustomize(object sender, RoutedEventArgs e)
+    {
+        if (Vm is not { } vm) return;
+        if (vm.ActiveCustom is { } spec) { MainWindow.Shell?.OpenThemeStudio(spec); return; }   // a custom theme is changed in the studio
+        CustomizePanel.Visibility = CustomizePanel.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
+    }
+    private void OnStudio(object sender, RoutedEventArgs e)
+    {
+        if (Vm is { } vm) MainWindow.Shell?.OpenThemeStudio(ModeSpec(vm, CurrentMode(vm)) with { Name = vm.Text["TsNewName"] });
+    }
+
+    private void OnShare(object sender, RoutedEventArgs e)
+    {
+        if (Vm is not { } vm) return;
+        Copy(ThemeEngine.ToCode(vm.ActiveCustom ?? ModeSpec(vm, CurrentMode(vm))));
+        GalleryNote(vm.Text["ApCopied"]); UiSound.Play(UiSound.Cue.Done);
+    }
+
+    private void OnUndo(object sender, RoutedEventArgs e)
+    {
+        if (Vm is not { } vm || previous is not { } back) return;
+        previous = null;
+        if (back.Spec is { } spec) vm.UseTheme(spec); else vm.ThemeIndex = back.Mode;
+        UiSound.Play(UiSound.Cue.Toggle);
+    }
+
+    private bool following;
+    private void OnFollow(object sender, RoutedEventArgs e)
+    {
+        if (following || Vm is not { } vm) return;
+        if (FollowSwitch.IsOn) UseMode(vm, SystemIndex);
+        else UseMode(vm, Array.IndexOf(InterfacePreferences.Themes, ThemePalette.Instance?.IsLight == true ? "Light" : "Midnight"));
     }
 
     private static Color Hex(string hex) => Color.FromArgb(255, Convert.ToByte(hex[1..3], 16), Convert.ToByte(hex[3..5], 16), Convert.ToByte(hex[5..7], 16));

@@ -513,6 +513,14 @@ public sealed partial class SectionPage : Page
     {
         var inset = Math.Max(0, (e.NewSize.Width - 1180) / 2); PageContent.Margin = new Thickness(inset, 0, inset, 0);
     }
+    // The readiness card always ends inside the hero: the hero grows with it (never shorter than 540 px).
+    private bool homeNarrow;
+    private void FitHero()
+    {
+        if (ContinueCard is null || HomeSide is null) return;
+        ContinueCard.Height = homeNarrow ? 430 : Math.Max(540, HomeSide.ActualHeight + 48);
+    }
+    private void OnHomeSideSize(object sender, SizeChangedEventArgs e) => FitHero();
     private void OnContentSizeChanged(object sender, SizeChangedEventArgs e)
     {
         var pad = e.NewSize.Width < 700 ? new Thickness(16, 20, 16, 32) : new Thickness(32, 24, 32, 32);
@@ -520,14 +528,15 @@ public sealed partial class SectionPage : Page
         // Home: the hero bleeds to the page edges; the readiness card floats on the art, or goes under it when narrow (~1000 px).
         if (HomeTop is not null && HomeSide is not null && HomeTiles is not null)
         {
-            HomeTop.Margin = new Thickness(-pad.Left, -pad.Top, -pad.Right, 0);
+            HomeTop.Margin = new Thickness(0, -pad.Top + 8, 0, 0); // the hero lines up with the content column
             var narrow = e.NewSize.Width < 1000;
             Grid.SetRow(HomeSide, narrow ? 1 : 0);
             HomeSide.Width = narrow ? double.NaN : 340;
             HomeSide.HorizontalAlignment = narrow ? HorizontalAlignment.Stretch : HorizontalAlignment.Right;
-            HomeSide.Margin = narrow ? new Thickness(pad.Left, 0, pad.Right, 24) : new Thickness(0, 28, pad.Right, 0); // narrow: room before "Seus jogos"
+            HomeSide.Margin = narrow ? new Thickness(0, 0, 0, 24) : new Thickness(0, 24, 24, 24); // narrow: room before "Seus jogos"
             ReadinessCard?.SetCompact(narrow);
-            if (ContinueCard is not null) { ContinueCard.Height = narrow ? 430 : 540; ContinueCard.Tight = narrow; } // narrow: the readiness card goes under the art, so no tall empty band
+            homeNarrow = narrow; FitHero();
+            if (ContinueCard is not null) ContinueCard.Tight = narrow; // narrow: the readiness card goes under the art, so no tall empty band
             // The companion invitation is paused for 1.8; the remaining shortcut fills the row.
             Grid.SetColumnSpan(HomeGameList, 2);
         }

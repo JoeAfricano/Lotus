@@ -38,6 +38,7 @@
       <StackPanel Spacing="10">
        <TextBlock x:Name="ColorsTitle" FontWeight="SemiBold" FontSize="14"/>
        <StackPanel x:Name="ColorRows" Spacing="6"/>
+       <CheckBox x:Name="CodesBox" Click="OnCodes" FontSize="13" AutomationProperties.AutomationId="theme-studio-codes"/>
        <StackPanel Spacing="2" Margin="0,6,0,0">
         <Grid><TextBlock x:Name="GlassTitle" FontSize="14"/><TextBlock x:Name="GlassValue" FontSize="14" HorizontalAlignment="Right" Foreground="{ThemeResource MutedBrush}"/></Grid>
         <Slider x:Name="GlassSlider" Minimum="0" Maximum="22" StepFrequency="1" ValueChanged="OnGlass" AutomationProperties.AutomationId="theme-studio-glass"/>

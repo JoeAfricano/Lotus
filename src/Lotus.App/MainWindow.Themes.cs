@@ -12,6 +12,13 @@ public sealed partial class MainWindow
     public Lotus.Core.Themes.ThemeSpec StudioStart() => palette.Custom
         ?? (Lotus.Core.Themes.ThemeGallery.Find(palette.IsLight ? "porcelain" : "lotus")!.Spec with { Name = text["TsNewName"] });
 
+    // Settings › Appearance hover: shows a mode or a theme across Lotus without saving; EndThemePreview puts the theme in use back.
+    public void PreviewTheme(string? mode, Lotus.Core.Themes.ThemeSpec? spec)
+    {
+        if (spec is not null) palette.Preview(spec); else if (mode is not null) palette.Apply(mode);
+    }
+    public void EndThemePreview() => palette.Apply(preferences.Current.Theme, preferences.Current.ActiveCustom());
+
     private void ApplyBackdrop()
     {
         var custom = palette.Custom;

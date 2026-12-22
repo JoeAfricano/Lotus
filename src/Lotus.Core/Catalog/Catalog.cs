@@ -49,6 +49,7 @@ public static class CatalogText
     // Steam portrait and wide art for an app id (served by Steam's CDN).
     public static string Portrait(string appId) => $"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{appId}/library_600x900.jpg";
     public static string Header(string appId) => $"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{appId}/header.jpg";
+    public static string Logo(string appId) => $"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{appId}/logo.png"; // the game's own title art (transparent)
     public static string Hero(string appId) => $"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{appId}/library_hero.jpg";
     public static string Logo(string appId) => $"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{appId}/logo.png";
     public static string Store(string appId) => $"https://store.steampowered.com/app/{appId}/";
