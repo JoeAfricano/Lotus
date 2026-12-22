@@ -124,7 +124,7 @@ public sealed class LotusBackupArchive(string? root = null, string appVersion = 
             avatarEntry = AvatarPrefix + Path.GetExtension(avatar).ToLowerInvariant();
             try { zip.CreateEntryFromFile(avatar, avatarEntry); stored.Add(avatarEntry); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { avatarEntry = null; }
         }
-        var manifest = new BackupManifest(BackupManifest.CurrentFormat, appVersion, DateTimeOffset.Now, Environment.MachineName, stored, Summarize(rel => File.Exists(Path.Combine(root, rel)) ? File.ReadAllText(Path.Combine(root, rel)) : null, stored), avatarEntry is null ? null : avatar, skipped.Count > 0 ? skipped : null);
+        var manifest = new BackupManifest(BackupManifest.CurrentFormat, appVersion, DateTimeOffset.Now, Environment.MachineName, stored, Summarize(rel => stored.Contains(rel) ? ReadOrNull(Path.Combine(root, rel)) : null, stored), avatarEntry is null ? null : avatar, skipped.Count > 0 ? skipped : null);
         using (var w = new StreamWriter(zip.CreateEntry(ManifestName).Open()))
             w.Write(JsonSerializer.Serialize(manifest, BackupJson.Default.BackupManifest));
         return manifest;
@@ -277,6 +277,13 @@ public sealed class LotusBackupArchive(string? root = null, string appVersion = 
     }
 
     // Numbers for the restore preview, read from the stored files.
+    // The summary is a courtesy: a file in use must not lose the whole backup.
+    private static string? ReadOrNull(string path)
+    {
+        try { return File.ReadAllText(path); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
+    }
+
     private static BackupSummary Summarize(Func<string, string?> read, IReadOnlyList<string> files)
     {
         static JsonNode? Parse(string? s) { try { return s is null ? null : JsonNode.Parse(s); } catch (JsonException) { return null; } }
