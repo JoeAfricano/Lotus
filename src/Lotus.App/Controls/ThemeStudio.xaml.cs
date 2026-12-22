@@ -43,7 +43,7 @@ public sealed partial class ThemeStudio : UserControl
         spec = ThemeEngine.Normalize(theme); start = spec; picked = null;
         if (ThemeColor.TryParse(spec.Accent, out var a)) seed = a;
         Labels();
-        Advanced.IsExpanded = false;
+        Mode.SelectedItem = ModeSimple; ShowMode();
         Fill();
         palette.Preview(spec); PaintReadability();
         Visibility = Visibility.Visible;
@@ -70,14 +70,34 @@ public sealed partial class ThemeStudio : UserControl
     {
         Eyebrow.Text = T("TsEyebrow").ToUpperInvariant();
         StartTitle.Text = T("TsStart"); BaseDark.Content = T("TsDark"); BaseLight.Content = T("TsLight");
-        SeedTitle.Text = T("TsSeedTitle"); CodesTitle.Text = T("TsCodes");
-        ColorsTitle.Text = T("TsColors"); GlassTitle.Text = T("TsGlass"); GlassHint.Text = T("TsGlassHint");
+        SeedTitle.Text = T("TsSeedTitle");
+        ColorsTitle.Text = T("TsColors"); AutoColors.Content = T("TsAutoColors"); GlassTitle.Text = T("TsGlass"); CardsTitle.Text = T("TsCards"); TuningTitle.Text = T("TsTuning"); TuningNone.Text = T("TsTuningNone"); AdvancedHint.Text = T("TsAdvancedHint");
         BackdropTitle.Text = T("TsBackdrop"); BackdropColorsTitle.Text = T("TsBackdropColors");
         SpeedTitle.Text = T("TsSpeed"); IntensityTitle.Text = T("TsIntensity"); GrainTitle.Text = T("TsGrain"); GrainHint.Text = T("TsGrainHint");
         WindowsMotionTitle.Text = T("TsAnimateAnyway"); WindowsMotionHint.Text = T("TsAnimateAnywayHint");
-        Advanced.Header = T("TsAdvanced"); Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(Advanced, T("TsAdvanced"));
+        ModeSimple.Text = T("TsSimple"); ModeAdvanced.Text = T("TsAdvanced");
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(StudioClose, T("PpClose"));
         CancelButton.Content = T("TsCancel"); SaveLabel.Text = T("TsSave");
+    }
+
+    // Sliders answer in words ("Pouco", "Devagar"), not in numbers.
+    private string Amount(Slider s) => s.Value <= 0 ? T("TsNone") : T(((s.Value - s.Minimum) / (s.Maximum - s.Minimum)) switch { < 0.34 => "TsLow", < 0.67 => "TsMid", _ => "TsHigh" });
+    private string Pace(double percent) => T(percent switch { < 80 => "TsSlow", <= 120 => "TsNormal", _ => "TsFast" });
+    // Way back from the fine tuning: the colors that go with the main color, as step 2 builds them.
+    private void OnAutoColors(object sender, RoutedEventArgs e)
+    {
+        Generate(picked is not null ? seed : ThemeColor.TryParse(spec.Accent, out var a) ? a : seed);
+        Fill();
+    }
+
+    // Simples and Avançado edit the same theme: going back and forth loses nothing.
+    private void OnMode(SelectorBar sender, SelectorBarSelectionChangedEventArgs e) => ShowMode();
+    private void ShowMode()
+    {
+        if (SimplePage is null || AdvancedPage is null) return;
+        var advanced = Mode.SelectedItem == ModeAdvanced;
+        SimplePage.Visibility = advanced ? Visibility.Collapsed : Visibility.Visible;
+        AdvancedPage.Visibility = advanced ? Visibility.Visible : Visibility.Collapsed;
     }
 
     // Puts the spec into every control (after open, "Gerar" or a base switch).
@@ -87,7 +107,7 @@ public sealed partial class ThemeStudio : UserControl
         NameBox.Text = spec.Name;
         PaintBase();
         BuildSeeds();
-        ColorRows.Children.Clear(); CodeRows.Children.Clear();
+        ColorRows.Children.Clear();
         foreach (var (key, get, set) in new (string, Func<ThemeSpec, string>, Func<ThemeSpec, string, ThemeSpec>)[]
         {
             ("Accent", s => s.Accent, (s, v) => s with { Accent = v }), ("Canvas", s => s.Canvas, (s, v) => s with { Canvas = v }),
@@ -95,13 +115,11 @@ public sealed partial class ThemeStudio : UserControl
             ("Detail", s => s.Detail, (s, v) => s with { Detail = v }),
         })
         {
-            var code = CodeRow(T("TsColor" + key), get(spec), hex => { Change(set(spec, hex), now: true); Fill(); });
-            ColorRows.Children.Add(ColorRow(T("TsColor" + key), T("TsColor" + key + "Hint"), get(spec), hex => { ((TextBox)code.Children[1]).Text = hex; Change(set(spec, hex)); }));
-            CodeRows.Children.Add(code);
+            ColorRows.Children.Add(ColorRow(T("TsColor" + key), T("TsColor" + key + "Hint"), get, hex => Change(set(spec, hex))));
         }
-        GlassSlider.Value = Math.Round((1 - spec.CardOpacity) * 100); GlassValue.Text = $"{GlassSlider.Value:0}%";
-        SpeedSlider.Value = spec.Backdrop.Speed * 100; SpeedValue.Text = $"{spec.Backdrop.Speed:0.##}×";
-        IntensitySlider.Value = spec.Backdrop.Intensity * 100; IntensityValue.Text = $"{spec.Backdrop.Intensity * 100:0}%";
+        GlassSlider.Value = Math.Round((1 - spec.CardOpacity) * 100); GlassValue.Text = Amount(GlassSlider);
+        SpeedSlider.Value = spec.Backdrop.Speed * 100; SpeedValue.Text = Pace(SpeedSlider.Value);
+        IntensitySlider.Value = spec.Backdrop.Intensity * 100; IntensityValue.Text = Amount(IntensitySlider);
         GrainSwitch.IsOn = spec.Backdrop.Grain;
         BuildKinds(); BuildBackdropColors();
         filling = false;
@@ -176,33 +194,42 @@ public sealed partial class ThemeStudio : UserControl
     }
 
     // ---- Colors ----
-    private FrameworkElement ColorRow(string label, string hint, string hex, Action<string> set)
+    // One line per part of the app: what it paints and its color. A tap offers ready colors that suit that part; the
+    // wheel and the code are there too, one tap further.
+    private Button ColorRow(string label, string hint, Func<ThemeSpec, string> get, Action<string> set)
     {
-        var swatch = new Button { Width = 44, Height = 32, Padding = new Thickness(0), CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(1.5), BorderBrush = (Brush)Application.Current.Resources["CardBorderBrush"] };
-        SetSwatch(swatch, hex);
-        swatch.Flyout = PickerFlyout(hex, h => { SetSwatch(swatch, h); set(h); });
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(swatch, label);
+        var swatch = new Border { Width = 40, Height = 40, CornerRadius = new CornerRadius(20), BorderThickness = new Thickness(1.5), BorderBrush = (Brush)Application.Current.Resources["CardBorderBrush"], Background = new SolidColorBrush(ToColor(get(spec))) };
         var info = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Spacing = 1 };
-        info.Children.Add(new TextBlock { Text = label, FontSize = 13.5 });
-        info.Children.Add(new TextBlock { Text = hint, FontSize = 11.5, Foreground = (Brush)Application.Current.Resources["MutedBrush"], TextWrapping = TextWrapping.Wrap });
-        var row = new Grid { ColumnSpacing = 12, Padding = new Thickness(10, 8, 10, 8), CornerRadius = new CornerRadius(10), Background = (Brush)Application.Current.Resources["SubtleBrush"] };
-        row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); row.ColumnDefinitions.Add(new ColumnDefinition());
-        row.Children.Add(swatch); Grid.SetColumn(info, 1); row.Children.Add(info);
-        return row;
-    }
-    // Advanced: the color's code, to copy one exactly from somewhere else. A wrong code goes back to the last good one.
-    private static Grid CodeRow(string label, string hex, Action<string> set)
-    {
+        info.Children.Add(new TextBlock { Text = label, FontSize = 14 });
+        info.Children.Add(new TextBlock { Text = hint, FontSize = 12, Foreground = (Brush)Application.Current.Resources["MutedBrush"], TextWrapping = TextWrapping.Wrap });
         var row = new Grid { ColumnSpacing = 12 };
-        row.ColumnDefinitions.Add(new ColumnDefinition()); row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(120) });
-        row.Children.Add(new TextBlock { Text = label, FontSize = 13.5, VerticalAlignment = VerticalAlignment.Center });
-        var box = new TextBox { Text = hex, FontFamily = new FontFamily("Consolas"), FontSize = 13, MaxLength = 7 };
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(box, label);
-        var good = hex;
-        box.GotFocus += (_, _) => good = box.Text;
-        box.LostFocus += (_, _) => { if (box.Text == good) return; if (ThemeColor.TryParse(box.Text, out var c)) set(c.Hex); else box.Text = good; };
-        Grid.SetColumn(box, 1); row.Children.Add(box);
-        return row;
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); row.ColumnDefinitions.Add(new ColumnDefinition()); row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        var change = new TextBlock { Text = T("TsChange"), FontSize = 13, Foreground = (Brush)Application.Current.Resources["RoseBrush"], VerticalAlignment = VerticalAlignment.Center };
+        row.Children.Add(swatch); Grid.SetColumn(info, 1); row.Children.Add(info); Grid.SetColumn(change, 2); row.Children.Add(change);
+        var b = new Button { Content = row, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch, Padding = new Thickness(6), CornerRadius = new CornerRadius(12), Background = new SolidColorBrush(Color.FromArgb(0, 0, 0, 0)), BorderThickness = new Thickness(0) };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(b, label + ". " + hint);
+        void Use(string hex) { swatch.Background = new SolidColorBrush(ToColor(hex)); set(hex); }
+        b.Click += (_, _) =>
+        {
+            var panel = new StackPanel { Spacing = 10, Width = 300 };
+            panel.Children.Add(new TextBlock { Text = label, FontSize = 16, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
+            var flyout = new Flyout { Content = panel, Placement = FlyoutPlacementMode.Left };
+            var dots = new VariableSizedWrapGrid { Orientation = Orientation.Horizontal, ItemWidth = 58, ItemHeight = 58, MaximumRowsOrColumns = 5 };
+            // The same part of the theme that each easy color would build: every option suits its place.
+            var ready = Seeds.Select((hex, n) => (Hex: get(ThemeEngine.FromColor(ThemeColor.Parse(hex), spec.Light, spec.Name)), Name: T("TsSeed" + n))).DistinctBy(o => o.Hex);
+            foreach (var (hex, name) in ready)
+            {
+                var dot = Swatch(hex, get(spec) == hex, name);
+                dot.Click += (_, _) => { Use(hex); flyout.Hide(); UiSound.Play(UiSound.Cue.Toggle); };
+                dots.Children.Add(dot);
+            }
+            panel.Children.Add(dots);
+            var other = new Button { Content = T("TsSeedOther"), Style = (Style)Application.Current.Resources["SoftButtonStyle"] };
+            other.Click += (_, _) => { flyout.Hide(); PickerFlyout(get(spec), Use).ShowAt(b); };
+            panel.Children.Add(other);
+            flyout.ShowAt(b);
+        };
+        return b;
     }
 
     private Flyout PickerFlyout(string hex, Action<string> changed)
@@ -221,7 +248,7 @@ public sealed partial class ThemeStudio : UserControl
     private void OnName(object sender, TextChangedEventArgs e) { if (!filling) spec = spec with { Name = NameBox.Text }; }
     private void OnGlass(object sender, RangeBaseValueChangedEventArgs e)
     {
-        GlassValue.Text = $"{e.NewValue:0}%";
+        GlassValue.Text = Amount(GlassSlider);
         if (!filling) Change(spec with { CardOpacity = 1 - e.NewValue / 100 });
     }
 
@@ -263,7 +290,7 @@ public sealed partial class ThemeStudio : UserControl
     private void PaintBackdropOptions()
     {
         var animated = spec.Backdrop.Kind is not ("none" or "lotus");
-        BackdropOptions.Visibility = BackdropTuning.Visibility = animated ? Visibility.Visible : Visibility.Collapsed;
+        BackdropTuning.Visibility = animated ? Visibility.Visible : Visibility.Collapsed; TuningNone.Visibility = animated ? Visibility.Collapsed : Visibility.Visible;
         // Windows "Animation effects" off: say why the background stands still and offer to animate it anyway (Lotus only).
         var windowsOff = !new Windows.UI.ViewManagement.UISettings().AnimationsEnabled;
         WindowsMotionRow.Visibility = animated && windowsOff ? Visibility.Visible : Visibility.Collapsed;
@@ -308,12 +335,12 @@ public sealed partial class ThemeStudio : UserControl
     }
     private void OnSpeed(object sender, RangeBaseValueChangedEventArgs e)
     {
-        SpeedValue.Text = $"{e.NewValue / 100:0.##}×";
+        SpeedValue.Text = Pace(e.NewValue);
         if (!filling) Change(spec with { Backdrop = spec.Backdrop with { Speed = e.NewValue / 100 } });
     }
     private void OnIntensity(object sender, RangeBaseValueChangedEventArgs e)
     {
-        IntensityValue.Text = $"{e.NewValue:0}%";
+        IntensityValue.Text = Amount(IntensitySlider);
         if (!filling) Change(spec with { Backdrop = spec.Backdrop with { Intensity = e.NewValue / 100 } });
     }
     private void OnGrain(object sender, RoutedEventArgs e) { if (!filling) Change(spec with { Backdrop = spec.Backdrop with { Grain = GrainSwitch.IsOn } }, now: true); }

@@ -2398,7 +2398,7 @@ Your games and Windows are not changed.</value></data>
   <data name="TsSeedTitle" xml:space="preserve"><value>2. Pick a color</value></data>
   <data name="TsSeedHint" xml:space="preserve"><value>Pick a color and Lotus builds the whole theme.</value></data>
   <data name="TsSeedGo" xml:space="preserve"><value>Build</value></data>
-  <data name="TsColors" xml:space="preserve"><value>Change each color</value></data>
+  <data name="TsColors" xml:space="preserve"><value>Colors of each part</value></data>
   <data name="TsColorCanvas" xml:space="preserve"><value>Background</value></data>
   <data name="TsColorCanvasHint" xml:space="preserve"><value>Behind everything, across the window.</value></data>
   <data name="TsColorSurface" xml:space="preserve"><value>Cards</value></data>
@@ -2409,12 +2409,11 @@ Your games and Windows are not changed.</value></data>
   <data name="TsColorAccentHint" xml:space="preserve"><value>Buttons and whatever is selected.</value></data>
   <data name="TsColorDetail" xml:space="preserve"><value>Accent detail</value></data>
   <data name="TsColorDetailHint" xml:space="preserve"><value>Numbers, icons and small touches.</value></data>
-  <data name="TsGlass" xml:space="preserve"><value>See-through cards</value></data>
-  <data name="TsGlassHint" xml:space="preserve"><value>Lets the background show through the cards.</value></data>
+  <data name="TsGlass" xml:space="preserve"><value>Transparency</value></data>
   <data name="TsBackdrop" xml:space="preserve"><value>3. Pick the background</value></data>
   <data name="TsBackdropColors" xml:space="preserve"><value>Background colors</value></data>
-  <data name="TsSpeed" xml:space="preserve"><value>Background speed</value></data>
-  <data name="TsIntensity" xml:space="preserve"><value>Background strength</value></data>
+  <data name="TsSpeed" xml:space="preserve"><value>Speed</value></data>
+  <data name="TsIntensity" xml:space="preserve"><value>Intensity</value></data>
   <data name="TsGrain" xml:space="preserve"><value>Fine texture</value></data>
   <data name="TsGrainHint" xml:space="preserve"><value>Like an old film.</value></data>
   <data name="TsKindnone" xml:space="preserve"><value>Plain</value></data>
@@ -4576,9 +4575,8 @@ Your games and Windows are not changed.</value></data>
   <data name="ApDeleteBody" xml:space="preserve"><value>The theme leaves My themes. To keep a copy first, use Copy code.</value></data>
   <data name="ApFollows" xml:space="preserve"><value>Changes with Windows</value></data>
   <data name="ApPasteTip" xml:space="preserve"><value>Copy the code your friend sent and click here</value></data>
-  <data name="TsAdvanced" xml:space="preserve"><value>Advanced (optional)</value></data>
+  <data name="TsAdvanced" xml:space="preserve"><value>Advanced</value></data>
   <data name="TsSeedOther" xml:space="preserve"><value>Another color</value></data>
-  <data name="TsCodes" xml:space="preserve"><value>Color codes</value></data>
   <data name="TsSeed0" xml:space="preserve"><value>Rosé</value></data>
   <data name="TsSeed1" xml:space="preserve"><value>Red</value></data>
   <data name="TsSeed2" xml:space="preserve"><value>Orange</value></data>
@@ -4610,4 +4608,18 @@ Your games and Windows are not changed.</value></data>
   <data name="HsDaysAgo" xml:space="preserve"><value>{0} days ago</value></data>
   <data name="RdDetails" xml:space="preserve"><value>See check-up</value></data>
   <data name="GmHours" xml:space="preserve"><value>{0} played</value></data>
+  <data name="TsSimple" xml:space="preserve"><value>Simple</value></data>
+  <data name="TsAdvancedHint" xml:space="preserve"><value>Change only what you want. Everything shows right away.</value></data>
+  <data name="TsCards" xml:space="preserve"><value>Cards</value></data>
+  <data name="TsTuning" xml:space="preserve"><value>Animated background</value></data>
+  <data name="TsTuningNone" xml:space="preserve"><value>Pick an animated background under Simple to adjust its colors and speed here.</value></data>
+  <data name="TsChange" xml:space="preserve"><value>Change</value></data>
+  <data name="TsAutoColors" xml:space="preserve"><value>Match the colors for me</value></data>
+  <data name="TsNone" xml:space="preserve"><value>None</value></data>
+  <data name="TsLow" xml:space="preserve"><value>Low</value></data>
+  <data name="TsMid" xml:space="preserve"><value>Medium</value></data>
+  <data name="TsHigh" xml:space="preserve"><value>High</value></data>
+  <data name="TsSlow" xml:space="preserve"><value>Slow</value></data>
+  <data name="TsNormal" xml:space="preserve"><value>Normal</value></data>
+  <data name="TsFast" xml:space="preserve"><value>Fast</value></data>
 </root>

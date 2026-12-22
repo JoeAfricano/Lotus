@@ -8,8 +8,9 @@
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
     <!-- Header -->
     <Grid Padding="22,18,14,10" ColumnSpacing="10">
-     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+     <SelectorBar x:Name="Mode" Grid.Row="2" Grid.ColumnSpan="2" Margin="-12,8,0,0" SelectionChanged="OnMode" AutomationProperties.AutomationId="theme-studio-mode"><SelectorBarItem x:Name="ModeSimple" IsSelected="True"/><SelectorBarItem x:Name="ModeAdvanced"/></SelectorBar>
      <StackPanel Spacing="6">
       <TextBlock x:Name="Eyebrow" Style="{StaticResource EyebrowStyle}"/>
       <TextBox x:Name="NameBox" FontSize="20" FontWeight="SemiBold" MaxLength="32" Background="Transparent" BorderThickness="0,0,0,1" Padding="0,2" TextChanged="OnName" AutomationProperties.AutomationId="theme-studio-name"/>
@@ -24,8 +25,9 @@
     </Grid>
 
     <ScrollViewer Grid.Row="1" Padding="22,0,22,0" VerticalScrollBarVisibility="Auto">
-     <StackPanel Spacing="22" Padding="0,4,0,20">
-      <!-- Three easy steps; each one shows on the whole app at once. Everything else waits under "Avançado". -->
+     <StackPanel Padding="0,4,0,20">
+      <!-- Simples: three easy steps, each one shows on the whole app at once. Avançado: every color and the fine tuning, in three groups. -->
+      <StackPanel x:Name="SimplePage" Spacing="22">
       <StackPanel Spacing="10">
        <TextBlock x:Name="StartTitle" FontWeight="SemiBold" FontSize="16"/>
        <Grid ColumnSpacing="8">
@@ -50,38 +52,49 @@
        </Border>
       </StackPanel>
 
-      <!-- Everything a player rarely needs: color codes, card transparency and the fine tuning of the background -->
-      <Expander x:Name="Advanced" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" AutomationProperties.AutomationId="theme-studio-advanced">
-       <StackPanel Spacing="14">
-        <TextBlock x:Name="ColorsTitle" FontWeight="SemiBold" FontSize="14"/>
-        <StackPanel x:Name="ColorRows" Spacing="6"/>
-        <StackPanel x:Name="BackdropOptions" Spacing="6">
-         <TextBlock x:Name="BackdropColorsTitle" FontSize="14"/>
-         <StackPanel x:Name="BackdropColors" Orientation="Horizontal" Spacing="8"/>
+      </StackPanel>
+
+      <StackPanel x:Name="AdvancedPage" Spacing="14" Visibility="Collapsed" AutomationProperties.AutomationId="theme-studio-advanced">
+       <TextBlock x:Name="AdvancedHint" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
+       <!-- 1. Colors: one line per part of the app; a tap offers ready colors that suit it -->
+       <Border Style="{StaticResource CompactCardStyle}" Padding="16,14">
+        <StackPanel Spacing="12">
+         <StackPanel Orientation="Horizontal" Spacing="10"><FontIcon Glyph="&#xE790;" FontSize="16" Foreground="{ThemeResource RoseBrush}"/><TextBlock x:Name="ColorsTitle" FontWeight="SemiBold" FontSize="16"/></StackPanel>
+         <StackPanel x:Name="ColorRows" Spacing="4"/>
+         <Button x:Name="AutoColors" Click="OnAutoColors" Style="{StaticResource SoftButtonStyle}" AutomationProperties.AutomationId="theme-studio-auto"/>
         </StackPanel>
-        <TextBlock x:Name="CodesTitle" FontSize="14"/>
-        <StackPanel x:Name="CodeRows" Spacing="6"/>
-       <StackPanel Spacing="2" Margin="0,6,0,0">
-        <Grid><TextBlock x:Name="GlassTitle" FontSize="14"/><TextBlock x:Name="GlassValue" FontSize="14" HorizontalAlignment="Right" Foreground="{ThemeResource MutedBrush}"/></Grid>
-        <Slider x:Name="GlassSlider" Minimum="0" Maximum="22" StepFrequency="1" ValueChanged="OnGlass" AutomationProperties.AutomationId="theme-studio-glass"/>
-        <TextBlock x:Name="GlassHint" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
-       </StackPanel>
-        <StackPanel x:Name="BackdropTuning" Spacing="14">
-        <StackPanel Spacing="2">
-         <Grid><TextBlock x:Name="SpeedTitle" FontSize="14"/><TextBlock x:Name="SpeedValue" FontSize="14" HorizontalAlignment="Right" Foreground="{ThemeResource MutedBrush}"/></Grid>
-         <Slider x:Name="SpeedSlider" Minimum="25" Maximum="200" StepFrequency="5" ValueChanged="OnSpeed" AutomationProperties.AutomationId="theme-studio-speed"/>
+       </Border>
+       <!-- 2. Cards -->
+       <Border Style="{StaticResource CompactCardStyle}" Padding="16,14">
+        <StackPanel Spacing="8">
+         <StackPanel Orientation="Horizontal" Spacing="10"><FontIcon Glyph="&#xE8A9;" FontSize="16" Foreground="{ThemeResource RoseBrush}"/><TextBlock x:Name="CardsTitle" FontWeight="SemiBold" FontSize="16"/></StackPanel>
+         <Grid><TextBlock x:Name="GlassTitle" FontSize="14"/><TextBlock x:Name="GlassValue" FontSize="14" HorizontalAlignment="Right" Foreground="{ThemeResource MutedBrush}"/></Grid>
+         <Slider x:Name="GlassSlider" Minimum="0" Maximum="22" StepFrequency="1" ValueChanged="OnGlass" AutomationProperties.AutomationId="theme-studio-glass" AutomationProperties.LabeledBy="{Binding ElementName=GlassTitle}"/>
         </StackPanel>
-        <StackPanel Spacing="2">
-         <Grid><TextBlock x:Name="IntensityTitle" FontSize="14"/><TextBlock x:Name="IntensityValue" FontSize="14" HorizontalAlignment="Right" Foreground="{ThemeResource MutedBrush}"/></Grid>
-         <Slider x:Name="IntensitySlider" Minimum="10" Maximum="100" StepFrequency="5" ValueChanged="OnIntensity" AutomationProperties.AutomationId="theme-studio-intensity"/>
+       </Border>
+       <!-- 3. Animated background -->
+       <Border Style="{StaticResource CompactCardStyle}" Padding="16,14">
+        <StackPanel Spacing="12">
+         <StackPanel Orientation="Horizontal" Spacing="10"><FontIcon Glyph="&#xE768;" FontSize="16" Foreground="{ThemeResource RoseBrush}"/><TextBlock x:Name="TuningTitle" FontWeight="SemiBold" FontSize="16"/></StackPanel>
+         <TextBlock x:Name="TuningNone" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap" Visibility="Collapsed"/>
+         <StackPanel x:Name="BackdropTuning" Spacing="14">
+          <StackPanel Spacing="8"><TextBlock x:Name="BackdropColorsTitle" FontSize="14"/><StackPanel x:Name="BackdropColors" Orientation="Horizontal" Spacing="8"/></StackPanel>
+          <StackPanel Spacing="2">
+           <Grid><TextBlock x:Name="SpeedTitle" FontSize="14"/><TextBlock x:Name="SpeedValue" FontSize="14" HorizontalAlignment="Right" Foreground="{ThemeResource MutedBrush}"/></Grid>
+           <Slider x:Name="SpeedSlider" Minimum="25" Maximum="200" StepFrequency="5" ValueChanged="OnSpeed" AutomationProperties.AutomationId="theme-studio-speed" AutomationProperties.LabeledBy="{Binding ElementName=SpeedTitle}"/>
+          </StackPanel>
+          <StackPanel Spacing="2">
+           <Grid><TextBlock x:Name="IntensityTitle" FontSize="14"/><TextBlock x:Name="IntensityValue" FontSize="14" HorizontalAlignment="Right" Foreground="{ThemeResource MutedBrush}"/></Grid>
+           <Slider x:Name="IntensitySlider" Minimum="10" Maximum="100" StepFrequency="5" ValueChanged="OnIntensity" AutomationProperties.AutomationId="theme-studio-intensity" AutomationProperties.LabeledBy="{Binding ElementName=IntensityTitle}"/>
+          </StackPanel>
+          <Grid>
+           <StackPanel VerticalAlignment="Center"><TextBlock x:Name="GrainTitle" FontSize="14"/><TextBlock x:Name="GrainHint" Style="{StaticResource CaptionStyle}"/></StackPanel>
+           <ToggleSwitch x:Name="GrainSwitch" HorizontalAlignment="Right" OnContent="" OffContent="" MinWidth="0" Toggled="OnGrain" AutomationProperties.AutomationId="theme-studio-grain" AutomationProperties.LabeledBy="{Binding ElementName=GrainTitle}"/>
+          </Grid>
+         </StackPanel>
         </StackPanel>
-        <Grid>
-         <StackPanel VerticalAlignment="Center"><TextBlock x:Name="GrainTitle" FontSize="14"/><TextBlock x:Name="GrainHint" Style="{StaticResource CaptionStyle}"/></StackPanel>
-         <ToggleSwitch x:Name="GrainSwitch" HorizontalAlignment="Right" OnContent="" OffContent="" MinWidth="0" Toggled="OnGrain" AutomationProperties.AutomationId="theme-studio-grain"/>
-        </Grid>
-        </StackPanel>
-       </StackPanel>
-      </Expander>
+       </Border>
+      </StackPanel>
      </StackPanel>
     </ScrollViewer>
 

@@ -2398,7 +2398,7 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="TsSeedTitle" xml:space="preserve"><value>2. Escolha uma cor</value></data>
   <data name="TsSeedHint" xml:space="preserve"><value>Escolha uma cor e o Lotus monta o tema inteiro.</value></data>
   <data name="TsSeedGo" xml:space="preserve"><value>Montar</value></data>
-  <data name="TsColors" xml:space="preserve"><value>Mudar cada cor</value></data>
+  <data name="TsColors" xml:space="preserve"><value>Cores de cada parte</value></data>
   <data name="TsColorCanvas" xml:space="preserve"><value>Fundo</value></data>
   <data name="TsColorCanvasHint" xml:space="preserve"><value>Atrás de tudo, na janela inteira.</value></data>
   <data name="TsColorSurface" xml:space="preserve"><value>Cartões</value></data>
@@ -2409,12 +2409,11 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="TsColorAccentHint" xml:space="preserve"><value>Botões e o que está selecionado.</value></data>
   <data name="TsColorDetail" xml:space="preserve"><value>Cor de enfeite</value></data>
   <data name="TsColorDetailHint" xml:space="preserve"><value>Números, ícones e pequenos detalhes.</value></data>
-  <data name="TsGlass" xml:space="preserve"><value>Cartões transparentes</value></data>
-  <data name="TsGlassHint" xml:space="preserve"><value>Deixa o fundo aparecer através dos cartões.</value></data>
+  <data name="TsGlass" xml:space="preserve"><value>Transparência</value></data>
   <data name="TsBackdrop" xml:space="preserve"><value>3. Escolha o fundo</value></data>
   <data name="TsBackdropColors" xml:space="preserve"><value>Cores do fundo</value></data>
-  <data name="TsSpeed" xml:space="preserve"><value>Velocidade do fundo</value></data>
-  <data name="TsIntensity" xml:space="preserve"><value>Força do fundo</value></data>
+  <data name="TsSpeed" xml:space="preserve"><value>Velocidade</value></data>
+  <data name="TsIntensity" xml:space="preserve"><value>Intensidade</value></data>
   <data name="TsGrain" xml:space="preserve"><value>Textura fina</value></data>
   <data name="TsGrainHint" xml:space="preserve"><value>Como em um filme antigo.</value></data>
   <data name="TsKindnone" xml:space="preserve"><value>Liso</value></data>
@@ -4576,9 +4575,8 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="ApDeleteBody" xml:space="preserve"><value>O tema sai de Meus temas. Para guardar uma cópia antes, use Copiar código.</value></data>
   <data name="ApFollows" xml:space="preserve"><value>Muda junto com o Windows</value></data>
   <data name="ApPasteTip" xml:space="preserve"><value>Copie o código que seu amigo mandou e clique aqui</value></data>
-  <data name="TsAdvanced" xml:space="preserve"><value>Avançado (opcional)</value></data>
+  <data name="TsAdvanced" xml:space="preserve"><value>Avançado</value></data>
   <data name="TsSeedOther" xml:space="preserve"><value>Outra cor</value></data>
-  <data name="TsCodes" xml:space="preserve"><value>Códigos das cores</value></data>
   <data name="TsSeed0" xml:space="preserve"><value>Rosé</value></data>
   <data name="TsSeed1" xml:space="preserve"><value>Vermelho</value></data>
   <data name="TsSeed2" xml:space="preserve"><value>Laranja</value></data>
@@ -4610,4 +4608,18 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="HsDaysAgo" xml:space="preserve"><value>há {0} dias</value></data>
   <data name="RdDetails" xml:space="preserve"><value>Ver check-up</value></data>
   <data name="GmHours" xml:space="preserve"><value>{0} jogadas</value></data>
+  <data name="TsSimple" xml:space="preserve"><value>Simples</value></data>
+  <data name="TsAdvancedHint" xml:space="preserve"><value>Mude só o que quiser. Tudo aparece na hora.</value></data>
+  <data name="TsCards" xml:space="preserve"><value>Cartões</value></data>
+  <data name="TsTuning" xml:space="preserve"><value>Fundo animado</value></data>
+  <data name="TsTuningNone" xml:space="preserve"><value>Escolha um fundo animado em Simples para ajustar as cores e a velocidade aqui.</value></data>
+  <data name="TsChange" xml:space="preserve"><value>Mudar</value></data>
+  <data name="TsAutoColors" xml:space="preserve"><value>Combinar as cores para mim</value></data>
+  <data name="TsNone" xml:space="preserve"><value>Nenhuma</value></data>
+  <data name="TsLow" xml:space="preserve"><value>Pouca</value></data>
+  <data name="TsMid" xml:space="preserve"><value>Média</value></data>
+  <data name="TsHigh" xml:space="preserve"><value>Muita</value></data>
+  <data name="TsSlow" xml:space="preserve"><value>Devagar</value></data>
+  <data name="TsNormal" xml:space="preserve"><value>Normal</value></data>
+  <data name="TsFast" xml:space="preserve"><value>Rápido</value></data>
 </root>
