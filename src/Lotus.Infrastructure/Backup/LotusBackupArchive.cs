@@ -111,19 +111,20 @@ public sealed class LotusBackupArchive(string? root = null, string appVersion = 
         if (includeSaves) files.AddRange(LatestSaves());
         var avatar = AvatarOutsideRoot();
         using var zip = new ZipArchive(output, ZipArchiveMode.Create, leaveOpen: true);
-        var stored = new List<string>();
+        var stored = new List<string>(); var skipped = new List<string>();
         foreach (var rel in files)
         {
             try { zip.CreateEntryFromFile(Path.Combine(root, rel.Replace('/', Path.DirectorySeparatorChar)), rel, CompressionLevel.Optimal); stored.Add(rel); }
-            catch (IOException) { } // a file in use (rare): the rest of the backup is still useful
+            // A file in use or protected (rare): the rest of the backup is still useful, and the player is told.
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { skipped.Add(rel); }
         }
         string? avatarEntry = null;
         if (avatar is not null)
         {
             avatarEntry = AvatarPrefix + Path.GetExtension(avatar).ToLowerInvariant();
-            try { zip.CreateEntryFromFile(avatar, avatarEntry); stored.Add(avatarEntry); } catch (IOException) { avatarEntry = null; }
+            try { zip.CreateEntryFromFile(avatar, avatarEntry); stored.Add(avatarEntry); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { avatarEntry = null; }
         }
-        var manifest = new BackupManifest(BackupManifest.CurrentFormat, appVersion, DateTimeOffset.Now, Environment.MachineName, stored, Summarize(rel => File.Exists(Path.Combine(root, rel)) ? File.ReadAllText(Path.Combine(root, rel)) : null, stored), avatarEntry is null ? null : avatar);
+        var manifest = new BackupManifest(BackupManifest.CurrentFormat, appVersion, DateTimeOffset.Now, Environment.MachineName, stored, Summarize(rel => File.Exists(Path.Combine(root, rel)) ? File.ReadAllText(Path.Combine(root, rel)) : null, stored), avatarEntry is null ? null : avatar, skipped.Count > 0 ? skipped : null);
         using (var w = new StreamWriter(zip.CreateEntry(ManifestName).Open()))
             w.Write(JsonSerializer.Serialize(manifest, BackupJson.Default.BackupManifest));
         return manifest;

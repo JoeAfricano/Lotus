@@ -141,7 +141,7 @@ public sealed partial class OnboardingView : UserControl
             XamlRoot = XamlRoot, Title = apps.Text.Format("RecConfirmTitle", row.Name), Content = new TextBlock { Text = apps.Text.Format("RecConfirmBody", row.Name), TextWrapping = TextWrapping.Wrap },
             PrimaryButtonText = apps.Text["RecInstall"], CloseButtonText = apps.Text["RecCancel"], DefaultButton = ContentDialogButton.Primary,
         };
-        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+        if (await dialog.ShowQueuedAsync() != ContentDialogResult.Primary) return;
         await apps.InstallAsync(row);
     }
     private void OnUseSteam(object sender, RoutedEventArgs e) { if (Vm is { } vm) vm.UseSteam = true; }

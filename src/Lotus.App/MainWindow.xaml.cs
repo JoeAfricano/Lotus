@@ -706,7 +706,7 @@ public sealed partial class MainWindow : Window
             body.Children.Add(new TextBlock { Text = text[f.Key + "Title"], FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, Foreground = (Brush)Application.Current.Resources["GoldBrush"] });
             body.Children.Add(RichText.Block(text.Format(f.Key + "Body", f.Detail ?? ""), opacity: 0.9));
         }
-        await new ContentDialog { XamlRoot = ShellRoot.XamlRoot, RequestedTheme = ThemePalette.Element, Title = text.Format("WhyTitle", game.Name), Content = body, CloseButtonText = text["GsClose"] }.ShowAsync();
+        await new ContentDialog { XamlRoot = ShellRoot.XamlRoot, RequestedTheme = ThemePalette.Element, Title = text.Format("WhyTitle", game.Name), Content = body, CloseButtonText = text["GsClose"] }.ShowQueuedAsync();
     }
 
     public Controls.GameTunePanel Tune => TunePanel;
@@ -840,7 +840,7 @@ public sealed partial class MainWindow : Window
             Content = RichText.Block(text["PlayEndedBody"]),
             PrimaryButtonText = text["PlayUndo"], CloseButtonText = text["PlayKeep"]
         };
-        if (await dialog.ShowAsync() == ContentDialogResult.Primary) await games.UndoProfileAsync();
+        if (await dialog.ShowQueuedAsync() == ContentDialogResult.Primary) await games.UndoProfileAsync();
     }
     private void UpdateMonitoringDemand()
     {

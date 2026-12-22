@@ -4,16 +4,24 @@ using Lotus.Core.Games;
 
 namespace Lotus.Infrastructure.Games;
 
-// %LOCALAPPDATA%\Lotus\player.json — favorites and notes. Written atomically (temp file + replace).
+// %LOCALAPPDATA%\Lotus\player.json — favorites and notes. Written atomically (temp file + replace); the previous
+// version stays as player.json.bak and answers when the file is damaged.
 public sealed class JsonPlayerJournalStore(string? path = null) : IPlayerJournalStore
 {
     private readonly string file = path ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Lotus", "player.json");
 
     public PlayerJournalData Load()
     {
-        if (!File.Exists(file)) return PlayerJournalData.Empty;
-        var dto = JsonSerializer.Deserialize(File.ReadAllText(file), PlayerJson.Default.PlayerDto);
-        return dto is null ? PlayerJournalData.Empty : new([.. dto.Favorites ?? []], new(dto.Notes ?? []));
+        try { if (Read(file) is { } data) return data; }
+        catch (JsonException) { SetAside.Damaged(file); }
+        try { return Read(file + ".bak") ?? PlayerJournalData.Empty; }
+        catch (JsonException) { return PlayerJournalData.Empty; }
+    }
+    private static PlayerJournalData? Read(string path)
+    {
+        if (!File.Exists(path)) return null;
+        var dto = JsonSerializer.Deserialize(File.ReadAllText(path), PlayerJson.Default.PlayerDto);
+        return dto is null ? null : new([.. dto.Favorites ?? []], new(dto.Notes ?? []));
     }
 
     public void Save(PlayerJournalData data)
@@ -21,7 +29,8 @@ public sealed class JsonPlayerJournalStore(string? path = null) : IPlayerJournal
         Directory.CreateDirectory(Path.GetDirectoryName(file)!);
         var tmp = file + ".tmp";
         File.WriteAllText(tmp, JsonSerializer.Serialize(new PlayerDto([.. data.Favorites.Order()], data.Notes), PlayerJson.Default.PlayerDto));
-        File.Move(tmp, file, overwrite: true);
+        if (File.Exists(file)) File.Replace(tmp, file, file + ".bak");
+        else File.Move(tmp, file);
     }
 }
 

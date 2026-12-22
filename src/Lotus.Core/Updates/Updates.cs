@@ -34,12 +34,13 @@ public static class UpdateVersions
     // Name and number are separate: the number (Directory.Build.props <Version>) only has to keep growing for the updater;
     // the name players see is <LotusDisplayVersion> (AppEdition.Name) and the GitHub release title. This rule is only the
     // fallback when no name is given. Alphas were 0.x and 1.x; the beta started at 2.0.0 inside (so alpha installs still
-    // update) and is shown one major lower: 2.0.0 → "1.0 Beta", 2.1.0 → "1.1 Beta", 2.1.2 → "1.1.2 Beta".
+    // update) and is shown one major lower: 2.0.0 → "1.0 Beta", 2.0.15 → "1.0.15 Beta". The second generation ("2.0 Beta")
+    // came out as 2.1.0, so from there on the shown minor is one lower: 2.1.0 → "2.0 Beta", 2.1.8 → "2.0.8 Beta".
     public static string Display(Version v)
     {
         var patch = Math.Max(0, v.Build);
         return v.Major >= 2
-            ? $"{v.Major - 1}.{v.Minor}{(patch > 0 ? "." + patch : "")} Beta"
+            ? $"{(v.Major == 2 && v.Minor > 0 ? $"2.{v.Minor - 1}" : $"{v.Major - 1}.{v.Minor}")}{(patch > 0 ? "." + patch : "")} Beta"
             : $"{v.Major}.{v.Minor}.{patch} alpha";
     }
     // A release's name for notices: its GitHub title without "Lotus " ("Lotus 1.0.1 Beta" → "1.0.1 Beta"), else from the number.
@@ -79,6 +80,8 @@ public sealed partial class UpdateViewModel(IUpdateSource source, IUpdateInstall
     [ObservableProperty] private string status = "";
     [ObservableProperty] private string lastChecked = "";
     public string? ReadyFile { get; private set; }
+    private string readyTag = ""; // the release ReadyFile belongs to: a newer one is downloaded again
+    private bool ReadyFor(UpdateRelease? release) => release is not null && ReadyFile is not null && release.Tag == readyTag && File.Exists(ReadyFile);
 
     public Func<bool> AutoEnabled { get; set; } = () => false;
     public Action<bool> SetAuto { get; set; } = _ => { };
@@ -111,7 +114,7 @@ public sealed partial class UpdateViewModel(IUpdateSource source, IUpdateInstall
             Latest = release;
             if (release is not null && UpdateVersions.IsNewer(release.Version, Current))
             {
-                State = ReadyFile is not null && File.Exists(ReadyFile) ? UpdateState.Ready : UpdateState.Available;
+                State = ReadyFor(release) ? UpdateState.Ready : UpdateState.Available;
                 Status = Text.Format("UpAvailable", UpdateVersions.Display(release));
                 Found?.Invoke(this, release);
                 return true;
@@ -122,7 +125,7 @@ public sealed partial class UpdateViewModel(IUpdateSource source, IUpdateInstall
         catch (Exception ex)
         {
             log(ex);
-            State = UpdateState.Failed; Status = quiet ? "" : Text["UpCheckFailed"];
+            State = ReadyFor(Latest) ? UpdateState.Ready : UpdateState.Failed; Status = quiet ? "" : Text["UpCheckFailed"];
             return false;
         }
     }
@@ -131,7 +134,7 @@ public sealed partial class UpdateViewModel(IUpdateSource source, IUpdateInstall
     public async Task<bool> DownloadAsync()
     {
         if (Latest is not { } release || !HasUpdate || Busy) return false;
-        if (State == UpdateState.Ready && ReadyFile is not null && File.Exists(ReadyFile)) return true;
+        if (State == UpdateState.Ready && ReadyFor(release)) return true;
         cts = new CancellationTokenSource();
         State = UpdateState.Downloading; Progress = 0; Status = Text["UpDownloading"]; started = DateTimeOffset.Now;
         var file = Path.Combine(folder, release.InstallerName);
@@ -151,7 +154,7 @@ public sealed partial class UpdateViewModel(IUpdateSource source, IUpdateInstall
                 return false;
             }
             File.Move(partial, file, overwrite: true);
-            ReadyFile = file;
+            ReadyFile = file; readyTag = release.Tag;
             State = UpdateState.Ready; Status = Text["UpReady"]; ProgressText = "";
             return true;
         }

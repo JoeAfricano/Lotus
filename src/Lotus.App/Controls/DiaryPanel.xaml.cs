@@ -192,7 +192,7 @@ public sealed partial class DiaryPanel : UserControl
         var box = new TextBox { PlaceholderText = vm.Text["DySaveFilterName"], MaxLength = 40, MinWidth = 320 };
         var dialog = new ContentDialog { XamlRoot = XamlRoot, RequestedTheme = ThemePalette.Element, Title = vm.Text["DySaveFilterTitle"], Content = box, PrimaryButtonText = vm.Text["DySave"], CloseButtonText = vm.Text["DlgCancel"], DefaultButton = ContentDialogButton.Primary };
         box.TextChanged += (_, _) => dialog.IsPrimaryButtonEnabled = box.Text.Trim().Length > 0; dialog.IsPrimaryButtonEnabled = false;
-        if (await dialog.ShowAsync() == ContentDialogResult.Primary) { vm.SaveCurrentFilter(box.Text); UiSound.Play(UiSound.Cue.Done); BuildChips(); }
+        if (await dialog.ShowQueuedAsync() == ContentDialogResult.Primary) { vm.SaveCurrentFilter(box.Text); UiSound.Play(UiSound.Cue.Done); BuildChips(); }
     }
 
     // ---- Top 4 empty: a single invitation (it opens the first slot's list) ----

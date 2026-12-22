@@ -493,6 +493,6 @@ public sealed partial class ToolsPanel : UserControl
             Content = RichText.Block(body), CloseButtonText = vm.Text[primary is null ? "GsClose" : "DlgCancel"]
         };
         if (primary is not null) dialog.PrimaryButtonText = primary;
-        return await dialog.ShowAsync() == ContentDialogResult.Primary;
+        return await dialog.ShowQueuedAsync() == ContentDialogResult.Primary;
     }
 }

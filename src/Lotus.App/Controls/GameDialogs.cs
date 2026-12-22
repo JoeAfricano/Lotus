@@ -151,7 +151,7 @@ public static class GameDialogs
             PrimaryButtonText = t["AgAdd"], CloseButtonText = t["DlgCancel"], DefaultButton = ContentDialogButton.Primary, IsPrimaryButtonEnabled = false,
         };
         dialog.Resources["ContentDialogMaxWidth"] = 720.0;
-        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return null;
+        if (await dialog.ShowQueuedAsync() != ContentDialogResult.Primary) return null;
         var added = await vm.AddCustomAsync(form.Name.Text, form.Exe, form.Cover, form.SteamAppId);
         UiSound.Play(added is null ? UiSound.Cue.Fail : UiSound.Cue.Done);
         return added;
@@ -177,7 +177,7 @@ public static class GameDialogs
             PrimaryButtonText = t["AgSave"], CloseButtonText = t["DlgCancel"], DefaultButton = ContentDialogButton.Primary,
         };
         dialog.Resources["ContentDialogMaxWidth"] = 720.0;
-        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return false;
+        if (await dialog.ShowQueuedAsync() != ContentDialogResult.Primary) return false;
         var ok = await vm.CustomizeAsync(game, form.Name.Text, newCover, reset);
         UiSound.Play(ok ? UiSound.Cue.Done : UiSound.Cue.Fail);
         return ok;
@@ -191,6 +191,6 @@ public static class GameDialogs
             Content = new TextBlock { Text = t["AgRemoveBody"], TextWrapping = TextWrapping.Wrap },
             PrimaryButtonText = t["AgRemove"], CloseButtonText = t["DlgCancel"], DefaultButton = ContentDialogButton.Close,
         };
-        return await dialog.ShowAsync() == ContentDialogResult.Primary;
+        return await dialog.ShowQueuedAsync() == ContentDialogResult.Primary;
     }
 }

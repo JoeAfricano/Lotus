@@ -58,7 +58,7 @@ public sealed partial class PrepareCard : UserControl
             XamlRoot = XamlRoot, RequestedTheme = ThemePalette.Element, Title = t.Format("PrepProfileAskTitle", vm.Game.Name), Content = body,
             PrimaryButtonText = t["PrepProfileAllow"], CloseButtonText = t["DlgCancel"], DefaultButton = ContentDialogButton.Close,
         };
-        if (await dialog.ShowAsync() == ContentDialogResult.Primary) vm.UseProfile = true;
+        if (await dialog.ShowQueuedAsync() == ContentDialogResult.Primary) vm.UseProfile = true;
         ProfileBox.IsChecked = vm.UseProfile;
     }
 }

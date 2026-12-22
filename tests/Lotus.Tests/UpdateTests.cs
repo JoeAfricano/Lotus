@@ -41,7 +41,7 @@ public sealed class UpdateTests : IDisposable
 
     // Name and number are separate: the beta is 2.0.0 inside (newer than every alpha) and "1.0 Beta" on screen.
     [Theory]
-    [InlineData("2.0.0-beta", "1.0 Beta")] [InlineData("v2.1.0-beta", "1.1 Beta")] [InlineData("2.1.2", "1.1.2 Beta")] [InlineData("1.9.0-alpha", "1.9.0 alpha")]
+    [InlineData("2.0.0-beta", "1.0 Beta")] [InlineData("v2.1.0-beta", "2.0 Beta")] [InlineData("2.1.8", "2.0.8 Beta")] [InlineData("2.0.15", "1.0.15 Beta")] [InlineData("1.9.0-alpha", "1.9.0 alpha")]
     public void NumbersHaveFriendlyNames(string tag, string expected) => Assert.Equal(expected, UpdateVersions.Display(tag));
 
     [Fact] public void ReleasesShowTheirTitleNotTheTag()

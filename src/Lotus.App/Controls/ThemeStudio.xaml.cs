@@ -314,7 +314,7 @@ public sealed partial class ThemeStudio : UserControl
                 XamlRoot = XamlRoot, RequestedTheme = ThemePalette.Element, Title = T("TsDiscardTitle"), Content = T("TsDiscardBody"),
                 PrimaryButtonText = T("TsDiscard"), CloseButtonText = T("TsKeepEditing"), DefaultButton = ContentDialogButton.Close,
             };
-            if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+            if (await dialog.ShowQueuedAsync() != ContentDialogResult.Primary) return;
         }
         revert?.Invoke();
         Close();

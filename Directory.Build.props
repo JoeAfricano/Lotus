@@ -12,7 +12,7 @@
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Product>Lotus</Product>
     <Company>Joeafricano</Company>
-    <Copyright>Lotus Â· cÃ³digo aberto Â· feito por Joeafricano com o Claude</Copyright>
+    <Copyright>Lotus · código aberto Â· feito por Joeafricano com o Claude</Copyright>
   </PropertyGroup>
   <ItemGroup><AssemblyMetadata Include="LotusDisplayVersion" Value="$(LotusDisplayVersion)"/></ItemGroup>
 </Project>

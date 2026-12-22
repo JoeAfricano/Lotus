@@ -462,7 +462,7 @@ public sealed partial class GameTunePanel
         {
             var dialog = new ContentDialog { XamlRoot = root, Title = text["PmConfirmTitle_" + mode], Content = new TextBlock { Text = text["PmConfirmBody"], TextWrapping = TextWrapping.Wrap },
                 PrimaryButtonText = text["PmChoose"], CloseButtonText = text["DlgCancel"], DefaultButton = ContentDialogButton.Primary };
-            if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+            if (await dialog.ShowQueuedAsync() != ContentDialogResult.Primary) return;
         }
         var info = tune.LowLatency is { } i ? i with { UsesFrameGen = frameGen } : null;
         var vrr = tune.Settings.Recommendation.AdaptiveSync;
@@ -480,7 +480,7 @@ public sealed partial class GameTunePanel
         {
             var dialog = new ContentDialog { XamlRoot = root, Title = text["PmConfirmTitle_custom"], Content = new TextBlock { Text = text["PmConfirmBody"], TextWrapping = TextWrapping.Wrap },
                 PrimaryButtonText = text["PmChoose"], CloseButtonText = text["DlgCancel"], DefaultButton = ContentDialogButton.Primary };
-            if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+            if (await dialog.ShowQueuedAsync() != ContentDialogResult.Primary) return;
         }
         var ok = await vm.UseCustomModeAsync(card.Game, tune.LowLatency, tune.Settings.Recommendation.AdaptiveSync);
         Serilog.Log.Information("Play mode custom for {Game}: {Result} {Status}", card.Game.Name, ok ? "set" : "not set", vm.PresentationStatus);

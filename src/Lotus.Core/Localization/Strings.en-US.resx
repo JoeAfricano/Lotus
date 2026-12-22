@@ -1136,7 +1136,7 @@ Current conditions: {1}</value></data>
   <data name="UninCleanNoLeftovers" xml:space="preserve"><value>{0} was removed and nothing was left.</value></data>
   <data name="UninLeftoversFound" xml:space="preserve"><value>{0} was removed. {1} folder(s) were left; check below.</value></data>
   <data name="UninDone" xml:space="preserve"><value>{0} uninstalled.</value></data>
-  <data name="UninLeftoversWhat" xml:space="preserve"><value>Leftover folders. Checked ones go to the **Recycle Bin**, so they can be recovered. Folders that need admin stay unchecked.</value></data>
+  <data name="UninLeftoversWhat" xml:space="preserve"><value>Leftover folders. Checked ones go to the **Recycle Bin**, so they can be recovered. Folders that may hold saves or settings, and folders that need admin, stay unchecked.</value></data>
   <data name="UninRecycle" xml:space="preserve"><value>Send leftovers to Recycle Bin</value></data>
   <data name="UninRecycleConfirm" xml:space="preserve"><value>{0} folder(s) go to the Recycle Bin. You can restore them from there if needed.</value></data>
   <data name="UninLeftoversRecycled" xml:space="preserve"><value>{0} folder(s) sent to the Recycle Bin.</value></data>
@@ -4543,4 +4543,13 @@ Your games and Windows are not changed.</value></data>
   <data name="BsTvExperimentalNote" xml:space="preserve"><value>Experimental feature: it may have bugs.</value></data>
   <data name="BsTvStreaming" xml:space="preserve"><value>Streaming to the TV (PC screen dimmed)</value></data>
   <data name="BsTvClose" xml:space="preserve"><value>Close</value></data>
+  <data name="UninPersonal" xml:space="preserve"><value>May hold your saves or settings. Check it only if you no longer need them.</value></data>
+  <data name="BkSkipped" xml:space="preserve"><value>Heads up: {0} file(s) in use were left out ({1}). Close what is open and save again.</value></data>
+  <data name="SpSkippedFolders" xml:space="preserve"><value>Heads up: Windows did not allow reading {0} folder(s), which were left out of the copy.</value></data>
+  <data name="SpSkippedCloud" xml:space="preserve"><value>{0} file(s) that exist only in the cloud were left out of the copy.</value></data>
+  <data name="BkRestoreFailedTitle" xml:space="preserve"><value>The backup was not restored</value></data>
+  <data name="BkRestoreFailedBody" xml:space="preserve"><value>Something went wrong while putting the backup back. Lotus makes a copy of your data before restoring: it is in Settings &gt; Backup &gt; Automatic copies. Try restoring again; if it keeps failing, use another file.</value></data>
+  <data name="SetupUndoAsk" xml:space="preserve"><value>Lotus changed settings of other programs at your request (DNS, RivaTuner or the NVIDIA driver). Do you want them back to how they were before? Windows will ask for permission once.</value></data>
+  <data name="SetupUndoFailed" xml:space="preserve"><value>Some settings could not be put back. Copies of the original settings stay in the Lotus data folder, unless you delete it.</value></data>
+  <data name="SetupTvLeft" xml:space="preserve"><value>Sunshine (Play on TV) did not answer, so the Lotus commands are still in it. If the TV cannot stream, open Sunshine settings in the browser (https://localhost:47990) and delete the "Lotus" commands and app.</value></data>
 </root>

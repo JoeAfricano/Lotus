@@ -106,6 +106,6 @@ public sealed partial class SectionPage
                 deferral.Complete();
             }
         };
-        await dialog.ShowAsync();
+        await dialog.ShowQueuedAsync();
     }
 }

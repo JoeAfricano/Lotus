@@ -225,7 +225,7 @@ public sealed partial class PowerProfilesPanel : UserControl
             XamlRoot = XamlRoot, Title = title, Content = content, PrimaryButtonText = primary, CloseButtonText = text["DlgCancel"],
             DefaultButton = primaryDefault ? ContentDialogButton.Primary : ContentDialogButton.Close, RequestedTheme = ThemePalette.Element
         };
-        return await dialog.ShowAsync() == ContentDialogResult.Primary;
+        return await dialog.ShowQueuedAsync() == ContentDialogResult.Primary;
     }
 
     // Three columns on wide windows, one stacked column on narrow ones.

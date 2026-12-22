@@ -17,14 +17,19 @@ public abstract class RegistryBoostStep(string id, (string Key, string Name)[] v
     public string? Apply(RunningGame game)
     {
         var saved = new Dictionary<string, string>();
-        foreach (var (key, name) in values)
+        try
         {
-            using var k = Registry.CurrentUser.CreateSubKey(key, writable: true);
-            var now = k.GetValue(name);
-            if (now is int v && v == during) continue;
-            saved[key + "|" + name] = now is int old ? old.ToString(System.Globalization.CultureInfo.InvariantCulture) : "absent";
-            k.SetValue(name, during, RegistryValueKind.DWord);
+            foreach (var (key, name) in values)
+            {
+                using var k = Registry.CurrentUser.CreateSubKey(key, writable: true);
+                var now = k.GetValue(name);
+                if (now is int v && v == during) continue;
+                k.SetValue(name, during, RegistryValueKind.DWord);
+                saved[key + "|" + name] = now is int old ? old.ToString(System.Globalization.CultureInfo.InvariantCulture) : "absent";
+            }
         }
+        // The second value could not be changed: put the first one back, or nobody would know it has to be undone.
+        catch (Exception) when (saved.Count > 0) { Revert(JsonSerializer.Serialize(saved)); throw; }
         Changed();
         return saved.Count == 0 ? null : JsonSerializer.Serialize(saved);
     }

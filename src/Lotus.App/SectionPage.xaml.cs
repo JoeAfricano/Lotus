@@ -323,7 +323,7 @@ public sealed partial class SectionPage : Page
             XamlRoot = XamlRoot, RequestedTheme = ThemePalette.Element, Title = vm.Text["ResetConfirmTitle"], DefaultButton = ContentDialogButton.Close,
             Content = RichText.Block(vm.Text["ResetConfirmBody"]), PrimaryButtonText = vm.Text["ResetConfirm"], CloseButtonText = vm.Text["DlgCancel"]
         };
-        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+        if (await dialog.ShowQueuedAsync() != ContentDialogResult.Primary) return;
         try { new Lotus.Infrastructure.Backup.LotusBackupArchive().StageReset(); MainWindow.Shell?.Restart(); }
         catch (Exception ex) { Serilog.Log.Warning(ex, "Reset could not be staged"); }
     }
@@ -340,7 +340,7 @@ public sealed partial class SectionPage : Page
                 XamlRoot = XamlRoot, RequestedTheme = ThemePalette.Element, Title = vm.Text["SetupDoneTitle"], DefaultButton = ContentDialogButton.Primary,
                 Content = RichText.Block(vm.Text.Format("SetupDoneBody", setup.InstallDir)), PrimaryButtonText = vm.Text["SetupOpenInstalled"], CloseButtonText = vm.Text["GsClose"]
             };
-            if (await dialog.ShowAsync() == ContentDialogResult.Primary)
+            if (await dialog.ShowQueuedAsync() == ContentDialogResult.Primary)
             {
                 System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(setup.InstalledExe) { UseShellExecute = true })?.Dispose();
                 Application.Current.Exit();

@@ -1136,7 +1136,7 @@ Condições atuais: {1}</value></data>
   <data name="UninCleanNoLeftovers" xml:space="preserve"><value>{0} foi removido e não sobrou nada.</value></data>
   <data name="UninLeftoversFound" xml:space="preserve"><value>{0} foi removido. Sobraram {1} pasta(s); confira abaixo.</value></data>
   <data name="UninDone" xml:space="preserve"><value>{0} desinstalado.</value></data>
-  <data name="UninLeftoversWhat" xml:space="preserve"><value>Pastas que sobraram. As marcadas vão para a **Lixeira**, então dá para recuperar. Pastas que precisam de administrador ficam desmarcadas.</value></data>
+  <data name="UninLeftoversWhat" xml:space="preserve"><value>Pastas que sobraram. As marcadas vão para a **Lixeira**, então dá para recuperar. Pastas com possíveis saves ou configurações e pastas que precisam de administrador ficam desmarcadas.</value></data>
   <data name="UninRecycle" xml:space="preserve"><value>Enviar sobras para a Lixeira</value></data>
   <data name="UninRecycleConfirm" xml:space="preserve"><value>{0} pasta(s) vão para a Lixeira. Dá para recuperar de lá se precisar.</value></data>
   <data name="UninLeftoversRecycled" xml:space="preserve"><value>{0} pasta(s) enviadas para a Lixeira.</value></data>
@@ -4543,4 +4543,13 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="BsTvExperimentalNote" xml:space="preserve"><value>Função experimental: pode ter falhas.</value></data>
   <data name="BsTvStreaming" xml:space="preserve"><value>Transmitindo para a TV (tela do PC escurecida)</value></data>
   <data name="BsTvClose" xml:space="preserve"><value>Fechar</value></data>
+  <data name="UninPersonal" xml:space="preserve"><value>Pode ter saves ou configurações suas. Marque só se não precisar mais.</value></data>
+  <data name="BkSkipped" xml:space="preserve"><value>Atenção: {0} arquivo(s) em uso ficaram de fora ({1}). Feche o que estiver aberto e salve de novo.</value></data>
+  <data name="SpSkippedFolders" xml:space="preserve"><value>Atenção: o Windows não deixou ler {0} pasta(s), que ficaram fora da cópia.</value></data>
+  <data name="SpSkippedCloud" xml:space="preserve"><value>{0} arquivo(s) que estão só na nuvem ficaram fora da cópia.</value></data>
+  <data name="BkRestoreFailedTitle" xml:space="preserve"><value>O backup não foi restaurado</value></data>
+  <data name="BkRestoreFailedBody" xml:space="preserve"><value>Algo deu errado ao colocar o backup de volta. O Lotus faz uma cópia dos seus dados antes de restaurar: ela fica em Configurações &gt; Backup &gt; Cópias automáticas. Tente restaurar de novo; se continuar, use outro arquivo.</value></data>
+  <data name="SetupUndoAsk" xml:space="preserve"><value>O Lotus mudou ajustes de outros programas a seu pedido (DNS, RivaTuner ou driver NVIDIA). Quer que eles voltem ao que eram antes? O Windows vai pedir permissão uma vez.</value></data>
+  <data name="SetupUndoFailed" xml:space="preserve"><value>Alguns ajustes não puderam voltar ao que eram. As cópias dos ajustes originais ficam na pasta de dados do Lotus, se você não a apagar.</value></data>
+  <data name="SetupTvLeft" xml:space="preserve"><value>O Sunshine (Jogar na TV) não respondeu, então os comandos do Lotus continuam nele. Se a TV não conseguir transmitir, abra as configurações do Sunshine no navegador (https://localhost:47990) e apague os comandos e o aplicativo "Lotus".</value></data>
 </root>

@@ -716,7 +716,7 @@ public sealed class MonitorColorsPanel : UserControl
     {
         var dialog = new ContentDialog { XamlRoot = XamlRoot, Title = title, Content = message, PrimaryButtonText = Text["VsContinue"],
             CloseButtonText = Text["McCancel"], DefaultButton = ContentDialogButton.Primary };
-        return await dialog.ShowAsync() == ContentDialogResult.Primary;
+        return await dialog.ShowQueuedAsync() == ContentDialogResult.Primary;
     }
     private Task StartAsync()
     {

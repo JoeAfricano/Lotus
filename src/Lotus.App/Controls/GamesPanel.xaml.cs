@@ -96,7 +96,7 @@ public sealed partial class GamesPanel : UserControl
             XamlRoot = XamlRoot, Title = vm.Text["GamesRestoreTitle"], Content = content, RequestedTheme = ThemePalette.Element,
             PrimaryButtonText = vm.Text["GamesRestoreSelected"], CloseButtonText = vm.Text["DlgCancel"], DefaultButton = ContentDialogButton.Primary
         };
-        if (await dialog.ShowAsync() == ContentDialogResult.Primary && list.SelectedItems.Count > 0)
+        if (await dialog.ShowQueuedAsync() == ContentDialogResult.Primary && list.SelectedItems.Count > 0)
             vm.Restore(list.SelectedItems.Cast<GameEntry>().ToList());
     }
 
@@ -133,7 +133,7 @@ public sealed partial class GamesPanel : UserControl
         if (pending) body.Children.Insert(1, new TextBlock { Text = vm.Text.Format("GsStepPending", vm.Text[analysis.PendingStep > 0 ? "GsStepUp" : "GsStepDown"]), TextWrapping = TextWrapping.Wrap, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
         if (analysis.Support is { CanApply: true }) dialog.PrimaryButtonText = vm.Text[pending ? "GsStepApply" : "GsApply"];
         if (analysis.HasOriginal) dialog.SecondaryButtonText = vm.Text["GsRestore"];
-        var result = await dialog.ShowAsync();
+        var result = await dialog.ShowQueuedAsync();
         if (result == ContentDialogResult.Primary) { if (pending) await vm.ApplyStepAsync(card.Game); else await vm.ApplySettingsAsync(card.Game, analysis.Recommendation); }
         else if (result == ContentDialogResult.Secondary) await vm.RestoreSettingsAsync(card.Game);
     }
@@ -242,7 +242,7 @@ public sealed partial class GamesPanel : UserControl
     {
         var dialog = new ContentDialog { XamlRoot = XamlRoot, Title = title, Content = content, CloseButtonText = close, RequestedTheme = ThemePalette.Element, DefaultButton = primaryDefault ? ContentDialogButton.Primary : ContentDialogButton.Close };
         if (primary is not null) dialog.PrimaryButtonText = primary;
-        return await dialog.ShowAsync() == ContentDialogResult.Primary;
+        return await dialog.ShowQueuedAsync() == ContentDialogResult.Primary;
     }
 
     private async void OnRemoveGame(object sender, RoutedEventArgs e)
@@ -254,6 +254,6 @@ public sealed partial class GamesPanel : UserControl
             Content = new TextBlock { Text = vm.Text["GamesRemoveConfirmBody"], TextWrapping = TextWrapping.Wrap, MaxWidth = 420 },
             PrimaryButtonText = vm.Text["GamesRemoveConfirm"], CloseButtonText = vm.Text["DlgCancel"], DefaultButton = ContentDialogButton.Close
         };
-        if (await dialog.ShowAsync() == ContentDialogResult.Primary) await vm.RemoveAsync(card.Game); // a game added by name only is deleted; others are hidden
+        if (await dialog.ShowQueuedAsync() == ContentDialogResult.Primary) await vm.RemoveAsync(card.Game); // a game added by name only is deleted; others are hidden
     }
 }

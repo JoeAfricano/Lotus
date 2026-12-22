@@ -57,7 +57,7 @@ public sealed partial class GameListPanel : UserControl
         dialog.Resources["ContentDialogMaxWidth"] = 980.0;
         picker.FitTo(XamlRoot.Size.Height);
         dialog.SecondaryButtonClick += (_, args) => { args.Cancel = true; picker.Clear(); }; // "Clear" keeps the window open
-        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+        if (await dialog.ShowQueuedAsync() != ContentDialogResult.Primary) return;
         UiSound.Play(UiSound.Cue.Done);
         await vm.SetTypesAsync(picker.Selected, picker.MatchAll);
     }

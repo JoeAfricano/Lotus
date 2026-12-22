@@ -25,7 +25,26 @@ public static partial class DnsProviders
     [GeneratedRegex(@"^\{[0-9A-Fa-f\-]{36}\}$")] public static partial Regex AdapterId();
 }
 
-public sealed record DnsBackup(string AdapterId, string[]? Servers); // null = automatic (DHCP)
+public sealed record DnsBackup(string AdapterId, string[]? Servers) // null = automatic (DHCP)
+{
+    // One entry per adapter Lotus changed (cable and Wi-Fi each keep their own original). Files written before 2.0.9 hold
+    // a single entry instead of a list. A damaged file throws: it is never replaced by what Lotus itself had set.
+    public static List<DnsBackup> Read(string path)
+    {
+        if (!File.Exists(path)) return [];
+        var json = File.ReadAllText(path);
+        return json.TrimStart().StartsWith('[') ? JsonSerializer.Deserialize<List<DnsBackup>>(json) ?? [] : JsonSerializer.Deserialize<DnsBackup>(json) is { } one ? [one] : [];
+    }
+    public static void Write(string path, IReadOnlyList<DnsBackup> all)
+    {
+        if (all.Count == 0) { File.Delete(path); return; }
+        var temp = path + ".tmp";
+        File.WriteAllText(temp, JsonSerializer.Serialize(all));
+        File.Move(temp, path, overwrite: true);
+    }
+    public static List<DnsBackup> WithOriginal(IReadOnlyList<DnsBackup> all, string adapterId, string[]? servers) =>
+        all.Any(b => string.Equals(b.AdapterId, adapterId, StringComparison.OrdinalIgnoreCase)) ? [.. all] : [.. all, new(adapterId, servers)];
+}
 
 [SupportedOSPlatform("windows")]
 public sealed class WindowsDnsService(string? dataRoot = null, Func<string[], Task<int>>? elevatedRunner = null) : IDnsService
@@ -92,7 +111,8 @@ public sealed class WindowsDnsService(string? dataRoot = null, Func<string[], Ta
         var provider = DnsProviders.All.First(p => p.Id == providerId);
         return code == 0 && InternetAdapter()?.Servers.FirstOrDefault() == provider.Primary;
     }
-    public async Task<bool> RestoreAsync() => HasBackup() && await RunElevated(["--dns-restore"]) == 0 && !HasBackup();
+    // An adapter that is not connected now keeps its backup for later; the connected ones are what counts.
+    public async Task<bool> RestoreAsync() => HasBackup() && await RunElevated(["--dns-restore"]) == 0;
 
     private Task<int> RunElevated(string[] args) => elevatedRunner?.Invoke(args) ?? Task.Run(() =>
     {
@@ -147,23 +167,29 @@ public static class DnsElevatedHelper
                 if (i + 2 >= args.Length || !DnsProviders.AdapterId().IsMatch(args[i + 1])) return 3;
                 var provider = DnsProviders.All.FirstOrDefault(p => p.Id == args[i + 2]);
                 if (provider is null) return 3;
-                if (!File.Exists(backupPath))
-                    File.WriteAllText(backupPath, JsonSerializer.Serialize(new DnsBackup(args[i + 1], WindowsDnsService.StaticServers(args[i + 1]))));
+                DnsBackup.Write(backupPath, DnsBackup.WithOriginal(DnsBackup.Read(backupPath), args[i + 1], WindowsDnsService.StaticServers(args[i + 1])));
                 if (!Set(args[i + 1], [provider.Primary, provider.Secondary])) return 2;
             }
             else
             {
                 if (!File.Exists(backupPath)) return 4;
-                var backup = JsonSerializer.Deserialize<DnsBackup>(File.ReadAllText(backupPath));
-                if (backup is null || !DnsProviders.AdapterId().IsMatch(backup.AdapterId)) return 3;
-                if (backup.Servers?.Any(s => !IPAddress.TryParse(s, out _)) == true) return 3;
-                if (!Set(backup.AdapterId, backup.Servers)) return 2;
-                File.Delete(backupPath);
+                if (RestoreAll(backupPath, Set) is var code and not 0) return code;
             }
             DnsFlushResolverCache();
             return 0;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or ManagementException or COMException) { return 2; }
+    }
+
+    // Puts back every adapter it can and keeps the rest in the file. 0 when at least one went back.
+    public static int RestoreAll(string backupPath, Func<string, string[]?, bool> set)
+    {
+        var all = DnsBackup.Read(backupPath);
+        if (all.Count == 0 || all.Any(b => !DnsProviders.AdapterId().IsMatch(b.AdapterId) || b.Servers?.Any(s => !IPAddress.TryParse(s, out _)) == true)) return 3;
+        var left = all.Where(b => !set(b.AdapterId, b.Servers)).ToList();
+        if (left.Count == all.Count) return 2;
+        DnsBackup.Write(backupPath, left);
+        return 0;
     }
 
     // Win32_NetworkAdapterConfiguration.SetDNSServerSearchOrder: null servers = back to automatic (DHCP).

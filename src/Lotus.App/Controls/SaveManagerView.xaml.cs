@@ -58,7 +58,7 @@ public sealed partial class SaveManagerView : UserControl
             XamlRoot = XamlRoot, RequestedTheme = ThemePalette.Element, Title = title, Content = content,
             PrimaryButtonText = yes, CloseButtonText = vm!.Text["DlgCancel"], DefaultButton = ContentDialogButton.Close, IsPrimaryButtonEnabled = allowed,
         };
-        return await dialog.ShowAsync() == ContentDialogResult.Primary;
+        return await dialog.ShowQueuedAsync() == ContentDialogResult.Primary;
     }
     private static TextBlock Line(string text, double opacity = 1, double size = 14) => new() { Text = text, TextWrapping = TextWrapping.Wrap, Opacity = opacity, FontSize = size };
 

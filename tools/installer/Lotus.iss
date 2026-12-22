@@ -165,10 +165,18 @@ begin
   Result := '';
 end;
 
-function InitializeUninstall(): Boolean;
+// Only after the player confirmed: closes Lotus, then lets it put back what it changed outside its own folder (a kept
+// game, an unfinished game profile, Sunshine's commands; DNS, RivaTuner and NVIDIA when the player says yes).
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+var Code: Integer; Params: String;
 begin
-  CloseLotus();
-  Result := True;
+  if CurUninstallStep = usUninstall then
+  begin
+    CloseLotus();
+    Params := '--uninstall-cleanup';
+    if UninstallSilent() then Params := Params + ' --silent';
+    Exec(ExpandConstant('{app}\app\Lotus.App.exe'), Params, '', SW_SHOW, ewWaitUntilTerminated, Code);
+  end;
 end;
 
 // Update: when Lotus is already installed for this user, the wizard says "update", keeps the earlier choices

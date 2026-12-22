@@ -7,6 +7,9 @@ namespace Lotus.App;
 // update it opens on Novidades; always after the opening intro has finished. Settings can open it again at any time.
 public sealed partial class MainWindow
 {
+    public void SayRestoreFailed() => AfterIntro(() => Notice.Show(new(text["BackupCategory"], text["BkRestoreFailedTitle"], text["BkRestoreFailedBody"], "\uE777", null,
+        [new(text["GsClose"], () => Notice.Hide(), Primary: true)], Seconds: 60)));
+
     private void StartWelcome()
     {
         var args = Environment.GetCommandLineArgs();

@@ -86,7 +86,7 @@ public sealed partial class DiaryEditorView : UserControl
             XamlRoot = XamlRoot, Title = vm.Text["DyDiscardTitle"], Content = vm.Text["DyDiscardBody"], PrimaryButtonText = vm.Text["DyDiscard"],
             CloseButtonText = vm.Text["DyKeepEditing"], DefaultButton = ContentDialogButton.Close, RequestedTheme = ThemePalette.Element,
         };
-        try { if (await dialog.ShowAsync() == ContentDialogResult.Primary) Close(); } finally { asking = false; }
+        try { if (await dialog.ShowQueuedAsync() == ContentDialogResult.Primary) Close(); } finally { asking = false; }
     }
 
     private void OnSave(object sender, RoutedEventArgs e)
@@ -110,7 +110,7 @@ public sealed partial class DiaryEditorView : UserControl
             XamlRoot = XamlRoot, Title = vm.Text["DyRemove"], Content = vm.Text.Format("DyRemoveConfirm", vm.Name),
             PrimaryButtonText = vm.Text["DyRemove"], CloseButtonText = vm.Text["DyCancel"], DefaultButton = ContentDialogButton.Close,
         };
-        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+        if (await dialog.ShowQueuedAsync() != ContentDialogResult.Primary) return;
         vm.Remove(); Close();
     }
 
