@@ -13,7 +13,7 @@ namespace Lotus.App.Controls;
 public sealed partial class HomeStatus : UserControl
 {
     private readonly Grid row = new() { ColumnSpacing = 16, RowSpacing = 12 };
-    private readonly Tile saves = new("\uE74E", "home-status-saves"), profile = new("\uE945", "home-status-profile"), diary = new("\uE8D2", "home-status-diary");
+    private readonly Tile saves = new("\uE74E", "home-status-saves"), profile = new("\uE945", "home-status-profile"), diary = new("\uE736", "home-status-diary");
     private SectionViewModel? vm;
     private static bool profilesRead; // the profile history is read once per session when nobody opened Otimizar yet
 
@@ -34,6 +34,7 @@ public sealed partial class HomeStatus : UserControl
     // Narrow window: one card per line.
     public void SetStacked(bool stacked)
     {
+        row.RowDefinitions[0].Height = stacked ? GridLength.Auto : new GridLength(1, GridUnitType.Star); // side by side: as tall as the readiness card, no hole under them
         for (var i = 0; i < row.Children.Count; i++)
         {
             var c = (FrameworkElement)row.Children[i];
@@ -89,8 +90,12 @@ public sealed partial class HomeStatus : UserControl
             var head = new Grid { ColumnSpacing = 8 }; head.ColumnDefinitions.Add(new ColumnDefinition()); head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             head.Children.Add(caption);
             var icon = new FontIcon { Glyph = glyph, FontSize = 16, Foreground = (Brush)res["RoseBrush"] }; Grid.SetColumn(icon, 1); head.Children.Add(icon);
-            var stack = new StackPanel { Spacing = 6, VerticalAlignment = VerticalAlignment.Center };
-            stack.Children.Add(head); stack.Children.Add(value); stack.Children.Add(detail);
+            // Caption on top, the answer at the foot: the three cards line up at any height.
+            var answer = new StackPanel { Spacing = 6, VerticalAlignment = VerticalAlignment.Bottom };
+            answer.Children.Add(value); answer.Children.Add(detail);
+            var stack = new Grid { RowSpacing = 6 };
+            stack.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); stack.RowDefinitions.Add(new RowDefinition());
+            Grid.SetRow(answer, 1); stack.Children.Add(head); stack.Children.Add(answer);
             var card = new Border { Child = stack, Padding = new Thickness(20, 16, 20, 16), MinHeight = 132, CornerRadius = new CornerRadius(20), Background = (Brush)res["CardBrush"], BorderBrush = (Brush)res["CardBorderBrush"], BorderThickness = new Thickness(1) };
             Motion.SetHover(card, 1.02);
             Button = new Button { Content = card, Style = (Style)res["CardButtonStyle"], HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch };

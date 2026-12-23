@@ -27,6 +27,7 @@ public sealed partial class MainWindow : Window
     private string? displayedSectionId;
     private bool updatingNavigation;
     private bool windowActive;
+    public bool InFront => windowActive; // moving pictures wait while the player is in another window
     private readonly ExperienceViewModel experience;
     private readonly Lotus.Core.Benchmark.BenchmarkViewModel benchmark;
     private readonly Lotus.Core.Optimization.OptimizationViewModel optimizer;

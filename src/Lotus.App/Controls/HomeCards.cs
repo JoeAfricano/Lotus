@@ -27,15 +27,32 @@ public sealed partial class ContinueCard : UserControl
     public bool Tight { get => tight; set { tight = value; if (heroText is not null) heroText.Margin = TextMargin(); } }
     private bool tight;
     private StackPanel? heroText;
-    private Thickness TextMargin() => Bleed ? new Thickness(40, 0, 40, tight ? 28 : 104) : new Thickness(32, 0, 32, 28);
+    // Where the page's content starts, from the edge of the art: words and cards share the same line at any window width.
+    public double Edge { get => edge; set { if (edge == value) return; edge = value; if (heroText is not null) heroText.Margin = TextMargin(); if (hello is not null) hello.Margin = HelloMargin(); if (poster is not null) poster.Margin = PosterMargin(); } }
+    private double edge = 32;
+    private TextBlock? hello;
+    private Thickness HelloMargin() => new(edge, 28, edge, 0);
+    private Thickness TextMargin() => Bleed ? new Thickness(edge, 0, edge, tight ? 28 : 104) : new Thickness(32, 0, 32, 28);
     public ContinueCard()
     {
-        Content = root; root.Background = (Brush)Application.Current.Resources["HeroBrush"]; RequestedTheme = ElementTheme.Dark; // photo hero: white text and dark buttons in both themes
+        // Under the words: the Lotus art, then the game's pictures. They stay when the words are drawn again.
+        host.Background = (Brush)Application.Current.Resources["HeroBrush"];
+        lotus.Source = new BitmapImage(new Uri(System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "Concept", "lotus-ambient.png"))) { DecodePixelWidth = 1400 };
+        host.Children.Add(lotus); host.Children.Add(stage); host.Children.Add(root);
+        stage.Shown += () => lotus.Visibility = Visibility.Collapsed;
+        stage.Failed += ShowCover;
+        WhileShown.Hook(this, () =>
+        {
+            // The store did not answer last time (no internet at startup): ask again on a later visit.
+            if (coverShown && DateTime.UtcNow - askedAt > TimeSpan.FromMinutes(5) && shown is { } vm) { picturesOf = drawn = null; Show(vm); }
+            StartSlides();
+        }, StopSlides);
+        Content = host; RequestedTheme = ElementTheme.Dark; // photo hero: white text and dark buttons in both themes
         // The art's slow push-in (Drift, up to 8%) is a compositor scale that ignores layout bounds: without a
         // clip the photo spills past the hero (Home's edge-to-edge hero has no rounded corners to clip it).
         // A note written elsewhere (diary, end-of-session notice, player panel) shows up here right away.
         WhileShown.Hook(this, () => { if (MainWindow.Shell?.Resume is { } n) n.Changed += OnNotes; }, () => { if (MainWindow.Shell?.Resume is { } n) n.Changed -= OnNotes; });
-        root.SizeChanged += (_, e) => root.Clip = new RectangleGeometry { Rect = new Windows.Foundation.Rect(0, 0, e.NewSize.Width, e.NewSize.Height) };
+        host.SizeChanged += (_, e) => host.Clip = new RectangleGeometry { Rect = new Windows.Foundation.Rect(0, 0, e.NewSize.Width, e.NewSize.Height) };
     }
 
     public void Show(SectionViewModel vm)
@@ -48,27 +65,9 @@ public sealed partial class ContinueCard : UserControl
         var drawing = string.Join("|", game?.Id, game?.LastPlayed, game?.CoverPath, game is null ? null : MainWindow.Shell?.Resume.Get(Lotus.Core.Diary.DiaryGames.KeyFor(game)), Greeting, ActualWidth is > 0 and < 760, t.Language, Application.Current.Resources["WindowBrush"] is SolidColorBrush w ? w.Color.ToString() : "");
         if (drawing == drawn && root.Children.Count > 0) return;
         drawn = drawing;
-        root.Children.Clear();
-        // Art: Steam hero when the game is from Steam, otherwise its cover.
-        var url = game is { Store: GameStores.Steam } ? Lotus.Core.Catalog.CatalogText.Hero(game.Id) : game?.CoverPath;
-        // Lotus art (design package) under the game art: shown when there is no game, no art or the art fails.
-        var lotus = new Image { Stretch = Stretch.UniformToFill, Source = new BitmapImage(new Uri(System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "Concept", "lotus-ambient.png"))) { DecodePixelWidth = 1400 } };
-        root.Children.Add(lotus);
-        if (url is not null && Uri.TryCreate(url, UriKind.RelativeOrAbsolute, out var uri) && (uri.IsAbsoluteUri || File.Exists(url)))
-        {
-            var img = new Image { Stretch = Stretch.UniformToFill, Opacity = 0, Source = new BitmapImage(uri.IsAbsoluteUri ? uri : new Uri(System.IO.Path.GetFullPath(url))) { DecodePixelWidth = Compact || game is not { Store: GameStores.Steam } ? 640 : 1280 } }; // the wide Steam hero spans ~1200 px on Home: at 640 it looked soft (covers are ~600 px anyway)
-            ((BitmapImage)img.Source).ImageOpened += (_, _) => { HomeMotion.Fade(img, 1, 600); HomeMotion.Drift(img); lotus.Visibility = Visibility.Collapsed; };
-            ((BitmapImage)img.Source).ImageFailed += (_, _) =>
-            {
-                // No wide art on the store: the game's own cover still fills the hero instead of the Lotus art.
-                if (game?.CoverPath is { } cover && cover != url && Uri.TryCreate(cover, UriKind.RelativeOrAbsolute, out var c) && (c.IsAbsoluteUri || File.Exists(cover)))
-                { url = cover; img.Source = Art(c.IsAbsoluteUri ? c : new Uri(System.IO.Path.GetFullPath(cover)), img, lotus); }
-                else img.Visibility = Visibility.Collapsed;
-            };
-            root.Children.Add(img);
-        }
-        root.CornerRadius = new CornerRadius(Bleed ? 0 : 16);
-        root.Children.Add(new Rectangle { Fill = HomeMotion.Gradient(new(0, 0), new(1, 0), (0, Color.FromArgb(0xF2, 18, 9, 15)), (0.38, Color.FromArgb(0xB3, 18, 9, 15)), (0.62, Color.FromArgb(0x1A, 18, 9, 15)), (1, Color.FromArgb(Bleed ? (byte)0x8C : (byte)0x33, 18, 9, 15))) }); // dark behind the text, the art bright in the middle
+        root.Children.Clear(); hello = null;
+        root.CornerRadius = host.CornerRadius = new CornerRadius(Bleed ? 0 : 16);
+        root.Children.Add(new Rectangle { Fill = HomeMotion.Gradient(new(0, 0), new(1, 0), (0, Color.FromArgb(0xF2, 18, 9, 15)), (0.4, Color.FromArgb(0xB3, 18, 9, 15)), (0.72, Color.FromArgb(0x26, 18, 9, 15)), (1, Color.FromArgb(0x1A, 18, 9, 15))) }); // dark behind the text, the picture clear on the right
         // Bleed: the art melts into the page background instead of ending on a hard edge.
         var page = PageColor(); // Home paints this same solid color behind the page, so the fade has no edge
         var fade = new Rectangle();
@@ -77,7 +76,7 @@ public sealed partial class ContinueCard : UserControl
             ? Fade(page)
             : HomeMotion.Gradient(new(0, 0), new(0, 1), (0.5, Color.FromArgb(0, 18, 9, 15)), (1, Color.FromArgb(0xB3, 18, 9, 15)));
         if (Bleed && !string.IsNullOrWhiteSpace(Greeting))
-            root.Children.Add(new TextBlock { Text = Greeting, FontSize = 20, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Margin = new Thickness(40, 28, 40, 0), VerticalAlignment = VerticalAlignment.Top, HorizontalAlignment = HorizontalAlignment.Left, Foreground = new SolidColorBrush(Color.FromArgb(0xF2, 255, 244, 248)) });
+            root.Children.Add(hello = new TextBlock { Text = Greeting, FontSize = 20, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Margin = HelloMargin(), VerticalAlignment = VerticalAlignment.Top, HorizontalAlignment = HorizontalAlignment.Left, Foreground = new SolidColorBrush(Color.FromArgb(0xF2, 255, 244, 248)) });
 
         var text = heroText = new StackPanel { Spacing = Compact ? 8 : 12, VerticalAlignment = VerticalAlignment.Bottom, Margin = TextMargin(), MaxWidth = 820, HorizontalAlignment = HorizontalAlignment.Left };
         var eyebrowRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10 };
@@ -121,29 +120,96 @@ public sealed partial class ContinueCard : UserControl
         text.Children.Add(buttons);
         root.Children.Add(text);
         HomeMotion.Rise(text);
-        if (game is not null) _ = WearAsync(drawing, url, game.CoverPath, ink, play, fade);
+        if (picturesOf != (game?.Key ?? "")) finding = FindPicturesAsync(game);
+        if (game is not null) _ = WearAsync(drawing, finding, game.CoverPath, ink, play, fade);
         else if (Bleed) PageChanged?.Invoke(this, page);
     }
     private static LinearGradientBrush Fade(Color page) => ThemePalette.Element == ElementTheme.Light
         // Light page: the pale color starts under the words and buttons, which stay on the dark photo.
         ? HomeMotion.Gradient(new(0, 0), new(0, 1), (0.82, Color.FromArgb(0, page.R, page.G, page.B)), (0.95, Color.FromArgb(0xD9, page.R, page.G, page.B)), (1, page))
         : HomeMotion.Gradient(new(0, 0), new(0, 1), (0.4, Color.FromArgb(0, page.R, page.G, page.B)), (0.78, Color.FromArgb(0xD9, page.R, page.G, page.B)), (1, page));
-    private static BitmapImage Art(Uri uri, Image img, Image under)
+    // ---- The game's pictures behind the words ----
+    // Its wide key art, then the screenshots the Game list shows, one at a time (the next is loaded only when its turn
+    // comes and the last one is freed). They stop when Home is off screen, Lotus is not in front or motion is reduced.
+    private readonly Grid host = new();
+    private readonly Image lotus = new() { Stretch = Stretch.UniformToFill };
+    private readonly ArtStage stage = new() { Full = true, FadeMs = 900 };
+    private static readonly TimeSpan SlideTime = TimeSpan.FromSeconds(10);
+    private string? picturesOf; // the game whose pictures are on stage
+    private Task<string?> finding = Task.FromResult<string?>(null); // its first picture, which gives the page its color
+    private IReadOnlyList<string> slides = [];
+    private int slide;
+    private bool coverShown;
+    private DateTime askedAt;
+    private Image? poster;
+    private Microsoft.UI.Dispatching.DispatcherQueueTimer? slideTimer;
+
+    private async Task<string?> FindPicturesAsync(GameEntry? game)
     {
-        var bmp = new BitmapImage(uri) { DecodePixelWidth = 640 };
-        bmp.ImageOpened += (_, _) => { HomeMotion.Fade(img, 1, 600); under.Visibility = Visibility.Collapsed; };
-        bmp.ImageFailed += (_, _) => img.Visibility = Visibility.Collapsed;
-        return bmp;
+        var key = picturesOf = game?.Key ?? ""; askedAt = DateTime.UtcNow;
+        StopSlides(); slides = []; slide = 0; coverShown = false; stage.SoftPixels = 0;
+        if (poster is not null) { host.Children.Remove(poster); poster = null; }
+        if (game is null) { lotus.Visibility = Visibility.Visible; stage.Show(null, false); return null; }
+        IReadOnlyList<string> found = [];
+        try
+        {
+            if (MainWindow.Shell?.Catalog is { } catalog)
+                found = await Task.Run(async () => await Lotus.Core.Catalog.GamePictures.FindAsync(catalog, game, await Lotus.Infrastructure.Games.StoreArt.BannerAsync(game.Key, game.Store == GameStores.Steam ? game.Id : null)));
+        }
+        catch (Exception ex) { Serilog.Log.Warning(ex, "Home pictures"); }
+        if (picturesOf != key) return null; // another game took the page meanwhile
+        slides = found;
+        if (slides.Count == 0) { ShowCover(); return null; }
+        slide = Motion.Enabled ? 0 : DateTime.Today.DayOfYear % slides.Count; // reduced motion: one picture a day, still
+        stage.SetDrifting(!Compact && Motion.Active);
+        ShowSlide();
+        StartSlides();
+        return slides[slide];
+    }
+    private void ShowSlide() => stage.Show(slides[slide], Motion.Enabled, [.. slides.Skip(slide + 1), .. slides.Take(slide)]);
+
+    // No big picture anywhere: the cover is small, so it is never stretched. A soft wash of its colors fills the
+    // background and the cover itself stands on the right at its real size.
+    private void ShowCover()
+    {
+        if (coverShown) return;
+        coverShown = true; StopSlides(); slides = [];
+        if (shown?.Games?.LastPlayed()?.CoverPath is not { Length: > 0 } cover) { lotus.Visibility = Visibility.Visible; return; }
+        stage.SoftPixels = 96; stage.Show(cover, Motion.Enabled);
+        if (Compact || !Uri.TryCreate(cover, UriKind.Absolute, out var uri)) return;
+        poster = new Image { Width = 230, Height = 345, Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = PosterMargin(), IsHitTestVisible = false, Source = new BitmapImage(uri) { DecodePixelWidth = 460 } };
+        poster.Visibility = ActualWidth is > 0 and < 1000 ? Visibility.Collapsed : Visibility.Visible; // narrow: the words need the room
+        host.Children.Add(poster);
+    }
+    private Thickness PosterMargin() => new(0, 60, edge + 24, 0);
+
+    private void StartSlides()
+    {
+        StopSlides();
+        if (Compact || slides.Count < 2 || !Motion.Enabled || !IsLoaded) return;
+        slideTimer = DispatcherQueue.CreateTimer(); slideTimer.Interval = SlideTime; slideTimer.Tick += OnSlide; slideTimer.Start();
+    }
+    private void StopSlides()
+    {
+        if (slideTimer is null) return;
+        slideTimer.Stop(); slideTimer.Tick -= OnSlide; slideTimer = null;
+    }
+    private void OnSlide(Microsoft.UI.Dispatching.DispatcherQueueTimer sender, object args)
+    {
+        if (MainWindow.Shell?.InFront != true || slides.Count < 2) return;
+        slide = (slide + 1) % slides.Count;
+        ShowSlide();
     }
 
     // The page wears the color of the game's art: the eyebrow, Jogar and (on Home) the background behind everything.
     // Grey or missing art keeps the theme's colors; high contrast is never touched.
     public event EventHandler<Color>? PageChanged;
-    private async Task WearAsync(string drawing, string? art, string? cover, SolidColorBrush ink, Button? play, Rectangle fade)
+    private async Task WearAsync(string drawing, Task<string?> picture, string? cover, SolidColorBrush ink, Button? play, Rectangle fade)
     {
         try
         {
             if (!ArtColor.Allowed) return;
+            var art = await picture;
             var color = await ArtColor.OfAsync(art) ?? (cover != art ? await ArtColor.OfAsync(cover) : null);
             if (drawing != drawn) return; // another game is on screen by now
             if (color is not { } c) { if (Bleed) PageChanged?.Invoke(this, PageColor()); return; }

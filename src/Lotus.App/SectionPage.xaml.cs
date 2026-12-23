@@ -534,23 +534,31 @@ public sealed partial class SectionPage : Page
     private void OnViewportSizeChanged(object sender, SizeChangedEventArgs e)
     {
         var inset = Math.Max(0, (e.NewSize.Width - 1180) / 2); PageContent.Margin = new Thickness(inset, 0, inset, 0);
+        LayoutHome(e.NewSize.Width - inset * 2); // on a wide window the content keeps its width, so its own size event does not come
     }
     private void OnContentSizeChanged(object sender, SizeChangedEventArgs e)
     {
         var pad = e.NewSize.Width < 700 ? new Thickness(16, 20, 16, 32) : new Thickness(32, 24, 32, 32);
         PageContent.Padding = pad;
+        LayoutHome(e.NewSize.Width);
+    }
+    private void LayoutHome(double width)
+    {
+        if (width <= 0) return;
+        var pad = PageContent.Padding; var inset = PageContent.Margin.Left;
         // Home: the hero bleeds to the page edges; the readiness card floats on the art, or goes under it when narrow (~1000 px).
         if (HomeTop is not null && HomeSide is not null && HomeTiles is not null)
         {
             // The hero reaches the window's edges on wide screens too: the page's side margins are given back to it.
-            HomeTop.Margin = new Thickness(-pad.Left, -pad.Top, -pad.Right, 0);
-            var narrow = e.NewSize.Width < 1000;
-            HomeSide.Margin = new Thickness(pad.Left, narrow ? 0 : -92, pad.Right, 0);
+            HomeTop.Margin = new Thickness(-pad.Left - inset, -pad.Top, -pad.Right - inset, 0);
+            var narrow = width < 1000;
+            HomeSide.Margin = new Thickness(pad.Left + inset, narrow ? 0 : -92, pad.Right + inset, 0);
+            if (ContinueCard is not null) ContinueCard.Edge = pad.Left + inset;
             // Narrow: readiness on its own line, the three short answers under it (one per line on a very small window).
             HomeStatusColumn.Width = narrow ? new GridLength(0) : new GridLength(7, GridUnitType.Star); HomeStatusRow.ColumnSpacing = narrow ? 0 : 16;
-            Grid.SetRow(HomeStatusCards, narrow ? 1 : 0); Grid.SetColumn(HomeStatusCards, narrow ? 0 : 1); HomeStatusCards.SetStacked(e.NewSize.Width < 700);
-            ReadinessCard?.SetCompact(e.NewSize.Width < 700);
-            if (ContinueCard is not null) { ContinueCard.Height = narrow ? 430 : 560; ContinueCard.Tight = narrow; } // narrow: the cards go under the art, so no tall empty band
+            Grid.SetRow(HomeStatusCards, narrow ? 1 : 0); Grid.SetColumn(HomeStatusCards, narrow ? 0 : 1); HomeStatusCards.SetStacked(width < 700);
+            ReadinessCard?.SetCompact(width < 700);
+            if (ContinueCard is not null) { ContinueCard.Height = narrow ? 430 : Math.Clamp((width + inset * 2) * 0.34, 560, 700); /* a very wide window: taller, so the picture is not cut to a strip */ ContinueCard.Tight = narrow; } // narrow: the cards go under the art, so no tall empty band
             // The companion invitation is paused for 1.8; the remaining shortcut fills the row.
             Grid.SetColumnSpan(HomeGameList, 2);
         }
