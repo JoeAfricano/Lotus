@@ -158,7 +158,7 @@ Tudo fica na aba Ferramentas, em cartões. Abrir uma ferramenta ou rodar uma an�
 ## 🎨 Temas
 
 - **Uma galeria só:** os modos Escuro, Claro, Grafite e Sistema, os temas prontos (Sakura, Synthwave, Cyberpunk, Aurora, Oceano, Floresta, Ouro Real, Monocromático, Vampiro e Gelo) e os "Meus temas". O tema em uso aparece marcado, e dá para filtrar por escuros, claros e seus.
-- **Cor dos botões:** uma fileira de cores que vale para qualquer tema. "Voltar ao anterior" desfaz a troca de tema.
+- **Cor dos botões:** uma fileira de cores que vale para qualquer tema. Ao lado do tema em uso, um botão volta para o que você usava antes.
 - **Criar um tema, aba Simples:** três passos, claro ou escuro, uma cor e o fundo. O app inteiro serve de prévia ao vivo.
 - **Aba Avançado:** cores de cada parte (com opções prontas), cartões e fundo animado. "Combinar as cores para mim" acerta tudo a partir da cor principal.
 - **Texto sempre legível:** o Lotus confere o contraste (pelo padrão WCAG), corrige sozinho o que ficaria difícil de ler e avisa o que mudou.

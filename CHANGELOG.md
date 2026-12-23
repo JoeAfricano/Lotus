@@ -7,7 +7,7 @@ Todas as versões estão em [Releases](../../releases). Para atualizar, rode o i
 ### Novo
 - **Início com as imagens do seu jogo.** O topo do Início agora vai de ponta a ponta da janela, com a arte do último jogo e as mesmas imagens que aparecem na Game list, trocando a cada 10 segundos. A página e o botão Jogar pegam a cor do jogo. As imagens carregam no tamanho da sua janela, uma por vez, e param de trocar quando o Lotus não está na frente. Se o jogo não tiver imagens grandes, a capa aparece nítida, no tamanho dela.
 - **O essencial numa olhada.** Logo abaixo ficam a Prontidão do PC, com o número grande, e três respostas curtas: seus saves, o perfil do PC e o seu diário. Um clique leva para a tela certa.
-- **Temas numa galeria só.** Modos, temas prontos e "Meus temas" ficam juntos, com o tema em uso marcado e filtros de escuros, claros e seus. A cor dos botões agora vale para qualquer tema, e "Voltar ao anterior" desfaz a troca.
+- **Temas numa galeria só.** Modos, temas prontos e "Meus temas" ficam juntos, com o tema em uso marcado e filtros de escuros, claros e seus. A cor dos botões agora vale para qualquer tema, e um botão volta para o tema que você usava antes.
 - **Criar um tema ficou simples.** A aba **Simples** tem três passos: claro ou escuro, uma cor e o fundo. A aba **Avançado** continua lá, separada em cores, cartões e fundo animado, com cores prontas para escolher e o botão "Combinar as cores para mim".
 - **Capas com vida.** Ao passar o mouse, a capa ganha um contorno de luz e mostra as horas jogadas.
 
