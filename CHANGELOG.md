@@ -2,6 +2,34 @@
 
 Todas as versões estão em [Releases](../../releases). Para atualizar, rode o instalador novo por cima do atual: seus jogos, diário, conquistas e configurações continuam como estão.
 
+## 2.1.9-beta "Lotus 2.0.9 Beta" (22/12/2026)
+
+### Novo
+- **Início com as imagens do seu jogo.** O topo do Início agora vai de ponta a ponta da janela, com a arte do último jogo e as mesmas imagens que aparecem na Game list, trocando a cada 10 segundos. A página e o botão Jogar pegam a cor do jogo. As imagens carregam no tamanho da sua janela, uma por vez, e param de trocar quando o Lotus não está na frente. Se o jogo não tiver imagens grandes, a capa aparece nítida, no tamanho dela.
+- **O essencial numa olhada.** Logo abaixo ficam a Prontidão do PC, com o número grande, e três respostas curtas: seus saves, o perfil do PC e o seu diário. Um clique leva para a tela certa.
+- **Temas numa galeria só.** Modos, temas prontos e "Meus temas" ficam juntos, com o tema em uso marcado e filtros de escuros, claros e seus. A cor dos botões agora vale para qualquer tema, e "Voltar ao anterior" desfaz a troca.
+- **Criar um tema ficou simples.** A aba **Simples** tem três passos: claro ou escuro, uma cor e o fundo. A aba **Avançado** continua lá, separada em cores, cartões e fundo animado, com cores prontas para escolher e o botão "Combinar as cores para mim".
+- **Capas com vida.** Ao passar o mouse, a capa ganha um contorno de luz e mostra as horas jogadas.
+
+### Melhorado
+- **Navegação mais fluida.** O menu responde na hora, mesmo passando rápido por várias telas. Rolar a Game list e as Configurações ficou bem mais leve, e o Descobrir do Modo Lotus abre mais rápido.
+- **Menos memória com o uso.** A Game list cria só as capas que estão perto da tela, e as telas não refazem o que não mudou.
+- **Voltar para o mesmo lugar.** Ao abrir um jogo na Game list e voltar, a lista continua onde você estava.
+- **O gráfico "Ao vivo" guarda o último minuto** quando você sai da tela e volta.
+- **Cores com sentido nas Ferramentas.** Verde quer dizer que está tudo certo, e os avisos de andamento ficam neutros.
+- **Desinstalar o Lotus deixa o PC em ordem.** Antes de sair, ele desfaz o que ainda estiver pendente, como um perfil Jogo não encerrado ou um jogo guardado. Se você quiser, também devolve o DNS e os ajustes do RivaTuner e da NVIDIA que foram aplicados por ele.
+
+### Corrigido
+- **Seus dados mais protegidos.** Se um arquivo de preferências, favoritos ou anotações se estragar, o Lotus usa a última cópia boa e guarda o arquivo com defeito, em vez de gravar por cima.
+- **Sobras de programas com saves.** Ao desinstalar um programa, as pastas que podem ter saves ou configurações suas aparecem, mas nunca vêm marcadas.
+- **DNS de cada conexão.** Cabo e Wi-Fi guardam cada um o seu DNS original, e desfazer devolve os dois.
+- **Perfil Jogo que não desfez tudo.** Se um passo falhar ao voltar, o Lotus guarda o valor original e tenta de novo depois.
+- **Atualização na hora errada.** Uma atualização não começa mais com um jogo aberto ou guardado, nem com o Modo Lotus na tela.
+- **Backup do Lotus com arquivo em uso.** O backup continua e avisa o que ficou de fora.
+- **Seu tema não é mais trocado por outro com o mesmo nome**, e um tema seu não se perde ao escolher outro.
+- **Avisos que sumiam.** Quando duas janelas de pergunta apareciam juntas, a segunda se perdia. Agora ela espera a vez.
+- **Idioma.** Ao trocar o idioma, os resultados das Ferramentas também mudam.
+
 ## 2.1.8-beta "Lotus 2.0.8 Beta" (20/12/2026)
 
 ### Novo

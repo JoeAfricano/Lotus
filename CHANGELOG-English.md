@@ -2,6 +2,34 @@
 
 Release notes in English, shown on the What's new page when Lotus is in English. The full history (in Portuguese) is in [CHANGELOG.md](CHANGELOG.md).
 
+## 2.1.9-beta "Lotus 2.0.9 Beta" (22/12/2026)
+
+### New
+- **Home with your game's pictures.** The top of Home now runs edge to edge, with your last game's art and the same pictures the Game list shows, changing every 10 seconds. The page and the Play button take the game's color. Pictures load at your window's size, one at a time, and stop changing when Lotus is not in front. If a game has no large pictures, its cover is shown sharp, at its own size.
+- **The essentials at a glance.** Right below are PC readiness, with a big number, and three short answers: your saves, the PC profile and your diary. One click takes you to the right screen.
+- **Themes in one gallery.** Modes, ready-made themes and "My themes" are together, with the theme in use marked and filters for dark, light and yours. The button color now works on any theme, and you can go back to the previous theme.
+- **Making a theme is simple.** The **Simple** tab has three steps: light or dark, one color and the background. The **Advanced** tab is still there, split into colors, cards and animated background, with ready colors to pick and a button that matches the colors for you.
+- **Living covers.** Point at a cover and it gets an edge of light and shows the hours played.
+
+### Improved
+- **Smoother navigation.** The menu answers at once, even when you go quickly through several screens. Scrolling the Game list and Settings is much lighter, and Discover in Lotus Mode opens faster.
+- **Less memory over time.** The Game list only builds the covers near the screen, and screens no longer rebuild what has not changed.
+- **Back to the same place.** Open a game in the Game list, go back, and the list is where you left it.
+- **The live chart keeps the last minute** when you leave the screen and come back.
+- **Colors that mean something in Tools.** Green means all is well, and progress messages stay neutral.
+- **Uninstalling Lotus leaves the PC tidy.** Before it goes, it undoes anything still pending, such as an unfinished Game profile or a kept game. If you want, it also puts back the DNS, RivaTuner and NVIDIA settings it applied.
+
+### Fixed
+- **Your data is better protected.** If a preferences, favorites or notes file gets damaged, Lotus uses the last good copy and sets the damaged file aside instead of writing over it.
+- **Program leftovers with saves.** When you uninstall a program, folders that may hold your saves or settings are shown but never ticked for you.
+- **DNS for each connection.** Cable and Wi-Fi each keep their own original DNS, and undo puts both back.
+- **Game profile that did not undo everything.** If a step fails on the way back, Lotus keeps the original value and tries again later.
+- **Updates at the wrong time.** An update no longer starts with a game open or kept, or with Lotus Mode on screen.
+- **Lotus backup with a file in use.** The backup goes on and tells you what stayed out.
+- **Your theme is no longer replaced by another with the same name**, and a theme of yours is not lost when you pick another.
+- **Messages that vanished.** When two question windows came up together, the second was lost. Now it waits its turn.
+- **Language.** Changing the language now also changes the results shown in Tools.
+
 ## 2.1.8-beta "Lotus 2.0.8 Beta" (20/12/2026)
 
 ### New

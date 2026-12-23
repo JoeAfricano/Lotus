@@ -88,7 +88,8 @@ O pedido de exportação não autoriza aplicar otimizações ao Windows nem desc
 
 ## Estado em 22/12/2026 (Claude Code)
 
-- Última publicada: **2.0.8 Beta** (interna 2.1.8). Nova versão em preparo no branch `claude/project-thread-hii2s0`, ainda não publicada nem instalada.
+- Última publicada: **2.0.9 Beta** (interna 2.1.9), com o novo Início, a galeria de temas e a Game list leve. Não instalada no PC.
+- **Imagens do Início:** `GamePictures` (Core) escolhe arte e imagens da loja; `ArtStage` com `Full` mostra uma por vez.
 - **Início:** a página usa a cor da arte do jogo (`ArtPalette` no Core, `ArtColor` no App), com nome completo, Jogar grande e uma fileira com Prontidão do PC, saves, perfil e diário (`HomeStatus`).
 - **Temas:** uma galeria única (`Preferences.Themes.cs`, `AppearancePicker`) e editor em 3 passos; o resto fica em "Avançado (opcional)". Telas para leigo: o mínimo de informação, palavras do dia a dia.
 - **Fluidez:** o menu responde na hora e a página entra no próximo momento livre (`MainWindow.ShowRoute` → `ShowPage`), então passar rápido por vários itens monta só o último.
