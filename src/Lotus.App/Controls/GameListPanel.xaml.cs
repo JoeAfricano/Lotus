@@ -287,10 +287,14 @@ public sealed partial class GameListPanel : UserControl
     private void OnBack(object? sender, EventArgs e) => ShowDetail(false);
     private void OnPlay(object? sender, Lotus.Core.Games.GameEntry game) => PlayRequested?.Invoke(this, game);
 
+    private double listOffset; // "Voltar" returns to the same place in the list
     private void ShowDetail(bool on)
     {
+        HookScroll();
+        if (on && ListArea.Visibility == Visibility.Visible) listOffset = pageScroll?.VerticalOffset ?? 0;
         ListArea.Visibility = on ? Visibility.Collapsed : Visibility.Visible;
         Detail.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
+        if (pageScroll is { } sv) { sv.UpdateLayout(); sv.ChangeView(null, on ? 0 : listOffset, null, true); }
         Motion.EnterPage(on ? Detail : ListArea);
     }
 }
