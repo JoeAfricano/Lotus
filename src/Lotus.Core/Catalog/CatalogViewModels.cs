@@ -339,10 +339,10 @@ public sealed class GameListViewModel(IGameCatalog catalog, ITextCatalog text, A
     private List<CatalogCard> filtered = [];
     public bool CanShowMore => Items.Count < filtered.Count;
     public string MoreText => text.Format("GlShowMore", Items.Count, filtered.Count);
-    public void ShowMore()
+    public void ShowMore(int count = PageSize)
     {
         if (!CanShowMore) return;
-        Items.AddRange(filtered.Skip(Items.Count).Take(PageSize).ToList());
+        Items.AddRange(filtered.Skip(Items.Count).Take(count).ToList());
         OnPropertyChanged(nameof(CanShowMore)); OnPropertyChanged(nameof(MoreText));
     }
 

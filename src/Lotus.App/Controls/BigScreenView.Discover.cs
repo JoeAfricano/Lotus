@@ -119,7 +119,7 @@ public sealed partial class BigScreenView
         SetHints([("A", "BsHintOpen"), ("Y", "BsHintSearch"), ("LB", "BsHintTabs"), ("B", "BsHintBack")]);
     }
 
-    private const int FirstCovers = 24, CoverBatch = 12;
+    private const int FirstCovers = 16, CoverBatch = 6;
     private int coverFill; // a newer build of the page cancels the batches of the older one
     private void FillCovers(VariableSizedWrapGrid wrap, List<CatalogCard> cards, int from, bool more)
     {

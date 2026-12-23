@@ -40,7 +40,7 @@ public sealed class ArtStage : FrameworkElement
     }
 
     // Full: one picture edge to edge, no radial dissolve (Home's hero, which has its own shade and fade).
-    public bool Full { get; init; }
+    public bool Full { get; set; }
     // Above 0, the picture is decoded this small on purpose: a soft color wash behind a sharp cover.
     public double SoftPixels { get; set; }
     public event Action? Shown, Failed;

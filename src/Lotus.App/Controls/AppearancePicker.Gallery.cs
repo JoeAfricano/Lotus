@@ -102,7 +102,7 @@ public sealed partial class AppearancePicker
         var t = vm.Text; var res = Application.Current.Resources;
         var info = new StackPanel { Spacing = 1, Padding = new Thickness(4, 0, 36, 0) };
         info.Children.Add(new TextBlock { Text = item.Name, FontSize = 14, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });
-        info.Children.Add(new TextBlock { Text = item.Edited ? t["ApEdited"] : Kind(t, item), FontSize = 12, Foreground = (Brush)res["MutedBrush"], TextTrimming = TextTrimming.CharacterEllipsis });
+        info.Children.Add(new TextBlock { Text = item.Edited ? t["ApEdited"] : item.Mine is not null || item.Id == "current" ? t["ApYours"] + " · " + t[item.Spec.Light ? "TsLight" : "TsDark"] : Kind(t, item), FontSize = 12, Foreground = (Brush)res["MutedBrush"], TextTrimming = TextTrimming.CharacterEllipsis });
         var art = new Grid(); art.Children.Add(Art(item.Spec, item.Mode == "System", 100));
         if (item.InUse)
         {

@@ -265,10 +265,14 @@ public sealed partial class GameListPanel : UserControl
         if (pageScroll is not null) return;
         for (var p = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetParent(this); p is not null; p = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetParent(p))
             if (p is ScrollViewer sv) { pageScroll = sv; break; }
-        if (pageScroll is not null) pageScroll.ViewChanged += (s, _) =>
-        {
-            if (ListArea.Visibility == Visibility.Visible && Vm is { CanShowMore: true } vm && pageScroll.ScrollableHeight - pageScroll.VerticalOffset < 1400) vm.ShowMore();
-        };
+        if (pageScroll is not null) pageScroll.ViewChanged += (_, _) => FillAhead();
+    }
+    // About one row at a time, each in its own free moment: a whole page of covers at once froze the scroll.
+    private bool filling;
+    private void FillAhead()
+    {
+        if (filling || !IsLoaded || pageScroll is not { } sv || ListArea.Visibility != Visibility.Visible || Vm is not { CanShowMore: true } || sv.ScrollableHeight - sv.VerticalOffset >= 1400) return;
+        filling = DispatcherQueue.TryEnqueueSafe(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () => { filling = false; Vm?.ShowMore(6); FillAhead(); });
     }
 
     // Star on a cover: adds the game to "Quero jogar" in the diary (the star fills in).

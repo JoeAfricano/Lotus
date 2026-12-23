@@ -87,13 +87,11 @@ public sealed partial class HomeStatus : UserControl
         {
             var res = Application.Current.Resources;
             caption.Foreground = detail.Foreground = (Brush)res["MutedBrush"];
-            var head = new Grid { ColumnSpacing = 8 }; head.ColumnDefinitions.Add(new ColumnDefinition()); head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            head.Children.Add(caption);
-            var icon = new FontIcon { Glyph = glyph, FontSize = 16, Foreground = (Brush)res["RoseBrush"] }; Grid.SetColumn(icon, 1); head.Children.Add(icon);
-            // Caption on top, the answer at the foot: the three cards line up at any height.
-            var answer = new StackPanel { Spacing = 6, VerticalAlignment = VerticalAlignment.Bottom };
-            answer.Children.Add(value); answer.Children.Add(detail);
-            var stack = new Grid { RowSpacing = 6 };
+            var head = new Border { Width = 48, Height = 48, CornerRadius = new CornerRadius(14), HorizontalAlignment = HorizontalAlignment.Left, Background = (Brush)res["AccentSoftBrush"], Child = new FontIcon { Glyph = glyph, FontSize = 22, Foreground = (Brush)res["RoseBrush"] } };
+            // A colored icon on top, the words together at the foot: the three cards line up at any height, with no hole.
+            var answer = new StackPanel { Spacing = 5, VerticalAlignment = VerticalAlignment.Bottom };
+            answer.Children.Add(caption); answer.Children.Add(value); answer.Children.Add(detail);
+            var stack = new Grid { RowSpacing = 10 };
             stack.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); stack.RowDefinitions.Add(new RowDefinition());
             Grid.SetRow(answer, 1); stack.Children.Add(head); stack.Children.Add(answer);
             var card = new Border { Child = stack, Padding = new Thickness(20, 16, 20, 16), MinHeight = 132, CornerRadius = new CornerRadius(20), Background = (Brush)res["CardBrush"], BorderBrush = (Brush)res["CardBorderBrush"], BorderThickness = new Thickness(1) };

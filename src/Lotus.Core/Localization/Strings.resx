@@ -4626,4 +4626,5 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="TsAutoDone" xml:space="preserve"><value>Pronto. As cores combinam com a sua cor principal.</value></data>
   <data name="TsPickBackground" xml:space="preserve"><value>Escolher um fundo</value></data>
   <data name="GiNoReviews" xml:space="preserve"><value>Ainda sem avaliações</value></data>
+  <data name="ApYours" xml:space="preserve"><value>Seu tema</value></data>
 </root>

@@ -222,6 +222,7 @@ public sealed partial class ThemeStudio : UserControl
             words.Children.Add(new TextBlock { Text = T("TsNow"), FontSize = 12, Foreground = (Brush)Application.Current.Resources["MutedBrush"] });
             now.Children.Add(words); panel.Children.Add(now);
             var flyout = new Flyout { Content = panel, Placement = FlyoutPlacementMode.LeftEdgeAlignedTop };
+            Button? current = null;
             var dots = new VariableSizedWrapGrid { Orientation = Orientation.Horizontal, ItemWidth = 50, ItemHeight = 50, MaximumRowsOrColumns = 6 };
             // The same part of the theme that each easy color would build: every option suits its place.
             var ready = Seeds.Select((hex, n) => (Hex: get(ThemeEngine.FromColor(ThemeColor.Parse(hex), spec.Light, spec.Name)), Name: T("TsSeed" + n))).DistinctBy(o => o.Hex);
@@ -230,11 +231,14 @@ public sealed partial class ThemeStudio : UserControl
                 var dot = Swatch(hex, get(spec) == hex, name); Small(dot);
                 dot.Click += (_, _) => { Use(hex); flyout.Hide(); UiSound.Play(UiSound.Cue.Toggle); };
                 dots.Children.Add(dot);
+                if (get(spec) == hex) current = dot;
             }
             panel.Children.Add(dots);
             var other = new Button { Content = T("TsSeedOther"), Style = (Style)Application.Current.Resources["SoftButtonStyle"], HorizontalAlignment = HorizontalAlignment.Stretch };
             other.Click += (_, _) => { flyout.Hide(); PickerFlyout(get(spec), Use).ShowAt(b); };
             panel.Children.Add(other);
+            // Focus starts on the color in use (or on "Outra cor"), never on the first dot: its ring looked like the choice.
+            flyout.Opened += (_, _) => (current ?? other).Focus(FocusState.Programmatic);
             flyout.ShowAt(b);
             static void Small(Button dot) { dot.Width = dot.Height = 42; dot.CornerRadius = new CornerRadius(21); }
         };

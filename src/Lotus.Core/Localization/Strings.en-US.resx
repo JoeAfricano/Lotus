@@ -4626,4 +4626,5 @@ Your games and Windows are not changed.</value></data>
   <data name="TsAutoDone" xml:space="preserve"><value>Done. The colors match your main color.</value></data>
   <data name="TsPickBackground" xml:space="preserve"><value>Pick a background</value></data>
   <data name="GiNoReviews" xml:space="preserve"><value>No reviews yet</value></data>
+  <data name="ApYours" xml:space="preserve"><value>Your theme</value></data>
 </root>
