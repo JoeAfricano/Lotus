@@ -44,6 +44,7 @@ public sealed class ArtStage : FrameworkElement
     // Above 0, the picture is decoded this small on purpose: a soft color wash behind a sharp cover.
     public double SoftPixels { get; set; }
     public event Action? Shown, Failed;
+    private LoadedImageSurface? loading; // held until it answers: nothing else keeps it, and a collected surface never reports back
     private Action? waiting; // asked before the stage was on screen
 
     // How much of the art shows (0..1): full on Home and on a game page, a faint tint on lists.
@@ -107,6 +108,7 @@ public sealed class ArtStage : FrameworkElement
         done = (s, e) =>
         {
             s.LoadCompleted -= done;
+            if (ReferenceEquals(loading, s)) loading = null;
             if (mine != token || root is null) { s.Dispose(); return; }
             if (e.Status != LoadedImageSourceLoadStatus.Success)
             {
@@ -131,6 +133,7 @@ public sealed class ArtStage : FrameworkElement
             Shown?.Invoke();
         };
         surface.LoadCompleted += done;
+        loading = surface;
     }
 
     // No picture of this game loaded: the previous game's art leaves (it must not stay behind another game's page), and
@@ -168,7 +171,7 @@ public sealed class ArtStage : FrameworkElement
 
     public void Release()
     {
-        token++;
+        token++; loading = null;
         foreach (var l in layers.Where(l => l is not null)) { l.Surface?.Dispose(); l.Surface = null; l.Art.Surface = null; }
         ElementCompositionPreview.SetElementChildVisual(this, null);
         root?.Dispose(); root = null;

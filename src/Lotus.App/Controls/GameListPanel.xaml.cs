@@ -100,7 +100,7 @@ public sealed partial class GameListPanel : UserControl
     // One repaint per change (a list reset is a single event); the timing is logged to compare tab switches.
     private void OnItemsChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
     {
-        if (repaintQueued) return;
+        if (repaintQueued || e.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Add && e.NewStartingIndex > 0) return; // more covers at the end change nothing above
         repaintQueued = true;
         DispatcherQueue.TryEnqueueSafe(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
         {
@@ -187,9 +187,9 @@ public sealed partial class GameListPanel : UserControl
         await vm.ShowAsync(force: true);
     }
 
-    private async void OnItem(object sender, ItemClickEventArgs e)
+    private async void OnItem(object sender, RoutedEventArgs e)
     {
-        if (Vm is not { } vm || e.ClickedItem is not CatalogCard card) return;
+        if (Vm is not { } vm || (sender as FrameworkElement)?.DataContext is not CatalogCard card) return;
         ShowDetail(true);
         await vm.OpenAsync(card.Item);
     }
@@ -267,12 +267,12 @@ public sealed partial class GameListPanel : UserControl
             if (p is ScrollViewer sv) { pageScroll = sv; break; }
         if (pageScroll is not null) pageScroll.ViewChanged += (_, _) => FillAhead();
     }
-    // About one row at a time, each in its own free moment: a whole page of covers at once froze the scroll.
+    // The grid builds only the covers near the screen; the list itself grows in free moments, ahead of the scroll.
     private bool filling;
     private void FillAhead()
     {
         if (filling || !IsLoaded || pageScroll is not { } sv || ListArea.Visibility != Visibility.Visible || Vm is not { CanShowMore: true } || sv.ScrollableHeight - sv.VerticalOffset >= 1400) return;
-        filling = DispatcherQueue.TryEnqueueSafe(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () => { filling = false; Vm?.ShowMore(6); FillAhead(); });
+        filling = DispatcherQueue.TryEnqueueSafe(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () => { filling = false; Vm?.ShowMore(); FillAhead(); });
     }
 
     // Star on a cover: adds the game to "Quero jogar" in the diary (the star fills in).
