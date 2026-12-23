@@ -138,6 +138,7 @@ public sealed partial class StorageViewModel(StorageScanner scanner, IFileRecycl
     [ObservableProperty] private bool hasReport;
     private readonly List<string> scopePaths = [];
     private StorageReport? report;
+    private string viewsLanguage = "";
     private CancellationTokenSource? cts;
     public bool CanAct => !Busy;
     public string TileStatus => Summary.Length > 0 ? Summary : Text["StTileHint"];
@@ -150,17 +151,37 @@ public sealed partial class StorageViewModel(StorageScanner scanner, IFileRecycl
     // Drive space and the places that can be analysed; reading only.
     public void Load()
     {
+        // Refilling a list empties its ComboBox, which answers with index -1: the player's choice is put back at the end.
+        int scope = Math.Max(0, ScopeIndex), view = Math.Max(0, ViewIndex);
         Drives.Clear(); Scopes.Clear(); scopePaths.Clear();
-        if (Views.Count == 0) { foreach (var k in new[] { "StViewLarge", "StViewFolders", "StViewDups", "StViewDownloads" }) Views.Add(Text[k]); }
+        if (viewsLanguage != Text.Language)
+        {
+            viewsLanguage = Text.Language; Views.Clear();
+            foreach (var k in new[] { "StViewLarge", "StViewFolders", "StViewDups", "StViewDownloads" }) Views.Add(Text[k]);
+            ViewIndex = -1; ViewIndex = view;
+        }
         var list = drives();
         foreach (var d in list) Drives.Add(Text.Format("StDrive", d.Name, d.Label.Length > 0 ? d.Label : Text["StLocalDisk"], Size(d.Free), Size(d.Total), d.UsedPercent));
         void Add(string key, string? path) { if (path is { Length: > 0 } && Directory.Exists(path)) { Scopes.Add(Text.Format(key, path)); scopePaths.Add(path); } }
         Add("StScopeUser", folders("USERPROFILE"));
         Add("StScopeDownloads", folders("DOWNLOADS"));
         foreach (var d in list) Add("StScopeDrive", d.Name);
-        if (ScopeIndex >= Scopes.Count) ScopeIndex = 0;
+        ScopeIndex = -1; ScopeIndex = Scopes.Count == 0 ? -1 : Math.Min(scope, Scopes.Count - 1);
         var low = list.FirstOrDefault(d => d.Total > 0 && d.Free * 100.0 / d.Total < 10);
-        if (Summary.Length == 0) Summary = low is null ? Text.Format("StSpaceOk", list.Count) : Text.Format("StSpaceLow", low.Name, Size(low.Free));
+        if (report is null) Summary = low is null ? Text.Format("StSpaceOk", list.Count) : Text.Format("StSpaceLow", low.Name, Size(low.Free));
+    }
+
+    public void RefreshLanguage()
+    {
+        if (Busy || Scopes.Count == 0) return;
+        Load();
+        if (report is not null) Describe();
+    }
+    private void Describe()
+    {
+        Fill();
+        Summary = Text.Format("StFound", Size(report!.ScannedBytes), report.ScannedFiles, report.LargeFiles.Count, Size(report.Duplicates.Sum(g => g.Wasted)));
+        Status = Summary + (report.Skipped > 0 ? " " + Text.Format("StSkipped", report.Skipped) : "");
     }
 
     public async Task ScanAsync()
@@ -170,10 +191,7 @@ public sealed partial class StorageViewModel(StorageScanner scanner, IFileRecycl
         try
         {
             report = await scanner.ScanAsync(scopePaths[ScopeIndex], Work.Progress(), cts.Token);
-            HasReport = true; Fill();
-            var wasted = report.Duplicates.Sum(g => g.Wasted);
-            Summary = Text.Format("StFound", Size(report.ScannedBytes), report.ScannedFiles, report.LargeFiles.Count, Size(wasted));
-            Status = Summary + (report.Skipped > 0 ? " " + Text.Format("StSkipped", report.Skipped) : "");
+            HasReport = true; Describe();
             Work.Finish(Text["StDone"]);
         }
         catch (OperationCanceledException) { Status = Text["ClCancelled"]; Work.Fail(); }

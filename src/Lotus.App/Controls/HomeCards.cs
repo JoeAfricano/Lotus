@@ -1,6 +1,7 @@
 using System.Numerics;
 using Lotus.Core;
 using Lotus.Core.Games;
+using Lotus.Core.Themes;
 using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -26,15 +27,32 @@ public sealed partial class ContinueCard : UserControl
     public bool Tight { get => tight; set { tight = value; if (heroText is not null) heroText.Margin = TextMargin(); } }
     private bool tight;
     private StackPanel? heroText;
-    private Thickness TextMargin() => Bleed ? new Thickness(40, 0, 40, tight ? 28 : 64) : new Thickness(32, 0, 32, 28);
+    // Where the page's content starts, from the edge of the art: words and cards share the same line at any window width.
+    public double Edge { get => edge; set { if (edge == value) return; edge = value; if (heroText is not null) heroText.Margin = TextMargin(); if (hello is not null) hello.Margin = HelloMargin(); if (poster is not null) poster.Margin = PosterMargin(); } }
+    private double edge = 32;
+    private TextBlock? hello;
+    private Thickness HelloMargin() => new(edge, 28, edge, 0);
+    private Thickness TextMargin() => Bleed ? new Thickness(edge, 0, edge, tight ? 28 : 104) : new Thickness(32, 0, 32, 28);
     public ContinueCard()
     {
-        Content = root; root.Background = (Brush)Application.Current.Resources["HeroBrush"]; RequestedTheme = ElementTheme.Dark; // photo hero: white text and dark buttons in both themes
+        // Under the words: the Lotus art, then the game's pictures. They stay when the words are drawn again.
+        host.Background = (Brush)Application.Current.Resources["HeroBrush"];
+        lotus.Source = new BitmapImage(new Uri(System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "Concept", "lotus-ambient.png"))) { DecodePixelWidth = 1400 };
+        host.Children.Add(lotus); host.Children.Add(stage); host.Children.Add(root);
+        stage.Shown += () => lotus.Visibility = Visibility.Collapsed;
+        stage.Failed += ShowCover;
+        WhileShown.Hook(this, () =>
+        {
+            // The store did not answer last time (no internet at startup): ask again on a later visit.
+            if (coverShown && DateTime.UtcNow - askedAt > TimeSpan.FromMinutes(5) && shown is { } vm) { picturesOf = drawn = null; Show(vm); }
+            StartSlides();
+        }, StopSlides);
+        Content = host; RequestedTheme = ElementTheme.Dark; // photo hero: white text and dark buttons in both themes
         // The art's slow push-in (Drift, up to 8%) is a compositor scale that ignores layout bounds: without a
         // clip the photo spills past the hero (Home's edge-to-edge hero has no rounded corners to clip it).
         // A note written elsewhere (diary, end-of-session notice, player panel) shows up here right away.
         WhileShown.Hook(this, () => { if (MainWindow.Shell?.Resume is { } n) n.Changed += OnNotes; }, () => { if (MainWindow.Shell?.Resume is { } n) n.Changed -= OnNotes; });
-        root.SizeChanged += (_, e) => root.Clip = new RectangleGeometry { Rect = new Windows.Foundation.Rect(0, 0, e.NewSize.Width, e.NewSize.Height) };
+        host.SizeChanged += (_, e) => host.Clip = new RectangleGeometry { Rect = new Windows.Foundation.Rect(0, 0, e.NewSize.Width, e.NewSize.Height) };
     }
 
     public void Show(SectionViewModel vm)
@@ -44,60 +62,49 @@ public sealed partial class ContinueCard : UserControl
         var game = games?.LastPlayed();
         // Home is kept between visits and calls this on every visit: redrawing decodes the art again (~20 MB of native
         // memory each time that the GC never got back). Draw again only when what the card shows has changed.
-        var drawing = string.Join("|", game?.Id, game?.LastPlayed, game?.CoverPath, game is null ? null : MainWindow.Shell?.Resume.Get(Lotus.Core.Diary.DiaryGames.KeyFor(game)), Greeting, ActualWidth is > 0 and < 760, t.Language);
+        var drawing = string.Join("|", game?.Id, game?.LastPlayed, game?.CoverPath, game is null ? null : MainWindow.Shell?.Resume.Get(Lotus.Core.Diary.DiaryGames.KeyFor(game)), Greeting, ActualWidth is > 0 and < 760, t.Language, Application.Current.Resources["WindowBrush"] is SolidColorBrush w ? w.Color.ToString() : "");
         if (drawing == drawn && root.Children.Count > 0) return;
         drawn = drawing;
-        root.Children.Clear();
-        // Art: Steam hero when the game is from Steam, otherwise its cover.
-        var url = game is { Store: GameStores.Steam } ? Lotus.Core.Catalog.CatalogText.Hero(game.Id) : game?.CoverPath;
-        // Lotus art (design package) under the game art: shown when there is no game, no art or the art fails.
-        var lotus = new Image { Stretch = Stretch.UniformToFill, Source = new BitmapImage(new Uri(System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "Concept", "lotus-ambient.png"))) { DecodePixelWidth = 1400 } };
-        root.Children.Add(lotus);
-        if (url is not null && Uri.TryCreate(url, UriKind.RelativeOrAbsolute, out var uri) && (uri.IsAbsoluteUri || File.Exists(url)))
-        {
-            var img = new Image { Stretch = Stretch.UniformToFill, Opacity = 0, Source = new BitmapImage(uri.IsAbsoluteUri ? uri : new Uri(System.IO.Path.GetFullPath(url))) { DecodePixelWidth = Compact || game is not { Store: GameStores.Steam } ? 640 : 1280 } }; // the wide Steam hero spans ~1200 px on Home: at 640 it looked soft (covers are ~600 px anyway)
-            ((BitmapImage)img.Source).ImageOpened += (_, _) => { HomeMotion.Fade(img, 1, 600); HomeMotion.Drift(img); lotus.Visibility = Visibility.Collapsed; };
-            ((BitmapImage)img.Source).ImageFailed += (_, _) => img.Visibility = Visibility.Collapsed;
-            root.Children.Add(img);
-        }
-        root.CornerRadius = new CornerRadius(Bleed ? 0 : 16);
-        root.Children.Add(new Rectangle { Fill = HomeMotion.Gradient(new(0, 0), new(1, 0), (0, Color.FromArgb(0xF2, 18, 9, 15)), (0.38, Color.FromArgb(0xB3, 18, 9, 15)), (0.62, Color.FromArgb(0x1A, 18, 9, 15)), (1, Color.FromArgb(Bleed ? (byte)0x8C : (byte)0x33, 18, 9, 15))) }); // dark behind the text, the art bright in the middle
+        root.Children.Clear(); hello = null;
+        root.CornerRadius = host.CornerRadius = new CornerRadius(Bleed ? 0 : 16);
+        root.Children.Add(new Rectangle { Fill = HomeMotion.Gradient(new(0, 0), new(1, 0), (0, Color.FromArgb(0xF2, 18, 9, 15)), (0.4, Color.FromArgb(0xB3, 18, 9, 15)), (0.72, Color.FromArgb(0x26, 18, 9, 15)), (1, Color.FromArgb(0x1A, 18, 9, 15))) }); // dark behind the text, the picture clear on the right
         // Bleed: the art melts into the page background instead of ending on a hard edge.
         var page = PageColor(); // Home paints this same solid color behind the page, so the fade has no edge
-        root.Children.Add(new Rectangle { Fill = Bleed
-            ? HomeMotion.Gradient(new(0, 0), new(0, 1), (0.45, Color.FromArgb(0, page.R, page.G, page.B)), (0.8, Color.FromArgb((byte)(page.A * 0.85), page.R, page.G, page.B)), (1, page))
-            : HomeMotion.Gradient(new(0, 0), new(0, 1), (0.5, Color.FromArgb(0, 18, 9, 15)), (1, Color.FromArgb(0xB3, 18, 9, 15))) });
+        var fade = new Rectangle();
+        root.Children.Add(fade);
+        fade.Fill = Bleed
+            ? Fade(page)
+            : HomeMotion.Gradient(new(0, 0), new(0, 1), (0.5, Color.FromArgb(0, 18, 9, 15)), (1, Color.FromArgb(0xB3, 18, 9, 15)));
         if (Bleed && !string.IsNullOrWhiteSpace(Greeting))
-            root.Children.Add(new TextBlock { Text = Greeting, FontSize = 20, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Margin = new Thickness(40, 28, 40, 0), VerticalAlignment = VerticalAlignment.Top, HorizontalAlignment = HorizontalAlignment.Left, Foreground = new SolidColorBrush(Color.FromArgb(0xF2, 255, 244, 248)) });
+            root.Children.Add(hello = new TextBlock { Text = Greeting, FontSize = 20, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Margin = HelloMargin(), VerticalAlignment = VerticalAlignment.Top, HorizontalAlignment = HorizontalAlignment.Left, Foreground = new SolidColorBrush(Color.FromArgb(0xF2, 255, 244, 248)) });
 
-        var text = heroText = new StackPanel { Spacing = Compact ? 8 : 12, VerticalAlignment = VerticalAlignment.Bottom, Margin = TextMargin(), MaxWidth = 560, HorizontalAlignment = HorizontalAlignment.Left };
+        var text = heroText = new StackPanel { Spacing = Compact ? 8 : 12, VerticalAlignment = VerticalAlignment.Bottom, Margin = TextMargin(), MaxWidth = 820, HorizontalAlignment = HorizontalAlignment.Left };
         var eyebrowRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10 };
-        eyebrowRow.Children.Add(new Rectangle { Width = 24, Height = 2, VerticalAlignment = VerticalAlignment.Center, Fill = new SolidColorBrush(Color.FromArgb(255, 0xF5, 0x8B, 0xB7)) });
+        var ink = new SolidColorBrush(Color.FromArgb(255, 0xF5, 0x8B, 0xB7)); // takes the color of the game's art
+        eyebrowRow.Children.Add(new Rectangle { Width = 24, Height = 2, VerticalAlignment = VerticalAlignment.Center, Fill = ink });
         var eyebrowText = t[game is null ? "HcEmptyEyebrow" : Compact ? "GmSpotlight" : "HcEyebrow"].ToUpperInvariant();
         if (Compact && game?.LastPlayed is not null) eyebrowText += " · " + When(t, game.LastPlayed).ToUpperInvariant();
-        eyebrowRow.Children.Add(new TextBlock { Text = eyebrowText, FontSize = 12, CharacterSpacing = 160, FontWeight = Microsoft.UI.Text.FontWeights.Bold, Foreground = new SolidColorBrush(Color.FromArgb(255, 0xF5, 0x8B, 0xB7)) }); // rose eyebrow on the dark photo
+        eyebrowRow.Children.Add(new TextBlock { Text = eyebrowText, FontSize = 12, CharacterSpacing = 160, FontWeight = Microsoft.UI.Text.FontWeights.Bold, Foreground = ink }); // rose eyebrow on the dark photo
         text.Children.Add(eyebrowRow);
-        var big = Compact ? 44 : ActualWidth is > 0 and < 760 ? 48 : 72;
-        var title = new TextBlock { Text = game?.Name ?? t["HcEmptyTitle"], FontSize = big, LineHeight = big + 4, LineStackingStrategy = LineStackingStrategy.BlockLineHeight, CharacterSpacing = -30, FontWeight = Microsoft.UI.Text.FontWeights.Bold, TextWrapping = TextWrapping.Wrap, MaxLines = 2, TextTrimming = TextTrimming.CharacterEllipsis, Foreground = new SolidColorBrush(Colors.White) };
+        // The whole name always fits: long names get a smaller size, never "...".
+        var name = game?.Name ?? t["HcEmptyTitle"];
+        var big = Compact ? (name.Length > 30 ? 34 : 44) : (name.Length switch { <= 16 => 76, <= 30 => 60, <= 48 => 48, _ => 40 }) * (ActualWidth is > 0 and < 760 ? 0.68 : 1);
+        var title = new TextBlock { Text = name, FontSize = big, LineHeight = big + 4, LineStackingStrategy = LineStackingStrategy.BlockLineHeight, CharacterSpacing = -30, FontWeight = Microsoft.UI.Text.FontWeights.Bold, TextWrapping = TextWrapping.Wrap, MaxLines = 3, TextTrimming = TextTrimming.CharacterEllipsis, Foreground = new SolidColorBrush(Colors.White) };
         title.IsTextTrimmedChanged += (_, _) => ToolTipService.SetToolTip(title, title.IsTextTrimmed ? title.Text : null); // full name on hover only when cut
         text.Children.Add(title);
         // "Onde você parou": the player's own note for this game replaces the tagline (no empty space without a note).
         var note = game is null ? null : MainWindow.Shell?.Resume.Get(Lotus.Core.Diary.DiaryGames.KeyFor(game));
         if (Compact) { }
         else if (note is not null) text.Children.Add(ResumeBlock(t, note));
-        else text.Children.Add(new TextBlock { Text = game is null ? t["HcEmptyBody"] : t["HcTagline"], FontSize = 18, TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(Color.FromArgb(0xE6, 255, 240, 246)) });
-        if (game is not null && !Compact) // when it was last played, as a small pill (hidden when unknown)
-        {
-            var when = When(t, game.LastPlayed);
-            if (game.LastPlayed is not null)
-                text.Children.Add(new Border { CornerRadius = new CornerRadius(12), Padding = new Thickness(12, 4, 12, 4), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 4, 0, 0),
-                    Background = new SolidColorBrush(Color.FromArgb(0x59, 0x6B, 0x22, 0x46)), BorderBrush = new SolidColorBrush(Color.FromArgb(0x66, 0xF5, 0x8B, 0xB7)), BorderThickness = new Thickness(1),
-                    Child = new TextBlock { Text = when, FontSize = 12, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Foreground = new SolidColorBrush(Color.FromArgb(255, 0xF8, 0xD6, 0xE5)) } });
-        }
+        else if (game is null) text.Children.Add(new TextBlock { Text = t["HcEmptyBody"], FontSize = 18, TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(Color.FromArgb(0xE6, 255, 240, 246)) });
+        if (game is { LastPlayed: not null } && !Compact) // when it was last played and for how long (only what is known)
+            text.Children.Add(new TextBlock { Text = When(t, game.LastPlayed) + (GameCard.HoursOf?.Invoke(game) is { } hours ? "  ·  " + hours : ""), FontSize = 17, Foreground = new SolidColorBrush(Color.FromArgb(0xE6, 255, 240, 246)) });
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, Margin = new Thickness(0, Compact ? 4 : 10, 0, 0) };
+        Button? play = null;
         if (game is not null && games is not null)
         {
             buttons.Children.Add(HomeMotion.Big(HomeMotion.Button(t[note is null || Compact ? "GiPlay" : "RnContinue"], "", primary: true, () => { UiSound.Play(UiSound.Cue.Open); games.Play(game); }), primary: true));
+            if (game.CanLaunch || Compact) play = (Button)buttons.Children[0];
             var details = HomeMotion.Button(t["GiDetails"], "", primary: false, () => DetailsRequested?.Invoke(this, game)); HomeMotion.Big(details, primary: false); HomeMotion.OnPhoto(details); Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(details, "continue-details"); buttons.Children.Add(details);
             if (note is not null && !Compact)
             {
@@ -113,6 +120,108 @@ public sealed partial class ContinueCard : UserControl
         text.Children.Add(buttons);
         root.Children.Add(text);
         HomeMotion.Rise(text);
+        if (picturesOf != (game?.Key ?? "")) finding = FindPicturesAsync(game);
+        if (game is not null) _ = WearAsync(drawing, finding, game.CoverPath, ink, play, fade);
+        else if (Bleed) PageChanged?.Invoke(this, page);
+    }
+    private static LinearGradientBrush Fade(Color page) => ThemePalette.Element == ElementTheme.Light
+        // Light page: the pale color starts under the words and buttons, which stay on the dark photo.
+        ? HomeMotion.Gradient(new(0, 0), new(0, 1), (0.82, Color.FromArgb(0, page.R, page.G, page.B)), (0.95, Color.FromArgb(0xD9, page.R, page.G, page.B)), (1, page))
+        : HomeMotion.Gradient(new(0, 0), new(0, 1), (0.4, Color.FromArgb(0, page.R, page.G, page.B)), (0.78, Color.FromArgb(0xD9, page.R, page.G, page.B)), (1, page));
+    // ---- The game's pictures behind the words ----
+    // Its wide key art, then the screenshots the Game list shows, one at a time (the next is loaded only when its turn
+    // comes and the last one is freed). They stop when Home is off screen, Lotus is not in front or motion is reduced.
+    private readonly Grid host = new();
+    private readonly Image lotus = new() { Stretch = Stretch.UniformToFill };
+    private readonly ArtStage stage = new() { Full = true, FadeMs = 900 };
+    private static readonly TimeSpan SlideTime = TimeSpan.FromSeconds(10);
+    private string? picturesOf; // the game whose pictures are on stage
+    private Task<string?> finding = Task.FromResult<string?>(null); // its first picture, which gives the page its color
+    private IReadOnlyList<string> slides = [];
+    private int slide;
+    private bool coverShown;
+    private DateTime askedAt;
+    private Image? poster;
+    private Microsoft.UI.Dispatching.DispatcherQueueTimer? slideTimer;
+
+    private async Task<string?> FindPicturesAsync(GameEntry? game)
+    {
+        var key = picturesOf = game?.Key ?? ""; askedAt = DateTime.UtcNow;
+        StopSlides(); slides = []; slide = 0; coverShown = false; stage.SoftPixels = 0;
+        if (poster is not null) { host.Children.Remove(poster); poster = null; }
+        if (game is null) { lotus.Visibility = Visibility.Visible; stage.Show(null, false); return null; }
+        IReadOnlyList<string> found = [];
+        try
+        {
+            if (MainWindow.Shell?.Catalog is { } catalog)
+                found = await Task.Run(async () => await Lotus.Core.Catalog.GamePictures.FindAsync(catalog, game, await Lotus.Infrastructure.Games.StoreArt.BannerAsync(game.Key, game.Store == GameStores.Steam ? game.Id : null)));
+        }
+        catch (Exception ex) { Serilog.Log.Warning(ex, "Home pictures"); }
+        if (picturesOf != key) return null; // another game took the page meanwhile
+        slides = found;
+        if (slides.Count == 0) { ShowCover(); return null; }
+        slide = Motion.Enabled ? 0 : DateTime.Today.DayOfYear % slides.Count; // reduced motion: one picture a day, still
+        stage.SetDrifting(!Compact && Motion.Active);
+        ShowSlide();
+        StartSlides();
+        return slides[slide];
+    }
+    private void ShowSlide() => stage.Show(slides[slide], Motion.Enabled, [.. slides.Skip(slide + 1), .. slides.Take(slide)]);
+
+    // No big picture anywhere: the cover is small, so it is never stretched. A soft wash of its colors fills the
+    // background and the cover itself stands on the right at its real size.
+    private void ShowCover()
+    {
+        if (coverShown) return;
+        coverShown = true; StopSlides(); slides = [];
+        if (shown?.Games?.LastPlayed()?.CoverPath is not { Length: > 0 } cover) { lotus.Visibility = Visibility.Visible; return; }
+        stage.SoftPixels = 96; stage.Show(cover, Motion.Enabled);
+        if (Compact || !Uri.TryCreate(cover, UriKind.Absolute, out var uri)) return;
+        poster = new Image { Width = 230, Height = 345, Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = PosterMargin(), IsHitTestVisible = false, Source = new BitmapImage(uri) { DecodePixelWidth = 460 } };
+        poster.Visibility = ActualWidth is > 0 and < 1000 ? Visibility.Collapsed : Visibility.Visible; // narrow: the words need the room
+        host.Children.Add(poster);
+    }
+    private Thickness PosterMargin() => new(0, 60, edge + 24, 0);
+
+    private void StartSlides()
+    {
+        StopSlides();
+        if (Compact || slides.Count < 2 || !Motion.Enabled || !IsLoaded) return;
+        slideTimer = DispatcherQueue.CreateTimer(); slideTimer.Interval = SlideTime; slideTimer.Tick += OnSlide; slideTimer.Start();
+    }
+    private void StopSlides()
+    {
+        if (slideTimer is null) return;
+        slideTimer.Stop(); slideTimer.Tick -= OnSlide; slideTimer = null;
+    }
+    private void OnSlide(Microsoft.UI.Dispatching.DispatcherQueueTimer sender, object args)
+    {
+        if (MainWindow.Shell?.InFront != true || slides.Count < 2) return;
+        slide = (slide + 1) % slides.Count;
+        ShowSlide();
+    }
+
+    // The page wears the color of the game's art: the eyebrow, Jogar and (on Home) the background behind everything.
+    // Grey or missing art keeps the theme's colors; high contrast is never touched.
+    public event EventHandler<Color>? PageChanged;
+    private async Task WearAsync(string drawing, Task<string?> picture, string? cover, SolidColorBrush ink, Button? play, Rectangle fade)
+    {
+        try
+        {
+            if (!ArtColor.Allowed) return;
+            var art = await picture;
+            var color = await ArtColor.OfAsync(art) ?? (cover != art ? await ArtColor.OfAsync(cover) : null);
+            if (drawing != drawn) return; // another game is on screen by now
+            if (color is not { } c) { if (Bleed) PageChanged?.Invoke(this, PageColor()); return; }
+            ink.Color = ArtPalette.OnArt(c).ToColor();
+            if (play is not null) ArtColor.Dress(play, c);
+            if (!Bleed) return;
+            var text = ((SolidColorBrush)Application.Current.Resources["MainTextBrush"]).Color.ToTheme();
+            var page = ArtPalette.Page(c, PageColor().ToTheme(), text, ThemePalette.Element == ElementTheme.Light).ToColor();
+            fade.Fill = Fade(page);
+            PageChanged?.Invoke(this, page);
+        }
+        catch (Exception ex) { Serilog.Log.Warning(ex, "Art color on Home"); }
     }
 
     // The opaque page color under Home (the theme canvas); SectionPage uses it as Home's background.
@@ -145,6 +254,12 @@ public sealed partial class ContinueCard : UserControl
         flyout.ShowAt(anchor);
     }
 
+    // "hoje", "ontem", "há 3 dias" for the middle of a sentence.
+    public static string Ago(ITextCatalog t, DateTimeOffset at)
+    {
+        var days = (DateTimeOffset.Now.Date - at.ToLocalTime().Date).Days;
+        return days <= 0 ? t["HsToday"] : days == 1 ? t["HsYesterday"] : t.Format("HsDaysAgo", days);
+    }
     private static string When(ITextCatalog t, DateTimeOffset? at)
     {
         if (at is not { } d) return t["HcNeverDate"];
@@ -158,22 +273,15 @@ public sealed partial class ReadinessCard : UserControl
 {
     private readonly Border card;
     private readonly Microsoft.UI.Xaml.Shapes.Path arc = new() { StrokeThickness = Stroke - 2, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round };
-    private readonly Microsoft.UI.Xaml.Shapes.Path still = new() { StrokeThickness = Stroke - 2, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, IsHitTestVisible = false }; // under the arc, shapes the glow
-    private readonly Grid arcGlow = new() { IsHitTestVisible = false }; // hosts the composition glow under the arc
     private readonly RadialGradientBrush glow = new();
     private readonly Ellipse tip = new() { Width = 12, Height = 12, Fill = new SolidColorBrush(Color.FromArgb(255, 255, 250, 252)) };
     private readonly Ellipse tipHalo = new() { Width = 30, Height = 30 };
-    private Microsoft.UI.Composition.DropShadow? arcShadow;
     private int colorState = -1; private Color colorKey;
     private readonly TextBlock score = new() { FontSize = 76, FontWeight = Microsoft.UI.Text.FontWeights.Black, CharacterSpacing = -40, HorizontalAlignment = HorizontalAlignment.Center, LineHeight = 74, LineStackingStrategy = LineStackingStrategy.BlockLineHeight };
     private readonly TextBlock eyebrow = new() { FontSize = 12, CharacterSpacing = 160, FontWeight = Microsoft.UI.Text.FontWeights.Bold };
     private readonly TextBlock headline = new() { FontSize = 14, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.NoWrap };
-    // State pill under the ring: icon + one short line, tinted by the state (ready / almost / needs attention).
-    private readonly FontIcon pillIcon = new() { FontSize = 13, VerticalAlignment = VerticalAlignment.Center };
-    private readonly Border pill = new() { CornerRadius = new CornerRadius(14), Padding = new Thickness(12, 5, 14, 5), BorderThickness = new Thickness(1), HorizontalAlignment = HorizontalAlignment.Center };
     private int pillState = -1;
     private readonly TextBlock advice = new() { FontSize = 14, TextWrapping = TextWrapping.Wrap };
-    private readonly StackPanel factRows = new() { Spacing = 10 };
     private readonly TextBlock facts = new() { FontSize = 12, TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock summary = new() { FontSize = 11.5, TextWrapping = TextWrapping.Wrap };
     private readonly Button action = new();
@@ -184,39 +292,32 @@ public sealed partial class ReadinessCard : UserControl
     public event EventHandler<string>? NavigateRequested;
     private const double Ring = 196, Stroke = 14;
 
-    // Visual 3.0: the readiness number is the centerpiece of Home — a big glowing ring on a dark glass card
-    // that floats over the game art, with the live facts behind the score as short rows under it.
+    // Visual 3.0: the readiness number is the centerpiece of Home — a big ring in the state's color
+    // beside one short sentence and what to do. It follows the theme.
     public ReadinessCard()
     {
-        RequestedTheme = ElementTheme.Dark; // it sits on the photo hero in every theme
         var res = Application.Current.Resources;
-        var rose = res["RoseBrush"] is SolidColorBrush rb ? rb.Color : Color.FromArgb(255, 0xF2, 0x7B, 0xA8);
-        var gold = res["GoldBrush"] is SolidColorBrush gb ? gb.Color : Color.FromArgb(255, 0xEE, 0xC1, 0xA8);
-        var accent = res["AccentFillColorDefaultBrush"] is SolidColorBrush ab ? ab.Color : Color.FromArgb(255, 0xD6, 0x30, 0x6F);
-        advice.Foreground = facts.Foreground = summary.Foreground = new SolidColorBrush(Color.FromArgb(255, 0xC9, 0xB6, 0xC0));
-        // Premium ring (visual 3.0): thin translucent track, the arc in the theme's gradient with a soft glow (composition
-        // shadow, GPU), a bright dot at its tip and a radial glow behind the number. Colors follow the theme and the state.
+        advice.Foreground = facts.Foreground = summary.Foreground = (Brush)res["MutedBrush"];
+        // Premium ring (visual 3.0): thin translucent track, the arc in the state's gradient, a bright dot at its tip and a radial glow behind the number. Colors follow the theme and the state.
         var ring = new Grid { Width = Ring, Height = Ring, HorizontalAlignment = HorizontalAlignment.Center };
         glow.GradientStops.Add(new GradientStop { Offset = 0 }); glow.GradientStops.Add(new GradientStop { Offset = 1 });
         ring.Children.Add(new Ellipse { Fill = glow, Margin = new Thickness(14) });
-        ring.Children.Add(new Ellipse { Stroke = new SolidColorBrush(Color.FromArgb(0x24, 255, 255, 255)), StrokeThickness = Stroke - 4, Margin = new Thickness(2) });
-        ring.Children.Add(arcGlow);
-        ring.Children.Add(still);
+        ring.Children.Add(new Ellipse { Stroke = (Brush)res["SubtleBrush"], StrokeThickness = Stroke - 4, Margin = new Thickness(2) });
         ring.Children.Add(arc);
         var tipLayer = new Canvas { Width = Ring, Height = Ring, IsHitTestVisible = false };
         tipLayer.Children.Add(tipHalo); tipLayer.Children.Add(tip);
         ring.Children.Add(tipLayer);
         var center = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center, Spacing = 2 };
         center.Children.Add(score);
-        var pillRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 }; pillRow.Children.Add(pillIcon); pillRow.Children.Add(headline); pill.Child = pillRow;
         ring.Children.Add(center);
-        arcGlow.Loaded += (_, _) => SetUpGlow();
-        ApplyColors(0);        eyebrow.Foreground = new SolidColorBrush(gold);
-        action.Style = (Style)res["PrimaryButtonStyle"]; action.HorizontalAlignment = HorizontalAlignment.Stretch; action.MinHeight = 44;
+        ApplyColors(0);
+        eyebrow.Foreground = (Brush)res["MutedBrush"];
+        action.Style = (Style)res["SoftButtonStyle"]; action.HorizontalAlignment = HorizontalAlignment.Left; action.MinHeight = 40; // one main button on Home: Jogar
         action.Click += (_, _) => NavigateRequested?.Invoke(this, target);
         // The ring sits in a Viewbox so the compact layout (narrow window) can shrink it whole, text included.
         ringBox = new Viewbox { Child = ring, Width = Ring, Height = Ring, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top };
-        details.Children.Add(pill); details.Children.Add(advice); details.Children.Add(factRows); details.Children.Add(action);
+        headline.FontSize = 22; headline.FontWeight = Microsoft.UI.Text.FontWeights.Bold; headline.TextWrapping = TextWrapping.Wrap;
+        details.Children.Add(headline); details.Children.Add(advice); details.Children.Add(facts); details.Children.Add(action);
         body.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); body.ColumnDefinitions.Add(new ColumnDefinition());
         body.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); body.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); body.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         body.Children.Add(eyebrow); body.Children.Add(ringBox); body.Children.Add(details);
@@ -224,7 +325,7 @@ public sealed partial class ReadinessCard : UserControl
         card = new Border
         {
             Padding = new Thickness(24), CornerRadius = new CornerRadius(22), BorderThickness = new Thickness(1), Child = body,
-            Background = new SolidColorBrush(Color.FromArgb(0xD1, 0x16, 0x0A, 0x13)), BorderBrush = new SolidColorBrush(Color.FromArgb(0x29, 0xFF, 0xE4, 0xEE)),
+            Background = (Brush)res["CardBrush"], BorderBrush = (Brush)res["CardBorderBrush"],
         };
         Motion.SetHover(card, 1.01);
         Content = card;
@@ -232,26 +333,14 @@ public sealed partial class ReadinessCard : UserControl
     }
 
     private readonly Grid body = new() { RowSpacing = 16, ColumnSpacing = 20 };
-    private readonly StackPanel details = new() { Spacing = 14, VerticalAlignment = VerticalAlignment.Center };
+    private readonly StackPanel details = new() { Spacing = 8, VerticalAlignment = VerticalAlignment.Center };
     private readonly Viewbox ringBox;
-    // Compact: a smaller ring beside the facts (narrow window, card under the hero); otherwise the ring on top.
+    // The ring stays beside the words; a narrow window only makes it smaller.
     public void SetCompact(bool compact)
     {
-        ringBox.Width = ringBox.Height = compact ? 132 : Ring;
-        pill.Visibility = compact ? Visibility.Collapsed : Visibility.Visible; // the advice beside the small ring says it
-        Grid.SetColumnSpan(eyebrow, 2);
-        Grid.SetRow(ringBox, 1); Grid.SetColumn(ringBox, 0); Grid.SetColumnSpan(ringBox, compact ? 1 : 2);
-        Grid.SetRow(details, compact ? 1 : 2); Grid.SetColumn(details, compact ? 1 : 0); Grid.SetColumnSpan(details, compact ? 1 : 2);
-    }
-
-    // One live fact as a row: a status dot (green / amber) and the text.
-    private static FrameworkElement FactRow(string text, bool warn)
-    {
-        var color = warn ? Color.FromArgb(255, 0xF0, 0xC2, 0x7D) : Color.FromArgb(255, 0x7F, 0xD1, 0xA8);
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
-        row.Children.Add(new Ellipse { Width = 10, Height = 10, Fill = new SolidColorBrush(color), VerticalAlignment = VerticalAlignment.Center });
-        row.Children.Add(new TextBlock { Text = text, FontSize = 14, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center });
-        return row;
+        ringBox.Width = ringBox.Height = compact ? 112 : 148;
+        Grid.SetColumnSpan(eyebrow, 2); Grid.SetRow(ringBox, 1); Grid.SetRow(details, 1); Grid.SetColumn(details, 1);
+        ringBox.VerticalAlignment = VerticalAlignment.Center;
     }
 
     public async void Attach(SectionViewModel model)
@@ -291,12 +380,7 @@ public sealed partial class ReadinessCard : UserControl
         headline.Text = t[state switch { 0 => "RdPillReady", 1 => "RdPillAlmost", _ => "RdPillAttention" }];
         if (state == pillState) return;
         pillState = state;
-        var c = state switch { 0 => Color.FromArgb(255, 0x7F, 0xD1, 0xA8), 1 => Color.FromArgb(255, 0xF0, 0xC2, 0x7D), _ => Color.FromArgb(255, 0xF2, 0x7B, 0xA8) };
-        pillIcon.Glyph = state == 0 ? "" : state == 1 ? "" : "";
-        pillIcon.Foreground = headline.Foreground = new SolidColorBrush(c);
-        pill.Background = new SolidColorBrush(Color.FromArgb(0x24, c.R, c.G, c.B));
-        pill.BorderBrush = new SolidColorBrush(Color.FromArgb(0x59, c.R, c.G, c.B));
-        pill.Opacity = 0; HomeMotion.Fade(pill, 1, 260);
+        headline.Foreground = (Brush)Application.Current.Resources[state switch { 0 => "SuccessBrush", 1 => "WarningBrush", _ => "ErrorBrush" }];
     }
 
     private void Render()
@@ -320,18 +404,13 @@ public sealed partial class ReadinessCard : UserControl
             ReadinessIssue.Cpu => (t["RdCpu"], "performance", t["RdSeeLive"]),
             ReadinessIssue.GpuHot => (t["RdGpuHot"], "performance", t["RdSeeLive"]),
             ReadinessIssue.Disk => (t["RdDisk"], "tools", t["RdCleanDisk"]),
-            _ => (t["RdAllClear"], "optimize", t["GdEdit"]),
+            _ => (t["RdAllClear"], "tools:checkup", t["RdDetails"]),
         };
         var parts = new List<string>();
         if (r.MemoryPercent is { } mem) parts.Add(t.Format("RdFactMem", Math.Round(mem)));
         if (r.CpuPercent is { } cpu) parts.Add(t.Format("RdFactCpu", Math.Round(cpu)));
         if (r.GpuTemp is { } temp) parts.Add(t.Format("RdFactGpu", Math.Round(temp)));
         facts.Text = parts.Count == 0 ? t["RdWaiting"] : string.Join("   ·   ", parts);
-        factRows.Children.Clear();
-        if (r.MemoryPercent is { } m2) factRows.Children.Add(FactRow(t.Format("RdFactMem", Math.Round(m2)), m2 >= 80));
-        if (r.CpuPercent is { } c2) factRows.Children.Add(FactRow(t.Format("RdFactCpu", Math.Round(c2)), c2 >= 70));
-        if (r.GpuTemp is { } g2) factRows.Children.Add(FactRow(t.Format("RdFactGpu", Math.Round(g2)), g2 >= 80));
-        if (factRows.Children.Count == 0) factRows.Children.Add(new TextBlock { Text = t["RdWaiting"], FontSize = 12, Foreground = advice.Foreground });
         summary.Text = vm.Guided?.ReadySummary ?? "";
         var more = string.Join("\n", new[] { facts.Text, summary.Text }.Where(x => x.Length > 0));
         ToolTipService.SetToolTip(card, more.Length > 0 ? more : null);
@@ -352,11 +431,7 @@ public sealed partial class ReadinessCard : UserControl
             PlaceTip(v / 100);
         }
         Step(0);
-        // The glow is masked by a still copy of the arc: every new shape re-renders that mask and those surfaces were never
-        // given back (~15 MB per Home visit while the arc swept frame by frame; tools\Test-LotusLeak.ps1). The copy changes
-        // at most twice per sweep: down to the shorter arc at the start, to the new arc at the end.
-        if (value < from) still.Data = ArcGeometry(value / 100.0);
-        Motion.Tween(arc, TimeSpan.FromMilliseconds(700), Step, Motion.EaseOutQuart, done: () => still.Data = ArcGeometry(value / 100.0));
+        Motion.Tween(arc, TimeSpan.FromMilliseconds(700), Step, Motion.EaseOutQuart);
     }
     // The bright dot rides the end of the arc.
     private void PlaceTip(double fraction)
@@ -372,38 +447,19 @@ public sealed partial class ReadinessCard : UserControl
     {
         var res = Application.Current.Resources;
         var rose = res["RoseBrush"] is SolidColorBrush rb ? rb.Color : Color.FromArgb(255, 0xF2, 0x7B, 0xA8);
-        var gold = res["GoldBrush"] is SolidColorBrush gb ? gb.Color : Color.FromArgb(255, 0xEE, 0xC1, 0xA8);
-        var accent = res["AccentFillColorDefaultBrush"] is SolidColorBrush ab ? ab.Color : Color.FromArgb(255, 0xD6, 0x30, 0x6F);
+        static Color Tone(string key, double k) => Application.Current.Resources[key] is SolidColorBrush b ? Color.FromArgb(255, (byte)(b.Color.R * k), (byte)(b.Color.G * k), (byte)(b.Color.B * k)) : Color.FromArgb(255, 0x7F, 0xD1, 0xA8);
         if (state == colorState && rose == colorKey) return;
         colorState = state; colorKey = rose;
         var (a, b, c) = state switch
         {
-            0 => (accent, rose, gold),
+            0 => (Tone("SuccessBrush", 0.72), Tone("SuccessBrush", 0.88), Tone("SuccessBrush", 1)),
             1 => (Color.FromArgb(255, 0xE0, 0x8A, 0x3C), Color.FromArgb(255, 0xF0, 0xB0, 0x5E), Color.FromArgb(255, 0xF7, 0xD3, 0x8E)),
             _ => (Color.FromArgb(255, 0xC2, 0x18, 0x5B), Color.FromArgb(255, 0xE5, 0x48, 0x7E), Color.FromArgb(255, 0xF2, 0x7B, 0xA8)),
         };
-        arc.Stroke = still.Stroke = HomeMotion.Gradient(new(0, 0), new(1, 1), (0, a), (0.55, b), (1, c));
+        arc.Stroke = HomeMotion.Gradient(new(0, 0), new(1, 1), (0, a), (0.55, b), (1, c));
         glow.GradientStops[0].Color = Color.FromArgb(0x59, b.R, b.G, b.B); glow.GradientStops[1].Color = Color.FromArgb(0, b.R, b.G, b.B);
         tipHalo.Fill = new RadialGradientBrush { GradientStops = { new GradientStop { Color = Color.FromArgb(0xB3, c.R, c.G, c.B), Offset = 0 }, new GradientStop { Color = Color.FromArgb(0, c.R, c.G, c.B), Offset = 1 } } };
-        score.Foreground = HomeMotion.Gradient(new(0, 0), new(0, 1), (0, Color.FromArgb(255, 255, 255, 255)), (1, Blend(c, Colors.White, 0.45)));
-        if (arcShadow is not null) arcShadow.Color = Color.FromArgb(0xCC, b.R, b.G, b.B);
-    }
-    private static Color Blend(Color x, Color y, double k) => Color.FromArgb(255, (byte)(x.R + (y.R - x.R) * k), (byte)(x.G + (y.G - x.G) * k), (byte)(x.B + (y.B - x.B) * k));
-    // The arc's glow: a composition drop shadow masked by the arc itself (drawn by the GPU, no per-frame work).
-    private void SetUpGlow()
-    {
-        if (arcShadow is not null) return;
-        try
-        {
-            var visual = ElementCompositionPreview.GetElementVisual(arcGlow);
-            var compositor = visual.Compositor;
-            arcShadow = compositor.CreateDropShadow();
-            arcShadow.BlurRadius = 18; arcShadow.Mask = still.GetAlphaMask();
-            var sprite = compositor.CreateSpriteVisual(); sprite.Size = new System.Numerics.Vector2((float)Ring, (float)Ring); sprite.Shadow = arcShadow;
-            ElementCompositionPreview.SetElementChildVisual(arcGlow, sprite);
-            colorState = -1; ApplyColors(pillState < 0 ? 0 : pillState);
-        }
-        catch (Exception ex) { Serilog.Log.Warning(ex, "Readiness glow"); }
+        score.Foreground = (Brush)res["MainTextBrush"];
     }
     private static Geometry ArcGeometry(double fraction)
     {

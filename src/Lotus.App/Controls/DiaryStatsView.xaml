@@ -45,7 +45,7 @@
    </StackPanel>
    <ComboBox x:Name="YearBox" Grid.Column="1" VerticalAlignment="Center" MinWidth="110" ItemsSource="{Binding Years}" SelectionChanged="OnYear"
              AutomationProperties.Name="{Binding Text[DyStYear]}" AutomationProperties.AutomationId="diary-stats-year"/>
-   <Button Grid.Column="2" Style="{StaticResource PrimaryButtonStyle}" Click="OnRecap" VerticalAlignment="Center" AutomationProperties.AutomationId="diary-recap">
+   <Button Grid.Column="2" Style="{StaticResource PrimaryButtonStyle}" Click="OnRecap" VerticalAlignment="Center" AutomationProperties.AutomationId="diary-recap" AutomationProperties.Name="{Binding RecapText}">
     <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE734;" FontSize="14"/><TextBlock Text="{Binding RecapText}"/></StackPanel>
    </Button>
   </Grid>

@@ -38,7 +38,7 @@
        <TextBlock Text="{Binding TileStatus}" app:Motion.Settle="True" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" AutomationProperties.AutomationId="tools-checkup-headline"/>
       </StackPanel>
       <StackPanel Grid.Column="2" Spacing="8" VerticalAlignment="Center">
-       <Button Click="OnCheckupRun" IsEnabled="{Binding CanAct}" Style="{StaticResource PrimaryButtonStyle}" MinWidth="150" app:Motion.Press="True" AutomationProperties.AutomationId="tools-checkup-run">
+       <Button Click="OnCheckupRun" IsEnabled="{Binding CanAct}" Style="{StaticResource PrimaryButtonStyle}" MinWidth="150" app:Motion.Press="True" AutomationProperties.AutomationId="tools-checkup-run" AutomationProperties.Name="{Binding RunLabel}">
         <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE768;" FontSize="12"/><TextBlock Text="{Binding RunLabel}"/></StackPanel>
        </Button>
        <Button Content="{Binding Text[CkSeeResult]}" Click="OnCheckupOpen" Visibility="{Binding Done, Converter={StaticResource BooleanVisibility}}" Style="{StaticResource SoftButtonStyle}" MinWidth="150" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="tools-checkup-see"/>
@@ -50,7 +50,7 @@
         <Border CornerRadius="10" Padding="10,3" Background="{ThemeResource SubtleBrush}"><StackPanel Orientation="Horizontal" Spacing="6"><FontIcon Glyph="&#xE73E;" FontSize="11" Foreground="{ThemeResource SuccessBrush}"/><TextBlock Text="{Binding GoodText}" FontSize="12"/></StackPanel></Border>
        </StackPanel>
        <StackPanel Spacing="4" Visibility="{Binding Busy, Converter={StaticResource BooleanVisibility}}">
-        <TextBlock Text="{Binding Step}" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource GoldBrush}" app:Motion.Settle="True"/>
+        <TextBlock Text="{Binding Step}" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource MutedBrush}" app:Motion.Settle="True"/>
         <controls:TaskProgressView State="{Binding Work}" AutomationProperties.AutomationId="tools-checkup-task"/>
        </StackPanel>
       </StackPanel>
@@ -84,7 +84,7 @@
    <Grid x:Name="Panels" ColumnSpacing="16" RowSpacing="16"/>
   </StackPanel>
   <!-- Detail: back to the tiles -->
-  <Button x:Name="BackButton" Click="OnBack" Style="{StaticResource SoftButtonStyle}" Visibility="Collapsed" AutomationProperties.AutomationId="tools-back">
+  <Button x:Name="BackButton" Click="OnBack" Style="{StaticResource SoftButtonStyle}" Visibility="Collapsed" AutomationProperties.AutomationId="tools-back" AutomationProperties.Name="{Binding Text[ToolBack]}">
    <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE72B;" FontSize="13"/><TextBlock Text="{Binding Text[ToolBack]}"/></StackPanel>
   </Button>
   <ContentControl x:Name="ColorCard" Visibility="Collapsed" HorizontalContentAlignment="Stretch"/>
@@ -105,7 +105,7 @@
       </DataTemplate>
      </ItemsControl.ItemTemplate>
     </ItemsControl>
-    <TextBlock Text="{Binding MemoryStatus}" app:Motion.Settle="True" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource GoldBrush}" TextWrapping="Wrap"/>
+    <TextBlock Text="{Binding MemoryStatus}" app:Motion.Settle="True" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource MutedBrush}" TextWrapping="Wrap"/>
     <controls:TaskProgressView State="{Binding MemTask}" AutomationProperties.AutomationId="tools-mem-task"/>
     <StackPanel Orientation="Horizontal" Spacing="8">
      <Button Content="{Binding Text[ToolMemClose]}" Click="OnCloseApps" Style="{StaticResource PrimaryButtonStyle}" AutomationProperties.AutomationId="tools-close-apps"/>
@@ -127,11 +127,11 @@
     <Grid ColumnSpacing="14"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
      <Border Style="{StaticResource IconBadgeStyle}"><FontIcon Glyph="&#xE964;" Style="{StaticResource BadgeIconStyle}"/></Border>
      <StackPanel Grid.Column="1" Spacing="3"><TextBlock Text="{Binding Text[PrTitle]}" FontWeight="SemiBold"/><TextBlock app:Rich.Text="{Binding Text[PrWhat]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
-     <Button Grid.Column="2" Click="OnProcRefresh" IsEnabled="{Binding CanAct}" Style="{StaticResource PrimaryButtonStyle}" VerticalAlignment="Center" AutomationProperties.AutomationId="tools-proc-refresh">
+     <Button Grid.Column="2" Click="OnProcRefresh" IsEnabled="{Binding CanAct}" Style="{StaticResource PrimaryButtonStyle}" VerticalAlignment="Center" AutomationProperties.AutomationId="tools-proc-refresh" AutomationProperties.Name="{Binding Text[PrRefresh]}">
       <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE72C;" FontSize="13"/><TextBlock Text="{Binding Text[PrRefresh]}"/></StackPanel>
      </Button>
     </Grid>
-    <TextBlock Text="{Binding Status}" app:Motion.Settle="True" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource GoldBrush}" TextWrapping="Wrap" Visibility="{Binding Status, Converter={StaticResource PresenceVisibility}}" AutomationProperties.AutomationId="tools-proc-status"/>
+    <TextBlock Text="{Binding Status}" app:Motion.Settle="True" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource MutedBrush}" TextWrapping="Wrap" Visibility="{Binding Status, Converter={StaticResource PresenceVisibility}}" AutomationProperties.AutomationId="tools-proc-status"/>
     <controls:TaskProgressView State="{Binding Work}" AutomationProperties.AutomationId="tools-proc-task"/>
     <CheckBox Content="{Binding Text[PrShowAll]}" IsChecked="{Binding ShowAll, Mode=TwoWay}" AutomationProperties.AutomationId="tools-proc-all"/>
     <Grid ColumnSpacing="12" Padding="12,0"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="80"/><ColumnDefinition Width="64"/><ColumnDefinition Width="150"/><ColumnDefinition Width="36"/><ColumnDefinition Width="36"/></Grid.ColumnDefinitions>
@@ -174,14 +174,15 @@
     <ItemsControl ItemsSource="{Binding Drives}" AutomationProperties.AutomationId="tools-store-drives">
      <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" Style="{StaticResource CaptionStyle}" Margin="0,1"/></DataTemplate></ItemsControl.ItemTemplate>
     </ItemsControl>
+    <TextBlock Text="{Binding Text[StScope]}" FontSize="13" FontWeight="SemiBold" Margin="0,4,0,-6"/>
     <StackPanel Orientation="Horizontal" Spacing="10">
      <ComboBox ItemsSource="{Binding Scopes}" SelectedIndex="{Binding ScopeIndex, Mode=TwoWay}" MinWidth="320" AutomationProperties.AutomationId="tools-store-scope" AutomationProperties.Name="{Binding Text[StScope]}"/>
-     <Button Click="OnStoreScan" IsEnabled="{Binding CanAct}" Style="{StaticResource PrimaryButtonStyle}" AutomationProperties.AutomationId="tools-store-scan">
+     <Button Click="OnStoreScan" IsEnabled="{Binding CanAct}" Style="{StaticResource PrimaryButtonStyle}" AutomationProperties.AutomationId="tools-store-scan" AutomationProperties.Name="{Binding Text[StScan]}">
       <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE721;" FontSize="13"/><TextBlock Text="{Binding Text[StScan]}"/></StackPanel>
      </Button>
      <Button Content="{Binding Text[DlgCancel]}" Click="OnStoreCancel" Visibility="{Binding Busy, Converter={StaticResource BooleanVisibility}}" Style="{StaticResource SoftButtonStyle}" AutomationProperties.AutomationId="tools-store-cancel"/>
     </StackPanel>
-    <TextBlock Text="{Binding Status}" app:Motion.Settle="True" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource GoldBrush}" TextWrapping="Wrap" Visibility="{Binding Status, Converter={StaticResource PresenceVisibility}}" AutomationProperties.AutomationId="tools-store-status"/>
+    <TextBlock Text="{Binding Status}" app:Motion.Settle="True" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource MutedBrush}" TextWrapping="Wrap" Visibility="{Binding Status, Converter={StaticResource PresenceVisibility}}" AutomationProperties.AutomationId="tools-store-status"/>
     <controls:TaskProgressView State="{Binding Work}" AutomationProperties.AutomationId="tools-store-task"/>
     <StackPanel Spacing="10" Visibility="{Binding HasReport, Converter={StaticResource BooleanVisibility}}">
      <ComboBox ItemsSource="{Binding Views}" SelectedIndex="{Binding ViewIndex, Mode=TwoWay}" MinWidth="320" AutomationProperties.AutomationId="tools-store-view"/>
@@ -210,11 +211,11 @@
     <Grid ColumnSpacing="14"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
      <Border Style="{StaticResource IconBadgeStyle}"><FontIcon Glyph="&#xE7E8;" Style="{StaticResource BadgeIconStyle}"/></Border>
      <StackPanel Grid.Column="1" Spacing="3"><TextBlock Text="{Binding Text[SuTitle]}" FontWeight="SemiBold"/><TextBlock app:Rich.Text="{Binding Text[SuWhat]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
-     <Button Grid.Column="2" Click="OnStartupRefresh" IsEnabled="{Binding CanAct}" Style="{StaticResource SoftButtonStyle}" VerticalAlignment="Center" AutomationProperties.AutomationId="tools-startup-refresh">
+     <Button Grid.Column="2" Click="OnStartupRefresh" IsEnabled="{Binding CanAct}" Style="{StaticResource SoftButtonStyle}" VerticalAlignment="Center" AutomationProperties.AutomationId="tools-startup-refresh" AutomationProperties.Name="{Binding Text[ToolRefresh]}">
       <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE72C;" FontSize="13"/><TextBlock Text="{Binding Text[ToolRefresh]}"/></StackPanel>
      </Button>
     </Grid>
-    <TextBlock Text="{Binding Status}" app:Motion.Settle="True" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource GoldBrush}" TextWrapping="Wrap" Visibility="{Binding Status, Converter={StaticResource PresenceVisibility}}" AutomationProperties.AutomationId="tools-startup-status"/>
+    <TextBlock Text="{Binding Status}" app:Motion.Settle="True" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource MutedBrush}" TextWrapping="Wrap" Visibility="{Binding Status, Converter={StaticResource PresenceVisibility}}" AutomationProperties.AutomationId="tools-startup-status"/>
     <controls:TaskProgressView State="{Binding Work}" AutomationProperties.AutomationId="tools-startup-task"/>
     <ItemsControl ItemsSource="{Binding Rows}" AutomationProperties.AutomationId="tools-startup-rows">
      <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="6"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
@@ -240,11 +241,11 @@
     <Grid ColumnSpacing="14"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
      <Border Style="{StaticResource IconBadgeStyle}"><FontIcon Glyph="&#xEDA2;" Style="{StaticResource BadgeIconStyle}"/></Border>
      <StackPanel Grid.Column="1" Spacing="3"><TextBlock Text="{Binding Text[DkTitle]}" FontWeight="SemiBold"/><TextBlock app:Rich.Text="{Binding Text[DkWhat]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
-     <Button Grid.Column="2" Click="OnDiskRefresh" IsEnabled="{Binding CanAct}" Style="{StaticResource SoftButtonStyle}" VerticalAlignment="Center" AutomationProperties.AutomationId="tools-diskhealth-refresh">
+     <Button Grid.Column="2" Click="OnDiskRefresh" IsEnabled="{Binding CanAct}" Style="{StaticResource SoftButtonStyle}" VerticalAlignment="Center" AutomationProperties.AutomationId="tools-diskhealth-refresh" AutomationProperties.Name="{Binding Text[ToolRefresh]}">
       <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE72C;" FontSize="13"/><TextBlock Text="{Binding Text[ToolRefresh]}"/></StackPanel>
      </Button>
     </Grid>
-    <TextBlock Text="{Binding Status}" app:Motion.Settle="True" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource GoldBrush}" TextWrapping="Wrap" Visibility="{Binding Status, Converter={StaticResource PresenceVisibility}}" AutomationProperties.AutomationId="tools-diskhealth-status"/>
+    <TextBlock Text="{Binding Status}" app:Motion.Settle="True" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource MutedBrush}" TextWrapping="Wrap" Visibility="{Binding Status, Converter={StaticResource PresenceVisibility}}" AutomationProperties.AutomationId="tools-diskhealth-status"/>
     <controls:TaskProgressView State="{Binding Work}"/>
     <ItemsControl ItemsSource="{Binding Rows}" AutomationProperties.AutomationId="tools-diskhealth-rows">
      <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="10"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
@@ -266,7 +267,7 @@
        <ItemsControl ItemsSource="{Binding ScanTargets}">
         <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="8"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate><DataTemplate>
-         <Button Click="OnDiskScan" Tag="{Binding Letter}" Style="{StaticResource SoftButtonStyle}"><StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE721;" FontSize="14"/><TextBlock Text="{Binding Label}"/></StackPanel></Button>
+         <Button Click="OnDiskScan" Tag="{Binding Letter}" Style="{StaticResource SoftButtonStyle}" AutomationProperties.Name="{Binding Label}"><StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE721;" FontSize="14"/><TextBlock Text="{Binding Label}"/></StackPanel></Button>
         </DataTemplate></ItemsControl.ItemTemplate>
        </ItemsControl>
       </StackPanel>
@@ -281,11 +282,11 @@
     <Grid ColumnSpacing="14"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
      <Border Style="{StaticResource IconBadgeStyle}"><FontIcon Glyph="&#xE9D9;" Style="{StaticResource BadgeIconStyle}"/></Border>
      <StackPanel Grid.Column="1" Spacing="3"><TextBlock Text="{Binding Headline}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap"/><TextBlock Text="{Binding Status}" Style="{StaticResource CaptionStyle}"/></StackPanel>
-     <Button Grid.Column="2" Click="OnCheckupRun" IsEnabled="{Binding CanAct}" Style="{StaticResource SoftButtonStyle}" VerticalAlignment="Center">
+     <Button Grid.Column="2" Click="OnCheckupRun" IsEnabled="{Binding CanAct}" Style="{StaticResource SoftButtonStyle}" VerticalAlignment="Center" AutomationProperties.Name="{Binding Text[CkRunAgain]}">
       <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE72C;" FontSize="13"/><TextBlock Text="{Binding Text[CkRunAgain]}"/></StackPanel>
      </Button>
     </Grid>
-    <TextBlock Text="{Binding Step}" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource GoldBrush}" Visibility="{Binding Busy, Converter={StaticResource BooleanVisibility}}" app:Motion.Settle="True"/>
+    <TextBlock Text="{Binding Step}" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource MutedBrush}" Visibility="{Binding Busy, Converter={StaticResource BooleanVisibility}}" app:Motion.Settle="True"/>
     <controls:TaskProgressView State="{Binding Work}"/>
     <ItemsControl ItemsSource="{Binding Findings}" AutomationProperties.AutomationId="tools-checkup-findings">
      <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="8"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
@@ -300,7 +301,7 @@
         <FontIcon Glyph="&#xE73E;" FontSize="16" Foreground="{ThemeResource SuccessBrush}" Visibility="{Binding IsGood, Converter={StaticResource BooleanVisibility}}"/>
        </Grid>
        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center"><TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap"/><TextBlock Text="{Binding Detail}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/></StackPanel>
-       <Button Grid.Column="2" Tag="{Binding ToolId}" Click="OnCheckupGo" Style="{StaticResource SoftButtonStyle}" VerticalAlignment="Center" app:Motion.Press="True">
+       <Button Grid.Column="2" Tag="{Binding ToolId}" Click="OnCheckupGo" Style="{StaticResource SoftButtonStyle}" VerticalAlignment="Center" app:Motion.Press="True" AutomationProperties.Name="{Binding DataContext.Text[ToolOpen], ElementName=CheckupCard}">
         <StackPanel Orientation="Horizontal" Spacing="6"><TextBlock Text="{Binding DataContext.Text[ToolOpen], ElementName=CheckupCard}"/><TextBlock Text="→"/></StackPanel>
        </Button>
       </Grid>
@@ -329,7 +330,7 @@
      </StackPanel>
     </Grid>
     <controls:TaskProgressView State="{Binding Work}"/>
-    <TextBlock Text="{Binding Status}" app:Motion.Settle="True" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource GoldBrush}" TextWrapping="Wrap" Visibility="{Binding Status, Converter={StaticResource PresenceVisibility}}"/>
+    <TextBlock Text="{Binding Status}" app:Motion.Settle="True" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource MutedBrush}" TextWrapping="Wrap" Visibility="{Binding Status, Converter={StaticResource PresenceVisibility}}"/>
     <StackPanel Orientation="Horizontal" Spacing="8">
      <Button Content="{Binding RaiseLabel}" Click="OnMonitorRaise" Visibility="{Binding CanRaiseMonitor, Converter={StaticResource BooleanVisibility}}" IsEnabled="{Binding CanAct}" Style="{StaticResource PrimaryButtonStyle}" app:Motion.Press="True" AutomationProperties.AutomationId="tools-monitor-raise"/>
      <Button Content="{Binding Text[MnUndo]}" Click="OnMonitorUndo" Visibility="{Binding CanUndoMonitor, Converter={StaticResource BooleanVisibility}}" IsEnabled="{Binding CanAct}" Style="{StaticResource SoftButtonStyle}" AutomationProperties.AutomationId="tools-monitor-undo"/>
@@ -345,7 +346,7 @@
      <Border Style="{StaticResource IconBadgeStyle}"><FontIcon Glyph="&#xE7FC;" Style="{StaticResource BadgeIconStyle}"/></Border>
      <StackPanel Grid.Column="1" Spacing="3"><TextBlock Text="{Binding Text[GfTitle]}" FontWeight="SemiBold"/><TextBlock app:Rich.Text="{Binding Text[GfWhat]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
     </Grid>
-    <TextBlock Text="{Binding Status}" app:Motion.Settle="True" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource GoldBrush}" TextWrapping="Wrap" Visibility="{Binding Status, Converter={StaticResource PresenceVisibility}}" AutomationProperties.AutomationId="tools-features-status"/>
+    <TextBlock Text="{Binding Status}" app:Motion.Settle="True" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource MutedBrush}" TextWrapping="Wrap" Visibility="{Binding Status, Converter={StaticResource PresenceVisibility}}" AutomationProperties.AutomationId="tools-features-status"/>
     <controls:TaskProgressView State="{Binding Work}"/>
     <ItemsControl ItemsSource="{Binding Rows}" AutomationProperties.AutomationId="tools-features-rows">
      <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="8"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
@@ -378,11 +379,11 @@
     <Grid ColumnSpacing="14"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
      <Border Style="{StaticResource IconBadgeStyle}"><FontIcon Glyph="&#xE9D9;" Style="{StaticResource BadgeIconStyle}"/></Border>
      <StackPanel Grid.Column="1" Spacing="3"><TextBlock Text="{Binding Text[CrashTitle]}" FontWeight="SemiBold"/><TextBlock app:Rich.Text="{Binding Text[CrWhat]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
-     <Button Grid.Column="2" Click="OnCrashRefresh" IsEnabled="{Binding CanAct}" Style="{StaticResource SoftButtonStyle}" VerticalAlignment="Center" AutomationProperties.AutomationId="tools-crash-refresh">
+     <Button Grid.Column="2" Click="OnCrashRefresh" IsEnabled="{Binding CanAct}" Style="{StaticResource SoftButtonStyle}" VerticalAlignment="Center" AutomationProperties.AutomationId="tools-crash-refresh" AutomationProperties.Name="{Binding Text[ToolRefresh]}">
       <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE72C;" FontSize="13"/><TextBlock Text="{Binding Text[ToolRefresh]}"/></StackPanel>
      </Button>
     </Grid>
-    <TextBlock Text="{Binding Status}" app:Motion.Settle="True" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource GoldBrush}" TextWrapping="Wrap" Visibility="{Binding Status, Converter={StaticResource PresenceVisibility}}" AutomationProperties.AutomationId="tools-crash-status"/>
+    <TextBlock Text="{Binding Status}" app:Motion.Settle="True" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource MutedBrush}" TextWrapping="Wrap" Visibility="{Binding Status, Converter={StaticResource PresenceVisibility}}" AutomationProperties.AutomationId="tools-crash-status"/>
     <controls:TaskProgressView State="{Binding Work}"/>
     <ItemsControl ItemsSource="{Binding Rows}" AutomationProperties.AutomationId="tools-crash-rows">
      <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="10"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
@@ -432,7 +433,7 @@
      <StackPanel Grid.Column="1" Spacing="8">
       <TextBlock Text="{Binding Text[WuRestoreTitle]}" FontWeight="SemiBold"/>
       <TextBlock app:Rich.Text="{Binding Text[WuRestoreWhat]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
-      <TextBlock Text="{Binding RestoreStatus}" app:Motion.Settle="True" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource GoldBrush}" TextWrapping="Wrap" Visibility="{Binding RestoreStatus, Converter={StaticResource PresenceVisibility}}" AutomationProperties.AutomationId="tools-windows-restore-status"/>
+      <TextBlock Text="{Binding RestoreStatus}" app:Motion.Settle="True" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource MutedBrush}" TextWrapping="Wrap" Visibility="{Binding RestoreStatus, Converter={StaticResource PresenceVisibility}}" AutomationProperties.AutomationId="tools-windows-restore-status"/>
       <controls:TaskProgressView State="{Binding RestoreWork}"/>
       <StackPanel Orientation="Horizontal" Spacing="8">
        <Button Content="{Binding Text[WuRestoreCreate]}" Click="OnRestoreCreate" IsEnabled="{Binding CanAct}" Style="{StaticResource PrimaryButtonStyle}" app:Motion.Press="True" AutomationProperties.AutomationId="tools-windows-restore"/>
@@ -452,7 +453,7 @@
       <TextBlock Text="{Binding Text[MzWhat]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
       <TextBlock Text="{Binding MemoryText}" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.AutomationId="tools-windows-memory-state"/>
       <TextBlock Text="{Binding MemoryAdvice}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap" Visibility="{Binding MemoryAdvice, Converter={StaticResource PresenceVisibility}}"/>
-      <TextBlock Text="{Binding MemoryStatus}" app:Motion.Settle="True" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource GoldBrush}" TextWrapping="Wrap" Visibility="{Binding MemoryStatus, Converter={StaticResource PresenceVisibility}}" AutomationProperties.AutomationId="tools-windows-memory-status"/>
+      <TextBlock Text="{Binding MemoryStatus}" app:Motion.Settle="True" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource MutedBrush}" TextWrapping="Wrap" Visibility="{Binding MemoryStatus, Converter={StaticResource PresenceVisibility}}" AutomationProperties.AutomationId="tools-windows-memory-status"/>
       <controls:TaskProgressView State="{Binding MemoryWork}"/>
       <StackPanel Orientation="Horizontal" Spacing="8">
        <Button Content="{Binding Text[MzEnable]}" Click="OnMemoryEnable" IsEnabled="{Binding CanEnableMemory}" Visibility="{Binding MemoryOn, Converter={StaticResource BooleanVisibility}, ConverterParameter=Invert}" Style="{StaticResource PrimaryButtonStyle}" app:Motion.Press="True" AutomationProperties.AutomationId="tools-windows-memory-on"/>
@@ -468,11 +469,11 @@
     <Grid ColumnSpacing="14"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
      <Border Style="{StaticResource IconBadgeStyle}"><FontIcon Glyph="&#xE74D;" Style="{StaticResource BadgeIconStyle}"/></Border>
      <StackPanel Grid.Column="1" Spacing="3"><TextBlock Text="{Binding Text[ClTitle]}" FontWeight="SemiBold"/><TextBlock app:Rich.Text="{Binding Text[ClWhat]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
-     <Button Grid.Column="2" Click="OnCleanAnalyze" IsEnabled="{Binding CanAnalyze}" Style="{StaticResource PrimaryButtonStyle}" VerticalAlignment="Center" AutomationProperties.AutomationId="tools-clean-analyze">
+     <Button Grid.Column="2" Click="OnCleanAnalyze" IsEnabled="{Binding CanAnalyze}" Style="{StaticResource PrimaryButtonStyle}" VerticalAlignment="Center" AutomationProperties.AutomationId="tools-clean-analyze" AutomationProperties.Name="{Binding Text[ClAnalyze]}">
       <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE721;" FontSize="13"/><TextBlock Text="{Binding Text[ClAnalyze]}"/></StackPanel>
      </Button>
     </Grid>
-    <TextBlock Text="{Binding Status}" app:Motion.Settle="True" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource GoldBrush}" TextWrapping="Wrap" Visibility="{Binding Status, Converter={StaticResource PresenceVisibility}}" AutomationProperties.AutomationId="tools-clean-status"/>
+    <TextBlock Text="{Binding Status}" app:Motion.Settle="True" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource MutedBrush}" TextWrapping="Wrap" Visibility="{Binding Status, Converter={StaticResource PresenceVisibility}}" AutomationProperties.AutomationId="tools-clean-status"/>
     <Grid ColumnSpacing="10"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
      <controls:TaskProgressView State="{Binding Work}" AutomationProperties.AutomationId="tools-clean-task"/>
      <Button Grid.Column="1" Content="{Binding Text[DlgCancel]}" Click="OnCleanCancel" Visibility="{Binding Busy, Converter={StaticResource BooleanVisibility}}" Style="{StaticResource SoftButtonStyle}" AutomationProperties.AutomationId="tools-clean-cancel"/>
@@ -516,7 +517,7 @@
       </Grid>
      </DataTemplate></ItemsControl.ItemTemplate>
     </ItemsControl>
-    <TextBlock Text="{Binding NetStatus}" app:Motion.Settle="True" Style="{StaticResource BodyStyle}" Foreground="{ThemeResource GoldBrush}" TextWrapping="Wrap" Visibility="{Binding NetStatus, Converter={StaticResource PresenceVisibility}}" AutomationProperties.AutomationId="tools-net-status"/>
+    <TextBlock Text="{Binding NetStatus}" app:Motion.Settle="True" Style="{StaticResource BodyStyle}" Foreground="{ThemeResource MutedBrush}" TextWrapping="Wrap" Visibility="{Binding NetStatus, Converter={StaticResource PresenceVisibility}}" AutomationProperties.AutomationId="tools-net-status"/>
     <controls:TaskProgressView State="{Binding NetTask}" AutomationProperties.AutomationId="tools-net-task"/>
     <!-- Simple history of the last tests (measured numbers only) -->
     <StackPanel Spacing="6" Visibility="{Binding HasNetHistory, Converter={StaticResource BooleanVisibility}}">
@@ -541,7 +542,7 @@
        </Grid>
       </DataTemplate></ItemsControl.ItemTemplate>
      </ItemsControl>
-     <TextBlock Text="{Binding DnsStatus}" app:Motion.Settle="True" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource GoldBrush}" TextWrapping="Wrap" AutomationProperties.AutomationId="tools-dns-status"/>
+     <TextBlock Text="{Binding DnsStatus}" app:Motion.Settle="True" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource MutedBrush}" TextWrapping="Wrap" AutomationProperties.AutomationId="tools-dns-status"/>
      <controls:TaskProgressView State="{Binding DnsTask}" AutomationProperties.AutomationId="tools-dns-task"/>
      <StackPanel Orientation="Horizontal" Spacing="8">
       <Button Content="{Binding Text[ToolDnsTest]}" Click="OnTestDns" Style="{StaticResource SoftButtonStyle}" AutomationProperties.AutomationId="tools-dns-test"/>
@@ -575,11 +576,11 @@
     <Grid ColumnSpacing="14"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
      <Border Style="{StaticResource IconBadgeStyle}"><FontIcon Glyph="&#xE7F4;" Style="{StaticResource BadgeIconStyle}"/></Border>
      <StackPanel Grid.Column="1" Spacing="3"><TextBlock Text="{Binding Text[OvTitle]}" FontWeight="SemiBold"/><TextBlock app:Rich.Text="{Binding Text[OvWhat]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
-     <Button Grid.Column="2" Click="OnScanOverlays" Style="{StaticResource PrimaryButtonStyle}" VerticalAlignment="Center" AutomationProperties.AutomationId="tools-overlays-scan">
+     <Button Grid.Column="2" Click="OnScanOverlays" Style="{StaticResource PrimaryButtonStyle}" VerticalAlignment="Center" AutomationProperties.AutomationId="tools-overlays-scan" AutomationProperties.Name="{Binding Text[OvScan]}">
       <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE721;" FontSize="13"/><TextBlock Text="{Binding Text[OvScan]}"/></StackPanel>
      </Button>
     </Grid>
-    <TextBlock Text="{Binding Summary}" app:Motion.Settle="True" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource GoldBrush}" TextWrapping="Wrap"/>
+    <TextBlock Text="{Binding Summary}" app:Motion.Settle="True" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource MutedBrush}" TextWrapping="Wrap"/>
     <ItemsControl ItemsSource="{Binding Rows}">
      <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="8"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
      <ItemsControl.ItemTemplate><DataTemplate>
@@ -616,7 +617,7 @@
       </Grid>
      </DataTemplate></ItemsControl.ItemTemplate>
     </ItemsControl>
-    <TextBlock Text="{Binding DriverUpdateStatus}" app:Motion.Settle="True" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource GoldBrush}" TextWrapping="Wrap" Visibility="{Binding DriverUpdateStatus, Converter={StaticResource PresenceVisibility}}"/>
+    <TextBlock Text="{Binding DriverUpdateStatus}" app:Motion.Settle="True" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource MutedBrush}" TextWrapping="Wrap" Visibility="{Binding DriverUpdateStatus, Converter={StaticResource PresenceVisibility}}"/>
     <controls:TaskProgressView State="{Binding DriverTask}" AutomationProperties.AutomationId="tools-drivers-task"/>
     <StackPanel Orientation="Horizontal" Spacing="8">
      <Button Content="{Binding Text[ToolDrvOpenNvidia]}" Click="OnOpenGpuUpdate" Visibility="{Binding GpuUpdateUrl, Converter={StaticResource PresenceVisibility}}" Style="{StaticResource PrimaryButtonStyle}" AutomationProperties.AutomationId="tools-drivers-nvidia"/>
@@ -630,7 +631,7 @@
       <StackPanel Spacing="3"><TextBlock Text="{Binding Text[SyTitle]}" FontWeight="SemiBold"/><TextBlock app:Rich.Text="{Binding Text[SyWhat]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
       <Button Grid.Column="1" Content="{Binding Text[SyLoad]}" Click="OnSystemLoad" IsEnabled="{Binding CanAct}" Style="{StaticResource PrimaryButtonStyle}" VerticalAlignment="Center" AutomationProperties.AutomationId="tools-system-load"/>
      </Grid>
-     <TextBlock Text="{Binding Status}" app:Motion.Settle="True" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource GoldBrush}" TextWrapping="Wrap" Visibility="{Binding Status, Converter={StaticResource PresenceVisibility}}" AutomationProperties.AutomationId="tools-system-status"/>
+     <TextBlock Text="{Binding Status}" app:Motion.Settle="True" Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource MutedBrush}" TextWrapping="Wrap" Visibility="{Binding Status, Converter={StaticResource PresenceVisibility}}" AutomationProperties.AutomationId="tools-system-status"/>
      <controls:TaskProgressView State="{Binding Work}"/>
      <StackPanel Spacing="8" Visibility="{Binding Loaded, Converter={StaticResource BooleanVisibility}}">
       <ItemsControl ItemsSource="{Binding Hardware}" AutomationProperties.AutomationId="tools-system-hw">

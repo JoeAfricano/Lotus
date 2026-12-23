@@ -27,6 +27,7 @@ public sealed partial class MainWindow : Window
     private string? displayedSectionId;
     private bool updatingNavigation;
     private bool windowActive;
+    public bool InFront => windowActive; // moving pictures wait while the player is in another window
     private readonly ExperienceViewModel experience;
     private readonly Lotus.Core.Benchmark.BenchmarkViewModel benchmark;
     private readonly Lotus.Core.Optimization.OptimizationViewModel optimizer;
@@ -102,6 +103,14 @@ public sealed partial class MainWindow : Window
         diaryPage = new Lotus.Core.Diary.DiaryViewModel(diary, text, preferences);
         diaryPage.Deals = new Lotus.Core.Diary.DiaryDealsViewModel(diary, catalog, text, ex => Serilog.Log.Warning(ex, "Diary deals"));
         diaryEditor = new Lotus.Core.Diary.DiaryEditorViewModel(diary, text);
+        // Hours on covers and on Home: the longer of the diary's own count and Steam's (read once, again every 10 minutes).
+        IReadOnlyDictionary<string, int> steamMinutes = new Dictionary<string, int>(); var steamReadAt = DateTimeOffset.MinValue;
+        Lotus.Core.Games.GameCard.HoursOf = g =>
+        {
+            if (g.Store == Lotus.Core.Games.GameStores.Steam && DateTimeOffset.Now - steamReadAt > TimeSpan.FromMinutes(10)) { steamReadAt = DateTimeOffset.Now; steamMinutes = Lotus.Infrastructure.Games.SteamPlaytime.Read(); }
+            var minutes = Math.Max(diary.Get(Lotus.Core.Diary.DiaryGames.KeyFor(g))?.Minutes ?? 0, g.Store == Lotus.Core.Games.GameStores.Steam ? steamMinutes.GetValueOrDefault(g.Id) : 0);
+            return minutes > 0 ? text.Format("GmHours", Lotus.Core.Diary.DiaryText.Hours(minutes)) : null;
+        };
         diaryEditor.Resume = resume;
         diary.Changed += (_, _) => DispatcherQueue.TryEnqueueSafe(ShowDiaryLevel);
         diary.ProgressChanged += (_, _) => DispatcherQueue.TryEnqueueSafe(ShowDiaryLevel);
@@ -316,7 +325,7 @@ public sealed partial class MainWindow : Window
         onboarding.ThemePreview += (_, theme) => palette.Apply(theme);
         onboarding.CustomThemePreview += (_, spec) => palette.Preview(spec);
         Onboarding.Closed += (_, _) => { palette.Apply(preferences.Current.Theme, preferences.Current.ActiveCustom()); palette.ApplyAccent(preferences.Current.Accent); ShowProfile(); ShowRoute(force: true); };
-        palette.ApplyAccent(preferences.Current.Accent);
+        palette.Follow(preferences.Current);
         UiSound.Volume = preferences.Current.UiSoundVolume / 100.0; UiSound.Enabled = preferences.Current.UiSounds;
         ShowProfile();
         StartWelcome(); // first-run profile setup → feature guide, or Novidades after an update (after the intro)
@@ -398,8 +407,7 @@ public sealed partial class MainWindow : Window
     private void OnPreferencesChanged(object? sender, PropertyChangedEventArgs args)
     {
         if (args.PropertyName != nameof(PreferencesService.Current)) return;
-        palette.Apply(preferences.Current.Theme, preferences.Current.ActiveCustom());
-        palette.ApplyAccent(preferences.Current.Accent);
+        palette.Follow(preferences.Current);
         Motion.Enabled = !preferences.Current.ReduceMotion;
         UiSound.Volume = preferences.Current.UiSoundVolume / 100.0; UiSound.Enabled = preferences.Current.UiSounds;
         ApplyStartup();
@@ -573,6 +581,17 @@ public sealed partial class MainWindow : Window
         if (Application.Current.Resources["NavigationViewSelectionIndicatorForeground"] is SolidColorBrush indicator)
             indicator.Color = Navigation.SelectedItem is null ? Microsoft.UI.Colors.Transparent : ((SolidColorBrush)Application.Current.Resources["RoseBrush"]).Color;
         updatingNavigation = false;
+        // The menu answers at once; the page itself comes on the next free moment. Passing quickly through several items
+        // then builds only the one where the player stopped, instead of all of them in a row.
+        if (force || displayedSectionId is null) { ShowPage(force); return; }
+        if (routeQueued) return;
+        routeQueued = true;
+        if (!DispatcherQueue.TryEnqueueSafe(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () => { routeQueued = false; if (initialized) ShowPage(false); })) routeQueued = false;
+    }
+    private bool routeQueued;
+    private void ShowPage(bool force)
+    {
+        var group = ViewModel.SelectedSection.Id;
         if (force || displayedSectionId != group)
         {
             if (force) ReleasePages(); // language, theme, welcome or light mode: build the pages again
@@ -706,7 +725,7 @@ public sealed partial class MainWindow : Window
             body.Children.Add(new TextBlock { Text = text[f.Key + "Title"], FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, Foreground = (Brush)Application.Current.Resources["GoldBrush"] });
             body.Children.Add(RichText.Block(text.Format(f.Key + "Body", f.Detail ?? ""), opacity: 0.9));
         }
-        await new ContentDialog { XamlRoot = ShellRoot.XamlRoot, RequestedTheme = ThemePalette.Element, Title = text.Format("WhyTitle", game.Name), Content = body, CloseButtonText = text["GsClose"] }.ShowAsync();
+        await new ContentDialog { XamlRoot = ShellRoot.XamlRoot, RequestedTheme = ThemePalette.Element, Title = text.Format("WhyTitle", game.Name), Content = body, CloseButtonText = text["GsClose"] }.ShowQueuedAsync();
     }
 
     public Controls.GameTunePanel Tune => TunePanel;
@@ -714,6 +733,9 @@ public sealed partial class MainWindow : Window
     public string? AdaptiveSync { get => preferences.Current.AdaptiveSync; set => preferences.Update(preferences.Current with { AdaptiveSync = value }); }
     public void OpenOnboarding(bool edit)
     {
+        if (Tour.IsOpen || Onboarding.IsOpen) return; // one full-window layer at a time: never stacked over Novidades
+        Player.Close();
+        if (edit) onboarding.SetLevel(diaryPage.LevelText + " · " + diaryPage.TitleText, diaryPage.LevelPercent);
         Onboarding.MotionEnabled = !preferences.Current.ReduceMotion;
         Onboarding.Open(onboarding, edit);
     }
@@ -840,7 +862,7 @@ public sealed partial class MainWindow : Window
             Content = RichText.Block(text["PlayEndedBody"]),
             PrimaryButtonText = text["PlayUndo"], CloseButtonText = text["PlayKeep"]
         };
-        if (await dialog.ShowAsync() == ContentDialogResult.Primary) await games.UndoProfileAsync();
+        if (await dialog.ShowQueuedAsync() == ContentDialogResult.Primary) await games.UndoProfileAsync();
     }
     private void UpdateMonitoringDemand()
     {

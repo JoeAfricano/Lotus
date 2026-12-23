@@ -33,6 +33,8 @@ public sealed partial class DiaryRecapView : UserControl
     public void Open(DiaryRecapViewModel model)
     {
         vm = model; index = 0;
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(CloseButton, model.Text["PpClose"]);
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(PrevButton, model.Text["ObBack"]);
         Segments.Children.Clear(); Segments.ColumnDefinitions.Clear();
         for (var i = 0; i < model.Slides.Count; i++)
         {

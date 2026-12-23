@@ -42,7 +42,7 @@ internal sealed class BrandMotionProof : IDisposable
         preview.Loaded += (_, _) => Refresh();
         dialog.Opened += (_, _) => Refresh();
     }
-    public async Task ShowAsync() { try { await dialog.ShowAsync(); } finally { Dispose(); } }
+    public async Task ShowAsync() { try { await dialog.ShowQueuedAsync(); } finally { Dispose(); } }
     public void Refresh()
     {
         if (disposed || !preview.IsLoaded || preview.ActualWidth <= 0) return;

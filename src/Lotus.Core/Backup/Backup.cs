@@ -2,7 +2,8 @@ namespace Lotus.Core.Backup;
 
 // What a backup holds, shown before restoring.
 public sealed record BackupSummary(string Player, int DiaryGames, int Achievements, int Favorites, int Benchmarks, int Saves = 0); // Saves: games whose latest save copy is inside
-public sealed record BackupManifest(int Format, string AppVersion, DateTimeOffset CreatedAt, string Machine, IReadOnlyList<string> Files, BackupSummary Summary, string? AvatarOriginal = null)
+public sealed record BackupManifest(int Format, string AppVersion, DateTimeOffset CreatedAt, string Machine, IReadOnlyList<string> Files, BackupSummary Summary, string? AvatarOriginal = null,
+    IReadOnlyList<string>? Skipped = null) // Skipped: files in use that could not be copied (said to the player)
 {
     public const int CurrentFormat = 1;
 }

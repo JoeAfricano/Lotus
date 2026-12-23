@@ -53,7 +53,13 @@ try {
     foreach ($p in $pages) { [void](Select-Page $p) } # warm-up: first visit builds each page
     $start = Invoke-Trim
     $times = @{}; foreach ($p in $pages) { $times[$p] = New-Object System.Collections.Generic.List[long] }
-    for ($loop = 1; $loop -le $Loops; $loop++) { foreach ($p in $pages) { $times[$p].Add((Select-Page $p)) } }
+    # A trim halfway tells a one-time cost (paid in the first half) from a leak (the second half grows as much).
+    $half = [int][Math]::Floor($Loops / 2); $middle = $null
+    for ($loop = 1; $loop -le $Loops; $loop++)
+    {
+        foreach ($p in $pages) { $times[$p].Add((Select-Page $p)) }
+        if ($loop -eq $half -and $half -gt 0 -and $half -lt $Loops) { $middle = Invoke-Trim }
+    }
     $end = Invoke-Trim
 
     foreach ($p in $pages) {
@@ -62,6 +68,7 @@ try {
     }
     $perLoop = ($end.PrivateMb - $start.PrivateMb) / $Loops
     'Private memory after trim: {0} -> {1} MB ({2:N1} MB per loop, limit {3})' -f $start.PrivateMb, $end.PrivateMb, $perLoop, $MaxMbPerLoop
+    if ($middle) { 'First half: {0:N1} MB per loop. Second half: {1:N1} MB per loop' -f (($middle.PrivateMb - $start.PrivateMb) / $half), (($end.PrivateMb - $middle.PrivateMb) / ($Loops - $half)) }
     'Live pages after trim: {0} (limit {1})' -f $(if ($null -eq $end.LivePages) { 'n/a (Release build)' } else { $end.LivePages }), $MaxLivePages
     $failed = $perLoop -gt $MaxMbPerLoop -or ($null -ne $end.LivePages -and $end.LivePages -gt $MaxLivePages)
     if ($failed) { 'FAILED: Lotus is keeping memory across page visits.'; exit 1 }

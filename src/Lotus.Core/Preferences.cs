@@ -75,6 +75,9 @@ public sealed record InterfacePreferences
     public string? AdaptiveSync { get; init; } // FreeSync/G-Sync on: "on" | "off" | null (not asked yet; asked before the first game analysis)
     public string Accent { get; init; } = "rose"; // rose | violet | blue | green (design) and the older crimson | gold | dark
     public string? CustomTheme { get; init; }                 // the active custom theme (its share code), used when Theme is "Custom"
+    // The theme used before this one ("Voltar ao anterior"): a mode, or "Custom" with its code.
+    public string? PreviousTheme { get; init; }
+    public string? PreviousCustomTheme { get; init; }
     // Themes the player saved (share codes, newest first), kept as one text with a code per line so preferences keep
     // comparing by value (a list would only equal itself).
     public string SavedThemes { get; init; } = "";
@@ -100,6 +103,7 @@ public sealed record InterfacePreferences
         AdaptiveSync = AdaptiveSync is "on" or "off" ? AdaptiveSync : null,
         DiaryView = DiaryView is "grid" or "list" or "table" ? DiaryView : "grid",
         Accent = Accents.Contains(Accent) ? Accent : "rose",
+        PreviousTheme = Themes.Contains(PreviousTheme) || (PreviousTheme == "Custom" && Lotus.Core.Themes.ThemeEngine.TryFromCode(PreviousCustomTheme, out _)) ? PreviousTheme : null,
         UiSoundVolume = Math.Clamp(UiSoundVolume, 0, 100),
         LatencyCeilingMs = LatencyCeilingMs is >= 20 and <= 200 ? LatencyCeilingMs : 0
     };
@@ -139,7 +143,7 @@ public sealed class PreferencesService : ObservableObject
     }
 }
 
-public sealed class PreferencesViewModel : ObservableObject
+public sealed partial class PreferencesViewModel : ObservableObject
 {
     private readonly PreferencesService service;
     private readonly ITextCatalog text;
@@ -181,34 +185,6 @@ public sealed class PreferencesViewModel : ObservableObject
     public double UiSoundVolume { get => service.Current.UiSoundVolume; set { var v = (int)Math.Round(value); if (v != service.Current.UiSoundVolume) { service.Update(service.Current with { UiSoundVolume = v }); OnPropertyChanged(); } } }
     public string Message { get => message; private set => SetProperty(ref message, value); }
 
-    // ---- Custom themes (Theme Studio, gallery, shared codes) ----
-    public bool IsCustom => service.Current.Theme == "Custom";
-    public string? CustomCode => IsCustom ? service.Current.CustomTheme : null;
-    public Themes.ThemeSpec? ActiveCustom => CustomCode is { } c && Themes.ThemeEngine.TryFromCode(c, out var s) ? s : null;
-    public IReadOnlyList<string> MyThemes => service.Current.MyThemes;
-    // Uses a custom theme now (gallery, studio, pasted code). The built-in mode cards show nothing selected meanwhile.
-    public bool UseTheme(Themes.ThemeSpec spec)
-    {
-        var code = Themes.ThemeEngine.ToCode(spec);
-        if (!service.Update(service.Current with { Theme = "Custom", CustomTheme = code })) { Message = text["SaveFailed"]; return false; }
-        themeIndex = -1;
-        foreach (var n in new[] { nameof(ThemeIndex), nameof(IsCustom), nameof(CustomCode), nameof(ActiveCustom) }) OnPropertyChanged(n);
-        return true;
-    }
-    // Saves to "Meus temas" (a theme with the same name is replaced) and puts it first.
-    public bool SaveMyTheme(Themes.ThemeSpec spec)
-    {
-        var clean = Themes.ThemeEngine.Normalize(spec);
-        var code = Themes.ThemeEngine.ToCode(clean);
-        var others = service.Current.MyThemes.Where(c => !(Themes.ThemeEngine.TryFromCode(c, out var s) && string.Equals(s.Name, clean.Name, StringComparison.CurrentCultureIgnoreCase)));
-        if (!service.Update(service.Current with { SavedThemes = InterfacePreferences.JoinThemes([code, .. others.Take(InterfacePreferences.MyThemesLimit - 1)]) })) { Message = text["SaveFailed"]; return false; }
-        OnPropertyChanged(nameof(MyThemes));
-        return true;
-    }
-    public void DeleteMyTheme(string code)
-    {
-        if (service.Update(service.Current with { SavedThemes = InterfacePreferences.JoinThemes(service.Current.MyThemes.Where(c => c != code)) })) OnPropertyChanged(nameof(MyThemes));
-    }
     public ITextCatalog Text => text;
     public string PlayerName => service.Current.DisplayName;
     public PreferencesViewModel(PreferencesService service, ITextCatalog text)
@@ -221,10 +197,11 @@ public sealed class PreferencesViewModel : ObservableObject
     }
     private void Save()
     {
-        var updated = service.Current with
+        var wanted = ThemeIndex >= 0 ? InterfacePreferences.Themes[ThemeIndex] : service.Current.Theme;
+        var updated = (wanted == service.Current.Theme ? service.Current : LeavingTheme()) with
         {
             Language = LanguageIndex == 1 ? "en-US" : "pt-BR",
-            Theme = ThemeIndex >= 0 ? InterfacePreferences.Themes[ThemeIndex] : service.Current.Theme,
+            Theme = wanted,
             ReduceMotion = ReduceMotion
         };
         if (!service.Update(updated))

@@ -74,7 +74,7 @@ public sealed partial class MainWindow
             PrimaryButtonText = text[blocked ? "PrepRescan" : "PrepPlayAnyway"], SecondaryButtonText = blocked ? text["PrepOpenAnyway"] : "",
             CloseButtonText = text["DlgCancel"], DefaultButton = ContentDialogButton.Primary,
         };
-        var answer = await dialog.ShowAsync();
+        var answer = await dialog.ShowQueuedAsync();
         return answer switch
         {
             ContentDialogResult.Primary => blocked ? PrepDecision.Rescan : PrepDecision.Play,

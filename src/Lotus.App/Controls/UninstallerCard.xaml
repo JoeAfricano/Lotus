@@ -40,10 +40,15 @@
    <!-- Leftovers to review after the program's own uninstaller finished -->
    <StackPanel Spacing="8" Visibility="{Binding HasLeftovers, Converter={StaticResource BooleanVisibility}}">
     <TextBlock app:Rich.Text="{Binding Text[UninLeftoversWhat]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
-    <ItemsControl ItemsSource="{Binding Leftovers}" AutomationProperties.AutomationId="unin-leftovers">
+    <ItemsControl x:Name="LeftoverList" ItemsSource="{Binding Leftovers}" AutomationProperties.AutomationId="unin-leftovers">
      <ItemsControl.ItemTemplate><DataTemplate>
       <Grid ColumnSpacing="12" Margin="0,2"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="80"/></Grid.ColumnDefinitions>
-       <CheckBox IsChecked="{Binding Selected, Mode=TwoWay}" IsEnabled="{Binding CanRecycle}"><TextBlock Text="{Binding Path}" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{Binding Path}"/></CheckBox>
+       <CheckBox IsChecked="{Binding Selected, Mode=TwoWay}" IsEnabled="{Binding CanRecycle}" AutomationProperties.Name="{Binding Path}">
+        <StackPanel Spacing="2">
+         <TextBlock Text="{Binding Path}" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{Binding Path}"/>
+         <TextBlock Text="{Binding DataContext.Text[UninPersonal], ElementName=LeftoverList}" FontSize="12" Foreground="{ThemeResource WarningBrush}" TextWrapping="Wrap" Visibility="{Binding Personal, Converter={StaticResource BooleanVisibility}}"/>
+        </StackPanel>
+       </CheckBox>
        <TextBlock Grid.Column="1" Text="{Binding Size}" Style="{StaticResource CaptionStyle}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
       </Grid>
      </DataTemplate></ItemsControl.ItemTemplate>

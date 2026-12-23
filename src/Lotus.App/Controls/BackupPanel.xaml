@@ -14,13 +14,13 @@
      <StackPanel VerticalAlignment="Center"><TextBlock Text="{Binding Text[BkLocalTitle]}" FontWeight="SemiBold" FontSize="18"/><TextBlock Text="{Binding Text[BkLocalHint]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/></StackPanel>
     </StackPanel>
     <StackPanel Orientation="Horizontal" Spacing="10">
-     <Button Click="OnSave" Style="{StaticResource PrimaryButtonStyle}" AutomationProperties.AutomationId="backup-save">
+     <Button Click="OnSave" Style="{StaticResource PrimaryButtonStyle}" AutomationProperties.AutomationId="backup-save" AutomationProperties.Name="{Binding Text[BkSave]}">
       <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE74E;" FontSize="13"/><TextBlock Text="{Binding Text[BkSave]}"/></StackPanel>
      </Button>
-     <Button Click="OnRestoreFile" Style="{StaticResource SoftButtonStyle}" AutomationProperties.AutomationId="backup-restore">
+     <Button Click="OnRestoreFile" Style="{StaticResource SoftButtonStyle}" AutomationProperties.AutomationId="backup-restore" AutomationProperties.Name="{Binding Text[BkRestore]}">
       <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE777;" FontSize="13"/><TextBlock Text="{Binding Text[BkRestore]}"/></StackPanel>
      </Button>
-     <Button Click="OnOpenFolder" Style="{StaticResource SoftButtonStyle}" AutomationProperties.AutomationId="backup-folder">
+     <Button Click="OnOpenFolder" Style="{StaticResource SoftButtonStyle}" AutomationProperties.AutomationId="backup-folder" AutomationProperties.Name="{Binding Text[BkOpenFolder]}">
       <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE838;" FontSize="13"/><TextBlock Text="{Binding Text[BkOpenFolder]}"/></StackPanel>
      </Button>
     </StackPanel>
@@ -38,13 +38,13 @@
     <!-- Not available in this build -->
     <StackPanel Spacing="8" Visibility="{Binding CloudConfigured, Converter={StaticResource BooleanVisibility}, ConverterParameter=Invert}">
      <TextBlock Text="{Binding Text[BkCloudNotSetUp]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
-     <Button Click="OnImportClient" Style="{StaticResource SoftButtonStyle}" AutomationProperties.AutomationId="backup-client">
+     <Button Click="OnImportClient" Style="{StaticResource SoftButtonStyle}" AutomationProperties.AutomationId="backup-client" AutomationProperties.Name="{Binding Text[BkUseClient]}">
       <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE8E5;" FontSize="13"/><TextBlock Text="{Binding Text[BkUseClient]}"/></StackPanel>
      </Button>
     </StackPanel>
     <!-- Not connected -->
     <StackPanel Spacing="8" Visibility="{Binding CloudCanConnect, Converter={StaticResource BooleanVisibility}}">
-     <Button Click="OnConnect" Style="{StaticResource PrimaryButtonStyle}" AutomationProperties.AutomationId="backup-connect">
+     <Button Click="OnConnect" Style="{StaticResource PrimaryButtonStyle}" AutomationProperties.AutomationId="backup-connect" AutomationProperties.Name="{Binding Text[BkConnect]}">
       <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE77B;" FontSize="13"/><TextBlock Text="{Binding Text[BkConnect]}"/></StackPanel>
      </Button>
      <TextBlock Text="{Binding Text[BkConnectHint]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
@@ -63,7 +63,7 @@
        <StackPanel Spacing="10">
         <StackPanel Orientation="Horizontal" Spacing="10"><FontIcon Glyph="&#xE898;" FontSize="16" Foreground="{ThemeResource RoseBrush}"/><TextBlock Text="{Binding Text[BkSendTitle]}" FontWeight="SemiBold"/></StackPanel>
         <TextBlock Text="{Binding Text[BkSendHint]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
-        <Button Click="OnUpload" Style="{StaticResource PrimaryButtonStyle}" AutomationProperties.AutomationId="backup-upload">
+        <Button Click="OnUpload" Style="{StaticResource PrimaryButtonStyle}" AutomationProperties.AutomationId="backup-upload" AutomationProperties.Name="{Binding Text[BkUpload]}">
          <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE898;" FontSize="13"/><TextBlock Text="{Binding Text[BkUpload]}"/></StackPanel>
         </Button>
         <ComboBox x:Name="ScheduleBox" Header="{Binding Text[BkSchedule]}" SelectionChanged="OnSchedule" MinWidth="220" AutomationProperties.AutomationId="backup-schedule"/>
@@ -74,7 +74,7 @@
        <StackPanel Spacing="10">
         <StackPanel Orientation="Horizontal" Spacing="10"><FontIcon Glyph="&#xE896;" FontSize="16" Foreground="{ThemeResource RoseBrush}"/><TextBlock Text="{Binding Text[BkLoadTitle]}" FontWeight="SemiBold"/></StackPanel>
         <TextBlock Text="{Binding Text[BkLoadHint]}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"/>
-        <Button Click="OnLoadCloud" Style="{StaticResource SoftButtonStyle}" AutomationProperties.AutomationId="backup-load">
+        <Button Click="OnLoadCloud" Style="{StaticResource SoftButtonStyle}" AutomationProperties.AutomationId="backup-load" AutomationProperties.Name="{Binding Text[BkLoad]}">
          <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE72C;" FontSize="13"/><TextBlock Text="{Binding Text[BkLoad]}"/></StackPanel>
         </Button>
        </StackPanel>
@@ -89,7 +89,7 @@
          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
          <FontIcon Glyph="&#xE753;" FontSize="16" Foreground="{ThemeResource RoseBrush}" VerticalAlignment="Center"/>
          <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding DateText}" FontWeight="SemiBold"/><TextBlock Style="{StaticResource CaptionStyle}"><Run Text="{Binding Name}"/><Run Text=" · "/><Run Text="{Binding SizeText}"/></TextBlock></StackPanel>
-         <Button Grid.Column="2" Click="OnRestoreCloud" Style="{StaticResource SoftButtonStyle}" AutomationProperties.AutomationId="backup-cloud-restore">
+         <Button Grid.Column="2" Click="OnRestoreCloud" Style="{StaticResource SoftButtonStyle}" AutomationProperties.AutomationId="backup-cloud-restore" AutomationProperties.Name="{Binding DataContext.Text[BkRestoreThis], ElementName=Root}">
           <StackPanel Orientation="Horizontal" Spacing="6"><FontIcon Glyph="&#xE896;" FontSize="12"/><TextBlock Text="{Binding DataContext.Text[BkRestoreThis], ElementName=Root}"/></StackPanel>
          </Button>
          <Button Grid.Column="3" Click="OnDeleteCloud" Style="{StaticResource SoftButtonStyle}" Padding="10,6" ToolTipService.ToolTip="{Binding DataContext.Text[SpDelete], ElementName=Root}"

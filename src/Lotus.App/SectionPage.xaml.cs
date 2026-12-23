@@ -41,6 +41,13 @@ public sealed partial class SectionPage : Page
         InitializeComponent();
         // Light mode drops the frame's content without a navigation, so OnNavigatedFrom never runs for that page:
         // stop listening to the shell when the page leaves the screen too, or the shell keeps the old page alive.
+        // A tab chosen while the page was off screen (route set before it shows) kept the old one lit: light it again here.
+        Loaded += (_, _) =>
+        {
+            synchronizing = true;
+            try { foreach (var bar in new SelectorBar?[] { OptimizeTabs, PerformanceTabs }) if (bar?.SelectedItem is { } on) { bar.SelectedItem = null; bar.SelectedItem = on; } }
+            finally { synchronizing = false; }
+        };
         Unloaded += (_, _) => { if (!IsLoaded) { StopRouteWatch(); if (!kept) UnhookLists(this); } };
 #if DEBUG
         lock (Live) { Live.RemoveAll(w => !w.TryGetTarget(out _)); Live.Add(new(this)); }
@@ -92,7 +99,7 @@ public sealed partial class SectionPage : Page
             ContinueCard.Unloaded += off;
             await games.EnsureLoadedAsync();
         }
-        ContinueCard?.Show(vm);
+        ContinueCard?.Show(vm); HomeStatusCards?.Show(vm);
     }
     // Meus Jogos: the "Último jogado" band (hidden until a game has been played through Lotus).
     private async void OnSpotlightLoaded(object sender, RoutedEventArgs e)
@@ -115,6 +122,14 @@ public sealed partial class SectionPage : Page
         if (DataContext is SectionViewModel { GameDetails: { } details }) details.Pending = game;
         shell?.NavigateCommand.Execute("games");
     }
+    // Home wears the color of the game's art (the hero already fades into it).
+    private Windows.UI.Color? homeColor;
+    private void OnHomeColor(object? sender, Windows.UI.Color color)
+    {
+        homeColor = color;
+        if (ShowHome) Background = new Microsoft.UI.Xaml.Media.SolidColorBrush(color);
+    }
+    private void OnHomeStatusLoaded(object sender, RoutedEventArgs e) { if (DataContext is SectionViewModel vm) HomeStatusCards?.Show(vm); }
     private void OnReadinessLoaded(object sender, RoutedEventArgs e) { if (DataContext is SectionViewModel vm) ReadinessCard?.Attach(vm); }
 
     private static (List<Controls.HomeBanner.Slide> Slides, DateTime At)? bannerCache;
@@ -215,11 +230,18 @@ public sealed partial class SectionPage : Page
         owner.Unloaded += off;
     }
     private void OnHomeShelfLoaded(object sender, RoutedEventArgs e) => WatchDiary((FrameworkElement)sender, PaintHomeShelf);
+    // Same covers as last time: only the entries behind them are renewed (nothing is decoded again).
+    private string? shownShelf;
+    private IReadOnlyList<Lotus.Core.Diary.DiaryEntry> shelfEntries = [];
+    private void RefreshShelf(IReadOnlyList<Lotus.Core.Diary.DiaryCard> cards) => shelfEntries = [.. cards.Select(c => c.Entry)];
     private void PaintHomeShelf()
     {
         if (MainWindow.Shell?.DiaryPage is not { } d || HomeShelfRow is null || HomeShelf is null) return;
         var cards = d.Shelf(10);
         HomeShelf.Visibility = cards.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        var drawing = d.Text.Language + string.Join("|", cards.Select(c => $"{c.Entry.Key};{c.Name};{c.Cover};{c.StatusKey}"));
+        if (drawing == shownShelf && HomeShelfRow.Children.Count == cards.Count) { RefreshShelf(cards); return; }
+        shownShelf = drawing; shelfEntries = [.. cards.Select(c => c.Entry)];
         HomeShelfRow.Children.Clear();
         var converter = new DiaryBrushConverter();
         foreach (var card in cards)
@@ -248,7 +270,7 @@ public sealed partial class SectionPage : Page
             var button = new Button { Content = grid, Style = (Style)Application.Current.Resources["CardButtonStyle"] };
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, card.Name);
             ToolTipService.SetToolTip(button, card.Name);
-            var entry = card.Entry; button.Click += (_, _) => MainWindow.Shell?.OpenDiaryEditor(entry);
+            var place = HomeShelfRow.Children.Count; button.Click += (_, _) => { if (place < shelfEntries.Count) MainWindow.Shell?.OpenDiaryEditor(shelfEntries[place]); };
             HomeShelfRow.Children.Add(button);
         }
     }
@@ -323,7 +345,7 @@ public sealed partial class SectionPage : Page
             XamlRoot = XamlRoot, RequestedTheme = ThemePalette.Element, Title = vm.Text["ResetConfirmTitle"], DefaultButton = ContentDialogButton.Close,
             Content = RichText.Block(vm.Text["ResetConfirmBody"]), PrimaryButtonText = vm.Text["ResetConfirm"], CloseButtonText = vm.Text["DlgCancel"]
         };
-        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+        if (await dialog.ShowQueuedAsync() != ContentDialogResult.Primary) return;
         try { new Lotus.Infrastructure.Backup.LotusBackupArchive().StageReset(); MainWindow.Shell?.Restart(); }
         catch (Exception ex) { Serilog.Log.Warning(ex, "Reset could not be staged"); }
     }
@@ -340,7 +362,7 @@ public sealed partial class SectionPage : Page
                 XamlRoot = XamlRoot, RequestedTheme = ThemePalette.Element, Title = vm.Text["SetupDoneTitle"], DefaultButton = ContentDialogButton.Primary,
                 Content = RichText.Block(vm.Text.Format("SetupDoneBody", setup.InstallDir)), PrimaryButtonText = vm.Text["SetupOpenInstalled"], CloseButtonText = vm.Text["GsClose"]
             };
-            if (await dialog.ShowAsync() == ContentDialogResult.Primary)
+            if (await dialog.ShowQueuedAsync() == ContentDialogResult.Primary)
             {
                 System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(setup.InstalledExe) { UseShellExecute = true })?.Dispose();
                 Application.Current.Exit();
@@ -414,7 +436,7 @@ public sealed partial class SectionPage : Page
             ShowFaq = ShowSettings && shell.SettingsCategoryIndex == 4; ShowBackup = ShowSettings && shell.SettingsCategoryIndex == 5; ShowUpdates = ShowSettings && shell.SettingsCategoryIndex == 6;
             Bindings.Update();
             PageHeader.Visibility = ShowHome ? Visibility.Collapsed : Visibility.Visible;
-            Background = new Microsoft.UI.Xaml.Media.SolidColorBrush(ShowHome ? Controls.ContinueCard.PageColor() : Microsoft.UI.Colors.Transparent); // Home: one solid color so the hero fades into it
+            Background = new Microsoft.UI.Xaml.Media.SolidColorBrush(ShowHome ? homeColor ?? Controls.ContinueCard.PageColor() : Microsoft.UI.Colors.Transparent); // Home: one solid color so the hero fades into it
             if (ShowOptimize) OptimizeTabs.SelectedItem = OptimizeTabs.Items[shell.OptimizeTabIndex];
             if (ShowPerformance) PerformanceTabs.SelectedItem = PerformanceTabs.Items[shell.PerformanceTabIndex];
             if (ShowSettings) SyncSettingsTabs(shell);
@@ -512,22 +534,31 @@ public sealed partial class SectionPage : Page
     private void OnViewportSizeChanged(object sender, SizeChangedEventArgs e)
     {
         var inset = Math.Max(0, (e.NewSize.Width - 1180) / 2); PageContent.Margin = new Thickness(inset, 0, inset, 0);
+        LayoutHome(e.NewSize.Width - inset * 2); // on a wide window the content keeps its width, so its own size event does not come
     }
     private void OnContentSizeChanged(object sender, SizeChangedEventArgs e)
     {
         var pad = e.NewSize.Width < 700 ? new Thickness(16, 20, 16, 32) : new Thickness(32, 24, 32, 32);
         PageContent.Padding = pad;
+        LayoutHome(e.NewSize.Width);
+    }
+    private void LayoutHome(double width)
+    {
+        if (width <= 0) return;
+        var pad = PageContent.Padding; var inset = PageContent.Margin.Left;
         // Home: the hero bleeds to the page edges; the readiness card floats on the art, or goes under it when narrow (~1000 px).
         if (HomeTop is not null && HomeSide is not null && HomeTiles is not null)
         {
-            HomeTop.Margin = new Thickness(-pad.Left, -pad.Top, -pad.Right, 0);
-            var narrow = e.NewSize.Width < 1000;
-            Grid.SetRow(HomeSide, narrow ? 1 : 0);
-            HomeSide.Width = narrow ? double.NaN : 340;
-            HomeSide.HorizontalAlignment = narrow ? HorizontalAlignment.Stretch : HorizontalAlignment.Right;
-            HomeSide.Margin = narrow ? new Thickness(pad.Left, 0, pad.Right, 24) : new Thickness(0, 28, pad.Right, 0); // narrow: room before "Seus jogos"
-            ReadinessCard?.SetCompact(narrow);
-            if (ContinueCard is not null) { ContinueCard.Height = narrow ? 430 : 540; ContinueCard.Tight = narrow; } // narrow: the readiness card goes under the art, so no tall empty band
+            // The hero reaches the window's edges on wide screens too: the page's side margins are given back to it.
+            HomeTop.Margin = new Thickness(-pad.Left - inset, -pad.Top, -pad.Right - inset, 0);
+            var narrow = width < 1000;
+            HomeSide.Margin = new Thickness(pad.Left + inset, narrow ? 0 : -92, pad.Right + inset, 0);
+            if (ContinueCard is not null) ContinueCard.Edge = pad.Left + inset;
+            // Narrow: readiness on its own line, the three short answers under it (one per line on a very small window).
+            HomeStatusColumn.Width = narrow ? new GridLength(0) : new GridLength(7, GridUnitType.Star); HomeStatusRow.ColumnSpacing = narrow ? 0 : 16;
+            Grid.SetRow(HomeStatusCards, narrow ? 1 : 0); Grid.SetColumn(HomeStatusCards, narrow ? 0 : 1); HomeStatusCards.SetStacked(width < 700);
+            ReadinessCard?.SetCompact(width < 700);
+            if (ContinueCard is not null) { ContinueCard.Height = narrow ? 430 : Math.Clamp((width + inset * 2) * 0.34, 560, 700); /* a very wide window: taller, so the picture is not cut to a strip */ ContinueCard.Tight = narrow; } // narrow: the cards go under the art, so no tall empty band
             // The companion invitation is paused for 1.8; the remaining shortcut fills the row.
             Grid.SetColumnSpan(HomeGameList, 2);
         }

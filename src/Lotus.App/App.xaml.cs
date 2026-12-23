@@ -21,6 +21,7 @@ public partial class App : Application
     private Window? window;
     // Needed by WinUI pickers in an unpackaged app.
     public static nint WindowHandle { get; private set; }
+    private bool restoreFailed; // a backup that could not be put back at start: said once the window is open
     public App() => InitializeComponent();
     // Reversible per-user feature actions offered by the profiles (same journal as the power plan).
     private static Dictionary<string, Lotus.Core.Optimization.OptimizationEngine> FeatureEngines(Lotus.Infrastructure.Optimization.SqliteOptimizationJournal journal)
@@ -32,6 +33,15 @@ public partial class App : Application
             ["gamemode"] = new(journal, Lotus.Core.Optimization.RegistryDwordAction.GameMode(registry)),
             [Lotus.Core.Optimization.DisplayRefreshAction.FeatureId] = new(journal, new Lotus.Core.Optimization.DisplayRefreshAction(new Lotus.Infrastructure.Optimization.WindowsDisplayModes()))
         };
+    }
+    private static void CleanBeforeUninstall(ITextCatalog text, bool silent)
+    {
+        var data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Lotus");
+        var failed = Task.Run(() => Lotus.Infrastructure.Setup.UninstallCleanup.RunAsync(Lotus.Infrastructure.Setup.UninstallCleanup.Steps(data, new WindowsTokenVault("Lotus.Sunshine")))).GetAwaiter().GetResult();
+        if (silent) return; // nobody to answer: the player's DNS, RivaTuner and NVIDIA settings stay as they are
+        if (failed.Contains("sunshine")) MessageBoxW(IntPtr.Zero, text["SetupTvLeft"], "Lotus", 0x30);
+        if (Lotus.Infrastructure.Setup.UninstallCleanup.HasSystemChanges(data) && MessageBoxW(IntPtr.Zero, text["SetupUndoAsk"], "Lotus", 0x24) == 6
+            && !Lotus.Infrastructure.Setup.UninstallCleanup.UndoSystemChanges(data)) MessageBoxW(IntPtr.Zero, text["SetupUndoFailed"], "Lotus", 0x30);
     }
     private Mutex? single;          // held for the life of the main instance
     private EventWaitHandle showSignal = null!, lotusModeSignal = null!, tvEndSignal = null!, tvStartSignal = null!, tvBeginSignal = null!;
@@ -46,6 +56,14 @@ public partial class App : Application
         if (Lotus.Infrastructure.Tools.DnsElevatedHelper.TryRun(Environment.GetCommandLineArgs()) is { } dnsExit) { Environment.Exit(dnsExit); return; }
         // Short-lived elevated helper that stops ETW sessions Lotus left stuck (names "Lotus*-<32 hex>" only) before a recording.
         if (Lotus.Infrastructure.Benchmark.EtwElevatedHelper.TryRun(Environment.GetCommandLineArgs()) is { } etwExit) { Environment.Exit(etwExit); return; }
+        // Uninstall: puts back what other programs and Windows would be left with (see UninstallCleanup).
+        if (Lotus.Infrastructure.Setup.UninstallCleanup.TryRunElevated(Environment.GetCommandLineArgs()) is { } undoExit) { Environment.Exit(undoExit); return; }
+        if (Environment.GetCommandLineArgs().Contains(Lotus.Infrastructure.Setup.UninstallCleanup.Argument))
+        {
+            CleanBeforeUninstall(new TextCatalog(System.Globalization.CultureInfo.CurrentUICulture.Name.StartsWith("pt") ? "pt-BR" : "en-US"),
+                silent: Environment.GetCommandLineArgs().Contains(Lotus.Infrastructure.Setup.UninstallCleanup.SilentArgument));
+            Environment.Exit(0); return;
+        }
         // Uninstall from Windows' "Installed apps": asks first, keeps the player's data unless they choose otherwise.
         if (Environment.GetCommandLineArgs().Contains(Lotus.Infrastructure.Setup.LotusSetup.UninstallArgument))
         {
@@ -53,6 +71,7 @@ public partial class App : Application
             if (MessageBoxW(IntPtr.Zero, text["SetupUninstallAsk"], "Lotus", 0x24) == 6) // Yes/No, question
             {
                 var removeData = MessageBoxW(IntPtr.Zero, text["SetupUninstallData"], "Lotus", 0x124) == 6; // default No
+                CleanBeforeUninstall(text, silent: false); // before the data goes: the backups to undo from are in it
                 new Lotus.Infrastructure.Setup.LotusSetup().Uninstall(removeData);
             }
             Environment.Exit(0); return;
@@ -118,7 +137,7 @@ public partial class App : Application
             if (archive.ApplyPending() is { } restored) Log.Information("Backup restored from {Created} ({Files} files)", restored.CreatedAt, restored.Files.Count);
             _ = Task.Run(() => { try { archive.AutoBackup(TimeSpan.FromDays(7), keep: 4); } catch (Exception ex) { Log.Warning(ex, "Automatic backup"); } });
         }
-        catch (Exception ex) { Log.Warning(ex, "Restore failed"); }
+        catch (Exception ex) { Log.Warning(ex, "Restore failed"); restoreFailed = true; }
         // XAML errors inside deferred (x:Load) content are swallowed by the framework; keep them visible in the log.
         AppDomain.CurrentDomain.FirstChanceException += (_, e) => { if (e.Exception is Microsoft.UI.Xaml.Markup.XamlParseException || (e.Exception is UnauthorizedAccessException u && u.Message.Contains("Composition"))) Log.Warning(e.Exception, "XAML/composition error"); };
         services = new ServiceCollection().AddSingleton<Serilog.ILogger>(Log.Logger)
@@ -194,7 +213,7 @@ public partial class App : Application
         CultureInfo.DefaultThreadCurrentCulture = CultureInfo.GetCultureInfo(Text.Language);
         CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.GetCultureInfo(Text.Language);
         var preferences = services.GetRequiredService<PreferencesService>();
-        try { var palette = services.GetRequiredService<ThemePalette>(); palette.ApplyAccent(preferences.Current.Accent); palette.Apply(preferences.Current.Theme, preferences.Current.ActiveCustom()); }
+        try { var palette = services.GetRequiredService<ThemePalette>(); palette.Follow(preferences.Current); }
         catch (Exception ex) { Log.Error(ex, "Theme palette failed"); }
         Log.Information("Preferences initialized {Status} {Language} {Theme}", preferences.LoadStatus, Text.Language, preferences.Current.Theme);
         // A glitch in one screen (an animation, a binding, an event handler) must not close the whole app: log it
@@ -230,6 +249,7 @@ public partial class App : Application
         };
         Log.Information("Application started {Version}", (System.Reflection.Assembly.GetExecutingAssembly().GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false).FirstOrDefault() as System.Reflection.AssemblyInformationalVersionAttribute)?.InformationalVersion.Split('+')[0] ?? "?");
         window.Activate();
+        if (restoreFailed) ((MainWindow)window).SayRestoreFailed();
         StartIntro((MainWindow)window, preferences);
         StartPortsIntegration(window);
         var main = (MainWindow)window;

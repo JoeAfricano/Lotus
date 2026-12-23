@@ -134,10 +134,14 @@ public sealed class GameSavesViewModel(SaveProtection protection, GameEntry game
         return IsOn;
     }
 
+    // What stayed out of the copy (a folder Windows did not let Lotus read, files that exist only in the cloud).
+    private string Incomplete(SnapshotManifest? m) =>
+        (m is { SkippedFolders: > 0 } ? " " + Text.Format("SpSkippedFolders", m.SkippedFolders) : "") + (m is { SkippedCloudOnly: > 0 } ? " " + Text.Format("SpSkippedCloud", m.SkippedCloudOnly) : "");
+
     public Task BackupNowAsync() => Run(async () =>
     {
         var r = await Task.Run(() => protection.BackupAsync(Game, SnapshotManifest.Manual));
-        return r.Status switch { SnapshotStatus.Created => Text["SpBackedUp"], SnapshotStatus.Unchanged => Text["SpUnchanged"], _ => FailureText(r.Failure) };
+        return r.Status switch { SnapshotStatus.Created => Text["SpBackedUp"] + Incomplete(r.Manifest), SnapshotStatus.Unchanged => Text["SpUnchanged"], _ => FailureText(r.Failure) };
     });
 
     public Task DeleteAsync(string id) => Run(async () => await Task.Run(() => protection.Vault.Delete(Game.Key, id)) ? Text["SpDeleted"] : Text["SpFailGeneric"]);

@@ -119,6 +119,7 @@ public sealed partial class CatalogCard(CatalogItem item, string meta, bool inst
     public string Meta { get; } = meta;
     public bool Installed { get; } = installed;
     public string Rank { get; init; } = "";
+    public bool LooksLike(CatalogCard o) => Item.AppId == o.Item.AppId && Name == o.Name && Cover == o.Cover && Wide == o.Wide && Meta == o.Meta && Installed == o.Installed && Rank == o.Rank;
 }
 
 // "Game list": charts that refresh on their own from open data, plus "I don't know what to play" (a filtered draw).
@@ -311,7 +312,10 @@ public sealed class GameListViewModel(IGameCatalog catalog, ITextCatalog text, A
         };
         // Shown in pages: a long chart never realizes every cover at once (the page asks for more while scrolling).
         filtered = [.. ordered.Select(r => new CatalogCard(r.item, Meta(r.item), owned.Contains(r.item.AppId)) { Rank = Searching || !r.chart ? "" : (r.index + 1).ToString() })];
-        Items.ReplaceAll(filtered.Take(PageSize)); // one reset instead of one event per card: the grid lays out once
+        // Coming back to the page with nothing new keeps the cards on screen: building them again cost time and native
+        // memory on every visit. Otherwise one reset instead of one event per card: the grid lays out once.
+        if (Items.Count > 0 && Items.Count >= Math.Min(PageSize, filtered.Count) && Items.Count <= filtered.Count && Items.Zip(filtered).All(p => p.First.LooksLike(p.Second))) filtered = [.. Items, .. filtered.Skip(Items.Count)];
+        else Items.ReplaceAll(filtered.Take(PageSize));
         OnPropertyChanged(nameof(IsEmpty)); OnPropertyChanged(nameof(PeriodAvailable)); OnPropertyChanged(nameof(ActiveFilters)); OnPropertyChanged(nameof(HasActiveFilters)); OnPropertyChanged(nameof(ChartHint)); OnPropertyChanged(nameof(CanShowMore)); OnPropertyChanged(nameof(MoreText));
     }
 
@@ -331,14 +335,14 @@ public sealed class GameListViewModel(IGameCatalog catalog, ITextCatalog text, A
             "toprated" when list.Any(g => g.PositivePercent is not null) => list.Where(g => (g.Reviews ?? 0) >= 2000).OrderByDescending(g => g.PositivePercent ?? 0).ThenByDescending(g => g.Reviews ?? 0),
             _ => list,
         };
-    }    public const int PageSize = 48;
+    }    public const int PageSize = 24; // small steps: adding many covers at once froze the scroll
     private List<CatalogCard> filtered = [];
     public bool CanShowMore => Items.Count < filtered.Count;
     public string MoreText => text.Format("GlShowMore", Items.Count, filtered.Count);
-    public void ShowMore()
+    public void ShowMore(int count = PageSize)
     {
         if (!CanShowMore) return;
-        Items.AddRange(filtered.Skip(Items.Count).Take(PageSize).ToList());
+        Items.AddRange(filtered.Skip(Items.Count).Take(count).ToList());
         OnPropertyChanged(nameof(CanShowMore)); OnPropertyChanged(nameof(MoreText));
     }
 

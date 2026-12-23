@@ -14,7 +14,7 @@ namespace Lotus.Core.Saves;
 public sealed record SaveFile(string Path, long Size, DateTime LastWriteUtc, string Sha256);
 public sealed record SnapshotManifest(
     int Format, string GameKey, string GameName, string Id, DateTimeOffset Created, string Origin, string SourceRoot,
-    long TotalBytes, IReadOnlyList<SaveFile> Files, string Validation, int SkippedLinks = 0, int SkippedCloudOnly = 0)
+    long TotalBytes, IReadOnlyList<SaveFile> Files, string Validation, int SkippedLinks = 0, int SkippedCloudOnly = 0, int SkippedFolders = 0)
 {
     public const int CurrentFormat = 1;
     public const string Auto = "auto", Manual = "manual", BeforeRestore = "before-restore";
@@ -36,7 +36,7 @@ public sealed record RestorePlan(SnapshotManifest Snapshot, string Destination, 
     }
 }
 public sealed record RestoreResult(bool Restored, SaveFailure Failure = SaveFailure.None, string? SafetySnapshotId = null, string? Detail = null);
-public sealed record ScanResult(IReadOnlyList<(string Rel, FileInfo File)> Files, long TotalBytes, int SkippedLinks, int SkippedCloudOnly);
+public sealed record ScanResult(IReadOnlyList<(string Rel, FileInfo File)> Files, long TotalBytes, int SkippedLinks, int SkippedCloudOnly, int SkippedFolders = 0);
 
 public sealed class SaveVault
 {
@@ -91,7 +91,7 @@ public sealed class SaveVault
     // Every regular file under the root; links are not followed and cloud-only placeholders are not opened.
     public static ScanResult Scan(string sourceRoot)
     {
-        var files = new List<(string, FileInfo)>(); long total = 0; int links = 0, cloud = 0;
+        var files = new List<(string, FileInfo)>(); long total = 0; int links = 0, cloud = 0, folders = 0;
         var pending = new Stack<(DirectoryInfo Dir, string Rel)>();
         pending.Push((new DirectoryInfo(sourceRoot), ""));
         while (pending.Count > 0)
@@ -99,7 +99,7 @@ public sealed class SaveVault
             var (dir, relDir) = pending.Pop();
             IEnumerable<FileSystemInfo> entries;
             try { entries = dir.EnumerateFileSystemInfos().ToList(); }
-            catch (Exception ex) when (ex is UnauthorizedAccessException or IOException) { continue; } // an unreadable folder is skipped, never guessed
+            catch (Exception ex) when (ex is UnauthorizedAccessException or IOException) { folders++; continue; } // an unreadable folder is skipped, counted and said, never guessed
             foreach (var e in entries)
             {
                 if (IsLink(e)) { links++; continue; }
@@ -112,7 +112,7 @@ public sealed class SaveVault
             }
         }
         files.Sort((a, b) => string.CompareOrdinal(a.Item1, b.Item1));
-        return new(files, total, links, cloud);
+        return new(files, total, links, cloud, folders);
     }
 
     // ---------- Snapshots ----------
@@ -210,7 +210,7 @@ public sealed class SaveVault
                 if (HashFile(Inside(Path.Combine(partial, "files"), expected.Path)!) != expected.Sha256) return Fail(partial, SaveFailure.VerifyFailed, expected.Path);
             // 6) Manifest, then the atomic rename that makes the snapshot real.
             var manifest = new SnapshotManifest(SnapshotManifest.CurrentFormat, gameKey, gameName, id, DateTimeOffset.Now, origin, sourceRoot,
-                before.Sum(f => f.Size), before, "valid", scan.SkippedLinks, scan.SkippedCloudOnly);
+                before.Sum(f => f.Size), before, "valid", scan.SkippedLinks, scan.SkippedCloudOnly, scan.SkippedFolders);
             var tmp = Path.Combine(partial, "manifest.json.tmp");
             File.WriteAllText(tmp, JsonSerializer.Serialize(manifest, VaultJson.Default.SnapshotManifest));
             File.Move(tmp, Path.Combine(partial, "manifest.json"));

@@ -23,9 +23,11 @@ public sealed class PlayerJournalTests
             var empty = new PlayerJournal(new JsonPlayerJournalStore(file), ex => throw ex);
             Assert.False(empty.IsFavorite("Steam:1")); Assert.Equal("", empty.Note("Steam:1"));
             File.WriteAllText(file, "{ broken");
-            Assert.Equal(0, new PlayerJournal(new JsonPlayerJournalStore(file), _ => { }).FavoriteCount); // corrupt file: start empty, no crash
+            Assert.Equal(1, new PlayerJournal(new JsonPlayerJournalStore(file), _ => { }).FavoriteCount); // damaged file: the previous copy answers
+            File.WriteAllText(file, "{ broken"); File.Delete(file + ".bak");
+            Assert.Equal(0, new PlayerJournal(new JsonPlayerJournalStore(file), _ => { }).FavoriteCount); // no copy: start empty, no crash
         }
-        finally { File.Delete(file); }
+        finally { foreach (var f in Directory.GetFiles(Path.GetTempPath(), Path.GetFileName(file) + "*")) File.Delete(f); File.Delete(file); }
     }
 
     [Fact] public void ReadsSteamPlaytimeMinutes()

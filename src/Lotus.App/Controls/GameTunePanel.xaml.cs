@@ -292,7 +292,7 @@ public sealed partial class GameTunePanel : UserControl
             option.Click += (_, _) => { choice = id; Serilog.Log.Information("Adaptive sync answer {Choice}", id); dialog.Hide(); };
             body.Children.Add(option);
         }
-        await dialog.ShowAsync();
+        await dialog.ShowQueuedAsync();
         if (choice is null) return false;                                // closed without answering: ask again next time
         shell.AdaptiveSync = choice == "on" ? "on" : "off";              // "don't know" plays safe: fixed-rate pacing
         return true;

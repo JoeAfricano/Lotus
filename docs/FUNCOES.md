@@ -157,9 +157,10 @@ Tudo fica na aba Ferramentas, em cartões. Abrir uma ferramenta ou rodar uma an�
 
 ## 🎨 Temas
 
-- **Modos** Escuro, Claro (porcelana rosé), Sistema e Grafite, com 7 cores de destaque.
-- **Galeria com 12 temas prontos:** Lotus Rosé, Sakura, Synthwave, Cyberpunk, Aurora, Oceano, Floresta, Ouro Real, Monocromático, Vampiro, Gelo e Porcelana. Cada um tem cores e fundo animado próprios.
-- **Estúdio de temas:** você define cinco cores (fundo, superfície, texto, destaque e detalhe), escolhe base escura ou clara, pode começar a partir de uma única cor e ajustar a transparência dos cartões. O app inteiro serve de prévia ao vivo.
+- **Uma galeria só:** os modos Escuro, Claro, Grafite e Sistema, os temas prontos (Sakura, Synthwave, Cyberpunk, Aurora, Oceano, Floresta, Ouro Real, Monocromático, Vampiro e Gelo) e os "Meus temas". O tema em uso aparece marcado, e dá para filtrar por escuros, claros e seus.
+- **Cor dos botões:** uma fileira de cores que vale para qualquer tema. Ao lado do tema em uso, um botão volta para o que você usava antes.
+- **Criar um tema, aba Simples:** três passos, claro ou escuro, uma cor e o fundo. O app inteiro serve de prévia ao vivo.
+- **Aba Avançado:** cores de cada parte (com opções prontas), cartões e fundo animado. "Combinar as cores para mim" acerta tudo a partir da cor principal.
 - **Texto sempre legível:** o Lotus confere o contraste (pelo padrão WCAG), corrige sozinho o que ficaria difícil de ler e avisa o que mudou.
 - **Fundos animados:** degradê de 2 a 5 cores, pétalas, aurora, partículas, ondas neon ou a flor de lótus, com controle de velocidade, intensidade e granulado. Eles pausam quando a janela não está em uso e respeitam a opção "Reduzir animações".
 - **Compartilhar:** cada tema vira um código que você copia e cola numa conversa. Os temas que você cria ficam em "Meus temas".

@@ -19,7 +19,7 @@ public sealed partial class GameListPanel : UserControl
         Loaded += OnLoaded;
         // Drop the timer when leaving: its handler reaches this panel, so a field holding the timer is a native<->managed
         // cycle the GC cannot see (old Game list pages stayed alive). A new timer is made on the next Loaded.
-        Unloaded += (_, _) => { if (IsLoaded) return; refresh?.Stop(); refresh = null; };
+        Unloaded += (_, _) => { if (IsLoaded) return; if (refresh is not null) { refresh.Stop(); refresh.Tick -= OnStale; refresh = null; } };
         WhileShown.Hook(this, () => { if (Vm is { } vm) vm.Items.CollectionChanged += OnItemsChanged; }, () => { if (Vm is { } vm) vm.Items.CollectionChanged -= OnItemsChanged; });
     }
     private GameListViewModel? Vm => DataContext as GameListViewModel;
@@ -34,12 +34,15 @@ public sealed partial class GameListPanel : UserControl
             foreach (var d in new[] { "any", "easy", "medium", "hard" }) DiffBox.Items.Add(new ComboBoxItem { Content = vm.Text["GlDiff" + d], Tag = d });
             DiffBox.SelectedIndex = 0;
         }
+        if (refresh is not null) { refresh.Stop(); refresh.Tick -= OnStale; }
         refresh = DispatcherQueue.CreateTimer(); refresh.Interval = TimeSpan.FromMinutes(30);
-        refresh.Tick += async (_, _) => { if (Vm is { } v) await v.RefreshIfStaleAsync(); };
+        refresh.Tick += OnStale;
         refresh.Start();
         if (vm.PendingOpen is { } pending) { vm.PendingOpen = null; ShowDetail(true); _ = vm.OpenAsync(pending); }
         await vm.ShowAsync();
+        PaintChartTiles(vm); PaintFeatured(vm); PaintPeriod(vm); // the cards may be the same as last time, the counts not
     }
+    private async void OnStale(Microsoft.UI.Dispatching.DispatcherQueueTimer sender, object args) { if (Vm is { } v) await v.RefreshIfStaleAsync(); }
 
     // Clearing restores every list filter / the draw filters; nothing else (search, chart) changes.
     private void OnClearFilters(object sender, RoutedEventArgs e) => Vm?.ClearFilters();
@@ -57,7 +60,7 @@ public sealed partial class GameListPanel : UserControl
         dialog.Resources["ContentDialogMaxWidth"] = 980.0;
         picker.FitTo(XamlRoot.Size.Height);
         dialog.SecondaryButtonClick += (_, args) => { args.Cancel = true; picker.Clear(); }; // "Clear" keeps the window open
-        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+        if (await dialog.ShowQueuedAsync() != ContentDialogResult.Primary) return;
         UiSound.Play(UiSound.Cue.Done);
         await vm.SetTypesAsync(picker.Selected, picker.MatchAll);
     }
@@ -97,7 +100,7 @@ public sealed partial class GameListPanel : UserControl
     // One repaint per change (a list reset is a single event); the timing is logged to compare tab switches.
     private void OnItemsChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
     {
-        if (repaintQueued) return;
+        if (repaintQueued || e.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Add && e.NewStartingIndex > 0) return; // more covers at the end change nothing above
         repaintQueued = true;
         DispatcherQueue.TryEnqueueSafe(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
         {
@@ -184,9 +187,9 @@ public sealed partial class GameListPanel : UserControl
         await vm.ShowAsync(force: true);
     }
 
-    private async void OnItem(object sender, ItemClickEventArgs e)
+    private async void OnItem(object sender, RoutedEventArgs e)
     {
-        if (Vm is not { } vm || e.ClickedItem is not CatalogCard card) return;
+        if (Vm is not { } vm || (sender as FrameworkElement)?.DataContext is not CatalogCard card) return;
         ShowDetail(true);
         await vm.OpenAsync(card.Item);
     }
@@ -262,10 +265,14 @@ public sealed partial class GameListPanel : UserControl
         if (pageScroll is not null) return;
         for (var p = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetParent(this); p is not null; p = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetParent(p))
             if (p is ScrollViewer sv) { pageScroll = sv; break; }
-        if (pageScroll is not null) pageScroll.ViewChanged += (s, _) =>
-        {
-            if (ListArea.Visibility == Visibility.Visible && Vm is { CanShowMore: true } vm && pageScroll.ScrollableHeight - pageScroll.VerticalOffset < 700) vm.ShowMore();
-        };
+        if (pageScroll is not null) pageScroll.ViewChanged += (_, _) => FillAhead();
+    }
+    // The grid builds only the covers near the screen; the list itself grows in free moments, ahead of the scroll.
+    private bool filling;
+    private void FillAhead()
+    {
+        if (filling || !IsLoaded || pageScroll is not { } sv || ListArea.Visibility != Visibility.Visible || Vm is not { CanShowMore: true } || sv.ScrollableHeight - sv.VerticalOffset >= 1400) return;
+        filling = DispatcherQueue.TryEnqueueSafe(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () => { filling = false; Vm?.ShowMore(); FillAhead(); });
     }
 
     // Star on a cover: adds the game to "Quero jogar" in the diary (the star fills in).
@@ -280,10 +287,14 @@ public sealed partial class GameListPanel : UserControl
     private void OnBack(object? sender, EventArgs e) => ShowDetail(false);
     private void OnPlay(object? sender, Lotus.Core.Games.GameEntry game) => PlayRequested?.Invoke(this, game);
 
+    private double listOffset; // "Voltar" returns to the same place in the list
     private void ShowDetail(bool on)
     {
+        HookScroll();
+        if (on && ListArea.Visibility == Visibility.Visible) listOffset = pageScroll?.VerticalOffset ?? 0;
         ListArea.Visibility = on ? Visibility.Collapsed : Visibility.Visible;
         Detail.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
+        if (pageScroll is { } sv) { sv.UpdateLayout(); sv.ChangeView(null, on ? 0 : listOffset, null, true); }
         Motion.EnterPage(on ? Detail : ListArea);
     }
 }

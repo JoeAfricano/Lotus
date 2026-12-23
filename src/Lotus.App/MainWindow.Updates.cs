@@ -10,7 +10,7 @@ namespace Lotus.App;
 public sealed partial class MainWindow
 {
     private UpdateViewModel updates = null!;
-    private bool updatePostponed;
+    private bool updatePostponed, updateWaitsForGame;
 
     private sealed class SetupInstaller : IUpdateInstaller
     {
@@ -35,10 +35,17 @@ public sealed partial class MainWindow
         timer.Tick += async (_, _) =>
         {
             timer.Interval = TimeSpan.FromHours(12);
-            if (!initialized || updates.Busy || updates.IsReady) return;
+            if (!initialized || updates.Busy) return;
             await updates.CheckAsync(quiet: true);
         };
         timer.Start();
+        // An update that waited for a game goes on a little after it closes (its own notices and save copy come first).
+        sessionHub.Stopped += (_, _) => DispatcherQueue.TryEnqueueSafe(async () =>
+        {
+            if (!updateWaitsForGame) return;
+            await Task.Delay(TimeSpan.FromSeconds(60));
+            if (updateWaitsForGame && updates.IsReady && updates.Latest is { } release) await OfferInstallAsync(UpdateVersions.Display(release));
+        });
     }
 
     private string? notifiedTag;
@@ -57,13 +64,26 @@ public sealed partial class MainWindow
         }
         // Automatic: download quietly, then install unless the player says "later" or is playing.
         if (!await updates.DownloadAsync()) return;
-        updatePostponed = false;
+        await OfferInstallAsync(version);
+    }
+
+    // Says it is about to install and waits; "later", an open or kept game and Modo Lotus on screen all hold it back.
+    private async Task OfferInstallAsync(string version)
+    {
+        if (await MustWaitAsync()) return;
+        updatePostponed = false; updateWaitsForGame = false;
         Notice.Show(new(text["UpdatesCategory"], text.Format("UpAutoTitle", version), text["UpAutoBody"], "", null,
             [new(text["UpInstallNow"], () => { Notice.Hide(); InstallUpdate(); }, Primary: true), new(text["UpLater"], () => { updatePostponed = true; Notice.Hide(); })], Seconds: 20));
         await Task.Delay(TimeSpan.FromSeconds(20));
         if (updatePostponed || !updates.IsReady) return;
-        if (await Task.Run(games.RunningGame) is not null) { Serilog.Log.Information("Update waits: a game is open"); return; }
+        if (await MustWaitAsync()) return;
         InstallUpdate();
+    }
+    private async Task<bool> MustWaitAsync()
+    {
+        updateWaitsForGame = quickResume?.Paused is not null || BigScreen.IsOpen || await Task.Run(games.RunningGame) is not null;
+        if (updateWaitsForGame) { Notice.Hide(); Serilog.Log.Information("Update waits: a game is open or kept, or Modo Lotus is on screen"); }
+        return updateWaitsForGame;
     }
 
     private void ShowUpdateDot(bool on)

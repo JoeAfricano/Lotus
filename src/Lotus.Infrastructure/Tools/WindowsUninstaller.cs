@@ -77,6 +77,7 @@ public sealed class WindowsUninstaller : IAppUninstaller
 
     public IReadOnlyList<Leftover> FindLeftovers(InstalledApp app, IReadOnlyList<InstalledApp> stillInstalled)
     {
+        var personal = PersonalRoots();
         var candidates = new List<(string Path, bool Recommended)>();
         if (app.InstallLocation is { } loc) candidates.Add((loc, true));
         var names = new[] { app.Name, StripVersion(app.Name) }.Where(n => n.Length >= 3).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
@@ -99,10 +100,40 @@ public sealed class WindowsUninstaller : IAppUninstaller
             try { full = Path.GetFullPath(path).TrimEnd('\\'); } catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException) { continue; }
             if (!Directory.Exists(full) || Never.Contains(Path.GetFileName(full)) || roots.Any(r => string.Equals(r.TrimEnd('\\'), full, StringComparison.OrdinalIgnoreCase))) continue;
             if (Path.GetDirectoryName(full) is null || full.Count(c => c == '\\') < 2) continue; // never a drive root or top-level folder
+            if (IsBroad(full)) continue; // a program that registered "Documents" or the user folder as its own
             if (keep.Any(k => k.StartsWith(full + "\\", StringComparison.OrdinalIgnoreCase) || (full + "\\").StartsWith(k, StringComparison.OrdinalIgnoreCase))) continue; // belongs to another installed program
-            result.Add(new(full, SizeOf(full), recommended, !CanWrite(full)));
+            result.Add(new(full, SizeOf(full), recommended, !CanWrite(full), personal.Any(r => full.StartsWith(r, StringComparison.OrdinalIgnoreCase)) || HoldsSaves(full)));
         }
         return result;
+    }
+
+    // Where programs and games keep what belongs to the player (settings, saves). A program installed per user lives in
+    // LocalAppData\Programs: that is the program itself, not the player's data.
+    private static List<string> PersonalRoots()
+    {
+        string Of(Environment.SpecialFolder f) => Environment.GetFolderPath(f) is { Length: > 0 } p ? p.TrimEnd('\\') + "\\" : "";
+        return [.. new[] { Of(Environment.SpecialFolder.ApplicationData), Of(Environment.SpecialFolder.LocalApplicationData), Of(Environment.SpecialFolder.CommonApplicationData), Of(Environment.SpecialFolder.MyDocuments) }.Where(p => p.Length > 0)];
+    }
+    // Folders shared by many programs or holding the player's own files: refused even when a program points at them.
+    public static bool IsBroad(string full)
+    {
+        var shared = new[] { Environment.SpecialFolder.UserProfile, Environment.SpecialFolder.DesktopDirectory, Environment.SpecialFolder.MyDocuments, Environment.SpecialFolder.MyPictures,
+            Environment.SpecialFolder.MyVideos, Environment.SpecialFolder.MyMusic, Environment.SpecialFolder.Windows, Environment.SpecialFolder.System }.Select(Environment.GetFolderPath).Where(p => p.Length > 0).ToList();
+        shared.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads"));
+        shared.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs"));
+        var inside = full.TrimEnd('\\') + "\\";
+        return shared.Any(s => (s.TrimEnd('\\') + "\\").StartsWith(inside, StringComparison.OrdinalIgnoreCase)); // the folder itself or one above it
+    }
+    private static readonly HashSet<string> SaveFolders = new(StringComparer.OrdinalIgnoreCase) { "save", "saves", "saved", "savegame", "savegames", "savedgames", "saved games", "savedata" };
+    private static bool HoldsSaves(string dir)
+    {
+        try
+        {
+            var options = new System.IO.EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, MaxRecursionDepth = 6 };
+            var root = new DirectoryInfo(dir);
+            return root.EnumerateDirectories("*", options).Any(d => SaveFolders.Contains(d.Name)) || root.EnumerateFiles("*.sav", options).Any();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return true; } // cannot tell: treated as the player's
     }
 
     public int Recycle(IReadOnlyList<Leftover> items, IProgress<double>? progress = null)

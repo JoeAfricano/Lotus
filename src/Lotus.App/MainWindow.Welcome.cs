@@ -7,6 +7,9 @@ namespace Lotus.App;
 // update it opens on Novidades; always after the opening intro has finished. Settings can open it again at any time.
 public sealed partial class MainWindow
 {
+    public void SayRestoreFailed() => AfterIntro(() => Notice.Show(new(text["BackupCategory"], text["BkRestoreFailedTitle"], text["BkRestoreFailedBody"], "\uE777", null,
+        [new(text["GsClose"], () => Notice.Hide(), Primary: true)], Seconds: 60)));
+
     private void StartWelcome()
     {
         var args = Environment.GetCommandLineArgs();
@@ -36,7 +39,7 @@ public sealed partial class MainWindow
     private bool tourFirstRun;
     public void OpenTour(WelcomeOpening opening, bool firstRun = false)
     {
-        if (Tour.IsOpen) return;
+        if (Tour.IsOpen || Onboarding.IsOpen) return;
         tourFirstRun = firstRun;
         Tour.MotionEnabled = !preferences.Current.ReduceMotion;
         Tour.Backup = backup;

@@ -61,7 +61,7 @@ public sealed partial class BackupPanel : UserControl
             Content = new TextBlock { Text = vm.Text.Format("BkCloudDeleteBody", item.DateText), TextWrapping = TextWrapping.Wrap },
             PrimaryButtonText = vm.Text["SpDelete"], CloseButtonText = vm.Text["DlgCancel"], DefaultButton = ContentDialogButton.Close,
         };
-        if (await dialog.ShowAsync() == ContentDialogResult.Primary) await vm.DeleteCloudAsync(item.Id);
+        if (await dialog.ShowQueuedAsync() == ContentDialogResult.Primary) await vm.DeleteCloudAsync(item.Id);
     }
 
     private async void OnImportClient(object sender, RoutedEventArgs e)
@@ -104,7 +104,7 @@ public sealed partial class BackupPanel : UserControl
             Content = new TextBlock { Text = vm.Describe(manifest) + "\n\n" + vm.Text["BkRestoreWarning"], TextWrapping = TextWrapping.Wrap, MaxWidth = 460 },
             PrimaryButtonText = vm.Text["BkRestoreConfirm"], CloseButtonText = vm.Text["DyCancel"], DefaultButton = ContentDialogButton.Close,
         };
-        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+        if (await dialog.ShowQueuedAsync() != ContentDialogResult.Primary) return;
         data.Position = 0;
         if (vm.Stage(data)) MainWindow.Shell?.Restart();
     }

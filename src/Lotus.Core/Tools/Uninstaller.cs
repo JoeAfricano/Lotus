@@ -7,7 +7,8 @@ namespace Lotus.Core.Tools;
 // leftovers only in well-known places with the program's exact name, and moves what the player checks to the Recycle Bin.
 public sealed record InstalledApp(string Key, string Name, string? Publisher, string? Version, long? SizeBytes, DateTime? Installed,
     string? InstallLocation, string UninstallCommand, bool UserScope, string? IconSource = null);
-public sealed record Leftover(string Path, long Bytes, bool Recommended, bool NeedsAdmin);
+// Personal: the folder may hold saves or settings of the program, so it is shown but never ticked for the player.
+public sealed record Leftover(string Path, long Bytes, bool Recommended, bool NeedsAdmin, bool Personal = false);
 public interface IAppUninstaller
 {
     IReadOnlyList<InstalledApp> List();
@@ -24,7 +25,8 @@ public sealed partial class LeftoverRow(Leftover item, string size) : Observable
     public string Path => Item.Path;
     public string Size { get; } = size;
     public bool CanRecycle => !Item.NeedsAdmin;
-    [ObservableProperty] private bool selected = item.Recommended && !item.NeedsAdmin;
+    public bool Personal => Item.Personal;
+    [ObservableProperty] private bool selected = item.Recommended && !item.NeedsAdmin && !item.Personal;
 }
 public sealed partial class AppRowView(InstalledApp app, string detail) : ObservableObject
 {

@@ -41,7 +41,7 @@ public sealed partial class BackupViewModel(IBackupArchive archive, ICloudBackup
 
     public BackupManifest? Save(Stream output)
     {
-        try { var m = archive.Write(output); Say(Text.Format("BkSaved", m.Files.Count)); return m; }
+        try { var m = archive.Write(output); Say(Text.Format("BkSaved", m.Files.Count) + (m.Skipped is { Count: > 0 } missing ? " " + Text.Format("BkSkipped", missing.Count, string.Join(", ", missing.Take(3))) : ""), error: m.Skipped is { Count: > 0 }); return m; }
         catch (Exception ex) { log(ex); Say(Text["BkSaveFailed"], error: true); return null; }
     }
 

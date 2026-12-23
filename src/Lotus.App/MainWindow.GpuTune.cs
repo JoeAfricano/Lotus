@@ -4,7 +4,7 @@ namespace Lotus.App;
 
 // "Ajuste da placa": the assistant's view model, its read-only readiness check and the stability test runner.
 // The test loads the GPU with the Lotus Score workload for the chosen time, reads temperature, clock and power from
-// the shared sensor loop every 2 s, stops above 83 Â°C and reports a graphics driver reset recorded by Windows meanwhile.
+// the shared sensor loop every 2 s, stops above 83 °C and reports a graphics driver reset recorded by Windows meanwhile.
 public sealed partial class MainWindow
 {
     private GpuTuneViewModel? gpuTune;

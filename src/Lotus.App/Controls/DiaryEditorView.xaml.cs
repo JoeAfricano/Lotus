@@ -86,7 +86,7 @@ public sealed partial class DiaryEditorView : UserControl
             XamlRoot = XamlRoot, Title = vm.Text["DyDiscardTitle"], Content = vm.Text["DyDiscardBody"], PrimaryButtonText = vm.Text["DyDiscard"],
             CloseButtonText = vm.Text["DyKeepEditing"], DefaultButton = ContentDialogButton.Close, RequestedTheme = ThemePalette.Element,
         };
-        try { if (await dialog.ShowAsync() == ContentDialogResult.Primary) Close(); } finally { asking = false; }
+        try { if (await dialog.ShowQueuedAsync() == ContentDialogResult.Primary) Close(); } finally { asking = false; }
     }
 
     private void OnSave(object sender, RoutedEventArgs e)
@@ -110,7 +110,7 @@ public sealed partial class DiaryEditorView : UserControl
             XamlRoot = XamlRoot, Title = vm.Text["DyRemove"], Content = vm.Text.Format("DyRemoveConfirm", vm.Name),
             PrimaryButtonText = vm.Text["DyRemove"], CloseButtonText = vm.Text["DyCancel"], DefaultButton = ContentDialogButton.Close,
         };
-        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+        if (await dialog.ShowQueuedAsync() != ContentDialogResult.Primary) return;
         vm.Remove(); Close();
     }
 
@@ -187,6 +187,7 @@ public sealed partial class DiaryEditorView : UserControl
     private void OnResumeCancel(object sender, RoutedEventArgs e) => Vm?.CancelResume();
     private void OnResumeClear(object sender, RoutedEventArgs e) { if (Vm?.ClearResume() == true) UiSound.Play(UiSound.Cue.Toggle); }
     private void OnAddRun(object sender, RoutedEventArgs e) { Vm?.AddRun(); UiSound.Play(UiSound.Cue.Toggle); }
+    private void OnRunRemoveLoaded(object sender, RoutedEventArgs e) { if (sender is DependencyObject d && Vm is { } vm) Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(d, vm.Text["DyRunRemove"]); }
     private void OnRemoveRun(object sender, RoutedEventArgs e) { if (sender is FrameworkElement { DataContext: RunRow run }) Vm?.RemoveRun(run); }
 
     // Store banner: tries each candidate (best first); the first one that opens fades in over the fallback.

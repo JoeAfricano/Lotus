@@ -46,6 +46,6 @@ public sealed partial class UninstallerCard : UserControl
             XamlRoot = XamlRoot, Title = title, RequestedTheme = ThemePalette.Element, DefaultButton = ContentDialogButton.Close,
             Content = RichText.Block(body), PrimaryButtonText = primary, CloseButtonText = vm.Text["DlgCancel"]
         };
-        return await dialog.ShowAsync() == ContentDialogResult.Primary;
+        return await dialog.ShowQueuedAsync() == ContentDialogResult.Primary;
     }
 }

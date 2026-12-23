@@ -20,13 +20,20 @@ public sealed partial class OnboardingView : UserControl
     {
         InitializeComponent();
         Visibility = Visibility.Collapsed;
+        // Esc leaves only when editing the profile (nothing is saved); the first-run setup has its own "Pular".
+        var esc = new Microsoft.UI.Xaml.Input.KeyboardAccelerator { Key = Windows.System.VirtualKey.Escape };
+        esc.Invoked += (_, e) => { if (!editing || !IsOpen) return; e.Handled = true; Close(); };
+        KeyboardAccelerators.Add(esc);
+        KeyboardAcceleratorPlacementMode = Microsoft.UI.Xaml.Input.KeyboardAcceleratorPlacementMode.Hidden;
     }
+    private bool editing;
+    public bool IsOpen => Visibility == Visibility.Visible;
 
     private OnboardingViewModel? Vm => DataContext as OnboardingViewModel;
 
     public void Open(OnboardingViewModel vm, bool edit)
     {
-        DataContext = vm;
+        DataContext = vm; editing = edit;
         vm.PropertyChanged -= OnVmChanged; vm.PropertyChanged += OnVmChanged;
         vm.Start(edit);
         lastStep = vm.Step;
@@ -141,7 +148,7 @@ public sealed partial class OnboardingView : UserControl
             XamlRoot = XamlRoot, Title = apps.Text.Format("RecConfirmTitle", row.Name), Content = new TextBlock { Text = apps.Text.Format("RecConfirmBody", row.Name), TextWrapping = TextWrapping.Wrap },
             PrimaryButtonText = apps.Text["RecInstall"], CloseButtonText = apps.Text["RecCancel"], DefaultButton = ContentDialogButton.Primary,
         };
-        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+        if (await dialog.ShowQueuedAsync() != ContentDialogResult.Primary) return;
         await apps.InstallAsync(row);
     }
     private void OnUseSteam(object sender, RoutedEventArgs e) { if (Vm is { } vm) vm.UseSteam = true; }

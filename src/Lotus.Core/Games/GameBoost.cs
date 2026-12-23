@@ -3,7 +3,8 @@ namespace Lotus.Core.Games;
 // Perfil Jogo (game sessions only): while a library game is open Lotus applies a few reversible Windows tweaks and puts
 // every one back when the game closes. Each step records what it found before changing it; the record is written to
 // disk first, so a crash or a power cut is undone at the next start. A step only reverts what is still the value Lotus
-// set (if the player changed it meanwhile, it stays as the player left it).
+// set (if the player changed it meanwhile, it stays as the player left it). A step that could not be put back keeps its
+// record and is tried again at the next start of a game or of Lotus.
 public interface IBoostStep
 {
     string Id { get; }
@@ -52,15 +53,19 @@ public sealed class GameBoost(IEnumerable<IBoostStep> steps, IBoostJournal journ
     private readonly IReadOnlyList<IBoostStep> steps = [.. steps];
     private readonly List<BoostRecord> active = [];
     private readonly object gate = new();
-    public bool IsActive { get { lock (gate) return active.Count > 0; } }
+    private bool running;
+    public bool IsActive { get { lock (gate) return running && active.Count > 0; } }
 
     public BoostResult Start(RunningGame game, BoostOptions options)
     {
         lock (gate)
         {
-            if (active.Count > 0) return new([], []); // already boosted for this session
+            if (running) return new([], []); // already boosted for this session
+            running = true;
+            RetryLeft();
             var applied = new List<string>(); var failed = new List<string>();
-            foreach (var step in steps.Where(s => options.Wants(s.Id)))
+            // A step still waiting to be undone is not applied again: its first record is the original to go back to.
+            foreach (var step in steps.Where(s => options.Wants(s.Id) && active.All(r => r.StepId != s.Id)))
             {
                 try
                 {
@@ -81,9 +86,8 @@ public sealed class GameBoost(IEnumerable<IBoostStep> steps, IBoostJournal journ
     {
         lock (gate)
         {
-            var done = RevertAll(active);
-            active.Clear(); journal.Clear();
-            return done;
+            running = false;
+            return RetryLeft();
         }
     }
 
@@ -95,21 +99,24 @@ public sealed class GameBoost(IEnumerable<IBoostStep> steps, IBoostJournal journ
             IReadOnlyList<BoostRecord> left;
             try { left = journal.Load(); } catch (Exception) { left = []; }
             if (left.Count == 0) return [];
-            var done = RevertAll(left);
-            journal.Clear();
-            return done;
+            active.Clear(); active.AddRange(left);
+            return RetryLeft();
         }
     }
 
-    private List<string> RevertAll(IReadOnlyList<BoostRecord> records)
+    // Undoes every record, newest first. One whose undo failed stays (in memory and on disk) for the next try.
+    private List<string> RetryLeft()
     {
-        var done = new List<string>();
-        foreach (var r in records.Reverse())
+        if (active.Count == 0) return [];
+        var done = new List<string>(); var failed = new List<BoostRecord>();
+        foreach (var r in Enumerable.Reverse(active))
         {
             var step = steps.FirstOrDefault(s => s.Id == r.StepId);
             try { if (step is not null && step.Revert(r.Saved)) done.Add(r.StepId); }
-            catch (Exception) { /* left as is; the next start does not retry a step it could not read */ }
+            catch (Exception) { failed.Insert(0, r); }
         }
+        active.Clear(); active.AddRange(failed);
+        if (failed.Count == 0) journal.Clear(); else journal.Save([.. failed]);
         return done;
     }
 }

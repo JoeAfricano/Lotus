@@ -45,6 +45,8 @@ Steam, Epic, GOG, EA, Ubisoft e Xbox juntos, com capa bonita e o botão Jogar se
 - **Otimizar este jogo:** sugestões de gráficos pensadas para o seu PC, jogo por jogo, e a escolha entre Modo PC, Modo Console ou Personalizado.
 - **Onde eu parei?** Uma anotação rápida para você lembrar o que estava fazendo quando voltar.
 
+No **Início**, o seu último jogo ocupa o topo da tela com as imagens dele, e a página pega a cor do jogo. Logo abaixo, você vê se o PC está pronto e se os seus saves estão guardados.
+
 ### ⚡ Modo jogo ligado em um clique
 
 Escolha um perfil e o Lotus ajeita energia, memória e programas pesados para você entrar na partida com o PC no ponto. Quando o jogo fecha, tudo volta ao normal.
@@ -80,7 +82,7 @@ A **Game list** traz as listas da Steam (em alta, mais vendidos, lançamentos) c
 
 ### 🎨 Deixe o Lotus com a sua cara
 
-12 temas prontos com fundo animado, ou crie o seu no Estúdio de temas. O Lotus confere o contraste para o texto continuar fácil de ler.
+Uma galeria de temas prontos com fundo animado, ou crie o seu em três passos: claro ou escuro, uma cor e o fundo. Quem gosta de detalhe tem a aba Avançado. O Lotus confere o contraste para o texto continuar fácil de ler.
 
 Quer saber em detalhe como cada parte funciona? Veja o **[Guia das funções](docs/FUNCOES.md)**.
 
@@ -109,7 +111,7 @@ Quer saber em detalhe como cada parte funciona? Veja o **[Guia das funções](do
 </tr>
 </table>
 
-<sub>Telas da versão 2.0 Beta.</sub>
+<sub>Início, Meus Jogos, Game list e Temas são da versão 2.0.9 Beta. As outras são da 2.0 Beta.</sub>
 
 ## ✨ Novo na 2.0 Beta: Modo Lotus
 
@@ -203,7 +205,7 @@ O instalador sai em `artifacts\dist\`. O Google Drive só funciona quando existe
 | `src/Lotus.App` | Interface WinUI 3: telas, temas e animações. |
 | `src/Lotus.Core` | ViewModels, regras e cálculos testáveis (perfis, Score, diário, saves, backup, atualizações). |
 | `src/Lotus.Infrastructure` | Integração com o Windows e serviços: planos de energia, SQLite, telemetria, Steam, PresentMon, Google Drive, GitHub. |
-| `tests/Lotus.Tests` | Testes automatizados (mais de 1.100). |
+| `tests/Lotus.Tests` | Testes automatizados (mais de 1.200). |
 | `tools/` | Instalador e utilitários. |
 | `docs/` | Decisões técnicas e relatórios: [arquitetura](docs/LOTUS_ARCHITECTURE.md), [otimizador](docs/LOTUS_OPTIMIZER.md), [jogos](docs/LOTUS_GAMES.md), [backup](docs/LOTUS_BACKUP.md), [saves](docs/LOTUS_CASUAL_FEATURES.md), [Google Drive](docs/LOTUS_GOOGLE_DRIVE.md). |
 

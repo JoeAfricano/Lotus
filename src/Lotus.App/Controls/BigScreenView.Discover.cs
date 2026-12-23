@@ -33,6 +33,8 @@ public sealed partial class BigScreenView
 
     private static string SteamKey(string appId) => Lotus.Core.Diary.DiaryEntry.SteamKey(appId);
     private bool Listed(string appId) => H.DiaryEntry(SteamKey(appId)) is not null;
+    // "Na sua lista" only for what "Minha lista" shows (Quero jogar); a game already played shows its own status.
+    private string? ListedText(string appId) => H.DiaryEntry(SteamKey(appId)) is { } e ? e.Status == DiaryStatus.Want ? T["BsListed"] : StatusText(e.Status) : null;
     private IReadOnlyList<Lotus.Core.Diary.DiaryEntry> Wanted() => [.. H.WantList().Where(e => e.Status == DiaryStatus.Want).OrderByDescending(e => e.Added)];
 
     // Descobrir shows the chart 100 games at a time (the list itself grows by its own page size).
@@ -96,8 +98,15 @@ public sealed partial class BigScreenView
         else
         {
             TopUp(c);
-            foreach (var card in c.Items.Take(discoverShown)) wrap.Children.Add(CatalogTile(card));
-            if (c.Items.Count > discoverShown || c.CanShowMore) wrap.Children.Add(ShowMoreTile());
+            // The covers in view (and up to the focused one) come first; the rest follows in small batches, so opening the
+            // tab never stops the controller while 100 covers are built.
+            var cards = c.Items.Take(discoverShown).ToList();
+            var focused = cards.FindIndex(x => focusTag == "cat:" + x.Item.AppId);
+            var first = Math.Max(FirstCovers, focused + CoverBatch);
+            foreach (var card in cards.Take(first)) wrap.Children.Add(CatalogTile(card));
+            var more = c.Items.Count > discoverShown || c.CanShowMore;
+            if (cards.Count > first) FillCovers(wrap, cards, first, more);
+            else if (more) wrap.Children.Add(ShowMoreTile());
             if (c.Items.Count == 0) content = c.Loading ? LoadingState(c.Status) : EmptyState("", c.Status, "");
             defaultFocus = c.Items.Count > 0 ? "cat:" + c.Items[0].Item.AppId : searching ? "search" : "chart:" + c.Chart;
             if (c.Items.FirstOrDefault() is { } top && !c.Items.Take(discoverShown).Any(x => focusTag == "cat:" + x.Item.AppId)) { rotationIndex = 0; ShowCatalogArt(top.Item.AppId, top.Item.Wide); }
@@ -108,6 +117,22 @@ public sealed partial class BigScreenView
         DiscoverPage.Children.Add(root);
         Cascade(wrap.Children);
         SetHints([("A", "BsHintOpen"), ("Y", "BsHintSearch"), ("LB", "BsHintTabs"), ("B", "BsHintBack")]);
+    }
+
+    private const int FirstCovers = 16, CoverBatch = 6;
+    private int coverFill; // a newer build of the page cancels the batches of the older one
+    private void FillCovers(VariableSizedWrapGrid wrap, List<CatalogCard> cards, int from, bool more)
+    {
+        var fill = ++coverFill;
+        void Next()
+        {
+            if (fill != coverFill || !IsOpen || page != Page.Discover) return;
+            foreach (var card in cards.Skip(from).Take(CoverBatch)) wrap.Children.Add(CatalogTile(card));
+            from += CoverBatch;
+            if (from < cards.Count) DispatcherQueue.TryEnqueueSafe(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, Next);
+            else if (more) wrap.Children.Add(ShowMoreTile());
+        }
+        DispatcherQueue.TryEnqueueSafe(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, Next);
     }
 
     private Button SearchField()
@@ -130,13 +155,13 @@ public sealed partial class BigScreenView
         var body = CoverBody(item.Name, item.Cover, 204, 306, item.AppId);
         if (body.Child is Grid grid)
         {
-            if (card.Rank.Length > 0) grid.Children.Add(Corner(SmallBadge("", "#" + card.Rank, rose: false), HorizontalAlignment.Left, VerticalAlignment.Top));
+            if (card.Rank.Length > 0) grid.Children.Add(Corner(SmallBadge("", "#" + card.Rank, rose: false), HorizontalAlignment.Right, VerticalAlignment.Bottom));
             if (card.Installed) grid.Children.Add(Corner(SmallBadge("", T["BsInstalled"], rose: true), HorizontalAlignment.Left, VerticalAlignment.Bottom));
-            else if (Listed(item.AppId)) grid.Children.Add(Corner(SmallBadge("", T["BsListed"], rose: true), HorizontalAlignment.Left, VerticalAlignment.Bottom));
+            else if (ListedText(item.AppId) is { } mine) grid.Children.Add(Corner(SmallBadge("", mine, rose: true), HorizontalAlignment.Left, VerticalAlignment.Bottom));
         }
         var tag = "cat:" + item.AppId;
         var b = Focusable(body, body.CornerRadius, 1.08, () => { lastOpenedTag = tag; Go(Page.Store, item: item, from: body); }, tag,
-            () => (item.Name, string.Join("  •  ", new[] { card.Rank.Length > 0 ? "#" + card.Rank : null, card.Meta, card.Installed ? T["BsInstalled"] : Listed(item.AppId) ? T["BsListed"] : null }.Where(x => !string.IsNullOrEmpty(x)))),
+            () => (item.Name, string.Join("  •  ", new[] { card.Rank.Length > 0 ? "#" + card.Rank : null, card.Meta, card.Installed ? T["BsInstalled"] : ListedText(item.AppId) }.Where(x => !string.IsNullOrEmpty(x)))),
             () => { ShowCatalogArt(item.AppId, item.Wide); rotationIndex = Math.Max(0, Catalog.Items.IndexOf(card)); RestartRotation(); });
         b.HorizontalAlignment = HorizontalAlignment.Left; b.VerticalAlignment = VerticalAlignment.Top;
         AutomationProperties.SetName(b, item.Name);
@@ -217,7 +242,7 @@ public sealed partial class BigScreenView
         cover.Shadow = shadow; cover.Translation = new System.Numerics.Vector3(0, 0, 48);
         top.Children.Add(cover);
         var info = new StackPanel { Spacing = 18, VerticalAlignment = VerticalAlignment.Center, MaxWidth = 980, HorizontalAlignment = HorizontalAlignment.Left };
-        info.Children.Add(installed is not null ? Status("", T["BsInstalled"]) : listed ? Status("", T["BsListed"]) : Eyebrow("Steam"));
+        info.Children.Add(installed is not null ? Status("", T["BsInstalled"]) : ListedText(item.AppId) is { } mine ? Status("", mine) : Eyebrow("Steam"));
         info.Children.Add(TitleArt(item.Name, () => Task.FromResult<string?>(CatalogText.Logo(item.AppId)), 60, 130));
         var meta = new Border { Child = MetaLine(StoreMeta(item, null)) };
         info.Children.Add(meta);
@@ -239,9 +264,9 @@ public sealed partial class BigScreenView
         top.Children.Add(info);
         root.Children.Add(top);
 
-        var reviews = new StackPanel { Spacing = 6 }; reviews.Children.Add(Body(T["BsChecking"], 15, muted: true));
-        var length = new StackPanel { Spacing = 6 }; length.Children.Add(Body(T["BsChecking"], 15, muted: true));
-        var difficulty = new StackPanel { Spacing = 6 }; difficulty.Children.Add(Body(T["BsChecking"], 15, muted: true));
+        var reviews = new StackPanel { Spacing = 6 }; reviews.Children.Add(Body(T["Loading"], 15, muted: true));
+        var length = new StackPanel { Spacing = 6 }; length.Children.Add(Body(T["Loading"], 15, muted: true));
+        var difficulty = new StackPanel { Spacing = 6 }; difficulty.Children.Add(Body(T["Loading"], 15, muted: true));
         var cards = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 22 };
         cards.Children.Add(InfoCard("", T["BsReviews"], reviews, 400));
         cards.Children.Add(InfoCard("", T["BsLength"], length, 400));

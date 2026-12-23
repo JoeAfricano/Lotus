@@ -6,11 +6,12 @@ namespace Lotus.App;
 public sealed partial class MainWindow
 {
     // Theme Studio: "Cancelar" puts back the theme in use (built-in mode or saved custom theme).
-    public void OpenThemeStudio(Lotus.Core.Themes.ThemeSpec start) =>
-        Studio.Open(start, preferencesViewModel, palette, () => palette.Apply(preferences.Current.Theme, preferences.Current.ActiveCustom()));
+    // editing: the code of the saved theme being changed (it is replaced on save); null makes a new one.
+    public void OpenThemeStudio(Lotus.Core.Themes.ThemeSpec start, string? editing = null) =>
+        Studio.Open(start, editing, preferencesViewModel, palette, () => palette.Apply(preferences.Current.Theme, preferences.Current.ActiveCustom()));
     // Where "Criar tema" starts: the custom theme in use, or the gallery theme closest to the built-in mode.
-    public Lotus.Core.Themes.ThemeSpec StudioStart() => palette.Custom
-        ?? (Lotus.Core.Themes.ThemeGallery.Find(palette.IsLight ? "porcelain" : "lotus")!.Spec with { Name = text["TsNewName"] });
+    public Lotus.Core.Themes.ThemeSpec StudioStart() => (palette.Custom
+        ?? Lotus.Core.Themes.ThemeGallery.Find(palette.IsLight ? "porcelain" : "lotus")!.Spec) with { Name = text["TsNewName"] };
 
     private void ApplyBackdrop()
     {

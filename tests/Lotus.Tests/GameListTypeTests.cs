@@ -52,6 +52,16 @@ public sealed class GameListTypeTests
         Assert.Equal(4, vm.Items.Count); Assert.Empty(vm.SelectedTypes);
     }
 
+    // Coming back to the page with nothing new must not rebuild the cards (time and memory on every visit).
+    [Fact] public async Task ShowingTheSameListAgainKeepsTheCards()
+    {
+        var vm = new GameListViewModel(new Fake(), new TextCatalog(), ex => throw ex);
+        await vm.ShowAsync();
+        var first = vm.Items[0]; var changes = 0; vm.Items.CollectionChanged += (_, _) => changes++;
+        await vm.ShowAsync();
+        Assert.Equal(0, changes); Assert.Same(first, vm.Items[0]);
+    }
+
     [Fact] public async Task PriceShowsFreeOnlyOrHidesFreeGames()
     {
         var vm = new GameListViewModel(new Fake(), new TextCatalog(), ex => throw ex);

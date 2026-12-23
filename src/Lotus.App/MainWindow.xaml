@@ -22,7 +22,7 @@
      <RadialGradientBrush><GradientStop Color="#F2F58BB7" Offset="0.45"/><GradientStop Color="#80F27BA8" Offset="0.72"/><GradientStop Color="#00F27BA8" Offset="1"/></RadialGradientBrush>
      </Border.Background>
     </Border>
-  <Button x:Name="BigScreenButton" Height="30" Padding="0" CornerRadius="15" Background="Transparent" BorderThickness="0" AutomationProperties.AutomationId="title-big-screen">
+  <Button x:Name="BigScreenButton" Height="30" Padding="0" CornerRadius="15" Background="Transparent" BorderThickness="0" AutomationProperties.AutomationId="title-big-screen" AutomationProperties.LabeledBy="{Binding ElementName=ModeText}">
    <Button.Resources>
     <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="Transparent"/>
     <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="Transparent"/>

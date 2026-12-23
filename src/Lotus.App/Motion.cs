@@ -158,6 +158,12 @@ public static class Motion
         Microsoft.UI.Xaml.Media.Brush? restBorder = null;
         void Glow(bool on)
         {
+            if (f is Grid { BorderThickness.Left: > 0 } g && Application.Current.Resources["RoseBrush"] is Microsoft.UI.Xaml.Media.Brush edge) // covers drawn on a Grid
+            {
+                if (on) { if (!ReferenceEquals(g.BorderBrush, edge)) restBorder = g.BorderBrush; g.BorderBrush = edge; }
+                else if (restBorder is not null) { g.BorderBrush = restBorder; restBorder = null; }
+                return;
+            }
             if (f is not Border b || Application.Current.Resources["CardHoverBorderBrush"] is not Microsoft.UI.Xaml.Media.Brush hover) return;
             if (on) { if (!ReferenceEquals(b.BorderBrush, hover)) restBorder = b.BorderBrush; b.BorderBrush = hover; }
             else if (restBorder is not null) { b.BorderBrush = restBorder; restBorder = null; }

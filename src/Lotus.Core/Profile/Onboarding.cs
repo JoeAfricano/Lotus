@@ -33,6 +33,11 @@ public sealed class OnboardingViewModel : ObservableObject
     private SteamProfile? steam;
 
     public ITextCatalog Text { get; }
+    // The card shows the player's real diary level when the profile is edited; a new player starts at the first one.
+    private (string Label, double Percent)? level;
+    public string LevelLabel => level?.Label ?? Text["ObStageLevel"];
+    public double LevelPercent => level?.Percent ?? 8;
+    public void SetLevel(string label, double percent) { level = (label, percent); OnPropertyChanged(nameof(LevelLabel)); OnPropertyChanged(nameof(LevelPercent)); }
     public event EventHandler? Finished;
     public event EventHandler<string>? AccentPreview; // live preview while choosing a color
     public event EventHandler<string>? ThemePreview;  // live preview while choosing light / dark

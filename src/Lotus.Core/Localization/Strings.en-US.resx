@@ -1096,7 +1096,7 @@ Current conditions: {1}</value></data>
   <data name="ObTourTools" xml:space="preserve"><value>Tools</value></data>
   <data name="ObTourToolsDetail" xml:space="preserve"><value>Free memory, clean temp files, test internet and DNS, disk health and driver.</value></data>
   <data name="ObReplay" xml:space="preserve"><value>Replay welcome</value></data>
-  <data name="AccentDark" xml:space="preserve"><value>Dark</value></data>
+  <data name="AccentDark" xml:space="preserve"><value>Plum</value></data>
   <data name="GsReasonGoalFps" xml:space="preserve"><value>You picked more FPS: one quality level lower to leave headroom.</value></data>
   <data name="GsReasonGoalCompetitive" xml:space="preserve"><value>You picked competitive: lower quality for less delay and high, steady FPS.</value></data>
   <data name="ObSteamAsk" xml:space="preserve"><value>Want to use your Steam account?</value></data>
@@ -1136,7 +1136,7 @@ Current conditions: {1}</value></data>
   <data name="UninCleanNoLeftovers" xml:space="preserve"><value>{0} was removed and nothing was left.</value></data>
   <data name="UninLeftoversFound" xml:space="preserve"><value>{0} was removed. {1} folder(s) were left; check below.</value></data>
   <data name="UninDone" xml:space="preserve"><value>{0} uninstalled.</value></data>
-  <data name="UninLeftoversWhat" xml:space="preserve"><value>Leftover folders. Checked ones go to the **Recycle Bin**, so they can be recovered. Folders that need admin stay unchecked.</value></data>
+  <data name="UninLeftoversWhat" xml:space="preserve"><value>Leftover folders. Checked ones go to the **Recycle Bin**, so they can be recovered. Folders that may hold saves or settings, and folders that need admin, stay unchecked.</value></data>
   <data name="UninRecycle" xml:space="preserve"><value>Send leftovers to Recycle Bin</value></data>
   <data name="UninRecycleConfirm" xml:space="preserve"><value>{0} folder(s) go to the Recycle Bin. You can restore them from there if needed.</value></data>
   <data name="UninLeftoversRecycled" xml:space="preserve"><value>{0} folder(s) sent to the Recycle Bin.</value></data>
@@ -1553,12 +1553,12 @@ Could not measure right now. Try again in a few seconds.</value></data>
   <data name="RdGreat" xml:space="preserve"><value>All set to play</value></data>
   <data name="RdGood" xml:space="preserve"><value>Good to play</value></data>
   <data name="RdBusy" xml:space="preserve"><value>Your PC is busy right now</value></data>
-  <data name="RdAllClear" xml:space="preserve"><value>Plenty of memory and a quiet system. Good time for a match.</value></data>
-  <data name="RdMemory" xml:space="preserve"><value>Memory is almost full. Closing open programs helps the game run smoothly.</value></data>
-  <data name="RdHeavy" xml:space="preserve"><value>{0} is using {1}. The Game profile lowers its priority while you play; closing it frees more memory.</value></data>
-  <data name="RdCpu" xml:space="preserve"><value>The processor is working hard. See what's heavy in Performance.</value></data>
-  <data name="RdGpuHot" xml:space="preserve"><value>The graphics card is hot. Check fans and temperature in Performance.</value></data>
-  <data name="RdDisk" xml:space="preserve"><value>Low free disk space. Games and shaders need room.</value></data>
+  <data name="RdAllClear" xml:space="preserve"><value>Plenty of memory and a calm system.</value></data>
+  <data name="RdMemory" xml:space="preserve"><value>Memory is almost full. Closing programs helps the game.</value></data>
+  <data name="RdHeavy" xml:space="preserve"><value>{0} is using {1} of memory.</value></data>
+  <data name="RdCpu" xml:space="preserve"><value>The processor is busy with something else.</value></data>
+  <data name="RdGpuHot" xml:space="preserve"><value>The graphics card is hot.</value></data>
+  <data name="RdDisk" xml:space="preserve"><value>Little free disk space.</value></data>
   <data name="RdFreeMemory" xml:space="preserve"><value>Free memory</value></data>
   <data name="RdSeeLive" xml:space="preserve"><value>See live</value></data>
   <data name="RdCleanDisk" xml:space="preserve"><value>Free up space</value></data>
@@ -1890,8 +1890,8 @@ Could not measure right now. Try again in a few seconds.</value></data>
   <data name="BkAchievements" xml:space="preserve"><value>Achievements: {0}</value></data>
   <data name="BkFavorites" xml:space="preserve"><value>Favorites: {0}</value></data>
   <data name="BkBenchmarks" xml:space="preserve"><value>FPS measurements: {0}</value></data>
-  <data name="ApThemeTitle" xml:space="preserve"><value>Theme and identity</value></data>
-  <data name="ApAccent" xml:space="preserve"><value>Accent color</value></data>
+  <data name="ApThemeTitle" xml:space="preserve"><value>Themes</value></data>
+  <data name="ApAccent" xml:space="preserve"><value>Button color</value></data>
   <data name="ApHintMidnight" xml:space="preserve"><value>Plum black, for late-night play.</value></data>
   <data name="ApHintLight" xml:space="preserve"><value>Rosy porcelain, for daytime.</value></data>
   <data name="ApHintSystem" xml:space="preserve"><value>Follows Windows light/dark.</value></data>
@@ -1910,7 +1910,7 @@ Could not measure right now. Try again in a few seconds.</value></data>
   <data name="PfDecideBody" xml:space="preserve"><value>Check the impact of each action. A profile does not guarantee more FPS. Restoring respects changes made afterwards.</value></data>
   <data name="OptActivity" xml:space="preserve"><value>Activity</value></data>
   <data name="OptNoActivity" xml:space="preserve"><value>No changes recorded</value></data>
-  <data name="OptNoActivityHint" xml:space="preserve"><value>Actions appear here after a confirmation.</value></data>
+  <data name="OptNoActivityHint" xml:space="preserve"><value>When you apply a profile, every change to Windows shows up here and can be undone. The Game profile, for example, uses High performance and silences notifications while you play.</value></data>
   <data name="OptConflictNote" xml:space="preserve"><value>If something changed since, Lotus explains what changed and asks for a review before restoring. Nothing is overwritten silently.</value></data>
   <data name="GmTabLibrary" xml:space="preserve"><value>Library</value></data>
   <data name="GmTabOverlay" xml:space="preserve"><value>Overlay</value></data>
@@ -2365,19 +2365,19 @@ Your games and Windows are not changed.</value></data>
   <data name="DlNotifyMany" xml:space="preserve"><value>{0} games on your list are on sale, like {1} ({2}).</value></data>
   <data name="OvFoundOne" xml:space="preserve"><value>1 item that may cause stutter.</value></data>
   <data name="ApAccentCustom" xml:space="preserve"><value>The theme in use has its own colors. Accent colors apply to the modes above.</value></data>
-  <data name="ApGallery" xml:space="preserve"><value>Theme gallery</value></data>
-  <data name="ApGalleryHint" xml:space="preserve"><value>Complete themes with colors and an animated background. Click to use; right-click to edit or copy the code.</value></data>
-  <data name="ApPaste" xml:space="preserve"><value>Paste code</value></data>
+  <data name="ApGallery" xml:space="preserve"><value>Choose a theme</value></data>
+  <data name="ApGalleryHint" xml:space="preserve"><value>Click one to use it. If you do not like it, you can go back.</value></data>
+  <data name="ApPaste" xml:space="preserve"><value>A friend's theme</value></data>
   <data name="ApCreate" xml:space="preserve"><value>Create theme</value></data>
   <data name="ApMine" xml:space="preserve"><value>My themes</value></data>
-  <data name="ApMineEmpty" xml:space="preserve"><value>Themes you create in the studio or paste from a friend show up here.</value></data>
+  <data name="ApMineEmpty" xml:space="preserve"><value>You have not made a theme yet. Click Create theme: it takes three steps.</value></data>
   <data name="ApUse" xml:space="preserve"><value>Use this theme</value></data>
-  <data name="ApEdit" xml:space="preserve"><value>Edit in the studio</value></data>
+  <data name="ApEdit" xml:space="preserve"><value>Customize</value></data>
   <data name="ApDelete" xml:space="preserve"><value>Delete</value></data>
-  <data name="ApCopied" xml:space="preserve"><value>Code copied. Paste it in a chat to share the theme.</value></data>
+  <data name="ApCopied" xml:space="preserve"><value>Done! Now paste it in the chat with your friend.</value></data>
   <data name="ApCardHint" xml:space="preserve"><value>Click to use · right-click for more</value></data>
   <data name="ApPasted" xml:space="preserve"><value>Theme &quot;{0}&quot; applied and saved to My themes.</value></data>
-  <data name="ApPasteNone" xml:space="preserve"><value>No Lotus theme code found in what you copied. It starts with LOTUS-THEME:</value></data>
+  <data name="ApPasteNone" xml:space="preserve"><value>First copy the code your friend sent (it starts with LOTUS-THEME:). Then click here again.</value></data>
   <data name="ThPresetlotus" xml:space="preserve"><value>Lotus Rosé</value></data>
   <data name="ThPresetsakura" xml:space="preserve"><value>Sakura</value></data>
   <data name="ThPresetsynthwave" xml:space="preserve"><value>Synthwave</value></data>
@@ -2390,58 +2390,57 @@ Your games and Windows are not changed.</value></data>
   <data name="ThPresetvampire" xml:space="preserve"><value>Vampire</value></data>
   <data name="ThPresetice" xml:space="preserve"><value>Ice</value></data>
   <data name="ThPresetporcelain" xml:space="preserve"><value>Porcelain</value></data>
-  <data name="TsEyebrow" xml:space="preserve"><value>Theme studio</value></data>
+  <data name="TsEyebrow" xml:space="preserve"><value>Your theme</value></data>
   <data name="TsNewName" xml:space="preserve"><value>My theme</value></data>
-  <data name="TsStart" xml:space="preserve"><value>Start</value></data>
+  <data name="TsStart" xml:space="preserve"><value>1. Light or dark?</value></data>
   <data name="TsDark" xml:space="preserve"><value>Dark</value></data>
   <data name="TsLight" xml:space="preserve"><value>Light</value></data>
-  <data name="TsSeedTitle" xml:space="preserve"><value>Start from one color</value></data>
-  <data name="TsSeedHint" xml:space="preserve"><value>Pick a color and Lotus builds the whole theme, already readable.</value></data>
-  <data name="TsSeedGo" xml:space="preserve"><value>Generate</value></data>
-  <data name="TsColors" xml:space="preserve"><value>Colors</value></data>
+  <data name="TsSeedTitle" xml:space="preserve"><value>2. Pick a color</value></data>
+  <data name="TsSeedHint" xml:space="preserve"><value>Pick a color and Lotus builds the whole theme.</value></data>
+  <data name="TsSeedGo" xml:space="preserve"><value>Build</value></data>
+  <data name="TsColors" xml:space="preserve"><value>Colors of each part</value></data>
   <data name="TsColorCanvas" xml:space="preserve"><value>Background</value></data>
-  <data name="TsColorCanvasHint" xml:space="preserve"><value>The window color, behind everything.</value></data>
-  <data name="TsColorSurface" xml:space="preserve"><value>Surface</value></data>
-  <data name="TsColorSurfaceHint" xml:space="preserve"><value>Cards, panels and menus.</value></data>
+  <data name="TsColorCanvasHint" xml:space="preserve"><value>Behind everything, across the window.</value></data>
+  <data name="TsColorSurface" xml:space="preserve"><value>Cards</value></data>
+  <data name="TsColorSurfaceHint" xml:space="preserve"><value>The boxes that hold information, and the menus.</value></data>
   <data name="TsColorText" xml:space="preserve"><value>Text</value></data>
-  <data name="TsColorTextHint" xml:space="preserve"><value>Titles and main text.</value></data>
-  <data name="TsColorAccent" xml:space="preserve"><value>Accent</value></data>
-  <data name="TsColorAccentHint" xml:space="preserve"><value>Buttons, selection and highlights.</value></data>
-  <data name="TsColorDetail" xml:space="preserve"><value>Detail</value></data>
-  <data name="TsColorDetailHint" xml:space="preserve"><value>Names, numbers and the Lotus &quot;gold&quot;.</value></data>
-  <data name="TsGlass" xml:space="preserve"><value>Card transparency</value></data>
-  <data name="TsGlassHint" xml:space="preserve"><value>Lets the background show through the cards. Lotus checks readability against what is behind.</value></data>
-  <data name="TsBackdrop" xml:space="preserve"><value>Animated background</value></data>
+  <data name="TsColorTextHint" xml:space="preserve"><value>Titles and text.</value></data>
+  <data name="TsColorAccent" xml:space="preserve"><value>Main color</value></data>
+  <data name="TsColorAccentHint" xml:space="preserve"><value>Buttons and whatever is selected.</value></data>
+  <data name="TsColorDetail" xml:space="preserve"><value>Accent detail</value></data>
+  <data name="TsColorDetailHint" xml:space="preserve"><value>Numbers, icons and small touches.</value></data>
+  <data name="TsGlass" xml:space="preserve"><value>Transparency</value></data>
+  <data name="TsBackdrop" xml:space="preserve"><value>3. Pick the background</value></data>
   <data name="TsBackdropColors" xml:space="preserve"><value>Background colors</value></data>
   <data name="TsSpeed" xml:space="preserve"><value>Speed</value></data>
   <data name="TsIntensity" xml:space="preserve"><value>Intensity</value></data>
-  <data name="TsGrain" xml:space="preserve"><value>Film grain</value></data>
-  <data name="TsGrainHint" xml:space="preserve"><value>A fine texture, like film.</value></data>
-  <data name="TsKindnone" xml:space="preserve"><value>None</value></data>
-  <data name="TsKindgradient" xml:space="preserve"><value>Gradient</value></data>
+  <data name="TsGrain" xml:space="preserve"><value>Fine texture</value></data>
+  <data name="TsGrainHint" xml:space="preserve"><value>Like an old film.</value></data>
+  <data name="TsKindnone" xml:space="preserve"><value>Plain</value></data>
+  <data name="TsKindgradient" xml:space="preserve"><value>Soft colors</value></data>
   <data name="TsKindpetals" xml:space="preserve"><value>Petals</value></data>
-  <data name="TsKindaurora" xml:space="preserve"><value>Aurora</value></data>
-  <data name="TsKindparticles" xml:space="preserve"><value>Particles</value></data>
-  <data name="TsKindwaves" xml:space="preserve"><value>Neon waves</value></data>
+  <data name="TsKindaurora" xml:space="preserve"><value>Lights</value></data>
+  <data name="TsKindparticles" xml:space="preserve"><value>Sparkles</value></data>
+  <data name="TsKindwaves" xml:space="preserve"><value>Waves</value></data>
   <data name="TsKindlotus" xml:space="preserve"><value>Lotus flower</value></data>
   <data name="TsKindNoneNote" xml:space="preserve"><value>Just the background color, no animation.</value></data>
   <data name="TsKindLotusNote" xml:space="preserve"><value>The original Lotus art, with the flower and moving lines.</value></data>
   <data name="TsBackdropNote" xml:space="preserve"><value>The background pauses by itself when the window is minimized or a game is open, and stays still with &quot;Reduce motion&quot;.</value></data>
-  <data name="TsAnimateAnyway" xml:space="preserve"><value>Animate anyway</value></data>
-  <data name="TsAnimateAnywayHint" xml:space="preserve"><value>Windows “Animation effects” are off, so the background stands still. Turn this on to let Lotus animate the background anyway. Nothing changes in Windows, and the background still pauses when the window is minimized or a game is open.</value></data>
+  <data name="TsAnimateAnyway" xml:space="preserve"><value>Animate the background</value></data>
+  <data name="TsAnimateAnywayHint" xml:space="preserve"><value>Windows animations are off. This turns on only the Lotus background.</value></data>
   <data name="TsAddColor" xml:space="preserve"><value>Add color</value></data>
   <data name="TsRemoveColor" xml:space="preserve"><value>Remove the last color</value></data>
-  <data name="TsReadGood" xml:space="preserve"><value>Great readability</value></data>
-  <data name="TsReadGoodHint" xml:space="preserve"><value>Every text passes the contrast standard for comfortable reading (WCAG).</value></data>
-  <data name="TsReadAdjusted" xml:space="preserve"><value>Adjusted for readability</value></data>
-  <data name="TsReadAdjustedHint" xml:space="preserve"><value>To keep everything readable, Lotus adjusted the shade of: {0}. The other colors stay as you chose.</value></data>
+  <data name="TsReadGood" xml:space="preserve"><value>Easy to read</value></data>
+  <data name="TsReadGoodHint" xml:space="preserve"><value>All text stays clear with these colors.</value></data>
+  <data name="TsReadAdjusted" xml:space="preserve"><value>Always readable</value></data>
+  <data name="TsReadAdjustedHint" xml:space="preserve"><value>Lotus adjusted the shade a little so the text stays easy to read.</value></data>
   <data name="TsParttext" xml:space="preserve"><value>text</value></data>
-  <data name="TsPartaccent" xml:space="preserve"><value>accent</value></data>
-  <data name="TsPartdetail" xml:space="preserve"><value>detail</value></data>
+  <data name="TsPartaccent" xml:space="preserve"><value>main color</value></data>
+  <data name="TsPartdetail" xml:space="preserve"><value>accent detail</value></data>
   <data name="TsCancel" xml:space="preserve"><value>Cancel</value></data>
-  <data name="TsCopy" xml:space="preserve"><value>Copy code</value></data>
+  <data name="TsCopy" xml:space="preserve"><value>Send to a friend</value></data>
   <data name="TsCopied" xml:space="preserve"><value>Copied!</value></data>
-  <data name="TsSave" xml:space="preserve"><value>Save and use</value></data>
+  <data name="TsSave" xml:space="preserve"><value>Use this theme</value></data>
   <data name="TsDiscardTitle" xml:space="preserve"><value>Discard your changes?</value></data>
   <data name="TsDiscardBody" xml:space="preserve"><value>The theme goes back to the one in use. Changes made in the studio will be lost.</value></data>
   <data name="TsDiscard" xml:space="preserve"><value>Discard</value></data>
@@ -4543,4 +4542,89 @@ Your games and Windows are not changed.</value></data>
   <data name="BsTvExperimentalNote" xml:space="preserve"><value>Experimental feature: it may have bugs.</value></data>
   <data name="BsTvStreaming" xml:space="preserve"><value>Streaming to the TV (PC screen dimmed)</value></data>
   <data name="BsTvClose" xml:space="preserve"><value>Close</value></data>
+  <data name="UninPersonal" xml:space="preserve"><value>May hold your saves or settings. Check it only if you no longer need them.</value></data>
+  <data name="BkSkipped" xml:space="preserve"><value>Heads up: {0} file(s) in use were left out ({1}). Close what is open and save again.</value></data>
+  <data name="SpSkippedFolders" xml:space="preserve"><value>Heads up: Windows did not allow reading {0} folder(s), which were left out of the copy.</value></data>
+  <data name="SpSkippedCloud" xml:space="preserve"><value>{0} file(s) that exist only in the cloud were left out of the copy.</value></data>
+  <data name="BkRestoreFailedTitle" xml:space="preserve"><value>The backup was not restored</value></data>
+  <data name="BkRestoreFailedBody" xml:space="preserve"><value>Something went wrong while putting the backup back. Lotus makes a copy of your data before restoring: it is in Settings &gt; Backup &gt; Automatic copies. Try restoring again; if it keeps failing, use another file.</value></data>
+  <data name="SetupUndoAsk" xml:space="preserve"><value>Lotus changed settings of other programs at your request (DNS, RivaTuner or the NVIDIA driver). Do you want them back to how they were before? Windows will ask for permission once.</value></data>
+  <data name="SetupUndoFailed" xml:space="preserve"><value>Some settings could not be put back. Copies of the original settings stay in the Lotus data folder, unless you delete it.</value></data>
+  <data name="SetupTvLeft" xml:space="preserve"><value>Sunshine (Play on TV) did not answer, so the Lotus commands are still in it. If the TV cannot stream, open Sunshine settings in the browser (https://localhost:47990) and delete the "Lotus" commands and app.</value></data>
+  <data name="CrPowerLossOne" xml:space="preserve"><value>The PC also shut down unexpectedly once in that period.</value></data>
+  <data name="BsTvRxCodecValue" xml:space="preserve"><value>Prefer H.264</value></data>
+  <data name="GamesStoreFilter" xml:space="preserve"><value>Filter by store</value></data>
+  <data name="DyRunRemove" xml:space="preserve"><value>Remove this playthrough</value></data>
+  <data name="ThModeMidnight" xml:space="preserve"><value>Lotus dark</value></data>
+  <data name="ThModeLight" xml:space="preserve"><value>Lotus light</value></data>
+  <data name="ThModeSystem" xml:space="preserve"><value>Same as Windows</value></data>
+  <data name="ThModeGraphite" xml:space="preserve"><value>Graphite</value></data>
+  <data name="ThMineTag" xml:space="preserve"><value>mine</value></data>
+  <data name="ApAccentOwn" xml:space="preserve"><value>The theme's own color</value></data>
+  <data name="ApInUse" xml:space="preserve"><value>In use</value></data>
+  <data name="ApBack" xml:space="preserve"><value>Back to {0}</value></data>
+  <data name="ApCustomize" xml:space="preserve"><value>Customize</value></data>
+  <data name="ApFilterAll" xml:space="preserve"><value>All</value></data>
+  <data name="ApFilterDark" xml:space="preserve"><value>Dark</value></data>
+  <data name="ApFilterLight" xml:space="preserve"><value>Light</value></data>
+  <data name="ApFilterMine" xml:space="preserve"><value>My themes</value></data>
+  <data name="ApEdited" xml:space="preserve"><value>button color changed</value></data>
+  <data name="ApMore" xml:space="preserve"><value>More options</value></data>
+  <data name="ApEditMine" xml:space="preserve"><value>Edit</value></data>
+  <data name="ApDeleteTitle" xml:space="preserve"><value>Delete "{0}"?</value></data>
+  <data name="ApDeleteBody" xml:space="preserve"><value>The theme leaves My themes. To keep a copy first, use Copy code.</value></data>
+  <data name="ApFollows" xml:space="preserve"><value>Changes with Windows</value></data>
+  <data name="ApPasteTip" xml:space="preserve"><value>Copy the code your friend sent and click here</value></data>
+  <data name="TsAdvanced" xml:space="preserve"><value>Advanced</value></data>
+  <data name="TsSeedOther" xml:space="preserve"><value>Another color</value></data>
+  <data name="TsSeed0" xml:space="preserve"><value>Rosé</value></data>
+  <data name="TsSeed1" xml:space="preserve"><value>Red</value></data>
+  <data name="TsSeed2" xml:space="preserve"><value>Orange</value></data>
+  <data name="TsSeed3" xml:space="preserve"><value>Yellow</value></data>
+  <data name="TsSeed4" xml:space="preserve"><value>Green</value></data>
+  <data name="TsSeed5" xml:space="preserve"><value>Teal</value></data>
+  <data name="TsSeed6" xml:space="preserve"><value>Blue</value></data>
+  <data name="TsSeed7" xml:space="preserve"><value>Indigo</value></data>
+  <data name="TsSeed8" xml:space="preserve"><value>Purple</value></data>
+  <data name="TsSeed9" xml:space="preserve"><value>Pink</value></data>
+  <data name="TsSeed10" xml:space="preserve"><value>Gray</value></data>
+  <data name="HsSaves" xml:space="preserve"><value>Your saves</value></data>
+  <data name="HsSavesOn" xml:space="preserve"><value>Protected</value></data>
+  <data name="HsSavesOff" xml:space="preserve"><value>No copy yet</value></data>
+  <data name="HsSavesOffHint" xml:space="preserve"><value>Protect your {0} progress</value></data>
+  <data name="HsSavesLast" xml:space="preserve"><value>Last copy {0}</value></data>
+  <data name="HsSavesNone" xml:space="preserve"><value>The first copy comes after your next session</value></data>
+  <data name="HsSavesOpen" xml:space="preserve"><value>Save backup</value></data>
+  <data name="HsSavesOpenHint" xml:space="preserve"><value>Keep your game progress safe</value></data>
+  <data name="HsProfile" xml:space="preserve"><value>PC profile</value></data>
+  <data name="HsProfileOn" xml:space="preserve"><value>{0} profile</value></data>
+  <data name="HsProfileOnHint" xml:space="preserve"><value>In use now</value></data>
+  <data name="HsProfileNone" xml:space="preserve"><value>None active</value></data>
+  <data name="HsProfileNoneHint" xml:space="preserve"><value>Get your PC ready in one click</value></data>
+  <data name="HsDiary" xml:space="preserve"><value>My diary</value></data>
+  <data name="HsDiaryLine" xml:space="preserve"><value>{0} finished · {1} played</value></data>
+  <data name="HsToday" xml:space="preserve"><value>today</value></data>
+  <data name="HsYesterday" xml:space="preserve"><value>yesterday</value></data>
+  <data name="HsDaysAgo" xml:space="preserve"><value>{0} days ago</value></data>
+  <data name="RdDetails" xml:space="preserve"><value>See check-up</value></data>
+  <data name="GmHours" xml:space="preserve"><value>{0} played</value></data>
+  <data name="TsSimple" xml:space="preserve"><value>Simple</value></data>
+  <data name="TsAdvancedHint" xml:space="preserve"><value>Change only what you want. Everything shows right away.</value></data>
+  <data name="TsCards" xml:space="preserve"><value>Cards</value></data>
+  <data name="TsTuning" xml:space="preserve"><value>Animated background</value></data>
+  <data name="TsTuningNone" xml:space="preserve"><value>Your theme has a still background. Pick an animated one to adjust its colors and speed.</value></data>
+  <data name="TsChange" xml:space="preserve"><value>Change</value></data>
+  <data name="TsAutoColors" xml:space="preserve"><value>Match the colors for me</value></data>
+  <data name="TsNone" xml:space="preserve"><value>None</value></data>
+  <data name="TsLow" xml:space="preserve"><value>Low</value></data>
+  <data name="TsMid" xml:space="preserve"><value>Medium</value></data>
+  <data name="TsHigh" xml:space="preserve"><value>High</value></data>
+  <data name="TsSlow" xml:space="preserve"><value>Slow</value></data>
+  <data name="TsNormal" xml:space="preserve"><value>Normal</value></data>
+  <data name="TsFast" xml:space="preserve"><value>Fast</value></data>
+  <data name="TsNow" xml:space="preserve"><value>Color in use now</value></data>
+  <data name="TsAutoDone" xml:space="preserve"><value>Done. The colors match your main color.</value></data>
+  <data name="TsPickBackground" xml:space="preserve"><value>Pick a background</value></data>
+  <data name="GiNoReviews" xml:space="preserve"><value>No reviews yet</value></data>
+  <data name="ApYours" xml:space="preserve"><value>Your theme</value></data>
 </root>

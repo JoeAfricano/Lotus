@@ -17,7 +17,7 @@
     <!-- Intro -->
     <StackPanel Spacing="12" Visibility="{Binding IsIntro, Converter={StaticResource BooleanVisibility}}">
      <StackPanel Orientation="Horizontal" Spacing="10">
-      <Button Click="OnAnalyze" Style="{StaticResource PrimaryButtonStyle}" MinHeight="44" AutomationProperties.AutomationId="guided-start">
+      <Button Click="OnAnalyze" Style="{StaticResource PrimaryButtonStyle}" MinHeight="44" AutomationProperties.AutomationId="guided-start" AutomationProperties.Name="{Binding Text[GdStart]}">
        <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE9D9;" FontSize="14"/><TextBlock Text="{Binding Text[GdStart]}"/></StackPanel>
       </Button>
       <HyperlinkButton Content="{Binding Text[GdSkip]}" Click="OnClose" MinHeight="44" AutomationProperties.AutomationId="guided-skip"/>
@@ -73,7 +73,7 @@
     <!-- Questions footer -->
     <StackPanel Spacing="10" Visibility="{Binding IsQuestions, Converter={StaticResource BooleanVisibility}}">
      <StackPanel Spacing="8">
-      <Button Click="OnApply" Style="{StaticResource PrimaryButtonStyle}" MinHeight="44" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="guided-apply">
+      <Button Click="OnApply" Style="{StaticResource PrimaryButtonStyle}" MinHeight="44" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="guided-apply" AutomationProperties.Name="{Binding ApplyLabel}">
        <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE945;" FontSize="14"/><TextBlock Text="{Binding ApplyLabel}"/></StackPanel>
       </Button>
       <Button Content="{Binding Text[GdLater]}" Click="OnClose" Style="{StaticResource SoftButtonStyle}" MinHeight="44" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="guided-later"/>
