@@ -21,7 +21,7 @@ public sealed record NewerSaves(IReadOnlyList<string> Files, bool NewFolders)
             if (file.LastWriteTimeUtc <= backup.UtcDateTime || NotSaves.Contains(Path.GetExtension(rel), StringComparer.OrdinalIgnoreCase)) continue;
             if (saveDirs.Contains(dir)) { files.Add(rel); continue; }
             if (Up(dir).LastOrDefault(d => !known.Contains(d)) is not { } made || !besides.Contains(Parent(made))) continue;
-            if (dir.Split('/').Any(p => p.Contains("backup", StringComparison.OrdinalIgnoreCase)) || SaveIdMove.IsUserId(made.Split('/')[^1])) continue;
+            if (dir.Split('/').Any(p => p.Contains("backup", StringComparison.OrdinalIgnoreCase)) || SaveIdMove.IsPlayerFolder(made, restored)) continue;
             files.Add(rel); folders = true;
         }
         return files.Count == 0 ? None : new(files, folders);

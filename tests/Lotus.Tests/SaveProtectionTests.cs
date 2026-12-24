@@ -22,8 +22,8 @@ public sealed class SaveProtectionTests : IDisposable
             try { Directory.Delete(j); } catch (IOException) { }
         try { Directory.Delete(dir, true); } catch (IOException) { }
     }
-    private void Put(string rel, string text) { var p = Path.Combine(Src, rel.Replace('/', '\\')); Directory.CreateDirectory(Path.GetDirectoryName(p)!); File.WriteAllText(p, text); }
-    private string Read(string rel) => File.ReadAllText(Path.Combine(Src, rel.Replace('/', '\\')));
+    private void Put(string rel, string text) { var p = Path.Combine(Src, rel.Replace('/', Path.DirectorySeparatorChar)); Directory.CreateDirectory(Path.GetDirectoryName(p)!); File.WriteAllText(p, text); }
+    private string Read(string rel) => File.ReadAllText(Path.Combine(Src, rel.Replace('/', Path.DirectorySeparatorChar)));
     private SaveVault Vault() => new(VaultDir) { MaxAttempts = 1, RetryDelay = TimeSpan.Zero };
     private const string Key = "Steam:413150";
 
@@ -245,7 +245,7 @@ public sealed class SaveProtectionTests : IDisposable
     }
 
     // ---------- Saves made after the backup ----------
-    private void Ahead(string rel) => File.SetLastWriteTimeUtc(Path.Combine(Src, rel.Replace('/', '\\')), DateTime.UtcNow.AddMinutes(5));
+    private void Ahead(string rel) => File.SetLastWriteTimeUtc(Path.Combine(Src, rel.Replace('/', Path.DirectorySeparatorChar)), DateTime.UtcNow.AddMinutes(5));
 
     [Fact] public async Task NewerSavesAreTakenOutOnlyWhenAskedAndComeBackFromTheSafetyCopy()
     {
@@ -290,7 +290,7 @@ public sealed class SaveProtectionTests : IDisposable
 
     // ---------- The game changed to another Steam id ----------
     private const string OldId = "76561190000000001", NewId = "76561190000000002";
-    private void Age(string rel, int days) => File.SetLastWriteTimeUtc(Path.Combine(Src, rel.Replace('/', '\\')), DateTime.UtcNow.AddDays(-days));
+    private void Age(string rel, int days) => File.SetLastWriteTimeUtc(Path.Combine(Src, rel.Replace('/', Path.DirectorySeparatorChar)), DateTime.UtcNow.AddDays(-days));
 
     [Fact] public async Task RestoreReachesTheFolderOfTheIdInUse()
     {
@@ -360,6 +360,69 @@ public sealed class SaveProtectionTests : IDisposable
         Assert.True((await protection.RestoreAsync(game, backup.Id, () => false, move: move)).Restored);
         Assert.Equal("world", Read($"{NewId}/World/Level.sav")); Assert.Equal("x", Read($"{NewId}/Local.sav"));
         Assert.Equal(now, protection.Get(Key).Root);
+    }
+
+    // Same shape as Crimson Desert: "save\1226666724\slot0\save.save"; after a restart the game made "767624071", empty,
+    // and only offered "New game". "842103657" holds only Steam's marker: the game never reads it.
+    private const string ShortOld = "1226666724", ShortNew = "767624071", ShortMarker = "842103657";
+
+    [Fact] public async Task ShortAccountIdWithAnEmptyNewFolderGetsTheSave()
+    {
+        foreach (var slot in new[] { "slot0", "slot1", "slot2" })
+            foreach (var f in new[] { "lobby.save", "save.save" }) { Put($"{ShortOld}/{slot}/{f}", slot + f); Age($"{ShortOld}/{slot}/{f}", 1); }
+        Put($"{ShortMarker}/steam_autocloud.vdf", "marker");
+        var vault = Vault(); var game = new GameEntry(GameStores.Steam, "413150", "G");
+        var store = new SettingsMemory(); store.Data.Games[Key] = new() { Enabled = true, Root = Src };
+        var protection = new SaveProtection(store, vault, new SaveDiscovery(new Folders(dir)), ex => throw ex);
+        var backup = (await vault.CreateAsync(Key, "G", Src, SnapshotManifest.Auto, 5)).Manifest!;
+        Assert.Null(protection.FindMove(game, protection.PlanRestore(game, backup.Id)!)); // the marker folder is never the one in use
+
+        Directory.CreateDirectory(Path.Combine(Src, ShortNew)); // the game's new, empty folder
+        var move = protection.FindMove(game, protection.PlanRestore(game, backup.Id)!)!;
+        Assert.Equal((ShortOld, ShortNew, true), (move.FromId, move.ToId, move.Suggested));
+        var plan = protection.PlanRestore(game, backup.Id, move)!;
+        Assert.Equal(6, plan.Create.Count(c => c.StartsWith(ShortNew + "/")));
+        Assert.Empty(plan.Newer.Files);
+        Assert.True((await protection.RestoreAsync(game, backup.Id, () => false, move: move)).Restored);
+        Assert.Equal("slot2save.save", Read($"{ShortNew}/slot2/save.save")); Assert.Equal("slot2save.save", Read($"{ShortOld}/slot2/save.save"));
+        Assert.Equal("marker", Read($"{ShortMarker}/steam_autocloud.vdf"));
+        Assert.False(Directory.Exists(Path.Combine(Src, ShortMarker, "slot0")));
+    }
+
+    [Fact] public async Task ShortNumbersThatAreWorldsOrDatesAreNotTakenForAccounts()
+    {
+        Assert.True(SaveIdMove.IsShortId(ShortOld)); Assert.True(SaveIdMove.IsShortId(ShortNew));
+        foreach (var name in new[] { "20261224", "241224", "slot0", "1", "12345", "99999999999", "76561190000000001" }) Assert.False(SaveIdMove.IsShortId(name));
+        Assert.False(SaveIdMove.SameKind(ShortOld, "76561190000000001"));
+
+        // Folders named by date: a newer day is not another player.
+        Put("20261201/save.sav", "old day"); Age("20261201/save.sav", 20);
+        var vault = Vault(); var backup = (await vault.CreateAsync(Key, "G", Src, SnapshotManifest.Manual, 5)).Manifest!;
+        Put("20261224/save.sav", "new day");
+        Assert.Null(SaveIdMove.Find(backup, Src));
+
+        // A short number that already has saves may be another world or person: offered, never pre-selected.
+        Put($"Worlds/{ShortOld}/level.sav", "w1"); Age($"Worlds/{ShortOld}/level.sav", 9);
+        var worlds = (await vault.CreateAsync(Key, "G", Src, SnapshotManifest.Manual, 5)).Manifest!;
+        Put($"Worlds/{ShortNew}/level.sav", "w2");
+        var move = SaveIdMove.Find(worlds, Src)!;
+        Assert.Equal((ShortOld, ShortNew, false), (move.FromId, move.ToId, move.Suggested));
+        // A Steam id folder beside a short number is a different kind of thing: never mixed.
+        Directory.Delete(Path.Combine(Src, "Worlds", ShortNew), true);
+        Put("Worlds/76561190000000002/level.sav", "s");
+        Assert.Null(SaveIdMove.Find(worlds, Src));
+    }
+
+    [Fact] public async Task SavesOfTheNewAccountAreNotOfferedAsNewerSavesToTakeOut()
+    {
+        Put($"{ShortOld}/slot0/save.save", "old"); Age($"{ShortOld}/slot0/save.save", 3);
+        var vault = Vault(); var backup = (await vault.CreateAsync(Key, "G", Src, SnapshotManifest.Manual, 5)).Manifest!;
+        Put($"{ShortNew}/slot0/save.save", "new account"); Ahead($"{ShortNew}/slot0/save.save");
+        Put("1234567/x.sav", "lone number, no account beside it in the backup"); Ahead("1234567/x.sav");
+        var plan = vault.Plan(Key, backup.Id, Src)!;
+        Assert.DoesNotContain($"{ShortNew}/slot0/save.save", plan.Newer.Files);
+        Assert.False(SaveIdMove.IsPlayerFolder("Other/1234567", [$"{ShortOld}/slot0/save.save"]));
+        Assert.True(SaveIdMove.IsPlayerFolder(ShortNew, [$"{ShortOld}/slot0/save.save"]));
     }
 
     [Fact] public async Task RestoreRefusedWhileTheGameIsOpenAndCancellableBeforeChanges()

@@ -2591,9 +2591,9 @@ Your games and Windows are not changed.</value></data>
   <data name="SpRestoreMore" xml:space="preserve"><value>… and {0} more</value></data>
   <data name="SpRestoreRunning" xml:space="preserve"><value>The game seems to be open. Close it before restoring.</value></data>
   <data name="SpMoveTitle" xml:space="preserve"><value>The game now uses another user folder</value></data>
-  <data name="SpMoveBody" xml:space="preserve"><value>This backup belongs to Steam user {0}, but the game is saving in the folder of user {1}. Unless the save is placed there, the game may keep showing "New game".</value></data>
+  <data name="SpMoveBody" xml:space="preserve"><value>This backup belongs to account {0}, but the game is now saving in the folder of account {1}. Unless the save is placed there, the game may keep showing "New game".</value></data>
   <data name="SpMoveCheck" xml:space="preserve"><value>Place the save in the folder the game uses now</value></data>
-  <data name="SpMoveOther" xml:space="preserve"><value>Only check this if both users are you: saves already in that folder may be replaced.</value></data>
+  <data name="SpMoveOther" xml:space="preserve"><value>Only check this if both accounts are yours: saves already in that folder may be replaced.</value></data>
   <data name="SpRestoredMoved" xml:space="preserve"><value>Progress placed in the folder the game uses now. Open the game to check: some games only accept saves from the user who created them. The copy from before was kept too.</value></data>
   <data name="SpRestoreConfirm" xml:space="preserve"><value>Restore</value></data>
   <data name="SpDeleteTitle" xml:space="preserve"><value>Delete this backup?</value></data>
