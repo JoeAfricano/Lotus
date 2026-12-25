@@ -1,4 +1,6 @@
-# The Lotus mark: one master drawing for every raster copy (app icon, tray, installer, README), the same geometry,
+# The Lotus mark for raster copies. The app icon, tray, installer and README logo now come from the master art
+# docs/brand/lotus-icone.png (New-LotusIconBitmap); the vector drawing below is the previous mark, kept for reference.
+# Older note: one master drawing for every raster copy (app icon, tray, installer, README), the same geometry,
 # layers and colors as src/Lotus.App/Controls/LotusMark.cs (and docs/brand/lotus-mark.svg). Dot-source it, then call
 # New-LotusMarkBitmap. Rendered 4x larger and reduced with a high-quality filter, so edges stay smooth at any size;
 # at 24 px and below the detail is simplified (no sparks, shadows or inner light, a bolder rim) so the flower stays legible.
@@ -62,9 +64,29 @@ function New-LotusRounded([float]$x, [float]$y, [float]$w, [float]$r) {
     $g.AddArc($x + $w - $d, $y + $w - $d, $d, $d, 0, 90); $g.AddArc($x, $y + $w - $d, $d, $d, 90, 90); $g.CloseFigure(); $g
 }
 
-# Draws the mark into a size x size bitmap. -Tile adds the app's plum rounded tile (icon); -Fill is the share of the
-# side the 64-unit flower takes.
+# The app icon (since 2.0.10): the master art docs\brand\lotus-icone.png reduced to one size and cut to the rounded tile
+# (corner radius 20% of the side). Drawn 4x larger and reduced with a high-quality filter, like the vector mark below.
+function New-LotusIconBitmap([int]$Size) {
+    $k = 4; $big = $Size * $k
+    $art = [System.Drawing.Image]::FromFile((Join-Path $PSScriptRoot "..\docs\brand\lotus-icone.png"))
+    $scaled = New-Object System.Drawing.Bitmap $big, $big, ([System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+    $gs = [System.Drawing.Graphics]::FromImage($scaled); $gs.InterpolationMode = 'HighQualityBicubic'; $gs.PixelOffsetMode = 'HighQuality'
+    $gs.DrawImage($art, (New-Object System.Drawing.Rectangle 0, 0, $big, $big)); $gs.Dispose(); $art.Dispose()
+    $bmp = New-Object System.Drawing.Bitmap $big, $big, ([System.Drawing.Imaging.PixelFormat]::Format32bppPArgb)
+    $gr = [System.Drawing.Graphics]::FromImage($bmp); $gr.SmoothingMode = 'AntiAlias'; $gr.PixelOffsetMode = 'HighQuality'; $gr.Clear([System.Drawing.Color]::Transparent)
+    $inset = [Math]::Round($Size * 2 / 256.0) * $k
+    $gr.FillPath((New-Object System.Drawing.TextureBrush $scaled), (New-LotusRounded $inset $inset ($big - 2 * $inset) ([Math]::Round($Size * 0.2) * $k)))
+    $gr.Dispose(); $scaled.Dispose()
+    $out = New-Object System.Drawing.Bitmap $Size, $Size, ([System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+    $g2 = [System.Drawing.Graphics]::FromImage($out); $g2.InterpolationMode = 'HighQualityBicubic'; $g2.PixelOffsetMode = 'HighQuality'; $g2.CompositingQuality = 'HighQuality'
+    $g2.DrawImage($bmp, (New-Object System.Drawing.Rectangle 0, 0, $Size, $Size), 0, 0, $big, $big, 'Pixel'); $g2.Dispose(); $bmp.Dispose()
+    $out
+}
+
+# Draws the mark into a size x size bitmap. -Tile gives the app icon (New-LotusIconBitmap, from the master art); without
+# it, the older vector flower below. -Fill is the share of the side the 64-unit flower takes.
 function New-LotusMarkBitmap([int]$Size, [switch]$Tile, [double]$Fill = 0.78) {
+    if ($Tile) { return New-LotusIconBitmap $Size }
     $k = 4; $big = $Size * $k
     $bmp = New-Object System.Drawing.Bitmap $big, $big, ([System.Drawing.Imaging.PixelFormat]::Format32bppPArgb)
     $gr = [System.Drawing.Graphics]::FromImage($bmp)

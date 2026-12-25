@@ -158,25 +158,25 @@
     <Viewbox.RenderTransform><CompositeTransform x:Name="Fly"/></Viewbox.RenderTransform>
     <Canvas Width="64" Height="64">
      <Canvas x:Name="PetalOuterLeft" Width="64" Height="64" Opacity="0">
-      <Canvas.RenderTransform><CompositeTransform x:Name="OuterLeftT" CenterX="31" CenterY="50"/></Canvas.RenderTransform>
+      <Canvas.RenderTransform><CompositeTransform x:Name="OuterLeftT" CenterX="31" CenterY="44.5"/></Canvas.RenderTransform>
      </Canvas>
      <Canvas x:Name="PetalOuterRight" Width="64" Height="64" Opacity="0">
-      <Canvas.RenderTransform><CompositeTransform x:Name="OuterRightT" CenterX="33" CenterY="50"/></Canvas.RenderTransform>
+      <Canvas.RenderTransform><CompositeTransform x:Name="OuterRightT" CenterX="33" CenterY="44.5"/></Canvas.RenderTransform>
      </Canvas>
      <Canvas x:Name="PetalInnerLeft" Width="64" Height="64" Opacity="0">
-      <Canvas.RenderTransform><CompositeTransform x:Name="InnerLeftT" CenterX="30" CenterY="48"/></Canvas.RenderTransform>
+      <Canvas.RenderTransform><CompositeTransform x:Name="InnerLeftT" CenterX="31.5" CenterY="44.3"/></Canvas.RenderTransform>
      </Canvas>
      <Canvas x:Name="PetalInnerRight" Width="64" Height="64" Opacity="0">
-      <Canvas.RenderTransform><CompositeTransform x:Name="InnerRightT" CenterX="34" CenterY="48"/></Canvas.RenderTransform>
+      <Canvas.RenderTransform><CompositeTransform x:Name="InnerRightT" CenterX="32.5" CenterY="44.3"/></Canvas.RenderTransform>
      </Canvas>
      <Canvas x:Name="PetalCenter" Width="64" Height="64" Opacity="0">
-      <Canvas.RenderTransform><CompositeTransform x:Name="CenterT" CenterX="32" CenterY="48"/></Canvas.RenderTransform>
+      <Canvas.RenderTransform><CompositeTransform x:Name="CenterT" CenterX="32" CenterY="44.4"/></Canvas.RenderTransform>
      </Canvas>
-     <Path x:Name="PetalLight" Fill="{StaticResource LotusMarkLight}" Opacity="0" Data="M32,11.5 C36.5,17.5 38,24 35.5,31 C34,26 33,20 32,11.5 Z"/>
+     <Path x:Name="PetalLight" Fill="{StaticResource LotusMarkLight}" Opacity="0" Data="M32,15 C35.5,19.5 37,24 36,28.5 C34.5,25 33.2,20.5 32,15 Z"/>
      <Canvas x:Name="PetalCore" Width="64" Height="64" Opacity="0"/>
-     <Path x:Name="Sparks" Fill="{StaticResource LotusMarkRim}" Opacity="0" Data="M32,0.5 L33.6,3.6 L32,6 L30.4,3.6 Z M32,51 L34,55 L32,62.5 L30,55 Z M9,14 L10.4,16.5 L9,19 L7.6,16.5 Z M55,14 L56.4,16.5 L55,19 L53.6,16.5 Z"/>
+     <Path x:Name="Sparks" Fill="{StaticResource LotusMarkRim}" Opacity="0" Data="M32,6.6 L33.1,9 L32,11.4 L30.9,9 Z M13.6,18.3 L14.3,19.8 L13.6,21.3 L12.9,19.8 Z M50.4,18.3 L51.1,19.8 L50.4,21.3 L49.7,19.8 Z"/>
      <!-- A light that runs once along the rim -->
-     <Path x:Name="Sheen" StrokeThickness="1.6" StrokeLineJoin="Round" Opacity="0" Data="M31,50 C18,50 7,43 2,31 C14,30 25,37 31,50 Z M33,50 C46,50 57,43 62,31 C50,30 39,37 33,50 Z M30,48 C19,42 13,30 16,17 C25,23 30,34 30,48 Z M34,48 C45,42 51,30 48,17 C39,23 34,34 34,48 Z M32,7 C41,17 44,32 32,48 C20,32 23,17 32,7 Z">
+     <Path x:Name="Sheen" StrokeThickness="1.6" StrokeLineJoin="Round" Opacity="0" Data="M31,44.5 C21,44.8 12,39 7.7,31 C16,29.6 25.5,34 31,44.5 Z M33,44.5 C43,44.8 52,39 56.3,31 C48,29.6 38.5,34 33,44.5 Z M31.5,44.3 C20.5,41 14.8,30 18.1,20 C27,23 32,32 31.5,44.3 Z M32.5,44.3 C43.5,41 49.2,30 45.9,20 C37,23 32,32 32.5,44.3 Z M32,12.3 C39,19 41.5,30 32,44.4 C22.5,30 25,19 32,12.3 Z">
       <Path.Stroke>
        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
         <GradientStop Color="#00FFFFFF" Offset="0"/><GradientStop x:Name="SheenA" Color="#00FFFFFF" Offset="0"/><GradientStop x:Name="SheenB" Color="#FFFFFFFF" Offset="0.06"/><GradientStop x:Name="SheenC" Color="#00FFFFFF" Offset="0.12"/><GradientStop Color="#00FFFFFF" Offset="1"/>

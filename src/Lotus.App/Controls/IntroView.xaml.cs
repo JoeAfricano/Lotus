@@ -9,9 +9,10 @@ using Windows.Foundation;
 
 namespace Lotus.App.Controls;
 
-// Opening intro drawn with shapes and storyboards (no video file): two rings of petals open from a closed bud, a gold
-// halo pulses, sparks rise and the name appears, then everything fades into the app. The short version runs the same
-// scene faster. Lotus loads behind it; once closed, the shapes are removed and nothing keeps running.
+// Opening intro drawn with shapes and storyboards (no video file): the gold ring draws in, the petals of the app icon's
+// lotus open from a closed bud, the golden flame lights at the heart, sparks rise and the name appears, then everything
+// fades into the app. The short version runs the same scene faster. Lotus loads behind it; once closed, the shapes are
+// removed and nothing keeps running.
 public sealed partial class IntroView : UserControl
 {
     private Storyboard? story;
@@ -54,32 +55,50 @@ public sealed partial class IntroView : UserControl
         catch (Exception ex) { Serilog.Log.Warning(ex, "Intro not played"); Close(); }
     }
 
-    // The Lotus mark itself (Controls\LotusMark.cs, the same flower as the icon, the sidebar and Modo Lotus) unfolds from
-    // the back to the front: the outer pair, then the inner pair open outward with a little spring, the front petal grows
-    // up from its base, then its light, the gold core and the sparks; a gold halo rings out once the bloom is complete.
+    // The Lotus mark itself (Controls\LotusMark.cs, the flower of the app icon, the sidebar and Modo Lotus) unfolds from the
+    // back to the front: the gold ring draws itself in, the wide outer pair opens, then the tall side pair, the front
+    // petal grows up from its base and the small inner pair closes in front of it; the golden flame lights at the heart,
+    // flickers once, the three sparks twinkle in turn and a gold halo rings out once the bloom is complete.
     private void BuildFlower(Storyboard sb)
     {
-        const double size = 260;
+        const double size = 310;
         var canvas = new Canvas { Width = 64, Height = 64 };
-        T Add<T>(T element, double cx = 32, double cy = 48) where T : UIElement
+        T Add<T>(T element, double cx = 32, double cy = 44.4) where T : UIElement
         {
             element.Opacity = 0; element.RenderTransform = new CompositeTransform { CenterX = cx, CenterY = cy };
             canvas.Children.Add(element); return element;
         }
+        var ring = Add(LotusMark.RingLayer(0.4), 32, 31.8);
         var ground = Add(LotusMark.Layer(LotusMark.Ground, "LotusMarkGround"));
         var petals = new[]
         {
-            (Path: Add(LotusMark.Petal(LotusMark.BackLeft, "LotusMarkBack", true, 1.3), 31, 50), Angle: 46.0, At: 0.25),
-            (Path: Add(LotusMark.Petal(LotusMark.BackRight, "LotusMarkBack", true, 1.3), 33, 50), Angle: -46.0, At: 0.25),
-            (Path: Add(LotusMark.Petal(LotusMark.MidLeft, "LotusMarkMid", false, 1.3), 30, 48), Angle: 28.0, At: 0.55),
-            (Path: Add(LotusMark.Petal(LotusMark.MidRight, "LotusMarkMid", false, 1.3), 34, 48), Angle: -28.0, At: 0.55),
+            (Path: Add(LotusMark.Petal(LotusMark.BackLeft, "LotusMarkBack", true, 0.7), 31, 44.5), Angle: 48.0, At: 0.35),
+            (Path: Add(LotusMark.Petal(LotusMark.BackRight, "LotusMarkBack", true, 0.7), 33, 44.5), Angle: -48.0, At: 0.35),
+            (Path: Add(LotusMark.Petal(LotusMark.MidLeft, "LotusMarkMid", false, 0.7), 31.5, 44.3), Angle: 26.0, At: 0.6),
+            (Path: Add(LotusMark.Petal(LotusMark.MidRight, "LotusMarkMid", false, 0.7), 32.5, 44.3), Angle: -26.0, At: 0.6),
         };
-        var front = Add(LotusMark.Petal(LotusMark.Front, "LotusMarkFront", false, 1.3));
+        var front = Add(LotusMark.Petal(LotusMark.Front, "LotusMarkFront", false, 0.7));
+        var inner = new[]
+        {
+            (Path: Add(LotusMark.Petal(LotusMark.InnerLeft, "LotusMarkInner", false, 0.7)), Angle: -22.0),
+            (Path: Add(LotusMark.Petal(LotusMark.InnerRight, "LotusMarkInner", false, 0.7)), Angle: 22.0),
+        };
         var light = Add(LotusMark.Layer(LotusMark.Light, "LotusMarkLight"));
-        var core = Add(LotusMark.Layer(LotusMark.Core, "LotusMarkCore"));
+        var flameGlow = Add(LotusMark.Layer(LotusMark.FlameGlow, "LotusMarkFlameGlow"), 32, 31);
+        var core = Add(LotusMark.Layer(LotusMark.Core, "LotusMarkCore"), 32, 33.8);
         var glint = Add(LotusMark.CoreGlint());
-        var sparks = Add(LotusMark.Layer(LotusMark.Sparks, "LotusMarkRim"));
-        Anim(sb, ground, "Opacity", 0, 1, 0.25, 0.8);
+        var sparks = new[]
+        {
+            (Path: Add(LotusMark.Layer(LotusMark.SparkTop, "LotusMarkRim"), 32, 9), At: 1.5),
+            (Path: Add(LotusMark.Layer(LotusMark.SparkLeft, "LotusMarkRim"), 13.6, 19.8), At: 1.64),
+            (Path: Add(LotusMark.Layer(LotusMark.SparkRight, "LotusMarkRim"), 50.4, 19.8), At: 1.78),
+        };
+
+        var rt = (CompositeTransform)ring.RenderTransform;
+        Anim(sb, ring, "Opacity", 0, 1, 0, 0.9);
+        Anim(sb, rt, "ScaleX", 0.55, 1, 0, 1.2, Soft()); Anim(sb, rt, "ScaleY", 0.55, 1, 0, 1.2, Soft());
+        Anim(sb, rt, "Rotation", -60, 0, 0, 1.2, Soft());
+        Anim(sb, ground, "Opacity", 0, 1, 0.3, 0.8);
         foreach (var (path, angle, at) in petals)
         {
             var tf = (CompositeTransform)path.RenderTransform;
@@ -90,26 +109,48 @@ public sealed partial class IntroView : UserControl
         var ft = (CompositeTransform)front.RenderTransform;
         Anim(sb, front, "Opacity", 0, 1, 0.85, 0.35);
         Anim(sb, ft, "ScaleY", 0.15, 1, 0.85, 1.0, Spring()); Anim(sb, ft, "ScaleX", 0.55, 1, 0.85, 1.0, Spring());
-        Anim(sb, light, "Opacity", 0, 1, 1.3, 0.45);
-        Anim(sb, core, "Opacity", 0, 1, 1.25, 0.45);
-        Anim(sb, glint, "Opacity", 0, 0.7, 1.5, 0.4);
-        Anim(sb, sparks, "Opacity", 0, 1, 1.45, 0.45);
+        foreach (var (path, angle) in inner)
+        {
+            var tf = (CompositeTransform)path.RenderTransform;
+            Anim(sb, path, "Opacity", 0, 1, 1.05, 0.3);
+            Anim(sb, tf, "Rotation", angle, 0, 1.05, 0.9, Spring());
+            Anim(sb, tf, "ScaleX", 0.5, 1, 1.05, 0.9); Anim(sb, tf, "ScaleY", 0.5, 1, 1.05, 0.9);
+        }
+        Anim(sb, light, "Opacity", 0, 1, 1.35, 0.45);
+        // The flame: a spark of light, then the drop grows up from its base and the glow breathes once.
+        var ct = (CompositeTransform)core.RenderTransform;
+        Anim(sb, core, "Opacity", 0, 1, 1.3, 0.3);
+        Anim(sb, ct, "ScaleX", 0.2, 1, 1.3, 0.7, Spring()); Anim(sb, ct, "ScaleY", 0.05, 1, 1.3, 0.8, Spring());
+        var gt = (CompositeTransform)flameGlow.RenderTransform;
+        Anim(sb, gt, "ScaleX", 0.3, 1, 1.3, 0.9, Spring()); Anim(sb, gt, "ScaleY", 0.3, 1, 1.3, 0.9, Spring());
+        var flicker = new DoubleAnimationUsingKeyFrames { BeginTime = Time(1.3 / speed) };
+        foreach (var (t, v) in new[] { (0.0, 0.0), (0.35, 1.0), (0.75, 0.7), (1.1, 1.0), (1.6, 0.8), (2.2, 1.0) })
+            flicker.KeyFrames.Add(new LinearDoubleKeyFrame { KeyTime = KeyTime.FromTimeSpan(Time(t / speed)), Value = v });
+        Storyboard.SetTarget(flicker, flameGlow); Storyboard.SetTargetProperty(flicker, "Opacity"); sb.Children.Add(flicker);
+        Anim(sb, glint, "Opacity", 0, 0.7, 1.7, 0.4);
+        foreach (var (path, at) in sparks)
+        {
+            var tf = (CompositeTransform)path.RenderTransform;
+            Anim(sb, path, "Opacity", 0, 1, at, 0.3);
+            Anim(sb, tf, "ScaleX", 0.1, 1, at, 0.6, Spring()); Anim(sb, tf, "ScaleY", 0.1, 1, at, 0.6, Spring());
+            Anim(sb, tf, "Rotation", -90, 0, at, 0.6, Soft());
+        }
         var mark = new Viewbox { Width = size, Height = size, Child = canvas };
         Place(mark, size); Flower.Children.Add(mark);
 
-        var halo = new Ellipse { Width = 300, Height = 300, Stroke = Gradient("#F5D7C4", "#8F5E16"), StrokeThickness = 1.5, Opacity = 0, RenderTransformOrigin = new Point(0.5, 0.5), RenderTransform = new CompositeTransform() };
-        Place(halo, 300); Flower.Children.Insert(0, halo);
-        Anim(sb, halo, "Opacity", 0.9, 0, 1.45, 1.3);
-        Anim(sb, halo.RenderTransform, "ScaleX", 0.4, 1.35, 1.45, 1.3, Soft()); Anim(sb, halo.RenderTransform, "ScaleY", 0.4, 1.35, 1.45, 1.3, Soft());
+        var halo = new Ellipse { Width = 340, Height = 340, Stroke = Gradient("#FFE7B8", "#C98A3E"), StrokeThickness = 1.5, Opacity = 0, RenderTransformOrigin = new Point(0.5, 0.5), RenderTransform = new CompositeTransform() };
+        Place(halo, 340); Flower.Children.Insert(0, halo);
+        Anim(sb, halo, "Opacity", 0.9, 0, 1.5, 1.3);
+        Anim(sb, halo.RenderTransform, "ScaleX", 0.3, 1.35, 1.5, 1.3, Soft()); Anim(sb, halo.RenderTransform, "ScaleY", 0.3, 1.35, 1.5, 1.3, Soft());
     }
-    // Small gold and rose sparks that drift up around the flower (fixed seed: the same scene every time).
+    // Small gold and crimson sparks that drift up around the flower (fixed seed: the same scene every time).
     private void BuildSparks(Storyboard sb)
     {
         var random = new Random(7);
         for (var i = 0; i < 22; i++)
         {
             var size = 2.5 + random.NextDouble() * 3.5;
-            var spark = new Ellipse { Width = size, Height = size, Fill = new SolidColorBrush(i % 3 == 0 ? Windows.UI.Color.FromArgb(255, 240, 122, 156) : Windows.UI.Color.FromArgb(255, 245, 215, 196)), Opacity = 0 };
+            var spark = new Ellipse { Width = size, Height = size, Fill = new SolidColorBrush(i % 3 == 0 ? Windows.UI.Color.FromArgb(255, 255, 92, 130) : Windows.UI.Color.FromArgb(255, 255, 210, 120)), Opacity = 0 };
             var shift = new TranslateTransform(); spark.RenderTransform = shift;
             var x = (random.NextDouble() - 0.5) * 760; var y = (random.NextDouble() - 0.3) * 420;
             Canvas.SetLeft(spark, x); Canvas.SetTop(spark, y);

@@ -64,7 +64,11 @@ public sealed partial class BigScreenView : UserControl
     {
         InitializeComponent();
         LotusMark.Fill(LogoSlot); // the same mark as the sidebar, the icon and the opening
-        foreach (var (petal, (data, fill, vertical)) in new[] { PetalOuterLeft, PetalOuterRight, PetalInnerLeft, PetalInnerRight, PetalCenter }.Zip(LotusMark.Petals)) LotusMark.AddPetal(petal, data, fill, vertical, 1.3);
+        foreach (var (petal, (data, fill, vertical)) in new[] { PetalOuterLeft, PetalOuterRight, PetalInnerLeft, PetalInnerRight, PetalCenter }.Zip(LotusMark.Petals)) LotusMark.AddPetal(petal, data, fill, vertical, 0.7);
+        // The small inner pair crosses in front of the front petal, so it opens with it.
+        foreach (var (data, fill, vertical) in LotusMark.Petals.Skip(5)) LotusMark.AddPetal(PetalCenter, data, fill, vertical, 0.7);
+        PetalCore.Children.Add(LotusMark.RingLayer(0.4));
+        PetalCore.Children.Add(LotusMark.Layer(LotusMark.FlameGlow, "LotusMarkFlameGlow"));
         PetalCore.Children.Add(LotusMark.Layer(LotusMark.Core, "LotusMarkCore")); PetalCore.Children.Add(LotusMark.CoreGlint());
         // The opening flower is drawn in 64 units and blown up by its Viewbox: while a petal animates, WinUI rasterizes it
         // at those 64 units and stretches the bitmap, which left jagged, soft petals on a TV. Rasterize it at full size.

@@ -5,31 +5,41 @@ using Path = Microsoft.UI.Xaml.Shapes.Path;
 
 namespace Lotus.App.Controls;
 
-// The Lotus mark, drawn from one place: the same geometry, layers and colors in the sidebar, Modo Lotus, the opening
-// intro and every raster copy (tools\LotusMark.ps1 renders the app icon, tray, installer and README logo from the same
-// numbers; docs\brand\lotus-mark.svg is the vector file). A 64-unit square: back petals deeper, the middle pair, the
-// front petal lit from the top with a soft highlight and a gem-like gold core, a polished rose-gold rim and four sparks.
+// The Lotus mark, drawn from one place: the same geometry, layers and colors in the sidebar, Modo Lotus and the opening
+// intro (docs\brand\lotus-mark.svg is the vector file). It follows the app icon (docs\brand\lotus-icone.png, the master
+// art for the .ico, installer and README): a 64-unit square with a wide outer pair of petals, a tall side pair, the
+// front petal and a small inner pair crossing in front of it, all crimson with a thin gold rim; a golden flame glows at
+// the heart, a fine gold ring circles the flower and three gold sparks sit above it.
 // Depth: one light from the top left. Every petal is folded along its middle (lit half, shaded half), casts a soft
 // shadow on the petals behind it, and the flower rests on a faint shadow of its own.
 internal static class LotusMark
 {
-    public const string BackLeft = "M31,50 C18,50 7,43 2,31 C14,30 25,37 31,50 Z", BackRight = "M33,50 C46,50 57,43 62,31 C50,30 39,37 33,50 Z";
-    public const string MidLeft = "M30,48 C19,42 13,30 16,17 C25,23 30,34 30,48 Z", MidRight = "M34,48 C45,42 51,30 48,17 C39,23 34,34 34,48 Z";
+    public const string BackLeft = "M31,44.5 C21,44.8 12,39 7.7,31 C16,29.6 25.5,34 31,44.5 Z", BackRight = "M33,44.5 C43,44.8 52,39 56.3,31 C48,29.6 38.5,34 33,44.5 Z";
+    public const string MidLeft = "M31.5,44.3 C20.5,41 14.8,30 18.1,20 C27,23 32,32 31.5,44.3 Z", MidRight = "M32.5,44.3 C43.5,41 49.2,30 45.9,20 C37,23 32,32 32.5,44.3 Z";
+    public const string InnerLeft = "M32,44.4 C24.5,40.5 21.6,31.5 22.9,24.2 C29.8,27.6 33,35 32,44.4 Z", InnerRight = "M32,44.4 C39.5,40.5 42.4,31.5 41.1,24.2 C34.2,27.6 31,35 32,44.4 Z";
     public const string Back = BackLeft + " " + BackRight;
     public const string Mid = MidLeft + " " + MidRight;
-    public const string Front = "M32,7 C41,17 44,32 32,48 C20,32 23,17 32,7 Z";
-    public const string Light = "M32,11.5 C36.5,17.5 38,24 35.5,31 C34,26 33,20 32,11.5 Z";
-    public const string Core = "M32,19 C35.6,24.5 36.2,31 32,37.5 C27.8,31 28.4,24.5 32,19 Z";
-    public const string Glint = "M30.9,21.8 C31.8,22.6 32,25 31.1,27 C30.2,25.5 30.2,23.2 30.9,21.8 Z";
-    public const string Ground = "M14,52 C22,48.5 42,48.5 50,52 C42,55.5 22,55.5 14,52 Z";
-    public const string Sparks = "M32,0.5 L33.6,3.6 L32,6 L30.4,3.6 Z M32,51 L34,55 L32,62.5 L30,55 Z M9,14 L10.4,16.5 L9,19 L7.6,16.5 Z M55,14 L56.4,16.5 L55,19 L53.6,16.5 Z";
+    public const string Inner = InnerLeft + " " + InnerRight;
+    public const string Front = "M32,12.3 C39,19 41.5,30 32,44.4 C22.5,30 25,19 32,12.3 Z";
+    public const string Outline = Back + " " + Mid + " " + Front + " " + Inner;
+    public const string Light = "M32,15 C35.5,19.5 37,24 36,28.5 C34.5,25 33.2,20.5 32,15 Z";
+    public const string Core = "M32,22.4 C32.9,25.6 34.5,28.6 34.5,31.1 C34.5,32.7 33.4,33.8 32,33.8 C30.6,33.8 29.5,32.7 29.5,31.1 C29.5,28.6 31.1,25.6 32,22.4 Z";
+    public const string Glint = "M31.3,27.8 C31.6,28.5 31.6,30 31,31.2 C30.7,30.2 30.8,28.8 31.3,27.8 Z";
+    public const string FlameGlow = "M24,31 A8,8 0 1,0 40,31 A8,8 0 1,0 24,31 Z";
+    public const string Ring = "M11.4,31.8 A20.6,20.6 0 1,0 52.6,31.8 A20.6,20.6 0 1,0 11.4,31.8 Z";
+    public const string Ground = "M16,46 C23,43.5 41,43.5 48,46 C41,48.5 23,48.5 16,46 Z";
+    public const string SparkTop = "M32,6.6 L33.1,9 L32,11.4 L30.9,9 Z", SparkLeft = "M13.6,18.3 L14.3,19.8 L13.6,21.3 L12.9,19.8 Z", SparkRight = "M50.4,18.3 L51.1,19.8 L50.4,21.3 L49.7,19.8 Z";
+    public const string Sparks = SparkTop + " " + SparkLeft + " " + SparkRight;
+    public const double RingWidth = 0.45;
 
-    // Each petal: its outline, its color, whether it folds across (front and middle) or along its length (back).
+    // Each petal, back to front: its outline, its color, whether it folds across (most) or along its length (outer pair).
+    // The first five keep the order of the Modo Lotus opening slots (outer, side, front); the inner pair goes last.
     public static readonly (string Data, string Fill, bool Vertical)[] Petals =
     [
         (BackLeft, "LotusMarkBack", true), (BackRight, "LotusMarkBack", true),
         (MidLeft, "LotusMarkMid", false), (MidRight, "LotusMarkMid", false),
         (Front, "LotusMarkFront", false),
+        (InnerLeft, "LotusMarkInner", false), (InnerRight, "LotusMarkInner", false),
     ];
 
     public static Brush Resource(string key) => (Brush)Application.Current.Resources[key];
@@ -64,9 +74,10 @@ internal static class LotusMark
     // base stays where the petals meet (a plain offset showed as a dark tick between the bases).
     public static (double X, double Y, double Angle) ShadowPivot(string data) => data switch
     {
-        BackLeft => (31, 50, -2.5), BackRight => (33, 50, 2.5),
-        MidLeft => (30, 48, 2.5), MidRight => (34, 48, 2.5),
-        _ => (32, 48, 2.5),
+        BackLeft => (31, 44.5, -2.5), BackRight => (33, 44.5, 2.5),
+        MidLeft => (31.5, 44.3, 2.5), MidRight => (32.5, 44.3, 2.5),
+        InnerLeft => (32, 44.4, -2), InnerRight => (32, 44.4, 2),
+        _ => (32, 44.4, 2.5),
     };
 
     // The same petal as its own 64-unit canvas, so an opening can move it as one piece.
@@ -77,20 +88,23 @@ internal static class LotusMark
         return canvas;
     }
 
-    // The small white glint that makes the gold core read as a polished stone.
+    // The small white glint that makes the golden flame read as a polished drop.
     public static Path CoreGlint() => Layer(Glint, "LotusMarkGlint", opacity: 0.7);
 
-    // The whole mark in a 64-unit canvas. Small = the shape for 24 px and below: no sparks, shadows or inner light, a
-    // bolder rim. The first layer is the silhouette rim used as the glow mask (BrandPulse); the petals cover its lines.
+    // The ring around the flower, a thin gold line (left out at small sizes, where it would only blur the edge).
+    public static Path RingLayer(double width = RingWidth) => Layer(Ring, null, "LotusMarkRing", width);
+
+    // The whole mark in a 64-unit canvas. Small = the shape for 24 px and below: no ring, sparks, shadows or inner light,
+    // a bolder rim. The first layer is the silhouette rim used as the glow mask (BrandPulse); the petals cover its lines.
     public static Canvas Build(bool small = false)
     {
-        var rim = small ? 3.0 : 2.2;
+        var rim = small ? 1.6 : 0.8;
         var canvas = new Canvas { Width = 64, Height = 64 };
-        var glow = Layer(Back + " " + Mid + " " + Front, "LotusMarkTransparent", "LotusMarkRim", rim); glow.Tag = "glow";
+        var glow = Layer(Outline, "LotusMarkTransparent", "LotusMarkRim", rim); glow.Tag = "glow";
         canvas.Children.Add(glow);
-        if (!small) canvas.Children.Add(Layer(Ground, "LotusMarkGround"));
+        if (!small) { canvas.Children.Add(RingLayer()); canvas.Children.Add(Layer(Ground, "LotusMarkGround")); }
         foreach (var (data, fill, vertical) in Petals) AddPetal(canvas, data, fill, vertical, rim, shadow: !small);
-        if (!small) canvas.Children.Add(Layer(Light, "LotusMarkLight"));
+        if (!small) { canvas.Children.Add(Layer(Light, "LotusMarkLight")); canvas.Children.Add(Layer(FlameGlow, "LotusMarkFlameGlow")); }
         canvas.Children.Add(Layer(Core, "LotusMarkCore"));
         if (!small) { canvas.Children.Add(CoreGlint()); canvas.Children.Add(Layer(Sparks, "LotusMarkRim")); }
         return canvas;

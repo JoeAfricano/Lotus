@@ -1,6 +1,6 @@
 param([string]$Out = (Join-Path $PSScriptRoot "..\src\Lotus.App\Assets\Lotus.ico"), [string]$Readme = (Join-Path $PSScriptRoot "..\docs\images\logo.png"))
-# Builds the app icon (.ico: window, taskbar, Start, tray, installer) and the README logo from the master Lotus mark
-# (tools\LotusMark.ps1, the same drawing as Controls\LotusMark.cs). Every size is drawn on its own, not scaled from one.
+# Builds the app icon (.ico: window, taskbar, Start, tray, installer) and the README logo from the master art
+# docs\brand\lotus-icone.png (tools\LotusMark.ps1, New-LotusIconBitmap): each size reduced on its own, rounded tile.
 . (Join-Path $PSScriptRoot "LotusMark.ps1")
 $sizes = 16, 20, 24, 32, 40, 48, 64, 96, 128, 256
 $images = foreach ($z in $sizes) { $b = New-LotusMarkBitmap $z -Tile; , (ConvertTo-LotusPng $b); $b.Dispose() }
