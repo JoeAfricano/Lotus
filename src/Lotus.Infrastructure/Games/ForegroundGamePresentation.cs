@@ -119,6 +119,8 @@ public sealed class ForegroundGamePresentation : IDisposable
                     // they are simply not one of the player's games, never a failed Hz switch.
                     var path=ImagePath(pid);
                     if(path is not null) game=Volatile.Read(ref registrations).FirstOrDefault(g=>g.Matches(path));
+                    if(game is null && path is not null && registrations.FirstOrDefault(g=>string.Equals(Path.GetFileName(path),g.Prefs.Exe,StringComparison.OrdinalIgnoreCase)) is {} near)
+                        trace($"Modo Console: {near.Key}: {path} is outside {near.Directory}; no switch");
                 }
                 if(!transitions.IsCurrent(ticket) || pid!=ForegroundEvents.ProcessId()) return;
                 // The game that got the switch still runs (another window is in front, or it is the same game again):
