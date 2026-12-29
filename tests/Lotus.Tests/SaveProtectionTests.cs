@@ -50,7 +50,7 @@ public sealed class SaveProtectionTests : IDisposable
         Assert.Equal(SaveFindStatus.NotFound, discovery.Find(new GameEntry(GameStores.Steam, "292030", "The Witcher 3")).Status);
         Directory.CreateDirectory(Path.Combine(root, "Docs", "The Witcher 3", "gamesaves"));
         Assert.Equal(SaveFindStatus.NotFound, discovery.Find(new GameEntry(GameStores.Steam, "292030", "The Witcher 3")).Status);
-        Assert.Equal(SaveFindStatus.Unsupported, discovery.Find(new GameEntry(GameStores.Xbox, "x", "Halo")).Status);
+        Assert.Equal(SaveFindStatus.NotFound, discovery.Find(new GameEntry(GameStores.Xbox, "x", "Halo")).Status); // no Xbox save folder on this "PC"
         // Steam Cloud folder of the game (by app id), marked as synced.
         var remote = Path.Combine(root, "Steam", "userdata", "12345", "620", "remote"); Directory.CreateDirectory(remote); File.WriteAllText(Path.Combine(remote, "save.dat"), "x");
         var cloud = discovery.Find(new GameEntry(GameStores.Steam, "620", "Portal 2"));
@@ -537,7 +537,7 @@ public sealed class SaveProtectionTests : IDisposable
         Assert.Equal("Steam:999", page.Items[0].Game.Key);                       // protected first, even though uninstalled
         Assert.True(page.Items[0].IsProtected); Assert.False(page.Items[0].Installed); Assert.Equal(1, page.BackupCount);
         Assert.Equal(SaveTileKind.Found, page.Items.Single(t => t.Game.Id == "413150").Kind);
-        Assert.Equal(SaveTileKind.Unsupported, page.Items.Single(t => t.Game.Store == GameStores.Xbox).Kind);
+        Assert.Equal(SaveTileKind.None, page.Items.Single(t => t.Game.Store == GameStores.Xbox).Kind);
         page.Filter = "protected"; Assert.Single(page.Items);
         page.Filter = "none"; Assert.Equal(2, page.Items.Count); Assert.Equal(2, page.CountFor("none"));
         page.Filter = "all"; page.Search = "star"; Assert.Equal("Stardew Valley", Assert.Single(page.Items).Name);

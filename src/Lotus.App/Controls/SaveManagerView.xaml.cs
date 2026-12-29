@@ -109,10 +109,76 @@ public sealed partial class SaveManagerView : UserControl
         if (await Confirm(v.Text["SpDeleteTitle"], Line(v.Text["SpDeleteBody"]), v.Text["SpDelete"])) await v.DeleteAsync(id);
     }
 
-    // The validated plan is shown file by file; the game must be closed; then the vault restores with a safety copy.
     private async void OnRestore(object sender, RoutedEventArgs e)
     {
         if (vm is not { } v || (sender as FrameworkElement)?.Tag is not string id) return;
+        if (v.Targets.Count == 0) { await RestoreHereAsync(v, id); return; }
+        // Xbox, or a game that exists on Steam and on the Xbox app: the player says where the saves go.
+        if (await PickTargetAsync(v) is not { } target) return;
+        if (v.Converts(target)) await RestoreToAsync(v, id, target); else await RestoreHereAsync(v, id);
+    }
+
+    private async Task<SaveTarget?> PickTargetAsync(GameSavesViewModel v)
+    {
+        var t = v.Text;
+        var usable = v.Targets.Where(x => x.Available).ToList();
+        if (v.Targets.Count == 1)
+        {
+            if (usable.Count == 1) return usable[0];
+            await Confirm(t["SpTargetTitle"], Line(t[v.Targets[0].Reason ?? "SpFailGeneric"]), t["SpTargetNext"], allowed: false);
+            return null;
+        }
+        var body = new StackPanel { Spacing = 10, MaxWidth = 460 };
+        body.Children.Add(Line(t["SpTargetBody"]));
+        var choices = new RadioButtons();
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(choices, t["SpTargetTitle"]);
+        foreach (var target in v.Targets)
+        {
+            var label = new StackPanel { Spacing = 2 };
+            label.Children.Add(new TextBlock { Text = t.Format(target.Store == v.Game.Store ? "SpTargetThis" : "SpTargetOther", GameSavesViewModel.StoreLabel(target.Store)), FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
+            if (!target.Available) label.Children.Add(Line(t[target.Reason ?? "SpFailGeneric"], 0.75, 12.5));
+            var item = new RadioButton { Content = label, Tag = target, IsEnabled = target.Available };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(item, GameSavesViewModel.StoreLabel(target.Store));
+            choices.Items.Add(item);
+        }
+        var preferred = usable.FirstOrDefault(x => x.Store == v.Game.Store) ?? usable.FirstOrDefault();
+        choices.SelectedItem = choices.Items.OfType<RadioButton>().FirstOrDefault(r => ReferenceEquals(r.Tag, preferred));
+        body.Children.Add(choices);
+        if (!await Confirm(t["SpTargetTitle"], body, t["SpTargetNext"], allowed: usable.Count > 0)) return null;
+        return (choices.SelectedItem as RadioButton)?.Tag as SaveTarget;
+    }
+
+    // Into the other store, or into the Xbox account in use: the files are converted and checked first, listed by save,
+    // and written only after the player confirms (with a copy of how the saves are now, put back on any failure).
+    private async Task RestoreToAsync(GameSavesViewModel v, string id, SaveTarget target)
+    {
+        var t = v.Text;
+        var store = GameSavesViewModel.StoreLabel(target.Store);
+        var plan = await v.PlanCrossAsync(id, target);
+        if (plan is null) { await Confirm(t["SpTargetTitle"], Line(t.Format("SpCrossNothing", store)), t["SpRestoreConfirm"], allowed: false); return; }
+        var running = await Task.Run(() => v.TargetIsRunning(target));
+        var body = new StackPanel { Spacing = 8, MaxWidth = 480, Padding = new Thickness(0, 0, 18, 0) };
+        body.Children.Add(Line(t["SpRestoreBody"]));
+        body.Children.Add(new TextBlock { Text = t.Format("SpCrossTo", store, plan.Saves.Count), FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0) });
+        foreach (var name in plan.Saves.Take(8)) body.Children.Add(Line(name, 0.8, 12.5));
+        if (plan.Saves.Count > 8) body.Children.Add(Line(t.Format("SpRestoreMore", plan.Saves.Count - 8), 0.6, 12.5));
+        body.Children.Add(Line(target.Root ?? "", 0.6, 12));
+        body.Children.Add(Line(t[target.Store == Lotus.Core.Games.GameStores.Xbox ? "SpCrossXboxNote" : "SpCloudNote"], 0.85, 12.5));
+        if (target.Key != v.Game.Key) body.Children.Add(Line(t.Format("SpCrossUndo", store), 0.85, 12.5));
+        if (running) body.Children.Add(new TextBlock { Text = t["SpRestoreRunning"], TextWrapping = TextWrapping.Wrap, Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["WarningBrush"] });
+        var source = v.Backups.FirstOrDefault(b => b.Id == id)?.Title ?? "";
+        if (!await Confirm(t.Format("SpRestoreTitle", source), new ScrollViewer { Content = body, MaxHeight = 420, HorizontalScrollMode = ScrollMode.Disabled }, t["SpRestoreConfirm"], allowed: !running))
+        {
+            v.DiscardCross(plan);
+            return;
+        }
+        var result = await v.RestoreCrossAsync(plan);
+        Serilog.Log.Information("Save restore {Game} to {Store}: {Restored} {Failure} {Detail}, {Saves} saves", v.Game.Name, target.Store, result.Restored, result.Failure, result.Detail, plan.Saves.Count);
+    }
+
+    // The validated plan is shown file by file; the game must be closed; then the vault restores with a safety copy.
+    private async Task RestoreHereAsync(GameSavesViewModel v, string id)
+    {
         var t = v.Text;
         var plan = await v.PlanAsync(id);
         if (plan is null) { await Confirm(t["SpTitle"], Line(t["SpFailInvalid"]), t["SpRestoreConfirm"], allowed: false); await v.LoadAsync(); return; }

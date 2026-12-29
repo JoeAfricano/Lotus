@@ -49,8 +49,11 @@ public sealed class SaveDiscovery(IKnownFolders folders)
 {
     public SaveFind Find(GameEntry game)
     {
-        // Xbox / Game Pass keep saves in a protected, synced container: Lotus does not touch it.
-        if (game.Store == GameStores.Xbox) return new(SaveFindStatus.Unsupported, [], "xbox");
+        // Xbox / Game Pass: the connected-storage folder of the account that played last (see XboxSaves). Backed up as it is;
+        // restored as a new generation of the saves, the way the game itself writes them.
+        if (game.Store == GameStores.Xbox)
+            return XboxSaveFolders.Find(folders.Get("LOCALAPPDATA"), game.Id) is { } wgs && Describe(wgs, Xbox, true) is { } x
+                ? new(SaveFindStatus.Found, [x]) : new(SaveFindStatus.NotFound, []);
         var list = new List<SaveCandidate>();
         var steamCloud = game.Store == GameStores.Steam && SteamCloudFolders(game.Id).Any();
         foreach (var rule in SaveCatalog.Rules.Where(r => r.Store == game.Store && r.Id == game.Id))
@@ -72,6 +75,8 @@ public sealed class SaveDiscovery(IKnownFolders folders)
 
     // A folder the player picked: same checks (it must exist and hold files; links are not followed).
     public SaveCandidate? Manual(string folder) => Describe(folder, "manual", false);
+    public const string Xbox = "xbox";
+    public IKnownFolders Folders => folders;
 
     // Optional: the Ludusavi manifest, loaded by the app (null = only the short catalog above, Steam Cloud and the player's pick).
     public SaveManifest? Manifest { get; set; }
@@ -314,6 +319,9 @@ public sealed class SaveProtection
         if (!busy.Add(game.Key)) return new(SnapshotStatus.Failed, null, SaveFailure.Cancelled, "busy"); // never two at once
         try
         {
+            // Xbox: the folder follows the account that plays now (another Xbox account has another folder).
+            if (s.Source == SaveDiscovery.Xbox && game.Store == GameStores.Xbox && XboxSaveFolders.Find(Discovery.Folders.Get("LOCALAPPDATA"), game.Id) is { } now
+                && !string.Equals(now, s.Root, StringComparison.OrdinalIgnoreCase) && Put(game.Key, s with { Root = now })) s = Get(game.Key);
             SnapshotResult result;
             try { result = await Vault.CreateAsync(game.Key, game.Name, s.Root, origin, s.Keep, token); }
             catch (Exception ex) when (ex is not OperationCanceledException) { log(ex); result = new(SnapshotStatus.Failed, null, SaveFailure.Unreadable); }
@@ -358,6 +366,105 @@ public sealed class SaveProtection
         catch (OperationCanceledException) { return new(false, SaveFailure.Cancelled); }
         catch (Exception ex) { log(ex); return new(false, SaveFailure.Unreadable); }
         finally { busy.Remove(game.Key); Changed?.Invoke(this, game.Key); }
+    }
+
+    // ---------- Restoring into another store, or into the Xbox account in use ----------
+    public const string Converted = "converted"; // a backup made only to be restored right away; deleted after
+
+    // Where this game's backups can go. Empty = only the usual restore into its own folder. An Xbox game always restores
+    // through a conversion (into the account that plays now); a game in CrossSaves can also go to the other store.
+    public IReadOnlyList<SaveTarget> Targets(GameEntry game)
+    {
+        var cross = CrossSaves.Find(game);
+        var list = new List<SaveTarget>();
+        if (game.Store == GameStores.Xbox || cross is not null)
+        {
+            var id = cross?.XboxId ?? game.Id;
+            var key = GameStores.Xbox + ":" + id;
+            list.Add(XboxSaveFolders.Find(Discovery.Folders.Get("LOCALAPPDATA"), id) is { } wgs ? new(GameStores.Xbox, key, wgs) : new(GameStores.Xbox, key, null, Reason: "SpTargetNoXbox"));
+        }
+        if (cross is not null)
+        {
+            var key = CrossSaves.SteamKey(cross);
+            var root = Discovery.Folders.Get("LOCALAPPDATA") is { Length: > 0 } local ? cross.SteamTemplate.Replace("{LOCALAPPDATA}", local.TrimEnd('\\')) : null;
+            var user = root is null ? null : CrossSaves.SteamTarget(root, Discovery.Folders.SteamPath());
+            list.Add(user is not null ? new(GameStores.Steam, key, root, user) : new(GameStores.Steam, key, null, Reason: "SpTargetNoSteam"));
+        }
+        return list;
+    }
+    // The usual restore (with its Steam id check) is enough only for a game's own Steam/other folder.
+    public static bool NeedsConversion(GameEntry game, SaveTarget target) => target.Store == GameStores.Xbox || target.Store != game.Store;
+
+    // Converts a backup for `target` and checks it, without touching the game's folder. Null when there is nothing to put
+    // there (no save Lotus knows how to convert, or the backup no longer checks out).
+    public async Task<CrossPlan?> PlanCrossAsync(GameEntry game, string snapshotId, SaveTarget target, CancellationToken token = default)
+    {
+        if (target.Root is not { } destination || !Vault.Verify(game.Key, snapshotId) || Vault.FilesOf(game.Key, snapshotId) is not { } files) return null;
+        var cross = CrossSaves.Find(game);
+        var staging = Path.Combine(Vault.Root, "_convert", Guid.NewGuid().ToString("N"));
+        try
+        {
+            IReadOnlyList<SaveSlot> slots = game.Store == GameStores.Xbox ? XboxSaveWriter.ReadSlots(files)
+                : cross is not null ? CrossSaves.SteamSlots(cross, files) : [];
+            string? baseIndex = null;
+            List<string> names;
+            if (target.Store == GameStores.Xbox)
+            {
+                if (slots.Count == 0) return null;
+                XboxSaveWriter.Write(slots, destination, staging, DateTime.UtcNow);
+                baseIndex = XboxSaveWriter.IndexHash(destination);
+                names = [.. slots.Select(s => s.Name)];
+            }
+            else
+            {
+                if (cross is null || target.UserId is not { } user) return null;
+                var steam = CrossSaves.ToSteam(cross, slots, user);
+                if (steam.Count == 0) return null;
+                foreach (var (rel, source) in steam)
+                {
+                    var to = SaveVault.Inside(staging, rel) ?? throw new InvalidDataException("unsafe");
+                    Directory.CreateDirectory(Path.GetDirectoryName(to)!);
+                    File.Copy(source, to);
+                }
+                names = [.. steam.Select(s => s.Rel)];
+            }
+            if (!Vault.RestoreInterrupted(target.Key)) // an unfinished restore still needs its converted copy
+                foreach (var old in Vault.List(target.Key).Where(m => m.Origin == Converted)) Vault.Delete(target.Key, old.Id);
+            var made = await Vault.CreateAsync(target.Key, game.Name, staging, Converted, 1, token);
+            if (made.Manifest is not { IsValid: true } m || !Vault.Verify(target.Key, m.Id)) return null;
+            return Vault.Plan(target.Key, m.Id, destination) is { } plan ? new(target, m.Id, plan, names, baseIndex) : null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException) { log(ex); return null; }
+        finally { try { if (Directory.Exists(staging)) Directory.Delete(staging, true); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } }
+    }
+
+    // The player did not go ahead: the converted copy goes (never a real backup that happened to have the same files).
+    public void DiscardCross(CrossPlan plan)
+    {
+        if (plan.Plan.Snapshot.Origin == Converted && !Vault.RestoreInterrupted(plan.Target.Key)) Vault.Delete(plan.Target.Key, plan.ConvertedId);
+    }
+
+    public async Task<RestoreResult> RestoreCrossAsync(GameEntry game, CrossPlan plan, Func<bool> gameRunning, CancellationToken token = default)
+    {
+        var target = plan.Target;
+        if (target.Root is not { } destination) return new(false, SaveFailure.SourceMissing);
+        if (!busy.Add(target.Key)) return new(false, SaveFailure.Cancelled, null, "busy");
+        try
+        {
+            // The game saved after the files were made for it: stop, nothing written (the player tries again).
+            if (plan.BaseIndex is { } before && XboxSaveWriter.IndexHash(destination) != before) { DiscardCross(plan); return new(false, SaveFailure.Changing, null, "xbox saves changed"); }
+            // The game in the other store learns where its saves are, so the copy made before this restore can be put back
+            // from its own page (and protection can be turned on there).
+            var s = Get(target.Key);
+            if (s.Root.Length == 0)
+                Put(target.Key, s with { Root = destination, Source = target.Store == GameStores.Xbox ? SaveDiscovery.Xbox : "cross", CloudSynced = true, GameName = game.Name, Cover = s.Cover ?? game.CoverPath ?? Get(game.Key).Cover });
+            var result = await Vault.RestoreAsync(target.Key, game.Name, plan.ConvertedId, destination, gameRunning, keepSafety: 3, token);
+            DiscardCross(plan);
+            return result;
+        }
+        catch (OperationCanceledException) { DiscardCross(plan); return new(false, SaveFailure.Cancelled); }
+        catch (Exception ex) { log(ex); return new(false, SaveFailure.Unreadable); }
+        finally { busy.Remove(target.Key); Changed?.Invoke(this, target.Key); Changed?.Invoke(this, game.Key); }
     }
 
     public bool RecoverInterrupted(GameEntry game)

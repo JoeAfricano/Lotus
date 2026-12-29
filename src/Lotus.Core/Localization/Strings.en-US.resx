@@ -2567,6 +2567,19 @@ Your games and Windows are not changed.</value></data>
   <data name="SpDeleted" xml:space="preserve"><value>Backup deleted.</value></data>
   <data name="SpDisabled" xml:space="preserve"><value>Protection is off. Backups are kept.</value></data>
   <data name="SpRestored" xml:space="preserve"><value>Progress restored. A copy of how it was before was kept too.</value></data>
+  <data name="SpTargetTitle" xml:space="preserve"><value>Restore to where?</value></data>
+  <data name="SpTargetBody" xml:space="preserve"><value>This game is on Steam and on the Xbox app. Choose which version on this PC should get the progress.</value></data>
+  <data name="SpTargetThis" xml:space="preserve"><value>{0} version (this one)</value></data>
+  <data name="SpTargetOther" xml:space="preserve"><value>{0} version</value></data>
+  <data name="SpTargetNext" xml:space="preserve"><value>Continue</value></data>
+  <data name="SpTargetNoXbox" xml:space="preserve"><value>Open the game once from the Xbox app, with your account, so Windows creates the save folder.</value></data>
+  <data name="SpTargetNoSteam" xml:space="preserve"><value>Open the game once on Steam so it creates the save folder.</value></data>
+  <data name="SpCrossNothing" xml:space="preserve"><value>This backup has no saves Lotus knows how to put in the {0} version. Nothing was changed.</value></data>
+  <data name="SpCrossTo" xml:space="preserve"><value>Saves going to the {0} version ({1}):</value></data>
+  <data name="SpCrossXboxNote" xml:space="preserve"><value>The saves become the newest ones of your Xbox account. When you open the game, if the Xbox app asks which progress to use, pick the one from this PC.</value></data>
+  <data name="SpCrossUndo" xml:space="preserve"><value>A copy of how things were stays in Save backup, under the {0} version of the game.</value></data>
+  <data name="SpRestoredTo" xml:space="preserve"><value>Progress placed in the {0} version. A copy of how it was before was also kept.</value></data>
+  <data name="SpFailXboxChanged" xml:space="preserve"><value>The game saved again while this window was open. Nothing was changed: try again.</value></data>
   <data name="SpRecovered" xml:space="preserve"><value>Saves are back to how they were before the interrupted restore.</value></data>
   <data name="SpFolderEmpty" xml:space="preserve"><value>That folder is empty or can&apos;t be read. Pick the folder where the game keeps its saves.</value></data>
   <data name="SpFailNoSpace" xml:space="preserve"><value>There isn&apos;t enough free disk space for the backup.</value></data>

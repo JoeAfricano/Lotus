@@ -2567,6 +2567,19 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="SpDeleted" xml:space="preserve"><value>Backup excluído.</value></data>
   <data name="SpDisabled" xml:space="preserve"><value>Proteção desativada. Os backups continuam guardados.</value></data>
   <data name="SpRestored" xml:space="preserve"><value>Progresso restaurado. Uma cópia de como estava antes também foi guardada.</value></data>
+  <data name="SpTargetTitle" xml:space="preserve"><value>Restaurar para onde?</value></data>
+  <data name="SpTargetBody" xml:space="preserve"><value>Este jogo existe na Steam e no app Xbox. Escolha em qual versão deste PC o progresso deve aparecer.</value></data>
+  <data name="SpTargetThis" xml:space="preserve"><value>Versão {0} (esta)</value></data>
+  <data name="SpTargetOther" xml:space="preserve"><value>Versão {0}</value></data>
+  <data name="SpTargetNext" xml:space="preserve"><value>Continuar</value></data>
+  <data name="SpTargetNoXbox" xml:space="preserve"><value>Abra o jogo uma vez pelo app Xbox, com a sua conta, para o Windows criar a pasta dos saves.</value></data>
+  <data name="SpTargetNoSteam" xml:space="preserve"><value>Abra o jogo uma vez pela Steam para ele criar a pasta dos saves.</value></data>
+  <data name="SpCrossNothing" xml:space="preserve"><value>Este backup não tem saves que o Lotus saiba colocar na versão {0}. Nada foi trocado.</value></data>
+  <data name="SpCrossTo" xml:space="preserve"><value>Saves que vão para a versão {0} ({1}):</value></data>
+  <data name="SpCrossXboxNote" xml:space="preserve"><value>Os saves entram como os mais novos da sua conta Xbox. Ao abrir o jogo, se o app Xbox perguntar qual progresso usar, escolha o deste PC.</value></data>
+  <data name="SpCrossUndo" xml:space="preserve"><value>A cópia de como estava fica em Backup de saves, na versão {0} do jogo.</value></data>
+  <data name="SpRestoredTo" xml:space="preserve"><value>Progresso colocado na versão {0}. Uma cópia de como estava antes também foi guardada.</value></data>
+  <data name="SpFailXboxChanged" xml:space="preserve"><value>O jogo salvou de novo enquanto esta janela estava aberta. Nada foi trocado: tente outra vez.</value></data>
   <data name="SpRecovered" xml:space="preserve"><value>Os saves voltaram a ficar como estavam antes da restauração interrompida.</value></data>
   <data name="SpFolderEmpty" xml:space="preserve"><value>Essa pasta está vazia ou não pode ser lida. Escolha a pasta onde o jogo guarda os saves.</value></data>
   <data name="SpFailNoSpace" xml:space="preserve"><value>Não há espaço livre suficiente no disco para o backup.</value></data>
