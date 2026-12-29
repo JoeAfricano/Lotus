@@ -2,6 +2,13 @@
 
 Release notes in English, shown on the What's new page when Lotus is in English. The full history (in Portuguese) is in [CHANGELOG.md](CHANGELOG.md).
 
+## 2.1.11-beta "Lotus 2.0.11 Beta" (29/12/2026)
+
+### Fixed
+- **Modo Console in Xbox / Game Pass games.** In games installed from the Xbox app (such as Hogwarts Legacy), Modo Console did not switch the screen's Hz: Windows shows these games in a hidden folder, so Lotus did not recognize them. Now the screen goes to the chosen Hz (for example, 60 Hz) as soon as the game is in front, and back to normal when you close it. With the right Hz, the small stutters from a 75 Hz screen with the game capped at 60 FPS are gone.
+
+### Good to know
+- Checked on the Xbox version of Hogwarts Legacy: the screen went to 60 Hz and stayed there, and a second pass through the same area ran at 60 FPS with no stutter. A short hitch the first time the game loads a new place comes from the game itself.
 ## 2.1.9-beta "Lotus 2.0.9 Beta" (22/12/2026)
 
 ### New

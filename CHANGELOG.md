@@ -2,6 +2,13 @@
 
 Todas as versões estão em [Releases](../../releases). Para atualizar, rode o instalador novo por cima do atual: seus jogos, diário, conquistas e configurações continuam como estão.
 
+## 2.1.11-beta "Lotus 2.0.11 Beta" (29/12/2026)
+
+### Corrigido
+- **Modo Console em jogos do Xbox / Game Pass.** Em jogos instalados pelo app Xbox (como o Hogwarts Legacy), o Modo Console não trocava o Hz da tela: o Windows mostra esses jogos numa pasta escondida, e o Lotus não os reconhecia. Agora a tela vai para o Hz escolhido (por exemplo, 60 Hz) assim que o jogo fica na frente e volta ao normal quando você fecha o jogo. Com o Hz certo, somem os pequenos trancos de quando a tela ficava em 75 Hz com o jogo limitado a 60 FPS.
+
+### Bom saber
+- Conferido no Hogwarts Legacy do Xbox: a tela foi para 60 Hz e ficou, e a segunda passada pelo mesmo trecho ficou em 60 FPS sem trancos. Um tranco curto na primeira vez que o jogo carrega um lugar novo é do próprio jogo.
 ## 2.1.10-beta "Lotus 2.0.10 Beta" (29/12/2026)
 
 ### Novo
