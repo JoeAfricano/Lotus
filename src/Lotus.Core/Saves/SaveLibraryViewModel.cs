@@ -162,7 +162,10 @@ public sealed class SaveLibraryViewModel(SaveProtection protection, Func<IReadOn
 
     public async Task OpenAsync(SaveGameTile tile)
     {
-        var vm = new GameSavesViewModel(protection, tile.Game, Text, gameRunning);
+        var vm = new GameSavesViewModel(protection, tile.Game, Text, gameRunning)
+        {
+            FindGame = key => installed().FirstOrDefault(g => string.Equals(g.Key, key, StringComparison.OrdinalIgnoreCase)),
+        };
         SelectedTile = tile; Selected = vm;
         await vm.LoadAsync();
     }

@@ -64,6 +64,8 @@ No overlay **Lotus Neon**, os Hz da tela aparecem ao vivo ao lado do FPS, para v
 
 Depois de cada sessão, o Lotus faz uma cópia conferida dos seus saves. Ele já sabe onde ficam os saves de cerca de 19 mil jogos. Se um save encolher de repente, a última cópia completa continua guardada. Se quiser, as cópias também vão para o seu Google Drive: na hora, toda semana ou todo mês.
 
+Jogos do **Xbox / Game Pass** também podem ser protegidos. E se você jogou o **Hogwarts Legacy** no Game Pass e depois comprou na Steam, o Lotus leva o seu progresso do Xbox para a Steam na hora de restaurar, em qualquer conta.
+
 ### 📔 Sua história de jogador
 
 As sessões entram sozinhas no **Meu diário** enquanto você joga. Dê notas, registre conquistas, ganhe medalhas e, no fim do ano, veja a sua retrospectiva. Sem ideia do que jogar? A função **O que jogar agora?** sugere um jogo pelo seu gosto.

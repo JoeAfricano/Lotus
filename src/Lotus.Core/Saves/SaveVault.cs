@@ -59,6 +59,8 @@ public sealed class SaveVault
         return (safe.Length > 40 ? safe[..40] : safe) + "-" + hash.ToLowerInvariant(); // two games with similar keys never share a folder
     }
     private string GameDir(string gameKey) => Path.Combine(root, FolderFor(gameKey));
+    // The files of a snapshot, to be read (never written) by a conversion. Null for an id that is not a plain name.
+    public string? FilesOf(string gameKey, string id) => IsSafeRelative(id) && !id.Contains('/') ? Path.Combine(GameDir(gameKey), id, "files") : null;
 
     // ---------- Paths ----------
     // A relative path stored in a manifest: forward slashes, no root, no "." or "..", no device names, no ADS.

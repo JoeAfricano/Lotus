@@ -74,12 +74,13 @@ public sealed class GameSavesViewModel(SaveProtection protection, GameEntry game
             var interrupted = protection.Vault.RestoreInterrupted(Game.Key);
             var list = protection.Vault.List(Game.Key);
             var live = s.Root.Length > 0 ? protection.Discovery.Manual(s.Root) : first;
-            return (s, first, st, interrupted, list, live);
+            var targets = protection.Targets(Game);
+            return (s, first, st, interrupted, list, live, targets);
         });
-        settings = snapshot.s; found = snapshot.first; Interrupted = snapshot.interrupted;
+        settings = snapshot.s; found = snapshot.first; Interrupted = snapshot.interrupted; Targets = snapshot.targets;
         FolderInfo = snapshot.live is { } c ? Text.Format("SpFolderInfo", c.Files, Size(c.Bytes), c.LastWriteUtc?.ToLocalTime().ToString("g", Culture) ?? "—") : "";
         Backups.Clear();
-        foreach (var m in snapshot.list) Backups.Add(Item(m));
+        foreach (var m in snapshot.list.Where(m => m.Origin != SaveProtection.Converted)) Backups.Add(Item(m));
         Loaded = true;
         State = snapshot.st;
         Notify();
@@ -90,7 +91,7 @@ public sealed class GameSavesViewModel(SaveProtection protection, GameEntry game
         var kind = m.Origin switch { SnapshotManifest.Manual => Text["SpKindManual"], SnapshotManifest.BeforeRestore => Text["SpKindBefore"], _ => Text["SpKindAuto"] };
         var title = m.Created.ToLocalTime().ToString("g", Culture);
         var detail = $"{kind} · {Text.Format("SpFiles", m.Files.Count)} · {Size(m.TotalBytes)} · {(m.IsValid ? Text["SpValid"] : Text["SpInvalid"])}";
-        return new(m.Id, title, detail, m.IsValid, m.IsValid && settings.Root.Length > 0);
+        return new(m.Id, title, detail, m.IsValid, m.IsValid && (settings.Root.Length > 0 || Targets.Any(t => t.Available)));
     }
 
     public string Size(long bytes) => bytes >= 1L << 30 ? (bytes / (double)(1L << 30)).ToString("0.0", Culture) + " GB"
@@ -155,6 +156,31 @@ public sealed class GameSavesViewModel(SaveProtection protection, GameEntry game
     // The same backup, also placed in the folder of the Steam id the game uses now. Null when there is nothing to offer.
     public Task<RestorePlan?> PlanMoveAsync(RestorePlan plan) => Task.Run(() => protection.FindMove(Game, plan) is { } move ? protection.PlanRestore(Game, plan.Snapshot.Id, move) : null);
     public bool GameIsRunning() { try { return gameRunning(Game); } catch (Exception) { return true; } } // unsure = treat as open
+
+    // ---------- Xbox / the other store ----------
+    // Where a backup can go (empty: only this game's own folder). Found when the page loads.
+    public IReadOnlyList<SaveTarget> Targets { get; private set; } = [];
+    public Func<string, GameEntry?>? FindGame { get; set; } // the installed game for a key, to know if the other version is open
+    public bool Converts(SaveTarget target) => SaveProtection.NeedsConversion(Game, target);
+    public static string StoreLabel(string store) => store switch { GameStores.Xbox => "Xbox", GameStores.Steam => "Steam", _ => store };
+    // Both versions closed: this one and the one the saves go to.
+    public bool TargetIsRunning(SaveTarget target)
+    {
+        if (GameIsRunning()) return true;
+        try { return target.Key != Game.Key && FindGame?.Invoke(target.Key) is { } other && gameRunning(other); } catch (Exception) { return true; }
+    }
+    public Task<CrossPlan?> PlanCrossAsync(string id, SaveTarget target) => Task.Run(() => protection.PlanCrossAsync(Game, id, target));
+    public void DiscardCross(CrossPlan plan) => _ = Task.Run(() => protection.DiscardCross(plan));
+    public async Task<RestoreResult> RestoreCrossAsync(CrossPlan plan)
+    {
+        RestoreResult result = new(false, SaveFailure.Cancelled);
+        await Run(async () =>
+        {
+            result = await Task.Run(() => protection.RestoreCrossAsync(Game, plan, () => TargetIsRunning(plan.Target)));
+            return result.Restored ? Text.Format("SpRestoredTo", StoreLabel(plan.Target.Store)) : result.Detail == "xbox saves changed" ? Text["SpFailXboxChanged"] : FailureText(result.Failure);
+        });
+        return result;
+    }
 
     public async Task<RestoreResult> RestoreAsync(string id, SaveIdMove? move = null, IReadOnlyCollection<string>? remove = null)
     {

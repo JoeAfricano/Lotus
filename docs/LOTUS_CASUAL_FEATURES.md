@@ -98,7 +98,7 @@ Validação final (30/10/2026):
      - por ID da loja, com um catálogo versionado de 18 jogos da Steam;
      - pela pasta Steam Cloud do app;
      - por pasta escolhida pelo jogador.
-     - Xbox/Game Pass aparece como **não suportado**.
+     - Xbox/Game Pass: a pasta de saves da conta Xbox que jogou por último (ver "Saves do Xbox e entre lojas" abaixo).
    - **Ativação por jogo**, com confirmação. A proteção só fica "ligada" depois de um primeiro backup **verificado**.
    - **Backups**
      - Gravados em `<id>.partial`, com SHA-256 calculado durante a cópia.
@@ -119,6 +119,7 @@ Validação final (30/10/2026):
      - Troca os arquivos via `.lotus-restore` e verifica. Se falhar, desfaz tudo, inclusive arquivos criados.
      - **ID Steam diferente** (`SaveIdMove`): se o backup é de uma pasta `7656119…` e o jogo agora salva em outra, o Lotus avisa e oferece colocar o save também nela. A pasta em uso é a que tem o arquivo mais recente, sem contar o `steam_autocloud.vdf`. Se não der para saber, nada é oferecido. A opção só vem marcada quando o backup não tem nada do ID em uso, para não misturar saves de duas pessoas.
      - Limite: alguns jogos podem recusar um save criado por outro ID.
+    - **Números de conta curtos e pasta nova vazia** (24/12/2026, caso do Crimson Desert: `save\1226666724\slot0` → `save\767624071`): além do ID Steam de 17 dígitos, vale um número de 6 a 10 dígitos (conta Steam de 32 bits ou conta da própria empresa), só comparado com pastas do mesmo formato ao lado. Datas (`20261224`, `241224`) não contam. Uma pasta que o jogo acabou de criar e ainda está vazia vale pela data de criação; uma pasta só com `steam_autocloud.vdf` nunca é destino. Com número curto, a opção só vem marcada se a pasta em uso ainda estiver vazia (com saves, pode ser outro mundo ou outra pessoa). Pastas novas de outra conta nunca entram em "saves mais novos" para retirar.
      - **Saves mais novos que o backup** (`NewerSaves`): arquivos criados depois do backup, na mesma pasta dos restaurados, podem ser retirados para o jogo não abrir um deles. A janela lista cada um, e eles ficam na cópia "Antes de restaurar". Se algum está em pasta nova (outro mundo ou personagem), a opção vem desmarcada. Configurações, backups do próprio jogo e pastas de outros usuários nunca entram.
      - Teste sem saves reais: `LOTUS_DEV_SAVES=<pasta>` com `--dev-instance` troca a pasta das cópias e das configurações.
      - Uma interrupção (Lotus fechado ou queda) é detectada na abertura seguinte, com "Recuperar estado anterior".
@@ -166,7 +167,7 @@ Validação final (30/10/2026):
    - configurações com `.bak` e arquivo antigo; allow-list do `.lotusbackup`; formato futuro.
 7. **Limitações**
    - **Não é universal.** Funciona para jogos do catálogo, jogos Steam com Steam Cloud ou quando o jogador escolhe a pasta.
-   - Xbox/Game Pass não é suportado. Jogos que guardam saves no registro ou na nuvem sem cópia local não são cobertos.
+   - Jogos que guardam saves no registro ou na nuvem sem cópia local não são cobertos.
    - O catálogo tem 18 jogos.
    - Com Steam Cloud ativa, a nuvem pode pedir para escolher a versão após restaurar. O Lotus avisa, mas não controla isso.
    - O backup automático usa prioridade normal de thread; é limitado pelo disco.
@@ -182,3 +183,12 @@ Validação final (30/10/2026):
 - Preferências reais do usuário conferidas após os testes na instância dev: sem alteração.
 - Não foram criados `save-protection.json` nem `SaveBackups` reais.
 - Sem commits, instalador ou envio ao GitHub. Tudo aguarda pedido.
+
+## Saves do Xbox e entre lojas (29/12/2026)
+
+- **Onde ficam:** jogos do app Xbox / Game Pass guardam os saves em `%LOCALAPPDATA%\Packages\<pacote>\SystemAppData\wgs\<conta Xbox>_<jogo>\`: um `containers.index` com cada save (nome, pasta, geração) e, por save, `container.N` com os arquivos. O Lotus lê esse formato (`src/Lotus.Core/Saves/XboxSaves.cs`) e faz backup da pasta inteira, como faz com os outros jogos. A pasta usada é a da conta Xbox que jogou por último; o backup automático acompanha a troca de conta.
+- **Restaurar no Xbox:** o Lotus grava os saves como uma geração nova, do jeito que o próprio jogo grava (novo `container.N+1` e arquivos novos; o `containers.index` é reescrito). Nada do jogo é apagado; a cópia de "como estava" e o desfazer em caso de falha são os mesmos de sempre. Se o jogo salvar entre a conferência e a confirmação, nada é gravado.
+- **Proteger é escolha do jogador**, como nos outros jogos (botão Ativar proteção).
+- **Do Xbox para a Steam (`CrossSaves`):** por enquanto só nesse sentido (um backup da Steam volta só para a Steam). Só jogos conferidos arquivo por arquivo. Hoje: **Hogwarts Legacy** (cada save do Xbox é o mesmo arquivo `HL-00-0N.sav`/`SaveGameList.sav` da Steam, dentro da pasta do SteamID64). Ao restaurar um backup do Xbox, o Lotus pergunta "Restaurar para onde?" (versão Xbox ou Steam). Vale para qualquer conta: na Steam vai para a pasta do SteamID em uso (ou da conta que entrou por último na Steam), no Xbox para a conta em uso. Opções de jogo (`SavedUserOptions`) e `WBASDK` ficam com cada loja.
+- **Requisito:** a versão de destino precisa ter a pasta dos saves (no Xbox, abrir o jogo uma vez pela conta; na Steam, ter entrado na Steam neste PC). Sem isso a opção aparece desativada com o motivo.
+- **Não verificado:** abrir o jogo depois de restaurar entre lojas (Steam não instalada no PC de testes) e o comportamento da nuvem do Xbox depois de uma geração gravada pelo Lotus. Na primeira abertura a nuvem pode perguntar qual progresso usar.
