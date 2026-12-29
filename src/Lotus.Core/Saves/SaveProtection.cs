@@ -372,12 +372,13 @@ public sealed class SaveProtection
     public const string Converted = "converted"; // a backup made only to be restored right away; deleted after
 
     // Where this game's backups can go. Empty = only the usual restore into its own folder. An Xbox game always restores
-    // through a conversion (into the account that plays now); a game in CrossSaves can also go to the other store.
+    // through a conversion (into the account that plays now); an Xbox game in CrossSaves can also go to Steam. For now
+    // saves only move from the Xbox to Steam, never the other way.
     public IReadOnlyList<SaveTarget> Targets(GameEntry game)
     {
+        if (game.Store != GameStores.Xbox) return [];
         var cross = CrossSaves.Find(game);
         var list = new List<SaveTarget>();
-        if (game.Store == GameStores.Xbox || cross is not null)
         {
             var id = cross?.XboxId ?? game.Id;
             var key = GameStores.Xbox + ":" + id;
@@ -399,7 +400,7 @@ public sealed class SaveProtection
     // there (no save Lotus knows how to convert, or the backup no longer checks out).
     public async Task<CrossPlan?> PlanCrossAsync(GameEntry game, string snapshotId, SaveTarget target, CancellationToken token = default)
     {
-        if (target.Root is not { } destination || !Vault.Verify(game.Key, snapshotId) || Vault.FilesOf(game.Key, snapshotId) is not { } files) return null;
+        if (game.Store != GameStores.Xbox || target.Root is not { } destination || !Vault.Verify(game.Key, snapshotId) || Vault.FilesOf(game.Key, snapshotId) is not { } files) return null;
         var cross = CrossSaves.Find(game);
         var staging = Path.Combine(Vault.Root, "_convert", Guid.NewGuid().ToString("N"));
         try

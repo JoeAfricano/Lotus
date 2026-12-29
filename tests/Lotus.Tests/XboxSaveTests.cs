@@ -134,38 +134,38 @@ public sealed class XboxSaveTests : IDisposable
         Assert.Single(protection.Vault.List(XboxGame.Key));                 // the Xbox backup itself is untouched
     }
 
-    // Steam first, then the Xbox app: the saves become the newest generation in the Xbox account, like the game writes them.
-    [Fact] public async Task SteamBackupRestoresIntoXboxAsANewGeneration()
+    // For now saves only go from the Xbox to Steam: a Steam backup is restored only into its own folder.
+    [Fact] public async Task SteamBackupsDoNotGoToTheXbox()
     {
         var mine = Path.Combine(SteamSaves, SteamUser); Directory.CreateDirectory(mine);
-        File.WriteAllText(Path.Combine(mine, "HL-00-00.sav"), "steam zero"); File.WriteAllText(Path.Combine(mine, "HL-00-02.sav"), "steam two");
-        File.WriteAllText(Path.Combine(mine, "SaveGameList.sav"), "steam list"); File.WriteAllText(Path.Combine(mine, "notes.txt"), "not a save"); File.WriteAllText(Path.Combine(mine, "SavedUserOptions.sav"), "steam options");
-        var user = MakeWgs("0009000000000001_000000000000000000000000ABCD1234", ("HL-00-00", "xbox zero"), ("HL-00-01", "xbox one"), ("SaveGameList", "xbox list"), ("SavedUserOptions", "xbox options"));
+        File.WriteAllText(Path.Combine(mine, "HL-00-00.sav"), "steam zero");
+        var user = MakeWgs("0009000000000001_000000000000000000000000ABCD1234", ("HL-00-00", "xbox zero"));
         var protection = Protection();
         var on = await protection.EnableAsync(SteamGame, protection.Discovery.Find(SteamGame).Candidates[0], auto: true, keep: 5);
-        var xbox = protection.Targets(SteamGame).Single(t => t.Store == GameStores.Xbox);
-        Assert.Equal(user, xbox.Root);
-        var steamOwn = protection.Targets(SteamGame).Single(t => t.Store == GameStores.Steam);
-        Assert.False(SaveProtection.NeedsConversion(SteamGame, steamOwn)); // its own folder: the usual restore
-
+        Assert.Empty(protection.Targets(SteamGame));
         var before = File.ReadAllBytes(Path.Combine(user, "containers.index"));
-        var plan = await protection.PlanCrossAsync(SteamGame, on.Manifest!.Id, xbox);
-        Assert.Equal(["HL-00-00", "HL-00-02", "SaveGameList"], plan!.Saves);
-        Assert.Equal(before, File.ReadAllBytes(Path.Combine(user, "containers.index"))); // planning changes nothing
-        var result = await protection.RestoreCrossAsync(SteamGame, plan, () => false);
-        Assert.True(result.Restored);
+        Assert.Null(await protection.PlanCrossAsync(SteamGame, on.Manifest!.Id, new SaveTarget(GameStores.Xbox, XboxGame.Key, user)));
+        Assert.Equal(before, File.ReadAllBytes(Path.Combine(user, "containers.index")));
+        Assert.Equal("xbox zero", Saves(user)["HL-00-00"]);
+    }
 
-        var saves = Saves(user);
-        Assert.Equal("steam zero", saves["HL-00-00"]); Assert.Equal("steam two", saves["HL-00-02"]); Assert.Equal("steam list", saves["SaveGameList"]);
-        Assert.Equal("xbox one", saves["HL-00-01"]); Assert.Equal("xbox options", saves["SavedUserOptions"]);                         // a save only the Xbox has stays
+    // Back into the Xbox: the saves become the newest generation, like the game writes them; nothing of the game is deleted.
+    [Fact] public async Task XboxBackupRestoresAsANewGeneration()
+    {
+        var user = MakeWgs("0009000000000001_000000000000000000000000ABCD1234", ("HL-00-00", "xbox zero"), ("SaveGameList", "xbox list"));
+        var protection = Protection();
+        var on = await protection.EnableAsync(XboxGame, protection.Discovery.Find(XboxGame).Candidates[0], auto: true, keep: 5);
+        var xbox = protection.Targets(XboxGame).Single(t => t.Store == GameStores.Xbox);
+        var old = WgsIndex.Read(File.ReadAllBytes(Path.Combine(user, "containers.index"))).Entries.Single(e => e.Name == "HL-00-00");
+        var plan = await protection.PlanCrossAsync(XboxGame, on.Manifest!.Id, xbox);
+        Assert.Equal(["HL-00-00", "SaveGameList"], plan!.Saves);
+        Assert.True((await protection.RestoreCrossAsync(XboxGame, plan, () => false)).Restored);
         var index = WgsIndex.Read(File.ReadAllBytes(Path.Combine(user, "containers.index")));
         var zero = index.Entries.Single(e => e.Name == "HL-00-00");
-        Assert.Equal(2, zero.Number); Assert.Equal("\"0x8DE3045593E5F55\"", zero.ETag); Assert.Equal((ulong)"steam zero".Length, zero.Size);
+        Assert.Equal(2, zero.Number); Assert.Equal(old.ETag, zero.ETag); Assert.Equal(old.Folder, zero.Folder); Assert.Equal((ulong)"xbox zero".Length, zero.Size);
         Assert.True(File.Exists(Path.Combine(user, zero.FolderName, "container.1"))); // the old generation is still there
-        Assert.Equal(1, index.Entries.Single(e => e.Name == "HL-00-02").Number);     // a new save gets its own container
-        Assert.Equal(5, index.Entries.Count);
-        var xboxKey = CrossSaves.XboxKey(CrossSaves.Find(SteamGame)!);
-        Assert.Equal(SnapshotManifest.BeforeRestore, Assert.Single(protection.Vault.List(xboxKey)).Origin);
+        Assert.Equal("xbox zero", Saves(user)["HL-00-00"]); Assert.Equal(2, index.Entries.Count);
+        Assert.Equal(SnapshotManifest.BeforeRestore, Assert.Single(protection.Vault.List(XboxGame.Key), m => m.Origin != SnapshotManifest.Manual).Origin);
     }
 
     [Fact] public async Task XboxRestoreStopsWhenTheGameSavedInBetween()
