@@ -67,14 +67,6 @@ public sealed partial class MainWindow
                 }
             }
             catch (Exception ex) { Serilog.Log.Warning(ex, "Save restore check"); }
-            // Xbox games with saves are protected on their own (a copy in Lotus's folder), so they can go to Steam later.
-            try
-            {
-                var installed = games.InstalledGames();
-                var protectedNow = await Task.Run(() => saves.AutoProtectXboxAsync(installed, IsGameRunning));
-                if (protectedNow > 0) Serilog.Log.Information("Xbox saves protected on their own: {Games} games", protectedNow);
-            }
-            catch (Exception ex) { Serilog.Log.Warning(ex, "Xbox saves auto protection"); }
         };
         timer.Start();
     }

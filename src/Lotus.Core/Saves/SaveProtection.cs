@@ -336,33 +336,10 @@ public sealed class SaveProtection
     public async Task<SnapshotResult?> AfterSessionAsync(GameEntry game, Func<bool> stillRunning, TimeSpan settle, CancellationToken token = default)
     {
         var s = Get(game.Key);
-        var newXbox = IsUndecidedXbox(game);
-        if (!newXbox && (!s.Enabled || !s.Auto)) return null;
+        if (!s.Enabled || !s.Auto) return null;
         await Task.Delay(settle, token);
         if (stillRunning()) return null; // reopened, or a helper process is still writing: next session will do it
-        return newXbox ? await AutoProtectXboxAsync(game, token) : await BackupAsync(game, SnapshotManifest.Auto, token);
-    }
-
-    // Xbox / Game Pass games are protected on their own, so the saves can go to Steam (or back to the Xbox) later even
-    // after the game leaves the Game Pass. It only copies into Lotus's folder: nothing in the game or in Windows changes.
-    // A game the player turned off (or pointed elsewhere) is never turned back on: only one Lotus never decided about.
-    private bool IsUndecidedXbox(GameEntry game) => game.Store == GameStores.Xbox && Get(game.Key).Root.Length == 0;
-    public async Task<SnapshotResult?> AutoProtectXboxAsync(GameEntry game, CancellationToken token = default)
-    {
-        if (!IsUndecidedXbox(game) || Discovery.Find(game) is not { Status: SaveFindStatus.Found } found) return null;
-        return await EnableAsync(game, found.Candidates[0], auto: true, keep: 5, token);
-    }
-    // At start: the installed Xbox games that have saves and were never decided about, one at a time, never an open one.
-    public async Task<int> AutoProtectXboxAsync(IEnumerable<GameEntry> installed, Func<GameEntry, bool> running, CancellationToken token = default)
-    {
-        var done = 0;
-        foreach (var game in installed.Where(IsUndecidedXbox).ToList())
-        {
-            if (running(game)) continue;
-            try { if (await AutoProtectXboxAsync(game, token) is { Status: not SnapshotStatus.Failed }) done++; }
-            catch (Exception ex) when (ex is not OperationCanceledException) { log(ex); }
-        }
-        return done;
+        return await BackupAsync(game, SnapshotManifest.Auto, token);
     }
 
     // The copy before this one, when the saves became much smaller since then (save lost, new game). Null = all normal.
