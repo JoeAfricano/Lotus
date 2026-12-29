@@ -83,6 +83,19 @@ public sealed class ForegroundGamePresentation : IDisposable
         try { using var p=Process.GetProcessById(pid); return !p.HasExited; }
         catch(Exception ex) when (ex is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception) { return false; }
     }
+    // Query-limited access only: Xbox (GDK) games deny the module read that MainModule needs, so their window never
+    // matched and the Hz never switched (Hogwarts Legacy from the Xbox app, 29/12/2026). Same call as the session scan.
+    private static string? ImagePath(int pid)
+    {
+        var h=OpenProcess(0x1000,false,pid);
+        if(h==IntPtr.Zero) return null;
+        try { var sb=new System.Text.StringBuilder(1024); var size=sb.Capacity; return QueryFullProcessImageName(h,0,sb,ref size)?sb.ToString(0,size):null; }
+        finally { CloseHandle(h); }
+    }
+    [System.Runtime.InteropServices.DllImport("kernel32.dll",SetLastError=true)] private static extern IntPtr OpenProcess(int access,bool inherit,int pid);
+    [System.Runtime.InteropServices.DllImport("kernel32.dll",SetLastError=true)] private static extern bool CloseHandle(IntPtr h);
+    [System.Runtime.InteropServices.DllImport("kernel32.dll",EntryPoint="QueryFullProcessImageNameW",CharSet=System.Runtime.InteropServices.CharSet.Unicode,SetLastError=true)]
+    private static extern bool QueryFullProcessImageName(IntPtr h,int flags,System.Text.StringBuilder name,ref int size);
     private void Queue()
     {
         var ticket=transitions.Next();
@@ -104,9 +117,7 @@ public sealed class ForegroundGamePresentation : IDisposable
                 {
                     // Elevated or protected windows (Task Manager, installers, anti-cheat) deny access to their module:
                     // they are simply not one of the player's games, never a failed Hz switch.
-                    string? path=null;
-                    try { using var process=Process.GetProcessById(pid); path=process.MainModule?.FileName; }
-                    catch(Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or ArgumentException or UnauthorizedAccessException) { path=null; }
+                    var path=ImagePath(pid);
                     if(path is not null) game=Volatile.Read(ref registrations).FirstOrDefault(g=>g.Matches(path));
                 }
                 if(!transitions.IsCurrent(ticket) || pid!=ForegroundEvents.ProcessId()) return;
