@@ -204,4 +204,24 @@ public sealed class XboxSaveTests : IDisposable
         await protection.BackupAsync(XboxGame, SnapshotManifest.Auto);
         Assert.Equal(now, protection.Get(XboxGame.Key).Root);
     }
+    // Played on the Xbox app: protected on its own after the session (and at start), never again once the player turns it off.
+    [Fact] public async Task XboxGamesAreProtectedOnTheirOwn()
+    {
+        var protection = Protection();
+        Assert.Null(await protection.AfterSessionAsync(XboxGame, () => false, TimeSpan.Zero)); // no saves yet: nothing to do
+        MakeWgs("0009000000000001_000000000000000000000000ABCD1234", ("HL-00-00", "first"));
+        Assert.Null(await protection.AfterSessionAsync(XboxGame, () => true, TimeSpan.Zero));  // still open: waits
+        var first = await protection.AfterSessionAsync(XboxGame, () => false, TimeSpan.Zero);
+        Assert.Equal(SnapshotStatus.Created, first!.Status);
+        Assert.True(protection.Get(XboxGame.Key).Enabled); Assert.True(protection.Get(XboxGame.Key).Auto);
+        protection.Disable(XboxGame);
+        Assert.Null(await protection.AfterSessionAsync(XboxGame, () => false, TimeSpan.Zero));
+        Assert.Equal(0, await protection.AutoProtectXboxAsync([XboxGame], _ => false));
+        Assert.False(protection.Get(XboxGame.Key).Enabled);
+        // Steam games keep asking the player first; at start only Xbox games never decided about are protected.
+        var other = Protection();
+        Assert.Equal(1, await other.AutoProtectXboxAsync([XboxGame, SteamGame], _ => false));
+        Assert.True(other.Get(XboxGame.Key).Enabled); Assert.Equal("", other.Get(SteamGame.Key).Root);
+        Assert.Equal(0, await Protection().AutoProtectXboxAsync([XboxGame], _ => true)); // an open game is left for later
+    }
 }
