@@ -2,6 +2,20 @@
 
 Todas as versões estão em [Releases](../../releases). Para atualizar, rode o instalador novo por cima do atual: seus jogos, diário, conquistas e configurações continuam como estão.
 
+## 2.1.10-beta "Lotus 2.0.10 Beta" (29/12/2026)
+
+### Novo
+- **Saves do Xbox / Game Pass.** Jogos do app Xbox agora aparecem no Backup de saves como os outros: o Lotus encontra a pasta dos saves da sua conta Xbox e, se você ativar a proteção, guarda cópias conferidas depois de cada sessão. Antes eles apareciam como "não suportado".
+- **Do Xbox para a Steam.** Jogou no Game Pass e depois comprou na Steam? Ao restaurar um backup do Xbox, o Lotus pergunta **"Restaurar para onde?"** e você escolhe a versão Xbox ou a versão Steam deste PC. O progresso vai para a sua conta, seja qual for o ID: na Steam, para a pasta da conta em uso (ou da última que entrou na Steam neste PC). Funciona mesmo que o jogo já tenha saído do Game Pass. Por enquanto vale para o **Hogwarts Legacy**, conferido arquivo por arquivo; outros jogos entram aos poucos.
+- **Restaurar no Xbox do jeito do jogo.** Na versão Xbox, os saves voltam como os mais novos da conta em uso, gravados do mesmo jeito que o próprio jogo grava, sem apagar nada. Se o jogo salvar enquanto a janela de restaurar está aberta, nada é trocado.
+
+### Melhorado
+- **Troca de conta.** Ao restaurar, o Lotus também encontra a pasta certa quando o jogo passou a usar um número de conta curto ou uma pasta nova e vazia.
+
+### Bom saber
+- Antes de trocar qualquer arquivo, o Lotus guarda uma cópia de como seus saves estavam, e tudo volta se algo falhar. As opções de gráfico e controle de cada versão ficam onde estão.
+- Na primeira vez que abrir o jogo depois de restaurar, a nuvem da Steam ou do Xbox pode perguntar qual progresso usar: escolha o deste PC.
+
 ## 2.1.9-beta "Lotus 2.0.9 Beta" (22/12/2026)
 
 ### Novo
