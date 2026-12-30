@@ -4204,6 +4204,8 @@ Your games and Windows are not changed.</value></data>
   <data name="PmApplyAgain" xml:space="preserve"><value>Apply again</value></data>
   <data name="PmOpenCustom" xml:space="preserve"><value>Customize</value></data>
   <data name="PmBack" xml:space="preserve"><value>Back to the modes</value></data>
+  <data name="PmFrameGenSwitch" xml:space="preserve"><value>Frame generation</value></data>
+  <data name="PmFrameGenSwitchHint" xml:space="preserve"><value>More FPS on screen, with a bit more delay. Turn it on in the game too.</value></data>
   <data name="PmUseFrameGen" xml:space="preserve"><value>I want to use FrameGen (frame generation) in this game</value></data>
   <data name="PmFrameGenHint" xml:space="preserve"><value>Ticking does not turn the generator on: do it in the game&apos;s own menu. Here Lotus only changes what the cards prepare (driver V-Sync + RivaTuner Reflex on NVIDIA without G-Sync/FreeSync) and stops showing latency in measurements, because with the generator it does not reflect the real delay.</value></data>
   <data name="PmConfirmTitle_pc" xml:space="preserve"><value>Use PC mode in this game?</value></data>

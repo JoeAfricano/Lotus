@@ -42,7 +42,7 @@ Seus jogos de todas as lojas num lugar só, o Windows pronto para a partida e o 
 Steam, Epic, GOG, EA, Ubisoft e Xbox juntos, com capa bonita e o botão Jogar sempre à mão. Também dá para adicionar qualquer outro jogo.
 
 - **Preparar e jogar:** o Lotus confere se está tudo certo, deixa o PC pronto e já abre o jogo.
-- **Otimizar este jogo:** sugestões de gráficos pensadas para o seu PC, jogo por jogo, e a escolha entre Modo PC, Modo Console ou Personalizado.
+- **Otimizar este jogo:** sugestões de gráficos pensadas para o seu PC, jogo por jogo, e a escolha entre Modo PC, Modo Console ou Personalizado, com um interruptor para usar a geração de quadros.
 - **Onde eu parei?** Uma anotação rápida para você lembrar o que estava fazendo quando voltar.
 
 No **Início**, o seu último jogo ocupa o topo da tela com as imagens dele, e a página pega a cor do jogo. Logo abaixo, você vê se o PC está pronto e se os seus saves estão guardados.
