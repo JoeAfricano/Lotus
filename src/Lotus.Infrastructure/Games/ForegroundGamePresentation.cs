@@ -149,9 +149,12 @@ public sealed class ForegroundGamePresentation : IDisposable
                         session.Update(null,null); Publish("api-unconfirmed");
                         if(apiWaitPid!=pid) {apiWaitPid=pid;apiWaitStarted=DateTimeOffset.UtcNow;}
                         // A bounded wait for RTSS to hook a newly launched game; no process-list polling.
-                        if(DateTimeOffset.UtcNow-apiWaitStarted<TimeSpan.FromSeconds(5))
-                            _=Task.Delay(300).ContinueWith(_=> {if(!stopped&&transitions.IsCurrent(ticket))Queue();});
-                        else trace($"Modo Console: {game.Key}: RivaTuner did not report the game's 3D API in 5 s; no switch");
+                        // Launchers, intro videos and shader builds can keep a game from drawing for a while
+                        // (The Witcher 3 took over 5 s): quick checks first, then slower ones up to 90 s.
+                        var waited=DateTimeOffset.UtcNow-apiWaitStarted;
+                        if(waited<TimeSpan.FromSeconds(90))
+                            _=Task.Delay(waited<TimeSpan.FromSeconds(5)?300:2000).ContinueWith(_=> {if(!stopped&&transitions.IsCurrent(ticket))Queue();});
+                        else trace($"Modo Console: {game.Key}: RivaTuner did not report the game's 3D API in 90 s; no switch");
                         return;
                     }
                     apiWaitPid=0;

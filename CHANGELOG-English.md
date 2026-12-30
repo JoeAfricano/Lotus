@@ -2,6 +2,10 @@
 
 Release notes in English, shown on the What's new page when Lotus is in English. The full history (in Portuguese) is in [CHANGELOG.md](CHANGELOG.md).
 
+## 2.1.13-beta "Lotus 2.0.13 Beta" (30/12/2026)
+
+### Fixed
+- **The screen rate did not change in games that take a while to start.** With frame generation or RivaTuner's Reflex limiter, Lotus waits for RivaTuner to recognize the game before changing the screen rate. It waited only 5 seconds, and games like The Witcher 3 take longer between the launcher, the intro videos and preparing the graphics. Lotus now waits up to 90 seconds, checking less often after the first seconds.
 ## 2.1.12-beta "Lotus 2.0.12 Beta" (30/12/2026)
 
 ### New
