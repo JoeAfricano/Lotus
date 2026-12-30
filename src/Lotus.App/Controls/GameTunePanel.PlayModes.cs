@@ -64,13 +64,20 @@ public sealed partial class GameTunePanel
             for (var i = 0; i < modes.Length; i++)
             {
                 var mode = modes[i];
-                var tile = ModeCard(t, mode, plans[mode], current == mode, previewMode == mode, fg, vrr, () => { previewMode = mode; Fill(); });
+                var tile = ModeCard(t, mode, plans[mode], current == mode, previewMode == mode, fg, vrr, () => { previewMode = mode; Fill(); }, on => _ = SwitchFrameGenAsync(mode, on));
                 Grid.SetColumn(tile, i); grid.Children.Add(tile);
             }
             segHost.Child = Segmented(modes, m => { previewMode = m; Fill(); });
             heroHost.Child = Hero(previewMode!, plans, current);
         }
-        fgBox.Click += (_, _) =>
+        // The on/off switch on the Modo PC/Console cards (José, 30/12/2026): the same choice as the box below. On the card in
+        // use the mode is applied again with the new choice (with the usual confirmation); a "no" puts the switch back.
+        async Task SwitchFrameGenAsync(string mode, bool on)
+        {
+            fgBox.IsChecked = on; SaveFrameGen();
+            if (current == mode && !await ChooseModeAsync(mode, on)) { fgBox.IsChecked = !on; SaveFrameGen(); }
+        }
+        void SaveFrameGen()
         {
             // Only the choice is saved here; the cards redraw and nothing in RivaTuner or the screen changes until a card is chosen.
             model.SetUseFrameGen(game, fgBox.IsChecked == true);
@@ -80,7 +87,8 @@ public sealed partial class GameTunePanel
             // A mode already in use keeps its RivaTuner/driver plan until it is applied again with the new choice.
             fgNote.Text = current is not null ? text["PmFrameGenReapply"] : "";
             fgNote.Visibility = fgNote.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
-        };
+        }
+        fgBox.Click += (_, _) => SaveFrameGen();
         Fill();
         Motion.SetStagger(grid, true);
         root.Children.Add(grid);
@@ -316,7 +324,7 @@ public sealed partial class GameTunePanel
     // Compact card (concept 29/11/2026): icon, eyebrow, name and rate on one line, a short summary, three points (or the
     // saved Personalizado values) and the actions. The card in focus gets a glowing bar on the left; the one in use, "Em uso".
     // Tapping the card shows it in the large panel; only the buttons apply.
-    private Border ModeCard(GamesViewModel.GameTune t, string mode, CardView v, bool inUse, bool focused, bool frameGen, bool vrr, Action show)
+    private Border ModeCard(GamesViewModel.GameTune t, string mode, CardView v, bool inUse, bool focused, bool frameGen, bool vrr, Action show, Action<bool> switchFrameGen)
     {
         var text = vm!.Text;
         var rose = A(C("RoseBrush"), 255); var gold = A(C("GoldBrush"), 255); var window = A(C("WindowBrush"), 255); var main = A(C("MainTextBrush"), 255);
@@ -366,6 +374,20 @@ public sealed partial class GameTunePanel
                 list.Children.Add(row);
             }
             s.Children.Add(list);
+            // Frame generation on/off on the card itself (José, 30/12/2026). Off while the game runs, like the buttons.
+            var fgRow = new Grid { ColumnSpacing = 10, Padding = new Thickness(12, 4, 8, 4), CornerRadius = new CornerRadius(10), BorderThickness = new Thickness(1),
+                Background = new SolidColorBrush(A(main, 0x08)), BorderBrush = new SolidColorBrush(A(main, 0x14)) };
+            fgRow.ColumnDefinitions.Add(new ColumnDefinition()); fgRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            var fgWords = new StackPanel { Spacing = 0, VerticalAlignment = VerticalAlignment.Center };
+            fgWords.Children.Add(new TextBlock { Text = text["PmFrameGenSwitch"], FontSize = 12.5, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
+            fgWords.Children.Add(new TextBlock { Text = text["PmFrameGenSwitchHint"], FontSize = 11, Foreground = new SolidColorBrush(A(main, 0x99)), TextWrapping = TextWrapping.Wrap });
+            fgRow.Children.Add(fgWords);
+            var toggle = new ToggleSwitch { IsOn = frameGen, OnContent = "", OffContent = "", MinWidth = 0, IsEnabled = !t.Running, VerticalAlignment = VerticalAlignment.Center };
+            AutomationProperties.SetName(toggle, text["PmFrameGenSwitch"]);
+            AutomationProperties.SetAutomationId(toggle, "tune-mode-fg-" + mode);
+            toggle.Toggled += (_, _) => { if (toggle.IsOn != frameGen) switchFrameGen(toggle.IsOn); };
+            Grid.SetColumn(toggle, 1); fgRow.Children.Add(toggle);
+            s.Children.Add(fgRow);
         }
         else
         {
@@ -453,16 +475,16 @@ public sealed partial class GameTunePanel
 
     // A button label that wraps instead of being cut when the card is narrow ("Usar este modo" beside "Personalizar").
     private static TextBlock Label(string text) => new() { Text = text, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center };
-    private async Task ChooseModeAsync(string mode, bool frameGen)
+    private async Task<bool> ChooseModeAsync(string mode, bool frameGen)
     {
-        if (vm is null || card is null || tune is null) return;
-        if (mode == PlayModes.Custom) { customOpen = true; await Reload(); return; }
+        if (vm is null || card is null || tune is null) return false;
+        if (mode == PlayModes.Custom) { customOpen = true; await Reload(); return true; }
         var text = vm.Text;
         if (XamlRoot is { } root)
         {
             var dialog = new ContentDialog { XamlRoot = root, Title = text["PmConfirmTitle_" + mode], Content = new TextBlock { Text = text["PmConfirmBody"], TextWrapping = TextWrapping.Wrap },
                 PrimaryButtonText = text["PmChoose"], CloseButtonText = text["DlgCancel"], DefaultButton = ContentDialogButton.Primary };
-            if (await dialog.ShowQueuedAsync() != ContentDialogResult.Primary) return;
+            if (await dialog.ShowQueuedAsync() != ContentDialogResult.Primary) return false;
         }
         var info = tune.LowLatency is { } i ? i with { UsesFrameGen = frameGen } : null;
         var vrr = tune.Settings.Recommendation.AdaptiveSync;
@@ -470,6 +492,7 @@ public sealed partial class GameTunePanel
         Serilog.Log.Information("Play mode {Mode} for {Game}: {Result} {Status}", mode, card.Game.Name, ok ? "set" : "not set", vm.PresentationStatus);
         UiSound.Play(ok ? UiSound.Cue.Done : UiSound.Cue.Fail);
         await Reload();
+        return ok;
     }
 
     private async Task UseCustomAsync()

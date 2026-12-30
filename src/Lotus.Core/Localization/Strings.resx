@@ -4204,6 +4204,8 @@ Seus jogos e o Windows não são alterados.</value></data>
   <data name="PmApplyAgain" xml:space="preserve"><value>Aplicar de novo</value></data>
   <data name="PmOpenCustom" xml:space="preserve"><value>Personalizar</value></data>
   <data name="PmBack" xml:space="preserve"><value>Voltar aos modos</value></data>
+  <data name="PmFrameGenSwitch" xml:space="preserve"><value>Geração de quadros</value></data>
+  <data name="PmFrameGenSwitchHint" xml:space="preserve"><value>Mais FPS na tela, com um pouco mais de atraso. Ligue também no jogo.</value></data>
   <data name="PmUseFrameGen" xml:space="preserve"><value>Desejo usar FrameGen (gerador de quadros) neste jogo</value></data>
   <data name="PmFrameGenHint" xml:space="preserve"><value>Marcar não liga o gerador: ligue no menu do próprio jogo. Aqui o Lotus só ajusta o que os cartões preparam (V-Sync do driver + Reflex do RivaTuner na NVIDIA sem G-Sync/FreeSync) e deixa de mostrar a latência nas medições, porque com o gerador ela não reflete o atraso real.</value></data>
   <data name="PmConfirmTitle_pc" xml:space="preserve"><value>Usar o Modo PC neste jogo?</value></data>
