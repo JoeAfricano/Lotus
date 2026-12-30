@@ -2,6 +2,10 @@
 
 Todas as versões estão em [Releases](../../releases). Para atualizar, rode o instalador novo por cima do atual: seus jogos, diário, conquistas e configurações continuam como estão.
 
+## 2.1.13-beta "Lotus 2.0.13 Beta" (30/12/2026)
+
+### Corrigido
+- **A taxa da tela não mudava em jogos que demoram para abrir.** Com a geração de quadros ou o Reflex do RivaTuner, o Lotus espera o RivaTuner reconhecer o jogo antes de trocar a taxa da tela. Ele esperava só 5 segundos, e jogos como The Witcher 3 levam mais tempo entre o lançador, os vídeos de abertura e o preparo dos gráficos. Agora o Lotus espera até 90 segundos, conferindo com calma depois dos primeiros segundos.
 ## 2.1.12-beta "Lotus 2.0.12 Beta" (30/12/2026)
 
 ### Novo
