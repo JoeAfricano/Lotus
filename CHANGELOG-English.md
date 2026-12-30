@@ -2,6 +2,14 @@
 
 Release notes in English, shown on the What's new page when Lotus is in English. The full history (in Portuguese) is in [CHANGELOG.md](CHANGELOG.md).
 
+## 2.1.12-beta "Lotus 2.0.12 Beta" (30/12/2026)
+
+### New
+- **Frame generation switch in the play modes.** The **Modo PC** and **Modo Console** cards now have a **Frame generation** switch. On, Lotus sets the game up for NVIDIA frame generation on a screen without G-Sync/FreeSync: the driver's V-Sync for that game only and RivaTuner's Reflex limiter at the mode's rate. Off, it goes back to the mode's normal setup. On the card in use, Lotus asks first and applies it right away; nothing changes without your OK.
+
+### Good to know
+- Turn frame generation on in the game's own menu too. Lotus does not touch the game's graphics options.
+- In the Xbox version of Hogwarts Legacy, in Modo Console (60 Hz), frame generation made the heavy parts of the castle much steadier (from 110–131 to 10–34 frames over 25 ms in 28 s of walking), for a slightly higher but steadier delay. Measured on this PC (RTX 5060), with the game back in the courtyard between tests.
 ## 2.1.11-beta "Lotus 2.0.11 Beta" (29/12/2026)
 
 ### Fixed

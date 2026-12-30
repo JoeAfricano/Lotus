@@ -2,6 +2,14 @@
 
 Todas as versões estão em [Releases](../../releases). Para atualizar, rode o instalador novo por cima do atual: seus jogos, diário, conquistas e configurações continuam como estão.
 
+## 2.1.12-beta "Lotus 2.0.12 Beta" (30/12/2026)
+
+### Novo
+- **Interruptor de geração de quadros nos modos de jogo.** Os cartões **Modo PC** e **Modo Console** ganharam o interruptor **Geração de quadros**. Ligado, o Lotus prepara o jogo para o gerador de quadros da NVIDIA numa tela sem G-Sync/FreeSync: V-Sync do driver só para aquele jogo e limite do RivaTuner em Reflex, na taxa do modo. Desligado, volta ao ajuste normal do modo. No cartão em uso, o Lotus pede confirmação e aplica na hora; nada muda sem você confirmar.
+
+### Bom saber
+- Ligue também a geração de quadros no menu do próprio jogo. O Lotus não mexe nas opções gráficas do jogo.
+- No Hogwarts Legacy do Xbox, no Modo Console (60 Hz), a geração de quadros deixou os trechos pesados do castelo bem mais estáveis (de 110 a 131 para 10 a 34 quadros acima de 25 ms em 28 s andando), em troca de um atraso um pouco maior e mais constante. Medido neste PC (RTX 5060), com o jogo voltando ao pátio entre os testes.
 ## 2.1.11-beta "Lotus 2.0.11 Beta" (29/12/2026)
 
 ### Corrigido
